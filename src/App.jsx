@@ -8,7 +8,7 @@ import Icon from './components/Icons';
 import GameTiles from './components/GameTiles';
 import GamesTile from './components/GamesTile';
 import GameModal from './components/GameModal';
-import { ADVENTURE, ALL_GAMES, CANDLES, CULTURE, FREE_GAMES, GEO, MONTS, QUIZ, getGame, isUnlocked } from './games';
+import { ADVENTURE, ALL_GAMES, CANDLES, CULTURE, FREE_GAMES, GAMES, GEO, MONTS, QUEST_GAMES, QUIZ, getGame, isUnlocked } from './games';
 import { episodeState, latestOpenFilm, loadQuest } from './december/quest';
 import { parisDay } from './december/seed';
 import { filmById, isQuestSeason, questEpisode } from './december/calendar';
@@ -112,7 +112,7 @@ function App() {
     const [gamesNewsHidden, setGamesNewsHidden] = useState(false);
     // Classements en ligne : disponibles si l'API répond ; la cave a son classement dans une fenêtre à part
     const [enLigne, setEnLigne] = useState(false);
-    const [caveBoard, setCaveBoard] = useState(null);
+    const [board, setBoard] = useState(null); // fenêtre des classements : { jeu, fin }
     useEffect(() => {
         classementEnLigne().then((c) => setEnLigne(!!c));
         importerSiBesoin(); // anciens records de ce navigateur, pour ceux qui ont déjà un pseudo
@@ -122,7 +122,7 @@ function App() {
     const touchY = useRef(null);
 
     const gameOpen = useRef(false);
-    gameOpen.current = !!gameId || envers || !!caveBoard; // partie, cave ou classement de la cave ouverts : pas de rechargement ni de passage
+    gameOpen.current = !!gameId || envers || !!board; // partie, cave ou classements ouverts : pas de rechargement ni de passage
     const reloadPending = useRef(false);
     const toastTimer = useRef();
     const confettiTimer = useRef();
@@ -204,7 +204,15 @@ function App() {
     }, [isToday, firstId, wave]);
 
     const enversOpen = isEnversOpen(now);
-    const caveLink = enLigne && enversOpen && enversDone() ? () => setCaveBoard({ fin: null }) : null;
+    // Les classements de tous les jeux ouverts (bouton « Classements ») ; la cave seulement pour qui l'a finie (elle reste secrète)
+    const boardGames = enLigne
+        ? [
+            ...(enversDone() ? [ENVERS_BOARD] : []),
+            CULTURE, GEO, QUIZ, CANDLES,
+            ...[...QUEST_GAMES, ...GAMES].filter((g) => isUnlocked(g, advent, now))
+        ]
+        : [];
+    const openBoards = boardGames.length ? () => setBoard({ jeu: boardGames[0].id, fin: null }) : null;
     // Deux annonces successives : la cave jusqu'au 18/11 à 9 h, puis les jeux libres (même fermé, le bandeau des jeux ne rend pas la place à la cave)
     const gamesNews = gamesNewsActive(now, isToday) && !gamesNewsHidden;
     const news = announceActive(now, isToday) && !newsHidden && !gamesNewsWindow(now, isToday);
@@ -284,7 +292,7 @@ function App() {
         if (enversPath()) window.history.replaceState(null, '', '/');
         if (result?.kind === 'win') {
             const record = saveScore('envers', Math.round(result.time), true);
-            classementEnLigne().then((c) => { if (c) setCaveBoard({ fin: { score: Math.round(result.time), n: Date.now() } }); });
+            classementEnLigne().then((c) => { if (c) setBoard({ jeu: ENVERS_BOARD.id, fin: { jeu: ENVERS_BOARD.id, score: Math.round(result.time), n: Date.now() } }); });
             boom();
             flash(`Bravo ! Cave éclairée et message retrouvé en ${formatTime(result.time)}${record ? ' · nouveau record' : ''}.`);
         } else if (result?.kind === 'quit') {
@@ -294,8 +302,8 @@ function App() {
         if (reloadPending.current && result?.kind !== 'win') window.location.reload();
     }, [boom, flash]);
 
-    const closeCaveBoard = useCallback(() => {
-        setCaveBoard(null);
+    const closeBoard = useCallback(() => {
+        setBoard(null);
         if (reloadPending.current) window.location.reload();
     }, []);
 
@@ -399,7 +407,8 @@ function App() {
                     onLogo={onLogo}
                     onQuest={isQuestSeason(now) ? () => setQuestOpen(true) : null}
                     games={[QUIZ, ...FREE_GAMES].map((g) => ({ id: g.id, title: g.title, icon: g.icon, onPlay: () => openGame(g.id) }))
-                        .concat(caveLink ? [{ id: 'cave', title: 'Classement de la cave', icon: 'trophy', onPlay: caveLink }] : [])}
+                        .concat(openBoards ? [{ id: 'classements', title: 'Classements', icon: 'trophy', onPlay: openBoards }] : [])}
+                    onBoards={openBoards}
                 />
 
                 <main className={`main${isAvent ? ' main--avent' : ''}`}>
@@ -427,7 +436,6 @@ function App() {
                                 restLabel={restLabel}
                                 play={play}
                                 onQuiz={() => openGame(QUIZ.id)}
-                                extraGames={caveLink ? [{ id: 'cave', label: 'Cave : classement', title: 'Classement de la cave', onPlay: caveLink }] : []}
                             />
                             <GameTiles games={FREE_GAMES} bests={bests} onPlay={openGame} />
                         </aside>
@@ -440,7 +448,7 @@ function App() {
             </div>
 
             {stage > 0 && !envers && <Crack stage={stage} />}
-            {gamesNews && !gameId && !envers && !caveBoard && (
+            {gamesNews && !gameId && !envers && !board && (
                 <GamesNews
                     games={FREE_GAMES}
                     onPlay={(id) => {
@@ -448,13 +456,14 @@ function App() {
                         setGamesNewsHidden(true);
                         openGame(id);
                     }}
+                    onBoards={openBoards}
                     onClose={() => {
                         dismissGamesNews();
                         setGamesNewsHidden(true);
                     }}
                 />
             )}
-            {news && !gameId && !envers && !caveBoard && (
+            {news && !gameId && !envers && !board && (
                 <NewsBanner
                     onClose={() => {
                         dismissAnnounce();
@@ -532,9 +541,9 @@ function App() {
                     />
                 </Suspense>
             )}
-            {caveBoard && !envers && (
+            {board && !envers && (
                 <Suspense fallback={null}>
-                    <BoardModal game={ENVERS_BOARD} fin={caveBoard.fin} onClose={closeCaveBoard} />
+                    <BoardModal games={boardGames} jeu={board.jeu} fin={board.fin} onPick={(jeu) => setBoard((b) => ({ ...b, jeu }))} onClose={closeBoard} />
                 </Suspense>
             )}
             {envers && (
