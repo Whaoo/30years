@@ -406,8 +406,8 @@ export function isUnlocked(game, advent, now = new Date(), ctx = {}) {
     if (!game) return false;
     if (game.always) return true;
     if (game.birthdayOnly) return !!ctx.isBirthday;
-    if (game.from) return now >= game.from;
     if (game.quest) return ['open', 'done'].includes(episodeState(game.quest, now));
+    if (game.from) return now >= game.from;
     return advent.isDecember && advent.openCount >= game.door;
 }
 
