@@ -81,7 +81,9 @@ const easeOutBack = (k) => {
 const plural = (n, word) => `${n} ${word}${n > 1 ? 'x' : ''}`;
 
 function createAdventure(api, props = {}) {
-    const { day, rng: R } = dailyRng(ID, props.now || new Date());
+    // golemOnly : « La nuit de Noël » (porte du 24), on commence directement face au Golem, sous son propre identifiant
+    const GID = props.golemOnly ? 'golem' : ID;
+    const { day, rng: R } = dailyRng(GID, props.now || new Date());
     const sp = getSprites();
     const SPAWN = { x: IGLOO.x + 20, y: IGLOO.y + 84 };
     const world = buildWorld(MINI_W, MINI_H, SPAWN);
@@ -280,7 +282,7 @@ function createAdventure(api, props = {}) {
     // ---------- Vagues ----------
     function startGame() {
         reset();
-        startWave(1);
+        startWave(props.golemOnly ? LAST_WAVE : 1);
     }
 
     function startWave(n) {
@@ -376,10 +378,10 @@ function createAdventure(api, props = {}) {
         const timeBonus = Math.max(0, Math.round(TIME_BUDGET - s.time)) * 5;
         s.winBonus = 500 + hpPts + timeBonus;
         s.score += s.winBonus;
-        const best = getBest(ID);
+        const best = getBest(GID);
         s.record = api.reportScore(s.score);
-        const official = firstTryOfDay(ID, day, s.score);
-        markWon(ID, s.score);
+        const official = firstTryOfDay(GID, day, s.score);
+        markWon(GID, s.score);
         const mm = Math.floor(s.time / 60);
         const ss = String(Math.floor(s.time % 60)).padStart(2, '0');
         s.results = {
@@ -398,7 +400,7 @@ function createAdventure(api, props = {}) {
             best,
             isRecord: s.record,
             official,
-            code: `${scoreCode(ID, day, s.score)} · passage ${passCode(ID)}`,
+            code: `${scoreCode(GID, day, s.score)} · passage ${passCode(GID)}`,
             buttons: [{ id: 'replay', label: 'Rejouer' }, { id: 'exit', label: 'Quête ▸', primary: true }]
         };
         burst(p.x, p.y - 60, 70, ['#ff5fa2', '#ffd36e', '#3b82f6', '#6ee7b7', '#ffffff'], { speed: 320, life: 1.4, g: 240, up: 120 });
@@ -407,7 +409,7 @@ function createAdventure(api, props = {}) {
     function gameOver() {
         s.phase = 'over';
         s.overT = 0;
-        const fails = markFail(ID);
+        const fails = markFail(GID);
         const btns = [{ id: 'retry', label: `Reprendre la vague ${s.wave >= LAST_WAVE ? 'finale' : s.wave}`, primary: true }, { id: 'restart', label: 'Recommencer' }];
         if (fails >= SKIP_AFTER_FAILS) btns.push({ id: 'skip', label: 'Passer l’épisode' });
         s.overBtns = btns;
@@ -425,7 +427,7 @@ function createAdventure(api, props = {}) {
         if (id === 'retry') retryWave();
         else if (id === 'restart' || id === 'replay') startGame();
         else if (id === 'skip') {
-            markSkipped(ID);
+            markSkipped(GID);
             if (props.onExit) props.onExit();
         } else if (id === 'exit') {
             if (props.onExit) props.onExit();
@@ -2097,12 +2099,12 @@ function createAdventure(api, props = {}) {
     };
 }
 
-export default function AdventureGame({ onScore, now, onExit }) {
+export default function AdventureGame({ onScore, now, onExit, golemOnly = false }) {
     // Date figée à l'ouverture : l'horloge du site avance chaque minute, la partie ne doit pas redémarrer
     const [start] = useState(() => now || new Date());
     const exitRef = useRef(onExit);
     exitRef.current = onExit;
-    const create = useCallback((api) => createAdventure(api, { now: start, onExit: exitRef.current ? () => exitRef.current && exitRef.current() : null }), [start]);
+    const create = useCallback((api) => createAdventure(api, { now: start, golemOnly, onExit: exitRef.current ? () => exitRef.current && exitRef.current() : null }), [start, golemOnly]);
     return (
         <div className="adventure">
             <GameCanvas

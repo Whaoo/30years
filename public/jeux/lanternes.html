@@ -83,6 +83,8 @@
   const { TAU, clamp, lerp, store, report, isTouch, GEO, mtx, fmtInt } = Pixel;
   const stage = $('stage');
   const feed = Pixel.feeder($('feed'));
+  const PORTE = Pixel.porte({ 'lanternes-fort': { title: 'Les lanternes du fort', h1: 'Les lanternes <span>du fort</span>', eyebrow: 'Casse-tête · porte de décembre', accent: '#7fd6e8',
+    text: 'Le fort du Golem est plongé dans le noir : pour qu’il sorte, il faut rallumer toutes ses lanternes de glace. Mais elles sont reliées : toucher une lanterne change aussi l’état de ses voisines. Cinq cours, de plus en plus grandes.' } });
   const snd = Pixel.sound();
   Pixel.bar({ sound: snd, feed });
 
@@ -120,7 +122,7 @@
   }
   // ---------------------------------------------------------------- les cinq jardins du jour
   const LEVELS = [{ n: 3, min: 3, max: 4 }, { n: 4, min: 4, max: 6 }, { n: 4, min: 6, max: 8 }, { n: 5, min: 6, max: 9 }, { n: 5, min: 9, max: 12 }];
-  const rr = Pixel.rng(Pixel.daySeed('lanternes'));
+  const rr = Pixel.rng(Pixel.daySeed(PORTE ? PORTE.seed : 'lanternes'));
   const GARDENS = LEVELS.map((L) => {
     for (let t = 0; t < 500; t++) {
       // on part du jardin tout allumé et on touche quelques lanternes au hasard : il reste forcément soluble

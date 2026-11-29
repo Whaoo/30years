@@ -17,7 +17,8 @@ const stamp = (d, h = d.getHours(), m = d.getMinutes()) =>
 function rule(g) {
     if (g.always) return 'toute l’année';
     if (g.birthdayOnly) return 'le jour J';
-    if (g.from) return `dès le ${g.from.getDate()} déc.`;
+    if (g.door) return `porte ${g.door}`;
+    if (g.from) return `dès le ${g.from.getDate()} ${g.from.getMonth() === 10 ? 'nov.' : 'déc.'}`;
     return `porte ${g.door}`;
 }
 
@@ -51,8 +52,9 @@ export default function TestPanel({ now, sorted, onPlay, onClearBests }) {
         { label: 'Vraie date', value: null },
         { label: '30 nov. 14 h · teaser', value: `${year}-11-30T14:00` },
         { label: '1er déc.', value: `${year}-12-01T10:00` },
-        { label: '10 déc. · aventure', value: `${year}-12-10T10:00` },
-        { label: '20 déc. · tous les jeux', value: `${year}-12-20T15:00` },
+        { label: '8 déc. · circuit 2', value: `${year}-12-08T10:00` },
+        { label: '24 déc. · toutes les portes', value: `${year}-12-24T15:00` },
+        { label: '25 déc. · film final', value: `${year}-12-25T10:00` },
         star && { label: `Jour J de ${star.name}`, value: stamp(star.nextBirthday, 10, 0), accent: true }
     ].filter(Boolean);
 

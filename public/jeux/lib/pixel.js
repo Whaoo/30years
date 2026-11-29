@@ -352,7 +352,21 @@ button.tag { pointer-events: auto; cursor: pointer; }
     }
   }
   const fmtInt = (n) => Math.round(n).toLocaleString('fr-FR');
+  // Décembre (« Les éclats de l'Étoile ») : une page de novembre rejouée par une porte du calendrier, sous son propre identifiant
+  // (?id=…). porte({ id: { title, h1, text, eyebrow, accent } }) habille l'accueil et renvoie la variante (ou null).
+  function porte(map) {
+    const id = new URLSearchParams(location.search).get('id'), v = id && map[id];
+    if (!v) return null;
+    const q = (sel) => document.querySelector(sel);
+    document.title = v.title;
+    if (q('.card h1')) q('.card h1').innerHTML = v.h1;
+    if (v.text && q('.card h1 + p')) q('.card h1 + p').textContent = v.text;
+    if (q('.card .eyebrow')) q('.card .eyebrow').textContent = v.eyebrow || 'Porte de décembre';
+    const logo = q('.bar .logo'); if (logo && logo.lastChild) logo.lastChild.textContent = v.title;
+    if (v.accent) document.documentElement.style.setProperty('--accent', v.accent);
+    return Object.assign({ id, seed: id }, v);
+  }
 
   window.Pixel = { TAU, clamp, lerp, smooth, mod, angDiff, hash2, vnoise, fbm, rng, parisDay, daySeed, hex, css, v3, store, EMBED, report,
-    view, fog, GLSL, mergeParts, GEO, mtx, litMesh, glowMesh, puffs, hudText, hudLine, feeder, loop, sound, isTouch, bar, fmtInt };
+    view, fog, GLSL, mergeParts, GEO, mtx, litMesh, glowMesh, puffs, hudText, hudLine, feeder, loop, sound, isTouch, bar, fmtInt, porte };
 })();

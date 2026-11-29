@@ -1733,7 +1733,8 @@ body { background: var(--ink); color: var(--paper); overflow: hidden; font-famil
     [16, 'Couronne ratée = série à zéro', 'Couronne ratée = série à zéro']
   ];
   const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch { /* navigation privée */ } } };
-  const recKey = () => 'vol-du-soir:record:' + TH.id;
+  const NORD = new URLSearchParams(location.search).get('id') === 'vol-nord';
+  const recKey = () => 'vol-du-soir:record:' + (NORD ? 'vol-nord' : TH.id);
   function applyTheme(id) {
     TH = THEMES[id];
     paint(TH); tex.needsUpdate = true;
@@ -1952,6 +1953,14 @@ body { background: var(--ink); color: var(--paper); overflow: hidden; font-famil
 
   // ================================================================ départ
   applyTheme('noel');
+  // Décembre (porte 21, ?id=vol-nord) : la même tournée en jet, de nuit, vers le nord de l'archipel
+  if (NORD) {
+    document.title = 'Vol de nuit vers le nord';
+    document.querySelector('.card h1').innerHTML = 'Vol de nuit <span>vers le nord</span>';
+    $('eyebrow').textContent = 'Avion · porte de décembre';
+    $('pitch').textContent = 'La plus longue nuit de l’année. Au nord, trois éclats brillent sous l’aurore : Flocon emprunte le jet de Noël. Enchaîne les couronnes au-dessus de la rivière gelée et livre les refuges dorés sur ta route. 3 minutes.';
+    const logo = document.querySelector('.bar .logo'); if (logo) logo.lastChild.textContent = 'Vol de nuit vers le nord';
+  }
   spawn(0.08, 230);
   setCam(1);
   // pour tester depuis la console
