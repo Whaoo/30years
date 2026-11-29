@@ -1038,3 +1038,89 @@ html, body, #root { height: 100%; }
 @keyframes frostIn { from { opacity: 0; transform: scale(1.04); } to { opacity: 0.9; transform: none; } }
 @keyframes teaserFlake { from { transform: translate3d(0, -20px, 0); } to { transform: translate3d(30px, 105vh, 0); } }
 @media (prefers-reduced-motion: reduce) { .teaser__flakes { display: none; } .teaser__frame, .teaser__frost { animation: none; } }
+
+/* ================================================================ décembre 2026 : « Les éclats de l'Étoile » */
+/* l'épisode, joué en direct dans l'archipel 3D (public/jeux/archipel.html?episode=N) */
+.cinema__frame {
+  width: min(96vw, calc(94vh * 16 / 9)); max-width: 100%; aspect-ratio: 16 / 9; height: auto; border: 0; display: block;
+  border-radius: clamp(14px, 2vw, 28px); background: #0d1422; box-shadow: 0 0 90px 10px rgba(70, 110, 190, 0.16);
+}
+@media (max-aspect-ratio: 4 / 3) { .cinema__frame { width: 100vw; height: min(100vh, 100dvh); aspect-ratio: auto; border-radius: 0; } }
+.cinema__wait { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 8px; pointer-events: none; text-align: center; color: #fff; animation: fadeIn 0.4s ease-out; }
+.cinema__wait b { font: 800 clamp(26px, 4vw, 44px)/1.1 'Bricolage Grotesque', 'DM Sans', sans-serif; text-wrap: balance; }
+.cinema__wait small { font-size: 14px; color: rgba(255, 255, 255, 0.7); }
+.cinema__wait .eyebrow { color: #ffd36e; }
+.promo__poster--plain { background: radial-gradient(120% 90% at 50% 15%, #3b4a7a, #0d1422 70%); }
+.promo__poster--plain::before { content: ''; position: absolute; inset: 0; background: radial-gradient(circle at 50% 38%, rgba(255, 214, 122, 0.55), rgba(255, 214, 122, 0) 22%); }
+
+/* la porte du calendrier : épisode et éclats */
+.chip-tag--shard { display: inline-flex; align-items: center; gap: 5px; color: #14172b; background: #bff0ff; }
+.chip-tag--shard.is-won { background: #8de0b0; }
+.advent__episode { margin-top: 2px; }
+.app .advent__episode { color: #bff0ff; }
+.advent__episode:hover { background: rgba(159, 216, 255, 0.24); }
+.app .door--weekend { opacity: 0.55; }
+.app .door--done:not(.door--today) { color: #bff0ff; border-color: rgba(191, 240, 255, 0.7); }
+.door--done svg { color: #bff0ff; }
+.games-tile__more { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.25); background: rgba(255, 255, 255, 0.08); font: 700 12px 'DM Sans', sans-serif; cursor: pointer; }
+.app .games-tile__more { color: rgba(255, 255, 255, 0.9); }
+.games-tile__more:hover { background: rgba(255, 255, 255, 0.16); }
+.games-tile__more:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+
+/* la quête : l'archipel en 3D, les portes, le classement, le code de passage */
+.qmap { display: flex; flex-direction: column; gap: 12px; width: min(1180px, 100%); height: min(760px, 100%); min-height: 0; padding: 14px; border-radius: 22px; background: rgba(14, 18, 44, 0.98); border: 1px solid rgba(255, 255, 255, 0.14); box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5); color: #fff; animation: fadeIn 0.2s ease-out; }
+.qmap__head { display: flex; align-items: center; gap: 12px; }
+.qmap__head h3 { margin: 0; flex: 1 1 auto; display: flex; align-items: center; gap: 8px; font: 800 20px 'Bricolage Grotesque', 'DM Sans', sans-serif; }
+.qmap__count { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px; background: #bff0ff; color: #14172b; font-weight: 800; font-size: 13px; white-space: nowrap; }
+.qmap__body { flex: 1 1 0; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 380px); gap: 14px; }
+.qmap__world { min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 8px; }
+.qmap__frame { flex: 1 1 0; min-height: 0; width: 100%; border: 0; border-radius: 16px; background: #0d1422; }
+.qmap__legend { margin: 0; display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12px; color: rgba(255, 255, 255, 0.75); }
+.qmap__legend span { display: inline-flex; align-items: center; gap: 6px; }
+.qmap__legend i { width: 9px; height: 13px; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); background: #5a6c84; }
+.qmap__legend i.is-done { background: #bff6ff; }
+.qmap__legend i.is-open { background: #ffd27a; }
+.qmap__hint { margin-left: auto; }
+.qmap__side { min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 12px; overflow-y: auto; padding-right: 2px; }
+.qmap__doors { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 5px; }
+.qdoor { display: grid; grid-template-columns: 38px minmax(0, 1fr) auto auto; align-items: center; gap: 8px; padding: 7px 8px; border-radius: 12px; background: rgba(255, 255, 255, 0.06); }
+.qdoor.is-locked { opacity: 0.5; }
+.qdoor.is-done { background: rgba(141, 224, 176, 0.12); }
+.qdoor.is-open, .qdoor.is-started { background: rgba(255, 211, 110, 0.12); }
+.qdoor__d { display: flex; flex-direction: column; align-items: center; line-height: 1; font: 800 18px 'Bricolage Grotesque', 'DM Sans', sans-serif; }
+.qdoor__d small { font: 700 9px 'DM Sans', sans-serif; letter-spacing: 0.06em; text-transform: uppercase; color: rgba(255, 255, 255, 0.6); margin-bottom: 2px; }
+.qdoor__txt { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.qdoor__txt b { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.qdoor__txt > span { font-size: 11px; color: rgba(255, 255, 255, 0.7); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.qdoor__shards { display: inline-flex; gap: 1px; color: #5a6c84; }
+.qdoor.is-open .qdoor__shards, .qdoor.is-started .qdoor__shards { color: #ffd27a; }
+.qdoor.is-done .qdoor__shards { color: #bff6ff; }
+.qdoor__acts { display: inline-flex; gap: 4px; }
+.qdoor__btn { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.25); background: rgba(255, 255, 255, 0.08); cursor: pointer; }
+.app .qdoor__btn { color: #fff; }
+.qdoor__btn:hover { background: rgba(255, 255, 255, 0.2); }
+.qdoor__btn:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.app .qdoor__btn--go { background: var(--accent, #ffd36e); border-color: transparent; color: #14172b; }
+.qdoor--final { border: 1.5px dashed rgba(255, 211, 110, 0.7); }
+.qmap__board { padding: 10px 12px; border-radius: 14px; background: rgba(255, 255, 255, 0.06); }
+.qmap__board h4 { margin: 0 0 4px; display: flex; align-items: center; gap: 6px; font: 800 15px 'Bricolage Grotesque', 'DM Sans', sans-serif; }
+.qmap__note { margin: 0 0 8px; font-size: 11px; color: rgba(255, 255, 255, 0.65); }
+.qmap__board ol { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 3px; }
+.qmap__board li { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto auto; gap: 8px; align-items: center; font-size: 13px; padding: 3px 6px; border-radius: 8px; }
+.qmap__board li.is-me { background: rgba(255, 211, 110, 0.18); }
+.qmap__board li b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.qmap__board li > span { display: inline-flex; align-items: center; gap: 3px; color: rgba(255, 255, 255, 0.75); font-variant-numeric: tabular-nums; }
+.qmap__rank { font-weight: 800; color: #ffd36e !important; }
+.qmap__pts { font-weight: 800; color: #fff !important; }
+.qmap__code { display: flex; flex-direction: column; gap: 6px; font-size: 12px; color: rgba(255, 255, 255, 0.75); }
+.qmap__code div { display: flex; gap: 8px; }
+.qmap__code input { width: 90px; padding: 8px 10px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.3); background: rgba(0, 0, 0, 0.3); color: #fff; font: 800 16px 'DM Sans', sans-serif; letter-spacing: 0.2em; text-transform: uppercase; }
+.qmap__code .btn { min-height: 38px; padding: 0 16px; }
+.qmap__code p { margin: 0; color: #bff0ff; }
+@media (max-width: 860px) {
+  .qmap { height: 100%; padding: 10px; }
+  .qmap__body { grid-template-columns: 1fr; grid-template-rows: minmax(220px, 42%) minmax(0, 1fr); }
+  .qmap__hint { display: none; }
+  .qmap__count { font-size: 12px; padding: 4px 9px; }
+}
+.games-tile__quest { align-self: stretch; justify-content: space-between; font-size: 13px; padding: 7px 12px; }

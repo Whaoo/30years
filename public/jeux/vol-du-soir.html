@@ -1785,7 +1785,7 @@ body { background: var(--ink); color: var(--paper); overflow: hidden; font-famil
   const EMBED = window.parent !== window;
   function report(score) {
     if (!EMBED || !(score > 0)) return;
-    try { window.parent.postMessage({ type: '30years:score', game: 'vol', score }, window.location.origin); } catch (e) { /* page parente d'une autre origine */ }
+    try { window.parent.postMessage({ type: '30years:score', game: new URLSearchParams(location.search).get('id') || 'vol', score }, window.location.origin); } catch (e) { /* page parente d'une autre origine */ }
   }
   function resetObjects() {
     for (const m of missiles) scene.remove(m.g);

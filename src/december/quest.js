@@ -1,24 +1,21 @@
-import { FILMS, QUEST, questEpisode } from './calendar';
+import { DOORS, SHARDS_TOTAL, day, doorByGame } from './calendar';
 import { hash32 } from './seed';
 
 // Progression de la quête, gardée dans ce navigateur (localStorage `30years:quest`).
-// Garde-fous pour que personne ne reste bloqué (autre navigateur, téléphone, échecs répétés) :
-// - un épisode s'ouvre de toute façon 2 jours après sa date, même sans avoir fini le précédent ;
-// - le grand final n'est jamais verrouillé par la progression ;
-// - après 3 échecs, le joueur peut passer l'épisode (sans score ni éclat) ;
-// - chaque victoire affiche un code de passage à saisir dans un autre navigateur.
+// - done[jeu] : la porte est finie (une partie terminée, quel que soit le score) : ses éclats sont gagnés ;
+// - tries[jeu] : les scores des essais terminés, dans l'ordre (les N premiers sont les essais officiels) ;
+// - skipped[jeu] : « Passer » après 3 échecs (les éclats sont rendus, sans score) ;
+// - films / eps : vidéos et épisodes déjà vus.
+// Un code de passage par porte permet de reporter une porte finie sur un autre navigateur.
 const KEY = '30years:quest';
-const DAY = 86400000;
 export const SKIP_AFTER_FAILS = 3;
 
 export function loadQuest() {
     try {
         const raw = JSON.parse(window.localStorage.getItem(KEY) || '{}');
-        // films vus (avant la version à plusieurs films : un seul booléen pour le prologue)
-        const films = { ...(raw.films || {}), ...(raw.film ? { prologue: true } : {}) };
-        return { done: raw.done || {}, fails: raw.fails || {}, skipped: raw.skipped || {}, films, film: !!films.prologue };
+        return { done: raw.done || {}, fails: raw.fails || {}, skipped: raw.skipped || {}, tries: raw.tries || {}, films: raw.films || {}, eps: raw.eps || {} };
     } catch {
-        return { done: {}, fails: {}, skipped: {}, films: {}, film: false };
+        return { done: {}, fails: {}, skipped: {}, tries: {}, films: {}, eps: {} };
     }
 }
 
@@ -35,32 +32,31 @@ export function isCleared(q, id) {
     return !!(q.done[id] || q.skipped[id]);
 }
 
-// État d'un film : 'locked-date', 'locked-prev' (le palier d'avant n'est ni réussi ni passé), 'open'.
-// Contrairement aux épisodes, pas d'ouverture automatique à J+2 : le film montre le méchant précédent vaincu.
-export function filmState(film, now, q = loadQuest()) {
-    if (now < film.from) return 'locked-date';
-    if (film.after && !isCleared(q, film.after)) return 'locked-prev';
-    return 'open';
+// Un essai terminé d'un jeu de porte : compte pour les essais officiels et rend les éclats
+export function recordTry(id, score, lowerIsBetter = false) {
+    const q = loadQuest();
+    const list = q.tries[id] || (q.tries[id] = []);
+    list.push(Math.round(score));
+    const best = q.done[id]?.score;
+    const better = best == null || (lowerIsBetter ? score < best : score > best);
+    if (better) q.done[id] = { score: Math.round(score), at: Date.now() };
+    saveQuest(q);
+    return officialOf(id, q);
 }
 
-// Le film à annoncer : le plus récent déjà débloqué
-export function latestOpenFilm(now, q = loadQuest()) {
-    return [...FILMS].reverse().find((f) => filmState(f, now, q) === 'open') || null;
+// Score officiel : le meilleur des N premiers essais (N = tries de la porte)
+export function officialOf(id, q = loadQuest(), lowerIsBetter = false) {
+    const p = doorByGame(id);
+    const n = p ? p.tries : 1;
+    const list = (q.tries[id] || []).slice(0, n);
+    const lower = lowerIsBetter || !!LOWER[id];
+    const best = list.length ? (lower ? Math.min(...list) : Math.max(...list)) : null;
+    return { used: Math.min(list.length, n), max: n, score: best, left: Math.max(0, n - list.length) };
 }
+// jeux de porte où le plus petit score gagne (chronos en centièmes)
+const LOWER = { 'circuit-lac': 1, 'circuit-village': 1, 'circuit-quais': 1, 'circuit-golem': 1, 'regate-colis': 1 };
 
-// État d'un épisode : 'locked-date' (pas encore sa date), 'locked-prev' (finir le précédent), 'open', 'done'
-export function episodeState(id, now, q = loadQuest()) {
-    const ep = questEpisode(id);
-    if (!ep) return 'locked-date';
-    if (q.done[id]) return 'done';
-    if (now < ep.from) return 'locked-date';
-    if (ep.ep === 1 || ep.ep === QUEST.length) return 'open';
-    const prev = QUEST[ep.ep - 2];
-    if (isCleared(q, prev.id)) return 'open';
-    if (now - ep.from >= 2 * DAY) return 'open';
-    return 'locked-prev';
-}
-
+// Compatibilité avec les grands jeux (Monts, Réveillon, Chrono, Aventure) qui notent eux-mêmes leur victoire
 export function markWon(id, score) {
     const q = loadQuest();
     const best = q.done[id]?.score ?? -Infinity;
@@ -81,18 +77,32 @@ export function markSkipped(id) {
     return saveQuest(q);
 }
 
-export function markFilmSeen(id = 'prologue') {
+export function markFilmSeen(id) {
     const q = loadQuest();
     q.films[id] = true;
-    if (id === 'prologue') q.film = true;
     return saveQuest(q);
 }
 
-export function shardCount(q = loadQuest()) {
-    return QUEST.filter((e) => e.shard && q.done[e.id]).length;
+export function markEpisodeSeen(n) {
+    const q = loadQuest();
+    q.eps[n] = true;
+    return saveQuest(q);
 }
 
-// Code de passage d'un épisode : 4 lettres fixes par épisode, données à la victoire
+// Éclats gagnés (sur 24)
+export function shardCount(q = loadQuest()) {
+    return DOORS.filter((p) => isCleared(q, p.game)).reduce((n, p) => n + p.shards, 0);
+}
+export const shardTotal = SHARDS_TOTAL;
+
+// État d'une porte pour ce joueur : 'locked', 'open' (rien joué), 'started' (essais en cours), 'done' (éclats gagnés)
+export function doorState(p, now, q = loadQuest()) {
+    if (!p || now < day(p.d)) return 'locked';
+    if (isCleared(q, p.game)) return 'done';
+    return (q.tries[p.game] || []).length ? 'started' : 'open';
+}
+
+// Code de passage d'une porte : 4 lettres fixes, données à la fin d'une partie
 const LETTERS = 'BCDFGHJKLMNPRSTVWXZ';
 export function passCode(id) {
     let h = hash32(`quete|${id}|flocon-2026`);
@@ -104,26 +114,24 @@ export function passCode(id) {
     return s;
 }
 
-// Saisie d'un code : valide l'épisode correspondant. Renvoie l'épisode validé, ou null.
+// Saisie d'un code : valide la porte correspondante. Renvoie la porte, ou null.
 export function redeemCode(code) {
     const c = String(code || '').trim().toUpperCase();
-    const ep = QUEST.find((e) => passCode(e.id) === c);
-    if (!ep) return null;
+    const p = DOORS.find((d) => passCode(d.game) === c);
+    if (!p) return null;
     const q = loadQuest();
-    if (!q.done[ep.id]) q.done[ep.id] = { score: 0, at: Date.now(), code: true };
+    if (!q.done[p.game]) q.done[p.game] = { score: 0, at: Date.now(), code: true };
     saveQuest(q);
-    return ep;
+    return p;
 }
 
-// « Score officiel » du jour = le premier essai terminé (le record, lui, récompense l'entraînement)
-export function firstTryOfDay(gameId, day, score) {
-    const k = `30years:first:${gameId}:${day}`;
-    try {
-        const prev = window.localStorage.getItem(k);
-        if (prev != null) return { score: Number(prev), isFirst: false };
-        window.localStorage.setItem(k, String(score));
-    } catch {
-        /* stockage indisponible */
-    }
-    return { score, isFirst: true };
+// « Score officiel » d'une partie, pour l'écran de fin des grands jeux : le meilleur des essais officiels
+// (les jeux l'appellent avec le score qu'ils viennent de faire, avant que la fenêtre l'enregistre)
+export function firstTryOfDay(gameId, dayKey, score) {
+    const q = loadQuest();
+    const p = doorByGame(gameId);
+    const n = p ? p.tries : 1;
+    const list = q.tries[gameId] || [];
+    if (list.length >= n) return { score: officialOf(gameId, q).score ?? score, isFirst: false };
+    return { score, isFirst: list.length === 0 };
 }

@@ -1,75 +1,87 @@
-// Décembre 2026 : la source de vérité du calendrier (jours ouvrés seulement, pas de jeu le week-end).
-// - MINI_GAMES : le mini-jeu de chaque jour ouvré (identifiants de src/games/index.js)
-// - QUEST : la grande quête en 4 épisodes, chacun débloqué par sa date ET par la réussite du précédent
-//   (avec des garde-fous : voir quest.js)
+// Décembre 2026 : la source de vérité du calendrier de l'Avent « Les éclats de l'Étoile ».
+// Une porte par jour ouvré, du 1er au 24 (18 portes, rien le week-end), puis le film final le 25.
+// Chaque porte ouvre à 9 h (heure de Paris) : un épisode de l'histoire (joué en direct dans l'archipel 3D,
+// public/jeux/archipel.html) et UN jeu. Finir une partie rend les éclats de la porte : 24 éclats en tout
+// (un par jour de l'Avent : la porte du lundi rapporte aussi les deux éclats tombés pendant le week-end).
+// Essais officiels : 2 pour les grands jeux et les missions (3 à 6 min), 4 pour les autres. Le score officiel
+// est le meilleur de ces premiers essais, même joués en rattrapage ; ensuite on rejoue à volonté pour les records.
+// Tout reste jouable jusqu'au 8 janvier inclus. Les jeux de novembre vivent à part (Historique), hors classement de la quête.
 export const YEAR = 2026;
-export const day = (d) => new Date(YEAR, 11, d);
 
-export const MINI_GAMES = {
-    1: 'snowball', 2: 'chorale', 3: 'fishing', 4: 'fort',
-    7: 'flappy', 8: 'traineau', 9: 'curling', 10: 'guirlande', 11: 'runner',
-    14: 'collegue', 15: 'memory', 16: 'relais', 17: 'slide', 18: 'tower',
-    21: 'sled', 22: 'ice'
-};
+// 9 h, heure de Paris (décembre : UTC+1)
+const p2 = (n) => String(n).padStart(2, '0');
+export const day = (d, h = 9, m = 0) => new Date(`${YEAR}-12-${p2(d)}T${p2(h)}:${p2(m)}:00+01:00`);
 
-// Jour de rattrapage : tout reste jouable (les jeux restent ouverts après leur jour)
-export const CATCH_UP_DAY = 23;
-
-// Les films de la quête : le prologue (1er décembre), puis une cinématique avant chaque épisode
-// (on voit le méchant précédent vaincu, le dérèglement causé par le suivant, et Flocon qui part l'affronter).
-// Chaque film s'ouvre le jour de son épisode ET une fois le palier d'avant réussi (after : épisode à finir, ou « Passer ») :
-// on ne voit jamais un méchant vaincu avant de l'avoir battu. Sa grande annonce s'affiche tant qu'il n'est pas vu (voir quest.js).
-const film = (id, from, o) => ({ id, from, sources: [{ src: `/film/${id}.mp4`, type: 'video/mp4' }], poster: `/film/${id}.jpg`, ...o });
-export const FILMS = [
-    film('prologue', day(1), {
-        title: 'Le prologue', length: '2 min 20', blurb: 'Deux minutes pour savoir pourquoi Flocon quitte l’igloo de Mamie.',
-        promo: { eyebrow: 'Décembre · nouveau', title: 'La Grande Quête de Flocon commence !', text: 'Un éclat de givre, une lettre du Maire, une écharpe tricotée par Mamie… Deux minutes pour découvrir l’histoire, puis à toi de jouer.' }
-    }),
-    film('chapitre2', day(4), {
-        title: 'Chapitre 2 · Le village de Noël', length: '1 min', ep: 2, after: 'monts',
-        promo: { eyebrow: 'Chapitre 2 · nouveau', title: 'Le village de Noël est en danger !', text: 'Le Yéti a rendu le premier éclat… mais au village, les bonshommes grognons encerclent le grand sapin. Une minute avant l’épisode 2.' }
-    }),
-    film('chapitre3', day(9), {
-        title: 'Chapitre 3 · L’Archipel du Tri', length: '1 min', ep: 3, after: 'reveillon',
-        promo: { eyebrow: 'Chapitre 3 · nouveau', title: 'Plus aucun cadeau ne part !', text: 'Le sapin brille de nouveau, mais la Grande Trieuse s’est détraquée. Une minute avant l’épisode 3.' }
-    }),
-    film('chapitre4', day(15), {
-        title: 'Chapitre 4 · Le fort du Golem', length: '1 min', ep: 4, after: 'chrono',
-        promo: { eyebrow: 'Le grand final', title: 'Le Golem de givre se réveille…', text: 'Les trois éclats sont réunis, et toute la colère du Golem s’abat sur le royaume. Une minute avant le grand final.' }
-    }),
-    // vendredi 18, dernier jour avant les vacances : l'épilogue et son générique (avec les prénoms de l'équipe)
-    film('noel', day(18), {
-        title: 'Épilogue · Joyeux Noël !', length: '1 min 40', final: true, after: 'aventure',
-        promo: { eyebrow: 'Joyeux Noël en avance', title: 'Tout le royaume fait la fête !', text: 'Le Golem est vaincu, le givre fond, et tout le monde se retrouve au village… Une petite vidéo pour fêter Noël avant les vacances, avec un générique un peu spécial.' }
-    })
+// island : l'île de l'archipel où tombent les éclats de la porte (scène de l'épisode et repère sur la carte)
+// game : identifiant du jeu (src/games/index.js) ; tries : essais officiels ; shards : éclats rendus
+export const DOORS = [
+    { d: 1, title: 'La nuit où l’Étoile s’est brisée', game: 'course', tries: 4, shards: 1, island: 'igloo', kind: 'Course 3D',
+        pitch: 'L’Étoile de Noël vole en éclats au-dessus de l’archipel, et une lettre arrive chez Mamie.' },
+    { d: 2, title: 'L’éclat du lac gelé', game: 'circuit-lac', tries: 4, shards: 1, island: 'sapins', kind: 'Circuit n° 1',
+        pitch: 'Un éclat a glissé au bout du lac : Mamie ressort son vieux kart des neiges.' },
+    { d: 3, title: 'L’écharpe de Mamie', game: 'stand', tries: 2, shards: 1, island: 'etoile', kind: 'Mission',
+        pitch: 'Pour partir, Flocon a besoin d’une écharpe ; Mamie vend ses tricots au marché pour acheter la laine.' },
+    { d: 4, title: 'Les Monts Givrés', game: 'monts', tries: 2, shards: 1, island: 'mont', kind: 'Grand jeu',
+        pitch: 'Le Yéti a un éclat planté dans le crâne, et il n’est pas de bonne humeur.' },
+    { d: 7, title: 'Le village grognon', game: 'livraisons', tries: 4, shards: 3, island: 'etoile', kind: 'Pilotage',
+        pitch: 'Trois éclats sont tombés sur le village pendant le week-end : les bonshommes bloquent les rues.' },
+    { d: 8, title: 'La course du Maire', game: 'circuit-village', tries: 4, shards: 1, island: 'etoile', kind: 'Circuit n° 2',
+        pitch: 'Le Maire relance la course du village pour redonner le moral ; le trophée est un éclat.' },
+    { d: 9, title: 'La chorale sans voix', game: 'blindtest', tries: 4, shards: 1, island: 'etoile', kind: 'Blind test',
+        pitch: 'La chorale a perdu la voix et ne se souvient plus de ses chants.' },
+    { d: 10, title: 'La grande boule', game: 'boule', tries: 2, shards: 1, island: 'etoile', kind: 'Mission',
+        pitch: 'Un éclat est pris dans la neige de la place : il faut la plus grosse boule de l’hiver.' },
+    { d: 11, title: 'Le siège du sapin', game: 'reveillon', tries: 2, shards: 1, island: 'etoile', kind: 'Grand jeu',
+        pitch: 'Les bonshommes grognons encerclent le grand sapin, et l’éclat brille à sa cime.' },
+    { d: 14, title: 'La Trieuse s’emballe', game: 'train-tri', tries: 4, shards: 3, island: 'port', kind: 'Aiguillages',
+        pitch: 'Trois éclats sont tombés sur l’Archipel du Tri : la Grande Trieuse envoie les wagons n’importe où.' },
+    { d: 15, title: 'La régate des colis', game: 'regate-colis', tries: 4, shards: 1, island: 'port', kind: 'Voile',
+        pitch: 'Des colis tombés à l’eau dérivent entre les îles ; l’un d’eux renferme un éclat.' },
+    { d: 16, title: 'Le vent d’en haut', game: 'ballon-phare', tries: 4, shards: 1, island: 'port', kind: 'Logique',
+        pitch: 'Un éclat est coincé tout en haut du phare. Seule la montgolfière peut l’atteindre.' },
+    { d: 17, title: 'La poursuite des quais', game: 'circuit-quais', tries: 4, shards: 1, island: 'port', kind: 'Circuit n° 3',
+        pitch: 'Un chariot de tri devenu fou file le long des quais avec un éclat dans sa benne.' },
+    { d: 18, title: 'La grande tournée', game: 'chrono', tries: 2, shards: 1, island: 'port', kind: 'Grand jeu',
+        pitch: 'Avant Noël, tout le réseau de l’archipel doit tourner : à toi de remettre la tournée en marche.' },
+    { d: 21, title: 'Vol de nuit vers le nord', game: 'vol-nord', tries: 4, shards: 3, island: 'sapins', kind: 'Avion',
+        pitch: 'La plus longue nuit de l’année : trois éclats brillent au nord, Flocon part en avion.' },
+    { d: 22, title: 'La descente du fort', game: 'circuit-golem', tries: 4, shards: 1, island: 'sapins', kind: 'Circuit n° 4',
+        pitch: 'La route du fort du Golem est une longue descente de glace.' },
+    { d: 23, title: 'Les lanternes du fort', game: 'lanternes-fort', tries: 4, shards: 1, island: 'sapins', kind: 'Casse-tête',
+        pitch: 'Le fort est plongé dans le noir : il faut rallumer ses lanternes pour que le Golem sorte.' },
+    { d: 24, title: 'La nuit de Noël', game: 'golem', tries: 4, shards: 1, island: 'sapins', kind: 'Final',
+        pitch: 'Face au Golem : le dernier éclat est dans son cœur.' }
 ];
-export const FILM = FILMS[0];
-export const filmById = (id) => FILMS.find((f) => f.id === id) || FILM;
+export const SHARDS_TOTAL = DOORS.reduce((n, p) => n + p.shards, 0); // 24
 
-// Les 4 épisodes. place : position sur la carte de la quête (en % de la carte).
-// shard : l'épisode rend un éclat de givre (les 3 éclats ouvrent le fort du Golem).
-export const QUEST = [
-    { id: 'monts', ep: 1, title: 'Les Monts Givrés', kind: 'Plateforme', from: day(1), place: [22, 70], shard: true },
-    { id: 'reveillon', ep: 2, title: 'Opération Réveillon', kind: 'Défense du sapin', from: day(4), place: [42, 38], shard: true },
-    { id: 'chrono', ep: 3, title: 'Chronoflocon', kind: 'Gestion', from: day(9), place: [66, 44], shard: true },
-    { id: 'aventure', ep: 4, title: 'Le fort du Golem', kind: 'Aventure', from: day(15), place: [84, 68], shard: false }
-];
+// Le 25 : le film final (l'Étoile reconstituée sur le grand sapin) et l'archipel en visite libre, sans score
+export const FINAL_DAY = day(25);
+export const QUEST_UNTIL = new Date(`${YEAR + 1}-01-09T00:00:00+01:00`);
 
-// Les épisodes : 1er, 4, 9 et 15 décembre. Le vendredi 18, dernier jour avant les vacances, une vidéo
-// « Joyeux Noël en avance » clôt l'histoire (pas de jeu le 24 : beaucoup de collègues sont en congés).
-// La quête reste jouable pendant les vacances, jusqu'au 8 janvier inclus.
-export const NOEL_DAY = day(18);
-export const QUEST_UNTIL = new Date(YEAR + 1, 0, 9);
-
+export const doorByDay = (d) => DOORS.find((p) => p.d === d) || null;
+export const doorByGame = (id) => DOORS.find((p) => p.game === id) || null;
+export const doorOpen = (p, now) => !!p && now >= day(p.d) && now < QUEST_UNTIL;
+export const openDoors = (now) => DOORS.filter((p) => doorOpen(p, now));
+// la porte du jour (ou la dernière ouverte)
+export function currentDoor(now) {
+    const o = openDoors(now);
+    return o.length ? o[o.length - 1] : null;
+}
 export function isQuestSeason(now) {
     return now >= day(1) && now < QUEST_UNTIL;
 }
-
-export function questEpisode(id) {
-    return QUEST.find((q) => q.id === id) || null;
-}
-
 export function isWeekend(date) {
-    const d = date.getDay();
-    return d === 0 || d === 6;
+    const g = date.getDay();
+    return g === 0 || g === 6;
+}
+// numéro d'épisode d'une porte (1 à 18), 19 pour le film final
+export const episodeNumber = (p) => (p ? DOORS.indexOf(p) + 1 : DOORS.length + 1);
+// Où tombent les éclats sur la carte : index du premier éclat de chaque porte (0 à 23)
+export function shardIndex(p) {
+    let n = 0;
+    for (const q of DOORS) {
+        if (q === p) return n;
+        n += q.shards;
+    }
+    return n;
 }

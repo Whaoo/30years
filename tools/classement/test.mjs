@@ -1,7 +1,7 @@
 // Tests de l'API des classements avec une base en mémoire : node tools/classement/test.mjs
 import assert from 'node:assert/strict';
 import { d1Local } from './d1-local.mjs';
-import { onRequest, pseudoValide, cleDuPseudo } from '../../classement/api.js';
+import { onRequest, pseudoValide, cleDuPseudo, quete } from '../../classement/api.js';
 
 const env = { DB: d1Local() };
 const appel = async (methode, chemin, corps, jeton, extra = {}) => {
@@ -45,7 +45,23 @@ await appel('POST', 'score', { jeu: 'chrono', score: 3000 }, zoe.data.jeton);
 await appel('POST', 'score', { jeu: 'chrono', score: 9000 }, zoe.data.jeton);
 await appel('POST', 'score', { jeu: 'chrono', score: 5000 }, max.jeton);
 r = await appel('GET', 'classement?jeu=chrono&portee=jour', null, zoe.data.jeton);
-assert.deepEqual(r.data.top.map((t) => [t.pseudo, t.score]), [['Max', 5000], ['Zoé', 3000]]);
+assert.deepEqual(r.data.top.map((t) => [t.pseudo, t.score]), [['Zoé', 9000], ['Max', 5000]], 'décembre : le classement du jour garde le meilleur');
+
+// décembre : classement « officiel » d'une porte = meilleur des N premiers essais depuis l'ouverture (stand : porte 3, 2 essais)
+const idDe = async (pseudo) => (await env.DB.prepare('SELECT id FROM joueurs WHERE pseudo = ?').bind(pseudo).first()).id;
+const essai = (pseudo, jeu, score, jour) => idDe(pseudo).then((id) => env.DB.prepare('INSERT INTO scores (joueur, jeu, score, jour) VALUES (?, ?, ?, ?)').bind(id, jeu, score, jour).run());
+await essai('Zoé', 'stand', 900, '2026-12-02'); // avant l'ouverture de la porte : ne compte pas
+await essai('Zoé', 'stand', 100, '2026-12-03'); await essai('Zoé', 'stand', 500, '2026-12-03'); await essai('Zoé', 'stand', 990, '2026-12-04'); // 3e essai : hors officiel
+await essai('Max', 'stand', 700, '2026-12-05');
+await essai('Lou', 'circuit-lac', 9000, '2026-12-02'); await essai('Max', 'circuit-lac', 8000, '2026-12-02'); // chronos : le plus petit gagne
+r = await appel('GET', 'classement?jeu=stand&portee=officiel', null, zoe.data.jeton);
+assert.equal(r.data.portee, 'officiel');
+assert.deepEqual(r.data.top.map((t) => [t.pseudo, t.score]), [['Max', 700], ['Zoé', 500]]);
+assert.equal((await appel('GET', 'classement?jeu=culture&portee=officiel')).data.portee, 'tout', 'pas de classement officiel hors portes de décembre');
+const q = await (await quete(env, new Date('2026-12-05T10:00:00+01:00'))).json();
+const pts = Object.fromEntries(q.joueurs.map((j) => [j.pseudo, [j.points, j.eclats]]));
+assert.deepEqual(pts, { Max: [200, 2], Zoé: [50, 1], Lou: [50, 1] });
+assert.deepEqual((await (await quete(env, new Date('2026-11-30T10:00:00+01:00'))).json()).joueurs, []);
 r = await appel('GET', 'classement?jeu=chrono', null, zoe.data.jeton);
 assert.deepEqual(r.data.top.map((t) => [t.pseudo, t.score]), [['Zoé', 9000], ['Max', 5000]]);
 

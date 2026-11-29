@@ -8,10 +8,13 @@
 //   POST /api/pseudo        { pseudo, captcha }      → { pseudo, jeton, code }  (le jeton reste dans le navigateur)
 //   POST /api/retrouver     { pseudo, code }         → { pseudo, jeton }        (même pseudo sur un autre appareil)
 //   POST /api/score         { jeu, score } + jeton   → { rang, total, record, meilleur, jour: { rang, total } }
-//   GET  /api/classement?jeu=…&portee=tout|jour[&score=…] (+ jeton facultatif) → { top, total, moi, potentiel }
+//   GET  /api/classement?jeu=…&portee=tout|jour|officiel[&score=…] (+ jeton facultatif) → { top, total, moi, potentiel }
+//   GET  /api/quete         → { joueurs: [{ pseudo, points, eclats, portes }] } : le classement de la quête de décembre
 //   POST /api/import        { records: { jeu: score } } + jeton → records déjà faits dans ce navigateur
 //   POST /api/admin         { action, … } + clé admin
 //   POST /api/avis          { question, note, commentaire, jeu } (+ jeton facultatif) → réponse à une question posée avant un jeu
+
+import { DOORS, YEAR, day } from '../src/december/calendar.js';
 
 // Les jeux du site (src/games/index.js) et un score maximal plausible pour chacun (garde-fou contre les envois trafiqués)
 const JEUX = {
@@ -22,17 +25,31 @@ const JEUX = {
     // jeux du jour (un par jour ouvré du 20 au 30 novembre)
     vol: 20000, fuji: 60000, golf: 3000, montgolfiere: 3000, regate: 90000, tokyo: 6000, train: 8000, lanternes: 3000,
     // missions de décembre (Le Réveillon de Mamie)
-    boule: 15000, stand: 12000, choeur: 60000, papi: 40000
+    boule: 15000, stand: 12000, choeur: 60000, papi: 40000,
+    // les jeux des portes de décembre (« Les éclats de l'Étoile », src/december/calendar.js) qui ont leur propre classement
+    course: 80000, 'circuit-lac': 90000, 'circuit-village': 90000, 'circuit-quais': 90000, 'circuit-golem': 90000,
+    livraisons: 6000, blindtest: 5000, 'train-tri': 8000, 'regate-colis': 90000, 'ballon-phare': 3000, 'vol-nord': 20000, 'lanternes-fort': 3000, golem: 200000
 };
 // Jeux où le plus petit score gagne (un temps, en secondes), avec le temps minimal plausible
 // La cave (L'Envers) : record = temps total pour éclairer la cave et retrouver le message.
 // Un habitué qui connaît les cachettes la boucle en moins de 30 s (record à 27 s) : le seuil n'écarte que l'absurde.
 // Col du Fuji : 3 tours en centièmes de seconde (le pilote d'essai le plus rapide fait 3:01)
 // Régate du lac : centièmes de seconde aussi (le barreur d'essai fait un peu plus de 3 min)
-const CHRONOS = { envers: { min: 10 }, fuji: { min: 16000 }, regate: { min: 12000 } };
+const CHRONOS = { envers: { min: 10 }, fuji: { min: 16000 }, regate: { min: 12000 },
+    // décembre : circuits et régate en centièmes (seuils larges, seuls les temps absurdes sont écartés)
+    'circuit-lac': { min: 4000 }, 'circuit-village': { min: 4000 }, 'circuit-quais': { min: 4000 }, 'circuit-golem': { min: 4000 }, 'regate-colis': { min: 6000 } };
 JEUX.envers = 6 * 3600;
 // Jeux de la quête : le classement du jour retient le premier essai (comme le « score officiel » du site)
-const PREMIER_ESSAI = new Set(['monts', 'reveillon', 'chrono', 'aventure']);
+const PREMIER_ESSAI = new Set(['aventure']);
+// Décembre : le classement « Officiel » de chaque porte = le meilleur des N premiers essais de chaque joueur
+// depuis l'ouverture de la porte (N = 2 pour les grands jeux, 4 sinon), même joués en rattrapage
+const OFFICIEL = Object.fromEntries(DOORS.map((p) => [p.game, { essais: p.tries, depuis: `${YEAR}-12-${String(p.d).padStart(2, '0')}`, eclats: p.shards, d: p.d }]));
+function sqlOfficiel(jeu) {
+    const o = OFFICIEL[jeu];
+    return `SELECT joueur, ${auMoins(jeu) ? 'MIN' : 'MAX'}(score) AS score FROM (SELECT joueur, score, ROW_NUMBER() OVER (PARTITION BY joueur ORDER BY id) AS n FROM scores WHERE jeu = ?1 AND jour >= '${o.depuis}') WHERE n <= ${o.essais} GROUP BY joueur`;
+}
+const porteeDe = (jeu, brut) => (brut === 'officiel' && OFFICIEL[jeu] ? 'officiel' : brut === 'jour' ? 'jour' : 'tout');
+const sqlPortee = (jeu, portee) => (portee === 'officiel' ? sqlOfficiel(jeu) : sqlDuJour(jeu));
 const auMoins = (jeu) => Object.prototype.hasOwnProperty.call(CHRONOS, jeu);
 // « meilleur que » selon le jeu : > pour les points, < pour les temps
 const mieux = (jeu) => (auMoins(jeu) ? '<' : '>');
@@ -192,7 +209,8 @@ async function envoyerScore(env, request) {
     const meilleur = record ? score : avant.score;
     // une seule requête pour les deux rangs (toujours / aujourd'hui)
     const m = mieux(jeu);
-    const r = await env.DB.prepare(`WITH d AS (${sqlDuJour(jeu)})
+    const portee = porteeDe(jeu, corps.portee);
+    const r = await env.DB.prepare(`WITH d AS (${sqlPortee(jeu, portee)})
         SELECT (SELECT COUNT(*) FROM records WHERE jeu = ?1 AND score ${m} ?4) + 1 AS rang,
                (SELECT COUNT(*) FROM records WHERE jeu = ?1) AS total,
                (SELECT score FROM d WHERE joueur = ?3) AS jscore,
@@ -200,7 +218,6 @@ async function envoyerScore(env, request) {
                (SELECT COUNT(*) FROM d WHERE score ${m} (SELECT score FROM d WHERE joueur = ?3)) + 1 AS jrang`)
         .bind(jeu, jour, joueur.id, meilleur).first();
     // et le classement à afficher tout de suite, pour éviter un deuxième appel
-    const portee = corps.portee === 'jour' ? 'jour' : 'tout';
     const top = await topListe(env, jeu, portee, jour, joueur.id);
     const moi = portee === 'tout' ? { pseudo: joueur.pseudo, score: meilleur, rang: r.rang } : { pseudo: joueur.pseudo, score: r.jscore ?? score, rang: r.jrang };
     return json({
@@ -213,7 +230,7 @@ async function envoyerScore(env, request) {
 async function topListe(env, jeu, portee, jour, joueurId) {
     const r = portee === 'tout'
         ? await env.DB.prepare(`SELECT j.pseudo, r.score, r.joueur FROM records r JOIN joueurs j ON j.id = r.joueur WHERE r.jeu = ? ORDER BY r.score ${sens(jeu)}, r.quand ASC LIMIT ?`).bind(jeu, TOP).all()
-        : await env.DB.prepare(`SELECT j.pseudo, d.score, d.joueur FROM (${sqlDuJour(jeu)}) d JOIN joueurs j ON j.id = d.joueur ORDER BY d.score ${sens(jeu)} LIMIT ?3`).bind(jeu, jour, TOP).all();
+        : await env.DB.prepare(`SELECT j.pseudo, d.score, d.joueur FROM (${sqlPortee(jeu, portee)}) d JOIN joueurs j ON j.id = d.joueur ORDER BY d.score ${sens(jeu)} LIMIT ?3`).bind(jeu, jour, TOP).all();
     return r.results.map((t, i) => ({ rang: i + 1, pseudo: t.pseudo, score: t.score, moi: joueurId != null && t.joueur === joueurId }));
 }
 
@@ -242,7 +259,7 @@ async function importer(env, request) {
 async function classement(env, request, url) {
     const jeu = url.searchParams.get('jeu');
     if (!Object.prototype.hasOwnProperty.call(JEUX, jeu)) return erreur('Jeu inconnu.');
-    const portee = url.searchParams.get('portee') === 'jour' ? 'jour' : 'tout';
+    const portee = porteeDe(jeu, url.searchParams.get('portee'));
     const jour = parisJour();
     const joueur = await joueurDuJeton(env, request);
     const top = await topListe(env, jeu, portee, jour, joueur ? joueur.id : null);
@@ -250,7 +267,7 @@ async function classement(env, request, url) {
     const brut = Math.round(Number(url.searchParams.get('score')));
     const essai = scoreValide(jeu, brut) ? brut : null;
     const m = mieux(jeu);
-    const source = portee === 'tout' ? 'SELECT joueur, score FROM records WHERE jeu = ?1' : sqlDuJour(jeu);
+    const source = portee === 'tout' ? 'SELECT joueur, score FROM records WHERE jeu = ?1' : sqlPortee(jeu, portee);
     const r = await env.DB.prepare(`WITH d AS (${source})
         SELECT (SELECT COUNT(*) FROM d) AS total,
                (SELECT score FROM d WHERE joueur = ?3) AS mon_score,
@@ -284,6 +301,43 @@ async function avis(env, request) {
     await env.DB.prepare('INSERT INTO avis (question, pseudo, joueur, jeu, note, commentaire, jour) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)')
         .bind(corps.question, q.pour, joueur ? joueur.pseudo : null, jeu, note, commentaire, parisJour()).run();
     return json({ ok: true });
+}
+
+// Le classement de la quête : pour chaque porte ouverte, les joueurs sont classés sur leur score officiel ;
+// la place rapporte round(100 × (N − place + 1) / N) points (N = joueurs classés sur cette porte), additionnés sur toutes les portes.
+// Éclats : ceux des portes où le joueur a fini au moins une partie (le site, lui, compte aussi les codes de passage).
+export async function quete(env, now = new Date()) {
+    const portes = DOORS.filter((p) => now >= day(p.d) && JEUX[p.game]);
+    if (!portes.length) return json({ joueurs: [] });
+    const ids = portes.map((p) => `'${p.game}'`).join(', ');
+    const r = await env.DB.prepare(`SELECT s.jeu, s.joueur, s.score, s.jour, j.pseudo FROM scores s JOIN joueurs j ON j.id = s.joueur WHERE s.jeu IN (${ids}) AND s.jour >= '${YEAR}-12-01' ORDER BY s.id`).all();
+    const par = new Map(); // jeu → (joueur → liste des scores depuis l'ouverture de la porte)
+    const pseudos = new Map();
+    for (const t of r.results) {
+        const o = OFFICIEL[t.jeu];
+        if (!o || t.jour < o.depuis) continue;
+        pseudos.set(t.joueur, t.pseudo);
+        if (!par.has(t.jeu)) par.set(t.jeu, new Map());
+        const m = par.get(t.jeu);
+        if (!m.has(t.joueur)) m.set(t.joueur, []);
+        m.get(t.joueur).push(t.score);
+    }
+    const tot = new Map();
+    for (const p of portes) {
+        const m = par.get(p.game);
+        if (!m) continue;
+        const lignes = [...m].map(([joueur, l]) => { const off = l.slice(0, p.tries); return { joueur, score: auMoins(p.game) ? Math.min(...off) : Math.max(...off) }; });
+        lignes.sort((a, b) => (auMoins(p.game) ? a.score - b.score : b.score - a.score));
+        const n = lignes.length;
+        lignes.forEach((l) => {
+            const rang = 1 + lignes.findIndex((x) => x.score === l.score); // ex aequo : même place
+            const t = tot.get(l.joueur) || { pseudo: pseudos.get(l.joueur), points: 0, eclats: 0, portes: 0 };
+            t.points += Math.round(100 * (n - rang + 1) / n); t.eclats += p.shards; t.portes += 1;
+            tot.set(l.joueur, t);
+        });
+    }
+    const joueurs = [...tot.values()].sort((a, b) => b.points - a.points || b.eclats - a.eclats).slice(0, 50);
+    return json({ joueurs });
 }
 
 async function admin(env, request) {
@@ -333,6 +387,7 @@ export async function onRequest(context) {
         if (route === 'classement' && m === 'GET') return await classement(env, request, url);
         if (route === 'import' && m === 'POST') return await importer(env, request);
         if (route === 'admin' && m === 'POST') return await admin(env, request);
+        if (route === 'quete' && m === 'GET') return await quete(env);
         if (route === 'avis' && m === 'POST') return await avis(env, request);
         return erreur('Adresse inconnue.', 404);
     } catch (e) {

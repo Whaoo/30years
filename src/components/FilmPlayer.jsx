@@ -1,15 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import Icon from './Icons';
-import { FILM } from '../december/calendar';
 import { markFilmSeen } from '../december/quest';
 
-// Mode cinéma : un film de la quête (prologue ou cinématique d'épisode) en pleine page, sur fond noir,
+// Mode cinéma : un film (l'annonce du 30 novembre) en pleine page, sur fond noir,
 // dans la fenêtre du navigateur (pas de plein écran), la vidéo aux bords arrondis et fondus.
 // Ouvert depuis un clic (grande annonce ou carte de la quête) : ce geste autorise le son.
 // Échap ou la croix referment ; à la fin, « À toi de jouer ! » ouvre la quête.
 const clampTime = (v, t) => Math.max(0, Math.min((v.duration || t) - 0.1, t));
 
-export default function FilmPlayer({ film = FILM, onClose, onPlay }) {
+export default function FilmPlayer({ film, onClose, onPlay }) {
     const wrapRef = useRef(null);
     const videoRef = useRef(null);
     const hideTimer = useRef(0);

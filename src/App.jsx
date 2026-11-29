@@ -9,10 +9,10 @@ import GameTiles from './components/GameTiles';
 import GamesList from './components/GamesList';
 import GamesTile from './components/GamesTile';
 import GameModal from './components/GameModal';
-import { ADVENTURE, ALL_GAMES, CANDLES, CULTURE, FREE_GAMES, GAMES, GEO, MONTS, QUEST_GAMES, QUIZ, dailyGames, getGame, isUnlocked } from './games';
-import { episodeState, latestOpenFilm, loadQuest } from './december/quest';
+import { ADVENTURE, ALL_GAMES, CANDLES, CHOEUR, CULTURE, DECEMBER_GAMES, FREE_GAMES, GAMES, GEO, MONTS, PAPI, QUIZ, dailyGames, getGame, isUnlocked } from './games';
+import { isCleared, loadQuest, recordTry } from './december/quest';
 import { parisDay } from './december/seed';
-import { filmById, isQuestSeason, questEpisode } from './december/calendar';
+import { DOORS as DOORS_BY_EP, FINAL_DAY, QUEST_UNTIL, currentDoor, day, doorByGame, episodeNumber, isQuestSeason } from './december/calendar';
 import { clearBests, loadBests, saveScore } from './games/scores';
 import AdventCalendar from './components/AdventCalendar';
 import Gags from './components/Gags';
@@ -38,12 +38,36 @@ const TestPanel = __TEST_MODE__ ? lazy(() => import('./components/TestPanel')) :
 const BoardModal = lazy(() => import('./components/BoardModal'));
 // La carte de la grande quête de décembre : chargée à l'ouverture
 const QuestModal = lazy(() => import('./components/QuestModal'));
-// Les films de la quête en mode cinéma, et leur grande annonce (le 1er décembre, puis le jour de chaque épisode)
+// L'annonce du 30 novembre (vidéo, mode cinéma), les épisodes de décembre (archipel 3D en direct) et leur grande annonce
 const FilmPlayer = lazy(() => import('./components/FilmPlayer'));
+const EpisodePlayer = lazy(() => import('./components/EpisodePlayer'));
 const FilmPromo = lazy(() => import('./components/FilmPromo'));
 // Le teaser du 30 novembre (annonce givrée de 13 h 30 au 1er décembre 9 h)
 const TeaserPopup = lazy(() => import('./components/TeaserPopup'));
-const laterKey = (now) => `30years:filmLater:${parisDay(now)}`;
+// L'épisode n (1 à 18 : les portes ; 19 : le film final du 25) : titre, sur-titre et jeu de sa porte
+const EP_LEN = (n) => (n === 1 ? '1 min 20' : n === 19 ? '35 s' : '20 s');
+function episodeInfo(n) {
+    if (n === 19) return { ep: 19, title: 'L’Étoile sur le sapin', eyebrow: 'Le film final · 25 décembre', game: null };
+    const p = DOORS_BY_EP[n - 1];
+    const d = day(p.d).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Europe/Paris' });
+    return { ep: n, title: p.title, eyebrow: `Épisode ${n} · ${d}`, game: getGame(p.game) };
+}
+// L'annonce du jour : le dernier épisode ouvert (ou le film final à partir du 25), tant qu'il n'est pas vu
+function episodePromo(now) {
+    if (!isQuestSeason(now)) return null;
+    if (now >= FINAL_DAY) {
+        return { ep: 19, eyebrow: 'Le film final · 25 décembre', title: 'L’Étoile sur le sapin', length: EP_LEN(19), poster: '/film/episodes/ep19.jpg',
+            text: 'Les vingt-quatre éclats remontent vers le village, et l’Étoile se rallume au sommet du grand sapin. Joyeux Noël à toute l’équipe !' };
+    }
+    const p = currentDoor(now);
+    if (!p) return null;
+    const n = episodeNumber(p);
+    return { ep: n, eyebrow: episodeInfo(n).eyebrow, title: p.title, length: EP_LEN(n), poster: `/film/episodes/ep${String(n).padStart(2, '0')}.jpg`,
+        text: n === 1
+            ? 'Cette nuit, l’Étoile de Noël s’est brisée en vingt-quatre éclats, tombés aux quatre coins de l’archipel. Le premier épisode, en 3D et avec le son, puis la première course.'
+            : `${p.pitch}. L’épisode, puis à toi de jouer : ${p.shards > 1 ? `${p.shards} éclats` : 'un éclat'} à rapporter.` };
+}
+const laterKey = (now) => `30years:episodeLater:${parisDay(now)}`;
 
 // Adresses directes, pratiques pour tester (et à partager pour les jeux libres) : /aventure, /bougies, /quiz, /culture, /ou-est-ce
 const PATH_GAMES = { '/aventure': ADVENTURE.id, '/monts': MONTS.id, '/reveillon': 'reveillon', '/chrono': 'chrono', '/bougies': CANDLES.id, '/quiz': QUIZ.id, '/culture': CULTURE.id, '/ou-est-ce': GEO.id };
@@ -75,8 +99,9 @@ function App() {
 
     const [view, setView] = useState(null);
     const [questOpen, setQuestOpen] = useState(false);
-    // filmOpen : identifiant du film joué en mode cinéma (null : aucun)
+    // filmOpen : identifiant du film joué en mode cinéma (null : aucun) ; episodeOpen : numéro de l'épisode joué (0 : aucun)
     const [filmOpen, setFilmOpen] = useState(null);
+    const [episodeOpen, setEpisodeOpen] = useState(0);
     // Grande annonce du film le plus récent, tant qu'il n'est pas vu (« Plus tard » : jusqu'au lendemain)
     const [promoHidden, setPromoHidden] = useState(() => {
         try {
@@ -85,10 +110,10 @@ function App() {
             return false;
         }
     });
-    const promoFilm = isQuestSeason(now) ? latestOpenFilm(now) : null;
-    const showPromo = !promoHidden && !filmOpen && !!promoFilm && !loadQuest().films[promoFilm.id];
+    const promoEp = episodePromo(now);
+    const showPromo = !promoHidden && !filmOpen && !episodeOpen && !!promoEp && !loadQuest().eps[promoEp.ep];
     const [teaserHidden, setTeaserHidden] = useState(false);
-    const showTeaser = !teaserHidden && !filmOpen && teaserDue(now, loadQuest().films.teaser);
+    const showTeaser = !teaserHidden && !filmOpen && !episodeOpen && teaserDue(now, loadQuest().films.teaser);
     const [disco, setDisco] = useState(false);
     const [shake, setShake] = useState(false);
     const [toast, setToast] = useState('');
@@ -131,6 +156,8 @@ function App() {
         setToast(text);
         toastTimer.current = setTimeout(() => setToast(''), 2800);
     }, []);
+    // un message gardé pour la fermeture de la fenêtre de jeu (les éclats rapportés)
+    const pendingToast = useRef('');
 
     const boom = useCallback(() => {
         clearTimeout(confettiTimer.current);
@@ -158,15 +185,29 @@ function App() {
 
     const closeGame = useCallback(() => {
         setGameId(null);
+        if (pendingToast.current) {
+            flash(pendingToast.current);
+            pendingToast.current = '';
+        }
         // Arrivé par une adresse directe (/aventure…) : on revient à l'accueil sans recharger la page
         if (pathGame()) window.history.replaceState(null, '', '/');
         if (reloadPending.current) window.location.reload();
-    }, []);
+    }, [flash]);
 
+    const nowRef = useRef(now);
+    nowRef.current = now;
     const onGameScore = useCallback((id, score) => {
         const g = getGame(id);
         // Un score nul n'est jamais un record (partie ratée d'entrée)
         if (!g?.lowerIsBetter && score <= 0) return false;
+        // Jeu d'une porte ouverte : l'essai compte (les N premiers sont officiels) et la première partie finie rapporte les éclats
+        const p = doorByGame(id);
+        if (p && nowRef.current >= day(p.d) && nowRef.current < QUEST_UNTIL) {
+            const first = !isCleared(loadQuest(), id);
+            const off = recordTry(id, score, g?.lowerIsBetter);
+            if (first) pendingToast.current = `Porte ${p.d} : ${p.shards > 1 ? `${p.shards} éclats rapportés` : 'éclat rapporté'} !`;
+            else if (off.used <= off.max && off.left >= 0) pendingToast.current = off.left ? `Essai officiel ${off.used}/${off.max}` : `Dernier essai officiel joué (${off.max}/${off.max})`;
+        }
         const record = saveScore(id, score, g?.lowerIsBetter);
         if (record) setBests((b) => ({ ...b, [id]: score }));
         return record;
@@ -200,16 +241,22 @@ function App() {
     // Les classements de tous les jeux ouverts (bouton « Classements »)
     // Jeux libres déjà sortis (les jeux du jour s'ouvrent à leur date) et le dernier jeu du jour
     const freeGames = FREE_GAMES.filter((g) => isUnlocked(g, advent, now));
-    const todays = dailyGames(now);
+    // en décembre, le « jeu du jour » est celui de la porte : plus de jeux du jour de novembre
+    const todays = advent.isDecember ? [] : dailyGames(now);
+    // Historique : les jeux de novembre, les anciens mini-jeux de l'Avent et les bonus, hors quête
+    const historyGames = advent.isDecember ? [...freeGames, ...GAMES, ADVENTURE, CHOEUR, PAPI] : freeGames;
+    const doorNow = isQuestSeason(now) ? currentDoor(now) : null;
+    const doorGame = doorNow ? getGame(doorNow.game) : null;
     const today = todays[0] || null;
     const boardGames = enLigne
         ? [
             ...todays,
             ...freeGames.filter((g) => !todays.includes(g)), QUIZ, CANDLES,
-            ...[...QUEST_GAMES, ...GAMES].filter((g) => isUnlocked(g, advent, now))
+            ...DECEMBER_GAMES.filter((g) => isUnlocked(g, advent, now)).reverse(),
+            ...(advent.isDecember ? [...GAMES, ADVENTURE] : [])
         ]
         : [];
-    const openBoards = boardGames.length ? () => { setGamesList(false); setBoard({ jeu: (today || boardGames[0]).id, fin: null }); } : null;
+    const openBoards = boardGames.length ? () => { setGamesList(false); setBoard({ jeu: (doorGame || today || boardGames[0]).id, fin: null }); } : null;
     // Bandeau des jeux libres (du 18 au 30 novembre)
     const newsGames = todays.length ? todays : [CULTURE, GEO];
     const newsId = todays.length ? todays.map((g) => g.id).join('+') : 'quiz-geo';
@@ -273,11 +320,8 @@ function App() {
         const g = getGame(id);
         if (!g) return;
         if (!__TEST_MODE__ && !isUnlocked(g, advent, now, { isBirthday: isToday })) {
-            if (g.quest) {
-                const ep = questEpisode(g.quest);
-                flash(episodeState(g.quest, now) === 'locked-prev'
-                    ? `Épisode ${ep.ep} : termine d’abord l’épisode ${ep.ep - 1} (ou attends deux jours).`
-                    : `Épisode ${ep.ep} : ouverture le ${g.door} décembre.`);
+            if (g.door) {
+                flash(`${g.title} : porte du ${g.door} décembre, ouverture à 9 h.`);
                 return;
             }
             flash(g.birthdayOnly ? 'Ce jeu n’apparaît que le jour d’un anniversaire.'
@@ -286,7 +330,12 @@ function App() {
             return;
         }
         setQuestOpen(false);
+        setEpisodeOpen(0);
         setGameId(id);
+    };
+    const openEpisode = (n) => {
+        setQuestOpen(false);
+        setEpisodeOpen(n);
     };
 
     // Les jeux de la quête reçoivent la date (graine du jour) et un retour vers la carte de la quête
@@ -297,6 +346,7 @@ function App() {
         if (g?.quest) {
             return {
                 now,
+                golemOnly: !!g.golemOnly,
                 onExit: () => {
                     closeGame();
                     setQuestOpen(true);
@@ -328,7 +378,7 @@ function App() {
 
 
     return (
-        <div className={`app${gameId || filmOpen ? ' is-gaming' : ''}`} style={themeStyle(theme)} onWheel={onWheel}>
+        <div className={`app${gameId || filmOpen || episodeOpen ? ' is-gaming' : ''}`} style={themeStyle(theme)} onWheel={onWheel}>
             <Background theme={theme} disco={disco} />
             {!gameId && <WeatherParticles type={theme.weatherParticles} />}
 
@@ -343,16 +393,16 @@ function App() {
                     onAvent={onAvent}
                     onLogo={onLogo}
                     onQuest={isQuestSeason(now) ? () => setQuestOpen(true) : null}
-                    onHistory={freeGames.length ? () => setGamesList(true) : null}
-                    games={[...todays, QUIZ, ...freeGames.filter((g) => !todays.includes(g))].map((g) => ({ id: g.id, title: g.title, icon: g.icon, onPlay: () => openGame(g.id) }))
-                        .concat(freeGames.length ? [{ id: 'historique', title: 'Historique', icon: 'history', onPlay: () => setGamesList(true) }] : [])
+                    onHistory={historyGames.length ? () => setGamesList(true) : null}
+                    games={(advent.isDecember ? [doorGame, QUIZ].filter(Boolean) : [...todays, QUIZ, ...freeGames.filter((g) => !todays.includes(g))]).map((g) => ({ id: g.id, title: g.title, icon: g.icon, onPlay: () => openGame(g.id) }))
+                        .concat(historyGames.length ? [{ id: 'historique', title: 'Historique', icon: 'history', onPlay: () => setGamesList(true) }] : [])
                         .concat(openBoards ? [{ id: 'classements', title: 'Classements', icon: 'trophy', onPlay: openBoards }] : [])}
                     onBoards={openBoards}
                 />
 
                 <main className={`main${isAvent ? ' main--avent' : ''}`}>
                     {isAvent
-                        ? <AdventCalendar now={now} bests={bests} onPlay={openGame} onQuest={() => setQuestOpen(true)} />
+                        ? <AdventCalendar now={now} bests={bests} onPlay={openGame} onEpisode={openEpisode} />
                         : <Countdown group={group} now={now} play={play} onWish={onWish} onCandles={() => openGame(CANDLES.id)} />}
                     {isAvent ? (
                         <aside className={`side side--avent${isToday ? ' has-bday' : ''}`}>
@@ -365,7 +415,7 @@ function App() {
                                     </span>
                                 </button>
                             )}
-                            <GamesTile openCount={advent.openCount} now={now} bests={bests} onPlay={openGame} />
+                            <GamesTile now={now} bests={bests} onPlay={openGame} onHistory={() => setGamesList(true)} onQuest={isQuestSeason(now) ? () => setQuestOpen(true) : null} />
                         </aside>
                     ) : (
                         <aside className="side">
@@ -387,7 +437,7 @@ function App() {
             </div>
 
             {gamesList && !gameId && !board && (
-                <GamesList games={freeGames} todays={todays} bests={bests} onPlay={(id) => { setGamesList(false); openGame(id); }} onBoards={openBoards} onClose={() => setGamesList(false)} />
+                <GamesList games={historyGames} todays={todays} bests={bests} onPlay={(id) => { setGamesList(false); openGame(id); }} onBoards={openBoards} onClose={() => setGamesList(false)} />
             )}
             {gamesNews && !gameId && !board && !gamesList && (
                 <GamesNews
@@ -438,9 +488,9 @@ function App() {
                     now={now}
                 />
             )}
-            {questOpen && !gameId && !filmOpen && (
+            {questOpen && !gameId && !filmOpen && !episodeOpen && (
                 <Suspense fallback={null}>
-                    <QuestModal now={now} onPlay={openGame} onClose={() => setQuestOpen(false)} onFilm={(id) => setFilmOpen(id)} available={(id) => !!getGame(id)} />
+                    <QuestModal now={now} onPlay={openGame} onEpisode={openEpisode} onClose={() => setQuestOpen(false)} />
                 </Suspense>
             )}
             {showTeaser && !gameId && !board && !gamesList && (
@@ -454,11 +504,12 @@ function App() {
                     />
                 </Suspense>
             )}
-            {showPromo && !gameId && !questOpen && (
+            {showPromo && !gameId && !questOpen && !board && !gamesList && (
                 <Suspense fallback={null}>
                     <FilmPromo
-                        film={promoFilm}
-                        onWatch={() => setFilmOpen(promoFilm.id)}
+                        promo={promoEp}
+                        watchLabel={promoEp.ep === 19 ? 'Regarder le film final' : `Regarder l’épisode ${promoEp.ep}`}
+                        onWatch={() => openEpisode(promoEp.ep)}
                         onLater={() => {
                             try {
                                 window.localStorage.setItem(laterKey(now), '1');
@@ -474,13 +525,35 @@ function App() {
                 <Suspense fallback={<div className="cinema" />}>
                     <FilmPlayer
                         key={filmOpen}
-                        film={filmOpen === TEASER.id ? TEASER : filmById(filmOpen)}
+                        film={TEASER}
                         onClose={() => {
                             setFilmOpen(null);
                             setPromoHidden(true);
                         }}
                         onPlay={() => {
                             setFilmOpen(null);
+                            setPromoHidden(true);
+                            setQuestOpen(true);
+                        }}
+                    />
+                </Suspense>
+            )}
+            {episodeOpen > 0 && (
+                <Suspense fallback={<div className="cinema" />}>
+                    <EpisodePlayer
+                        key={episodeOpen}
+                        {...episodeInfo(episodeOpen)}
+                        onClose={() => {
+                            setEpisodeOpen(0);
+                            setPromoHidden(true);
+                        }}
+                        onPlay={() => {
+                            const g = episodeInfo(episodeOpen).game;
+                            setPromoHidden(true);
+                            if (g) openGame(g.id);
+                        }}
+                        onQuest={() => {
+                            setEpisodeOpen(0);
                             setPromoHidden(true);
                             setQuestOpen(true);
                         }}

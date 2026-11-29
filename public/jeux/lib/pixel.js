@@ -38,7 +38,7 @@
   const EMBED = window.parent !== window;
   function report(game, score) {
     if (!EMBED || !(score > 0)) return;
-    try { window.parent.postMessage({ type: '30years:score', game, score: Math.round(score) }, window.location.origin); } catch (e) { /* autre origine */ }
+    try { window.parent.postMessage({ type: '30years:score', game: new URLSearchParams(location.search).get('id') || game, score: Math.round(score) }, window.location.origin); } catch (e) { /* autre origine */ }
   }
 
   // ---------------------------------------------------------------- rendu : scène en basse résolution, palette, tramage

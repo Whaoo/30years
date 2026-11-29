@@ -3,19 +3,20 @@ import Penguin from './Penguin';
 import Icon from './Icons';
 import { DOOR_ORDER, adventState, teaserFor } from '../utils/advent';
 import { formatScore, getGame } from '../games';
-import { QUEST } from '../december/calendar';
-
-const QUEST_LABEL = Object.fromEntries(QUEST.map((e) => [e.id, `épisode ${e.ep} de la quête, ${e.title}`]));
+import { episodeNumber } from '../december/calendar';
+import { doorState, loadQuest, officialOf } from '../december/quest';
 
 const GUARD_LINES = [
     'Joyeux Avent !',
-    'Chaque porte a son secret.',
+    'Chaque porte a son éclat.',
     'Tu veux voir mon écharpe ?',
     'Ne dis rien au père Noël.',
     'Cinq clics : te voilà ami officiel.'
 ];
 
-export default function AdventCalendar({ now, bests = {}, onPlay, onQuest }) {
+// Le calendrier de l'Avent « Les éclats de l'Étoile » : à gauche la porte choisie (son épisode et son jeu),
+// à droite la grille des 25 portes. Une porte de jour ouvré a un épisode et un jeu ; finir une partie rend ses éclats.
+export default function AdventCalendar({ now, bests = {}, onPlay, onEpisode }) {
     const { openCount, todayDoor } = adventState(now);
     const [selected, setSelected] = useState(null);
     const [guard, setGuard] = useState(null);
@@ -23,14 +24,19 @@ export default function AdventCalendar({ now, bests = {}, onPlay, onQuest }) {
     const [waving, setWaving] = useState(false);
     const guardClicks = useRef(0);
     const waveTimer = useRef();
+    const q = loadQuest();
 
     useEffect(() => () => clearTimeout(waveTimer.current), []);
 
     const current = selected || todayDoor || 25;
     const teaser = teaserFor(current);
     const unlocked = current <= openCount;
-    const wait = current - openCount;
+    const wait = current - Math.max(openCount, todayDoor - 1);
     const game = teaser.game ? getGame(teaser.game) : null;
+    const p = teaser.door || null;
+    const state = p ? doorState(p, now, q) : null;
+    const off = game ? officialOf(game.id, q) : null;
+    const seen = p ? !!q.eps[episodeNumber(p)] : false;
 
     const cheer = () => {
         setWaving(true);
@@ -53,8 +59,8 @@ export default function AdventCalendar({ now, bests = {}, onPlay, onQuest }) {
 
     let bubble = guard;
     if (!bubble) {
-        if (unlocked) bubble = 'Joyeux Avent !';
-        else bubble = cheat >= 3 ? 'Je t’ai vu cliquer partout.' : 'Chut… pas avant le jour J.';
+        if (unlocked) bubble = state === 'done' ? 'Éclat rapporté, bravo !' : 'Joyeux Avent !';
+        else bubble = cheat >= 3 ? 'Je t’ai vu cliquer partout.' : 'Chut… pas avant 9 h, le jour J.';
     }
 
     let kindClass = 'chip-tag chip-tag--kind';
@@ -66,7 +72,13 @@ export default function AdventCalendar({ now, bests = {}, onPlay, onQuest }) {
             <section className="advent__feature" aria-label="Porte sélectionnée">
                 <div className="chips">
                     {(!unlocked || teaser.kind) && <span className={kindClass}>{unlocked ? teaser.kind : 'Fermée'}</span>}
-                    <span className="chip-tag">Porte {current}</span>
+                    <span className="chip-tag">{p ? `Porte ${current} · épisode ${episodeNumber(p)}` : `Porte ${current}`}</span>
+                    {p && unlocked && (
+                        <span className={`chip-tag chip-tag--shard${state === 'done' ? ' is-won' : ''}`}>
+                            <Icon name="shard" size={13} />
+                            {state === 'done' ? `${p.shards} éclat${p.shards > 1 ? 's' : ''} rapporté${p.shards > 1 ? 's' : ''}` : `${p.shards} éclat${p.shards > 1 ? 's' : ''} à rapporter`}
+                        </span>
+                    )}
                 </div>
                 <h2 className="advent__title">{unlocked ? teaser.title : 'Patience…'}</h2>
                 <p className="advent__text">
@@ -74,10 +86,10 @@ export default function AdventCalendar({ now, bests = {}, onPlay, onQuest }) {
                         ? teaser.text
                         : 'Cette porte est verrouillée. Le pingouin garde la clé et ne se laisse pas amadouer.'}
                 </p>
-                {unlocked && teaser.quest && onQuest && (
-                    <button type="button" className="advent__quest" onClick={onQuest}>
-                        <Icon name="map" size={16} />
-                        <span>{teaser.quest === 'aventure' ? 'Le grand final de la quête' : `Aujourd’hui aussi : ${QUEST_LABEL[teaser.quest]}`}</span>
+                {unlocked && (p || teaser.final) && onEpisode && (
+                    <button type="button" className="advent__quest advent__episode" onClick={() => onEpisode(p ? episodeNumber(p) : 19)}>
+                        <Icon name="film" size={16} />
+                        <span>{teaser.final ? 'Le film final' : `${seen ? 'Revoir' : 'Regarder'} l’épisode ${episodeNumber(p)}`}</span>
                         <span aria-hidden="true">›</span>
                     </button>
                 )}
@@ -85,11 +97,13 @@ export default function AdventCalendar({ now, bests = {}, onPlay, onQuest }) {
                     <div className="advent__play">
                         <button type="button" className="btn btn--primary btn--icon" onClick={() => onPlay(game.id)}>
                             <Icon name="play" size={18} />
-                            Jouer
+                            {game.title}
                         </button>
                         <span className="advent__best">
                             <Icon name="trophy" size={16} />
-                            Record : {formatScore(game, bests[game.id])}
+                            {off && off.used < off.max
+                                ? `Essais officiels : ${off.used}/${off.max}${off.score != null ? ` · ${formatScore(game, off.score)}` : ''}`
+                                : `Officiel : ${formatScore(game, off?.score)} · record : ${formatScore(game, bests[game.id])}`}
                         </span>
                     </div>
                 )}
@@ -107,12 +121,12 @@ export default function AdventCalendar({ now, bests = {}, onPlay, onQuest }) {
                             hatColor="#d63a3a"
                             mood={waving && unlocked ? 'happy' : 'normal'}
                             wave={waving}
-                            size="clamp(96px, 22vh, 220px)"
+                            size="clamp(84px, 18vh, 200px)"
                         />
                     </button>
                 </div>
                 {!unlocked && (
-                    <p className="advent__wait">{wait === 1 ? 'Ouverture demain' : `Ouverture dans ${wait} jours`}</p>
+                    <p className="advent__wait">{wait <= 0 ? 'Ouverture à 9 h' : wait === 1 ? 'Ouverture demain à 9 h' : `Ouverture dans ${wait} jours`}</p>
                 )}
                 <div className="advent__nav">
                     <button type="button" className="btn btn--ghost" disabled={current <= 1} onClick={() => pick(current - 1)}>
@@ -127,10 +141,14 @@ export default function AdventCalendar({ now, bests = {}, onPlay, onQuest }) {
             <div className="doors" role="group" aria-label="Les 25 portes">
                 {DOOR_ORDER.map((n) => {
                     const open = n <= openCount;
+                    const t = teaserFor(n);
+                    const done = t.door && open && doorState(t.door, now, q) === 'done';
                     const cls = [
                         'door',
                         open ? 'door--open' : '',
-                        teaserFor(n).game ? 'door--game' : '',
+                        t.game ? 'door--game' : '',
+                        t.weekend ? 'door--weekend' : '',
+                        done ? 'door--done' : '',
                         n >= 24 ? 'door--special' : '',
                         n === todayDoor ? 'door--today' : ''
                     ].filter(Boolean).join(' ');
@@ -140,11 +158,13 @@ export default function AdventCalendar({ now, bests = {}, onPlay, onQuest }) {
                             type="button"
                             className={cls}
                             aria-pressed={n === current}
-                            aria-label={`Porte ${n}, ${open ? 'ouverte' : 'fermée'}`}
+                            aria-label={`Porte ${n}, ${open ? 'ouverte' : 'fermée'}${done ? ', éclat rapporté' : ''}`}
                             onClick={() => pick(n)}
                         >
                             <span className="door__n">{n}</span>
-                            {open ? teaserFor(n).kind && <span className="door__kind">{teaserFor(n).kind}</span> : <Icon name="lock" size={14} />}
+                            {open
+                                ? (done ? <Icon name="shard" size={14} /> : t.kind && <span className="door__kind">{t.weekend ? 'repos' : t.kind}</span>)
+                                : <Icon name="lock" size={14} />}
                         </button>
                     );
                 })}
