@@ -233,6 +233,59 @@ export const ADVENTURE = {
 
 export const QUEST_GAMES = [MONTS, REVEILLON, CHRONO, ADVENTURE];
 
+// Les missions de décembre (histoire « Le Réveillon de Mamie ») : le gros jeu du jour, à côté du mini-jeu de la porte.
+// Pas encore placées dans le calendrier : pour les essayer, ?jeu=boule, ?jeu=stand ou ?jeu=choeur en mode test
+// (et ?jeu=papi pour la mission du 23, « L'air de Papi »).
+export const BOULE = {
+    id: 'boule',
+    title: 'La grande boule',
+    short: 'Grande boule',
+    eyebrow: 'Mission · mar. 1er déc.',
+    from: new Date(2026, 11, 1, 9, 0),
+    mission: true,
+    icon: 'snowball',
+    unit: 'pts',
+    help: 'Flèches ou ZQSD (ou maintiens le doigt / la souris) pour pousser la boule. Elle grossit sur la neige fraîche, emporte les objets assez petits pour elle et perd de la neige contre les murs. Amène-la sur la place avant la fin des 3 minutes. P pour la pause.',
+    component: lazy(() => import('./boule/BouleGame'))
+};
+export const STAND = {
+    id: 'stand',
+    title: 'Le stand du marché',
+    short: 'Stand',
+    eyebrow: 'Mission · mer. 2 déc.',
+    from: new Date(2026, 11, 2, 9, 0),
+    mission: true,
+    icon: 'gift',
+    unit: 'pts',
+    help: 'Choisis une pelote (1 à 5) puis un modèle (6 bonnet, 7 écharpe, 8 moufles) : Mamie tricote. Tape (clic ou Espace) quand l’aiguille passe dans le vert. Donne le tricot fini au bon client (clic sur le tricot puis sur le client, ou glisser). Caisse en bas à gauche : commander de la laine, ou y glisser un tricot pour le défaire. P pour la pause.',
+    component: lazy(() => import('./stand/StandGame'))
+};
+export const CHOEUR = {
+    id: 'choeur',
+    title: 'Le chœur du réveillon',
+    short: 'Chœur',
+    eyebrow: 'Mission · jeu. 3 déc.',
+    from: new Date(2026, 11, 3, 9, 0),
+    mission: true,
+    icon: 'music',
+    unit: 'pts',
+    help: 'Tape quand la note arrive dans le cercle : sopranos ↑ (ou J, 1), altos → (K, 2), basses ↓ (L, 3), ou touche le couloir. Une note réussie fait chanter la voix. M pour couper le son, P pour la pause.',
+    component: lazy(() => import('./choeur/ChoeurGame'))
+};
+export const PAPI = {
+    id: 'papi',
+    title: 'L’air de Papi',
+    short: 'Air de Papi',
+    eyebrow: 'Mission · mer. 23 déc.',
+    from: new Date(2026, 11, 23, 9, 0),
+    mission: true,
+    icon: 'music',
+    unit: 'pts',
+    help: 'Devant la caverne du Yéti, toute la chorale chante l’air de Papi. Tape quand la note arrive dans le cercle : sopranos ↑ (ou J, 1), altos → (K, 2), basses ↓ (L, 3), ou touche le couloir. M pour couper le son, P pour la pause.',
+    component: lazy(() => import('./choeur/PapiGame'))
+};
+export const MISSION_GAMES = [BOULE, STAND, CHOEUR, PAPI];
+
 // Quiz sur les anniversaires : disponible toute l'année (liste « Ensuite » et tuile des mini-jeux)
 export const QUIZ = {
     id: 'quiz',
@@ -394,7 +447,7 @@ export function dayLabel(g) {
 
 export const FREE_GAMES = [CULTURE, GEO, ...DAILY_GAMES];
 
-export const ALL_GAMES = [...GAMES, QUIZ, ...FREE_GAMES, CANDLES, ...QUEST_GAMES];
+export const ALL_GAMES = [...GAMES, QUIZ, ...FREE_GAMES, CANDLES, ...QUEST_GAMES, ...MISSION_GAMES];
 
 export function getGame(id) {
     return ALL_GAMES.find((g) => g.id === id) || null;

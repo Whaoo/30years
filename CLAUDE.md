@@ -114,6 +114,18 @@ Ce fichier donne le contexte du projet à Claude Code. Le reste de la doc est da
     puis le jeu du jour ; fermé ou joué, il ne revient qu'avec le jeu suivant (`30years:jeux-news` = `vu:<id>`).
   - Les adresses `/aventure`, `/monts`, `/reveillon`, `/chrono`, `/quiz` et `/bougies` ouvrent ces jeux à tout moment pour tester ;
     `/culture` et `/ou-est-ce` ouvrent les jeux libres (adresses à partager).
+- Missions de décembre (`MISSION_GAMES` dans `src/games/index.js`, histoire « Le Réveillon de Mamie », en cours) : le gros jeu du jour,
+  à côté du mini-jeu de la porte. Pas encore placées dans le calendrier : `?jeu=boule`, `?jeu=stand`, `?jeu=choeur`, `?jeu=papi` en mode test.
+  Elles sont dessinées au crayon comme les films : `src/games/crayon/kit.js` est GÉNÉRÉ depuis `tools/film/crayon/engine.js` et `cast.js`
+  (`node tools/film/crayon/build-game-kit.mjs`) ; `src/games/crayon/sprites.js` peint les sprites une fois, hors écran (jamais dans la boucle).
+  - `BOULE` (« La grande boule », 1er déc., `src/games/boule/`) : vue de dessus, pousser une boule de neige jusqu'à la place ; elle grossit sur la neige
+    fraîche, emporte les objets assez petits, perd de la neige contre les murs. Village du jour (graine). Score = diamètre × 10 (× 0,5 sans arrivée)
+    + objets + 10/s d'avance. Console : `window.boule` (`bot()`, `game` pour avancer la partie à la main).
+  - `STAND` (« Le stand du marché », 2 déc., `src/games/stand/`) : pelote + modèle, tricot en rythme (zone verte), servir le bon client ; caisse :
+    commander de la laine ou défaire un tricot. 3 heures de marché, clients du jour. Score = sous × 5 + ravis × 15 + série × 20. Console : `window.stand`.
+  - `CHOEUR` / `PAPI` (« Le chœur du réveillon », 3 déc., et « L'air de Papi », 23 déc., `src/games/choeur/`) : jeu de rythme à 3 voix, son synthétisé
+    en direct (Web Audio, horloge du son = horloge de la partie), chants originaux ; l'air de Papi reprend le thème des films. Deux classements séparés.
+    Console : `window.choeur` (`autoplay(0.9)`, `noAudio = true` pour les tests sans son).
 - `src/games/GameCanvas.jsx` : moteur commun des jeux canvas (boucle, mise à l'échelle, clavier, souris, tactile).
   `fixedStep` : mise à jour à pas fixe de 1/120 s (obligatoire pour les jeux de décembre, sinon la partie dépend de la fréquence de l'écran).
   Les gestionnaires `pointer*` reçoivent l'identifiant du doigt (multi-touch).
