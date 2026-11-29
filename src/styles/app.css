@@ -1019,3 +1019,22 @@ html, body, #root { height: 100%; }
 .promo__text p { margin: 0; font-size: 16px; line-height: 1.5; color: rgba(255, 255, 255, 0.85); }
 .promo__actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
 @media (max-width: 760px) { .promo__card { grid-template-columns: 1fr; } .promo__play { width: 64px; height: 64px; } }
+
+/* ---------- Le teaser du 30 novembre : l'annonce givrée ---------- */
+.teaser { background: radial-gradient(120% 90% at 50% 40%, rgba(16, 34, 66, 0.86), rgba(2, 5, 14, 0.94)); overflow: hidden; }
+.teaser__frame { position: relative; width: min(1000px, 100%); max-height: 100%; display: grid; animation: teaserIn 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.teaser__card { width: 100%; background: linear-gradient(160deg, rgba(232, 244, 255, 0.16), rgba(120, 170, 220, 0.08) 45%, rgba(20, 34, 64, 0.55)); border: 1px solid rgba(220, 240, 255, 0.45); box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5), inset 0 0 60px rgba(190, 225, 255, 0.18); color: #fff; }
+.teaser__frost { position: absolute; inset: -34px; pointer-events: none; border-radius: 48px; background: url('/film/givre.webp') center / 100% 100% no-repeat; opacity: 0.9; animation: frostIn 1.6s ease-out both;
+  -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, transparent 72%, #000 96%); mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, transparent 72%, #000 96%); }
+.teaser__eyebrow { display: inline-flex; align-items: center; gap: 8px; color: #bfe6ff; }
+.teaser .promo__play { background: #e8f4ff; color: #0b1426; }
+.teaser .btn--primary { background: #e8f4ff; color: #0b1426; }
+.teaser .btn--ghost { background: rgba(6, 14, 30, 0.7); color: #fff; }
+@media (max-width: 760px) { .teaser__frost { inset: -18px; opacity: 0.75; } }
+.teaser__flakes { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.teaser__flakes i { position: absolute; top: -12px; width: 6px; height: 6px; border-radius: 50%; background: rgba(235, 246, 255, 0.85); animation: teaserFlake 8s linear infinite; }
+.teaser__flakes i:nth-child(3n) { width: 4px; height: 4px; opacity: 0.7; }
+@keyframes teaserIn { from { opacity: 0; transform: scale(0.96) translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes frostIn { from { opacity: 0; transform: scale(1.04); } to { opacity: 0.9; transform: none; } }
+@keyframes teaserFlake { from { transform: translate3d(0, -20px, 0); } to { transform: translate3d(30px, 105vh, 0); } }
+@media (prefers-reduced-motion: reduce) { .teaser__flakes { display: none; } .teaser__frame, .teaser__frost { animation: none; } }

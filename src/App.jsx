@@ -28,6 +28,7 @@ import { usePenguinPlay } from './hooks/usePenguinPlay';
 import { config as classementEnLigne, importerSiBesoin } from './utils/leaderboard';
 import GamesNews from './components/GamesNews';
 import { dismissGamesNews, gamesNewsActive } from './utils/gamesNews';
+import { TEASER, teaserDue, teaserLater, teaserWindow } from './components/teaserWindow';
 
 const HOUR = 3600000;
 
@@ -40,6 +41,8 @@ const QuestModal = lazy(() => import('./components/QuestModal'));
 // Les films de la quête en mode cinéma, et leur grande annonce (le 1er décembre, puis le jour de chaque épisode)
 const FilmPlayer = lazy(() => import('./components/FilmPlayer'));
 const FilmPromo = lazy(() => import('./components/FilmPromo'));
+// Le teaser du 30 novembre (annonce givrée de 13 h 30 au 1er décembre 9 h)
+const TeaserPopup = lazy(() => import('./components/TeaserPopup'));
 const laterKey = (now) => `30years:filmLater:${parisDay(now)}`;
 
 // Adresses directes, pratiques pour tester (et à partager pour les jeux libres) : /aventure, /bougies, /quiz, /culture, /ou-est-ce
@@ -84,6 +87,8 @@ function App() {
     });
     const promoFilm = isQuestSeason(now) ? latestOpenFilm(now) : null;
     const showPromo = !promoHidden && !filmOpen && !!promoFilm && !loadQuest().films[promoFilm.id];
+    const [teaserHidden, setTeaserHidden] = useState(false);
+    const showTeaser = !teaserHidden && !filmOpen && teaserDue(now, loadQuest().films.teaser);
     const [disco, setDisco] = useState(false);
     const [shake, setShake] = useState(false);
     const [toast, setToast] = useState('');
@@ -208,7 +213,7 @@ function App() {
     // Bandeau des jeux libres (du 18 au 30 novembre)
     const newsGames = todays.length ? todays : [CULTURE, GEO];
     const newsId = todays.length ? todays.map((g) => g.id).join('+') : 'quiz-geo';
-    const gamesNews = gamesNewsActive(now, isToday, newsId) && !gamesNewsHidden;
+    const gamesNews = gamesNewsActive(now, isToday, newsId) && !gamesNewsHidden && !showTeaser;
 
     // Molette : pas de scroll, mais des gags
     const onWheel = useCallback((e) => {
@@ -246,7 +251,7 @@ function App() {
         flash(on ? 'Mode aurore activé.' : 'Retour à la normale.');
     }, [disco, flash]);
 
-    if (isDial) return <Dial theme={theme} sorted={sorted} advent={advent} />;
+    if (isDial) return <Dial theme={theme} sorted={sorted} advent={advent} news={teaserWindow(now)} />;
 
     // En décembre, le calendrier de l'Avent est affiché par défaut
     const isAvent = advent.isDecember && (view ?? 'avent') === 'avent';
@@ -438,6 +443,17 @@ function App() {
                     <QuestModal now={now} onPlay={openGame} onClose={() => setQuestOpen(false)} onFilm={(id) => setFilmOpen(id)} available={(id) => !!getGame(id)} />
                 </Suspense>
             )}
+            {showTeaser && !gameId && !board && !gamesList && (
+                <Suspense fallback={null}>
+                    <TeaserPopup
+                        onWatch={() => setFilmOpen(TEASER.id)}
+                        onLater={() => {
+                            teaserLater();
+                            setTeaserHidden(true);
+                        }}
+                    />
+                </Suspense>
+            )}
             {showPromo && !gameId && !questOpen && (
                 <Suspense fallback={null}>
                     <FilmPromo
@@ -458,7 +474,7 @@ function App() {
                 <Suspense fallback={<div className="cinema" />}>
                     <FilmPlayer
                         key={filmOpen}
-                        film={filmById(filmOpen)}
+                        film={filmOpen === TEASER.id ? TEASER : filmById(filmOpen)}
                         onClose={() => {
                             setFilmOpen(null);
                             setPromoHidden(true);

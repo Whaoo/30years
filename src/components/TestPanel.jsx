@@ -49,6 +49,7 @@ export default function TestPanel({ now, sorted, onPlay, onClearBests }) {
     const star = sorted.find((p) => p.name !== 'Noël' && p.days > 0) || sorted.find((p) => p.name !== 'Noël');
     const presets = [
         { label: 'Vraie date', value: null },
+        { label: '30 nov. 14 h · teaser', value: `${year}-11-30T14:00` },
         { label: '1er déc.', value: `${year}-12-01T10:00` },
         { label: '10 déc. · aventure', value: `${year}-12-10T10:00` },
         { label: '20 déc. · tous les jeux', value: `${year}-12-20T15:00` },
@@ -137,12 +138,6 @@ export default function TestPanel({ now, sorted, onPlay, onClearBests }) {
                             />
                             <button type="submit" className="tchip">Aller</button>
                         </form>
-                    </div>
-
-                    <div className="testpanel__chips">
-                            <button type="button" className="tchip tchip--accent" onClick={() => { setOpen(false); onEnvers(); }}>Descendre dans l’Envers</button>
-                            <button type="button" className="tchip" onClick={() => { try { window.localStorage.removeItem('30years:envers'); window.localStorage.removeItem('30years:envers-news'); } catch { /* rien */ } }}>Effacer la progression et l’annonce</button>
-                        </div>
                     </div>
 
                     <div className="testpanel__section">

@@ -90,8 +90,8 @@ export default function FilmPlayer({ film = FILM, onClose, onPlay }) {
             </button>
             {ended && (
                 <div className="cinema__end">
-                    <p className="cinema__eyebrow">{film.final ? 'Joyeux Noël à toute l’équipe !' : film.ep ? `Épisode ${film.ep} · la suite de la quête` : 'La Grande Quête de Flocon'}</p>
-                    {film.final ? (
+                    <p className="cinema__eyebrow">{film.teaser ? 'Rendez-vous demain, 1er décembre, à 9 h' : film.final ? 'Joyeux Noël à toute l’équipe !' : film.ep ? `Épisode ${film.ep} · la suite de la quête` : 'La Grande Quête de Flocon'}</p>
+                    {film.final || film.teaser ? (
                         <button type="button" className="btn btn--primary btn--icon cinema__go" onClick={onClose}>
                             <Icon name="close" size={20} />
                             Fermer
