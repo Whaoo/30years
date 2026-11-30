@@ -134,11 +134,39 @@
       for (let k = 0; k < 7; k++) { x += (tr() - 0.5) * 60; y += (tr() - 0.5) * 60; g.lineTo(x, y); } g.stroke(); }
     for (let i = 0; i < 160; i++) { g.fillStyle = `rgba(225,245,255,${0.1 + tr() * 0.25})`; g.beginPath(); g.arc(tr() * w, tr() * h, 0.6 + tr() * 1.4, 0, 6.3); g.fill(); }
   }, [1, 3]);
-  const snowTex = canvasTex(256, 256, (g, w, h) => {
+  // bruit de valeur : vn(x, y) dans [0, 1], lisse ; avec une période p, il se raccorde (motifs de texture)
+  const hash2 = (x, y) => { let h = Math.imul(x | 0, 374761393) + Math.imul(y | 0, 668265263); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+  function vn(x, y, p) {
+    const xi = Math.floor(x), yi = Math.floor(y), fx = x - xi, fy = y - yi, ux = fx * fx * (3 - 2 * fx), uy = fy * fy * (3 - 2 * fy);
+    const w = (a) => (p ? ((a % p) + p) % p : a);
+    return lerp(lerp(hash2(w(xi), w(yi)), hash2(w(xi + 1), w(yi)), ux), lerp(hash2(w(xi), w(yi + 1)), hash2(w(xi + 1), w(yi + 1)), ux), uy);
+  }
+  // neige : rides de vent et grain fin (plus bleutés dans les creux), quelques paillettes, et le relief de ces rides (carte de normales)
+  const SN = 256, snowH = new Float32Array(SN * SN);
+  for (let y = 0; y < SN; y++) for (let x = 0; x < SN; x++) { const u = x / SN, v = y / SN;
+    const rip = Math.sin((v * 7 + u * 2 + vn(u * 4, v * 4, 4) * 2.2) * Math.PI * 2) * 0.5 + 0.5, fade = vn(u * 3 + 5, v * 3, 3);
+    snowH[y * SN + x] = vn(u * 8, v * 8, 8) * 0.48 + vn(u * 32, v * 32, 32) * 0.24 + rip * 0.28 * fade; }
+  const snowTex = canvasTex(SN, SN, (g, w, h) => {
     const im = g.createImageData(w, h);
-    for (let i = 0; i < w * h; i++) { const v = 228 + tr() * 22, s = tr() > 0.997 ? 30 : 0; im.data[i * 4] = Math.min(255, v - 6 + s); im.data[i * 4 + 1] = Math.min(255, v - 2 + s); im.data[i * 4 + 2] = Math.min(255, v + 8 + s); im.data[i * 4 + 3] = 255; }
-    g.putImageData(im, 0, 0); g.filter = 'blur(1px)'; g.drawImage(g.canvas, 0, 0); g.filter = 'none';
-  }, [24, 4]);
+    for (let i = 0; i < w * h; i++) { const k = 1 - snowH[i], s = tr() > 0.996 ? 24 : 0;
+      im.data[i * 4] = Math.min(255, 246 - k * 24 + s); im.data[i * 4 + 1] = Math.min(255, 248 - k * 17 + s); im.data[i * 4 + 2] = Math.min(255, 253 - k * 6 + s); im.data[i * 4 + 3] = 255; }
+    g.putImageData(im, 0, 0);
+  });
+  const snowNrm = canvasTex(SN, SN, (g, w, h) => {
+    const im = g.createImageData(w, h), H = (x, y) => snowH[((y + h) % h) * w + ((x + w) % w)], k = 7;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const dx = (H(x + 1, y) - H(x - 1, y)) * k, dy = (H(x, y + 1) - H(x, y - 1)) * k, l = Math.hypot(dx, dy, 1), i = (y * w + x) * 4;
+      im.data[i] = (-dx / l * 0.5 + 0.5) * 255; im.data[i + 1] = (dy / l * 0.5 + 0.5) * 255; im.data[i + 2] = (1 / l * 0.5 + 0.5) * 255; im.data[i + 3] = 255; }
+    g.putImageData(im, 0, 0);
+  });
+  snowNrm.encoding = THREE.LinearEncoding;
+  // la crevasse vue d'en haut : la paroi d'en face, éclairée et bleue, puis le fond qui se perd dans le bleu nuit (jamais un trou noir)
+  const gapTex = canvasTex(64, 256, (g, w, h) => {
+    const q = g.createLinearGradient(0, 0, 0, h); // haut de l'image = bord lointain
+    q.addColorStop(0, '#e2f3fa'); q.addColorStop(0.05, '#a6d8ec'); q.addColorStop(0.28, '#5aa3c8'); q.addColorStop(0.6, '#26588a'); q.addColorStop(0.86, '#173764'); q.addColorStop(1, '#132d55');
+    g.fillStyle = q; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 46; i++) { const x = tr() * w; g.strokeStyle = `rgba(205,238,252,${0.06 + tr() * 0.14})`; g.lineWidth = 0.5 + tr() * 1.6; g.beginPath(); g.moveTo(x, h * 0.03); g.lineTo(x + (tr() - 0.5) * 5, h * (0.22 + tr() * 0.4)); g.stroke(); }
+  });
+  gapTex.wrapT = THREE.ClampToEdgeWrapping;
   const haloTex = canvasTex(64, 64, (g, w) => { const q = g.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2); q.addColorStop(0, 'rgba(255,255,255,1)'); q.addColorStop(0.25, 'rgba(255,255,255,.45)'); q.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = q; g.fillRect(0, 0, w, w); });
   haloTex.encoding = THREE.LinearEncoding;
   const BEND = { value: new THREE.Vector2(0, 0.0016) };
@@ -160,13 +188,19 @@
   const SMOOTH = bend(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.5, metalness: 0 }));
   const GLOW = bend(new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false }));
   const mesh = (parts, glow, mat) => { const m = new THREE.Mesh(merge(parts), glow ? GLOW : mat || MAT); if (!glow) { m.castShadow = true; m.receiveShadow = true; } return m; };
-  // le sol : neige mate (une teinte par île), glace brillante qui reflète le ciel, eau des quais
+  // le sol : neige mate en relief (une teinte par île), glace brillante qui reflète le ciel, eau des quais.
+  // La route se courbe dans le vertex shader (bend) : chaque surface doit donc avoir des sommets serrés (tous les 2 m),
+  // sinon la neige, interpolée entre des sommets lointains, repasse par-dessus la glace (les « bouts de sol blanc »).
   const PLANE = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
+  const ROAD = new THREE.PlaneGeometry(1, 1, 2, 12).rotateX(-Math.PI / 2), SEA = new THREE.PlaneGeometry(1, 1, 8, 12).rotateX(-Math.PI / 2);
+  const SHARED = new Set([PLANE, ROAD, SEA]);
   const ICE = bend(new THREE.MeshStandardMaterial({ map: iceTex, roughness: 0.16, metalness: 0, envMapIntensity: 1.25 }));
   const ICE_LAKE = bend(new THREE.MeshStandardMaterial({ map: iceTex, color: lin(0xb6d4ff), roughness: 0.1, metalness: 0, envMapIntensity: 1.4 }));
   const WATER = bend(new THREE.MeshStandardMaterial({ color: lin(0x1b2a4a), roughness: 0.08, metalness: 0, envMapIntensity: 1.2 }));
-  const SNOW = {};
-  const snowMat = (hex) => SNOW[hex] || (SNOW[hex] = bend(new THREE.MeshStandardMaterial({ map: snowTex, color: lin(hex), roughness: 0.92, metalness: 0, envMapIntensity: 0.9 })));
+  const GROUND = bend(new THREE.MeshStandardMaterial({ vertexColors: true, map: snowTex, normalMap: snowNrm, normalScale: new THREE.Vector2(0.45, 0.45), roughness: 0.94, metalness: 0, envMapIntensity: 0.55,
+    polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 2 })); // toujours derrière la glace, même au loin
+  const GAP = bend(new THREE.MeshStandardMaterial({ map: gapTex, emissive: 0xffffff, emissiveMap: gapTex, emissiveIntensity: 0.16, roughness: 0.3, metalness: 0, envMapIntensity: 0.35,
+    polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }));
   const HALO = (hex, op) => bend(new THREE.MeshBasicMaterial({ map: haloTex, color: lin(hex), transparent: true, opacity: op, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
   const LAMPS = bend(new THREE.PointsMaterial({ map: haloTex, color: lin(0xffc27a), size: 3.2, transparent: true, opacity: 0.3, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
   let curLamps = null;
@@ -264,13 +298,58 @@
   // ================================================================ la route : morceaux de 24 m, île après île
   const LANE = 2.3, CH = 24, AHEAD = 190, BIOME_LEN = 640;
   const BIOMES = [
-    { id: 'banquise', name: 'La banquise de Mamie', ground: C.snow, side: C.snow2 },
-    { id: 'foret', name: 'La forêt du lac gelé', ground: C.snow2, side: C.shade },
-    { id: 'village', name: 'Le village de Noël', ground: C.snow, side: C.snow2 },
-    { id: 'quais', name: 'Les quais du Tri', ground: C.stone, side: C.stone2 },
-    { id: 'lac', name: 'Le grand lac gelé', ground: C.ice, side: C.ice2 }
+    { id: 'banquise', name: 'La banquise de Mamie', side: C.snow2 },
+    { id: 'foret', name: 'La forêt du lac gelé', side: C.shade },
+    { id: 'village', name: 'Le village de Noël', side: C.snow2 },
+    { id: 'quais', name: 'Les quais du Tri', side: C.stone2 },
+    { id: 'lac', name: 'Le grand lac gelé', side: C.ice2 }
   ];
   const biomeAt = (s) => (s < BIOME_LEN ? 0 : (Math.floor(s / BIOME_LEN)) % BIOMES.length);
+
+  // le sol de chaque île : teinte au soleil, teinte des creux (bleutée), hauteur des congères (m), talus le long de la route
+  const GP = [
+    { lit: 0xe3e9f4, hol: 0xa7b7da, dune: 1.0, bank: 0.32 },
+    { lit: 0xd9e1ef, hol: 0x9eaed3, dune: 1.3, bank: 0.38 },
+    { lit: 0xe5eaf4, hol: 0xadb9da, dune: 0.7, bank: 0.3 },
+    { lit: 0x7584b0, hol: 0x56638c, quai: true },
+    { lit: 0xc6e2ee, hol: 0x90b6d3, dune: 0.35, bank: 0.2 }
+  ].map((p) => Object.assign(p, { lit: lin(p.lit), hol: lin(p.hol) }));
+  // hauteur et teinte du sol en (x, s) : une fonction du lieu seulement, donc les morceaux se raccordent sans couture.
+  // Sous la route (|x| ≤ 4,6 m) le sol est plat, 4 cm sous la glace : jamais de vide dessous.
+  function prof(p, x, s, o) {
+    const ax = Math.abs(x);
+    if (p.quai) { o.h = ax <= 4.6 ? -0.04 : ax <= 17 ? 0 : -0.8; o.f = ax > 16.3 && ax <= 17 ? 0.05 : clamp(0.55 + 0.5 * (vn(x / 3 + 9, s / 3) - 0.5), 0, 1); return; }
+    if (ax <= 4.6) { o.h = -0.04; o.f = 0.5; return; }
+    const n1 = vn(x / 9 + 31, s / 13), n2 = vn(x / 27 + 5, s / 37 + 11), n3 = vn(x / 3.5 + 2, s / 4.5 + 3);
+    const bank = p.bank * smooth(4.6, 5.8, ax) * (1 - 0.45 * smooth(6.2, 9, ax)), d = n1 * 0.6 + n2 * 0.4;
+    o.h = bank + p.dune * smooth(6, 16, ax) * (0.3 + 0.7 * smooth(16, 50, ax)) * d + 0.07 * n3 * smooth(5, 8, ax);
+    o.f = clamp(0.4 + 1.1 * (d - 0.45) + 0.35 * (n3 - 0.5) + bank, 0, 1);
+  }
+  const PA = { h: 0, f: 0 }, PB = { h: 0, f: 0 }, CA = new THREE.Color(), CB = new THREE.Color();
+  function groundAt(x, s, col) { // d'une île à l'autre, le sol se fond sur une vingtaine de mètres (côté quais pour les quais : l'eau y est déjà)
+    let b0 = biomeAt(Math.max(0, s)), b1 = b0, w = 0;
+    const k = Math.round(s / BIOME_LEN), B = k * BIOME_LEN;
+    if (k >= 1) { const pa = biomeAt(B - 1), pb = biomeAt(B), lo = pb === 3 ? B : pa === 3 ? B - 20 : B - 14, hi = lo + (pa === 3 || pb === 3 ? 20 : 28);
+      if (s > lo && s < hi) { b0 = pa; b1 = pb; w = smooth(lo, hi, s); } }
+    prof(GP[b0], x, s, PA); let h = PA.h;
+    if (col) col.copy(GP[b0].hol).lerp(GP[b0].lit, PA.f);
+    if (w > 0) { prof(GP[b1], x, s, PB); h = lerp(h, PB.h, w); if (col) col.lerp(CB.copy(GP[b1].hol).lerp(GP[b1].lit, PB.f), w); }
+    return h;
+  }
+  // grille du sol d'un morceau : colonnes plus serrées près de la route, une rangée tous les 2 m ; normales prises sur la fonction (sans couture)
+  const GX = [0, 2.3, 4.6, 5.3, 6.4, 7.8, 9.5, 11.5, 14, 17, 17.3, 19, 25, 33, 44, 60, 85, 120, 170, 240], GXS = [...GX.slice(1).map((x) => -x).reverse(), ...GX], GZN = 12;
+  function groundGeo(i) {
+    const nx = GXS.length, nz = GZN + 1, n = nx * nz, pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), col = new Float32Array(n * 3), uv = new Float32Array(n * 2), idx = [];
+    for (let r = 0; r < nz; r++) { const s = i * CH + r * CH / GZN;
+      for (let c = 0; c < nx; c++) { const x = GXS[c], k = r * nx + c, e = 0.4, h = groundAt(x, s, CA);
+        const hx = (groundAt(x + e, s) - groundAt(x - e, s)) / (2 * e), hs = (groundAt(x, s + e) - groundAt(x, s - e)) / (2 * e), l = Math.hypot(hx, 1, hs);
+        pos[k * 3] = x; pos[k * 3 + 1] = h; pos[k * 3 + 2] = -s; nor[k * 3] = -hx / l; nor[k * 3 + 1] = 1 / l; nor[k * 3 + 2] = hs / l;
+        col[k * 3] = CA.r; col[k * 3 + 1] = CA.g; col[k * 3 + 2] = CA.b; uv[k * 2] = x / 7; uv[k * 2 + 1] = s / 7; } }
+    for (let r = 0; r < GZN; r++) for (let c = 0; c < nx - 1; c++) { const a = r * nx + c, b = a + 1, d = a + nx, e = d + 1; idx.push(a, b, d, b, e, d); }
+    const g = new THREE.BufferGeometry(); g.setIndex(idx);
+    g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+    g.computeBoundingSphere(); return g;
+  }
 
   let R = rng(1);        // aléatoire du parcours (graine du jour)
   let D = rng(2);        // aléatoire du décor (cosmétique)
@@ -321,7 +400,10 @@
       parts.push(P(GEO.BOX, mtx(x, 1.75, z, 0, w + 0.3, 1.3, 0.3), b === 3 ? C.gold : b === 1 ? C.wood : b === 4 ? C.ice2 : C.pine));
       for (let k = 0; k < Math.round(w * 1.5); k++) glow.push(P(GEO.BOX, mtx(x - w / 2 + 0.3 + k / 1.5, 1.08, z - 0.2, 0, 0.16, 0.16, 0.16), k % 2 ? C.gold : C.red)); }
     else if (kind === 'log') { parts.push(P(GEO.CYL, mtx(x, 0.32, z, 0, 0.32, w, 0.32).multiply(new THREE.Matrix4().makeRotationZ(Math.PI / 2)), b === 3 ? C.stone2 : C.wood)); parts.push(P(GEO.BOX, mtx(x, 0.6, z, 0, w, 0.08, 0.4), C.snow)); }
-    else if (kind === 'gap') { glow.push(P(GEO.BOX, mtx(x, 0.035, z, 0, w, 0.03, 2.6), C.ink)); for (let k = 0; k < 8; k++) parts.push(P(GEO.BOX, mtx(x - w / 2 + (k + 0.5) * w / 8, 0.06, z + (k % 2 ? 1.25 : -1.25), 0.6, 0.55, 0.08, 0.55), C.snow)); }
+    else if (kind === 'gap') { // la crevasse (sa paroi peinte : curGaps) et ses lèvres de neige tassée, irrégulières
+      if (curGaps) curGaps.push(x, z, w + 0.2);
+      for (const side of [-1, 1]) for (let k = 0; k < 7; k++) parts.push(P(GEO.SPH, mtx(x - w / 2 + (k + 0.5) * w / 7 + (D() - 0.5) * 0.4, 0.015, z + side * (1.32 + D() * 0.06), (D() - 0.5) * 0.5, 0.62 + D() * 0.2, side < 0 ? 0.08 + D() * 0.04 : 0.05 + D() * 0.03, 0.2 + D() * 0.06), D() < 0.5 ? C.snow2 : C.shade));
+      for (let k = 0; k < 3; k++) parts.push(P(OCT, mtx(x - w / 2 + 0.8 + D() * (w - 1.6), 0.08, z - 1.4, D() * 3, 0.1, 0.14, 0.1), C.ice2)); }
   }
 
   // une rangée d'obstacles (le parcours dépend seulement de la graine du jour et de la distance)
@@ -361,23 +443,26 @@
     const o = { kind: 'sled', x0: L3[lane] - 0.8, x1: L3[lane] + 0.8, y0: 0, y1: 1.3, z0: -s - 1.3, z1: -s + 1.3, s, m: g, v: 7 };
     obs.push(o); return o;
   }
+  let curGaps = null;
   function buildChunk(i) {
     const z0 = -i * CH, z1 = z0 - CH, zc = (z0 + z1) / 2, s0 = i * CH, b = biomeAt(Math.max(0, s0)), B = BIOMES[b], parts = [], glow = [];
     const g = new THREE.Group();
-    const plane = (mat, w, y) => { const m = new THREE.Mesh(PLANE, mat); m.scale.set(w, 1, CH); m.position.set(0, y, zc); m.receiveShadow = true; g.add(m); };
-    plane(b === 3 ? WATER : snowMat(B.ground), 160, b === 3 ? -0.35 : 0);
-    if (b === 3) parts.push(P(GEO.BOX, mtx(0, -0.25, zc, 0, 34, 0.5, CH), C.stone2));
-    plane(b === 4 ? ICE_LAKE : ICE, LANE * 3 + 1, 0.012);
-    for (const sx of [-1, 1]) { parts.push(P(GEO.BOX, mtx(sx * (LANE * 1.5 + 0.8), 0.18, zc, 0, 0.6, 0.36, CH), B.side));
-      for (let k = 0; k < 4; k++) parts.push(P(GEO.BOX, mtx(sx * LANE / 2, 0.02, z0 - (k + 0.5) * CH / 4, 0, 0.07, 0.02, CH / 8), C.snow2)); }
-    curLamps = [];
+    const plane = (geo, mat, w, y) => { const m = new THREE.Mesh(geo, mat); m.scale.set(w, 1, CH); m.position.set(0, y, zc); m.receiveShadow = true; g.add(m); };
+    const gr = new THREE.Mesh(groundGeo(i), GROUND); gr.receiveShadow = true; g.add(gr);
+    if (b === 3 || biomeAt(Math.max(0, s0 + CH - 1)) === 3) plane(SEA, WATER, 480, -0.35); // l'eau des quais, sous le quai
+    plane(ROAD, b === 4 ? ICE_LAKE : ICE, LANE * 3 + 1, 0.015);
+    for (const sx of [-1, 1]) { for (let k = 0; k < 6; k++) parts.push(P(GEO.BOX, mtx(sx * (LANE * 1.5 + 0.8), 0.15, z0 - (k + 0.5) * CH / 6, 0, 0.6, 0.42, CH / 6), B.side));
+      for (let k = 0; k < 4; k++) parts.push(P(GEO.BOX, mtx(sx * LANE / 2, 0.025, z0 - (k + 0.5) * CH / 4, 0, 0.07, 0.02, CH / 8), C.snow2)); }
+    curLamps = []; curGaps = [];
     decor(parts, glow, b, z0, z1);
     if (i >= 0) while (nextRowS < s0 + CH) { nextRowS += row(nextRowS, parts, glow, biomeAt(nextRowS)); }
     g.add(mesh(parts)); if (glow.length) g.add(mesh(glow, true));
     if (curLamps.length) { const pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.Float32BufferAttribute(curLamps, 3)); g.add(new THREE.Points(pg, LAMPS)); }
+    for (let k = 0; k < curGaps.length; k += 3) { const m = new THREE.Mesh(PLANE, GAP); m.scale.set(curGaps[k + 2], 1, 2.6); m.position.set(curGaps[k], 0.03, curGaps[k + 1]); m.receiveShadow = true; g.add(m); }
+    curGaps = null;
     scene.add(g); chunks.set(i, g);
   }
-  function dropChunk(i) { const g = chunks.get(i); scene.remove(g); g.traverse((o) => { if (o.geometry && o.geometry !== PLANE) o.geometry.dispose(); }); chunks.delete(i); }
+  function dropChunk(i) { const g = chunks.get(i); scene.remove(g); g.traverse((o) => { if (o.geometry && !SHARED.has(o.geometry)) o.geometry.dispose(); }); chunks.delete(i); }
 
   // ================================================================ partie
   const G = { mode: 'menu', s: 0, v: 0, lane: 1, x: 0, fromX: 0, y: 0, vy: 0, slide: 0, t: 0, shards: 0, stars: 0, chase: 0, stumbles: 0, end: '',
