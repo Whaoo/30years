@@ -18,7 +18,7 @@ export const DOORS = [
     { d: 1, title: 'La nuit où l’Étoile s’est brisée', game: 'course', tries: 4, shards: 1, island: 'igloo', kind: 'Course 3D',
         pitch: 'L’Étoile de Noël vole en éclats au-dessus de l’archipel, et une lettre arrive chez Mamie.' },
     { d: 2, title: 'L’éclat du lac gelé', game: 'circuit-lac', tries: 4, shards: 1, island: 'sapins', kind: 'Circuit n° 1',
-        pitch: 'Un éclat a glissé au bout du lac : Mamie ressort son vieux kart des neiges.' },
+        pitch: 'Un éclat a glissé au bout du lac : Mamie ressort son vieux bobsleigh.' },
     { d: 3, title: 'L’écharpe de Mamie', game: 'stand', tries: 2, shards: 1, island: 'etoile', kind: 'Mission',
         pitch: 'Pour partir, Flocon a besoin d’une écharpe ; Mamie vend ses tricots au marché pour acheter la laine.' },
     { d: 4, title: 'Les Monts Givrés', game: 'monts', tries: 2, shards: 1, island: 'mont', kind: 'Grand jeu',

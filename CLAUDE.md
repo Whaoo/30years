@@ -55,7 +55,7 @@ Ce fichier donne le contexte du projet à Claude Code. Le reste de la doc est da
   - `DECEMBER_GAMES` : les 18 jeux des portes, dans l'ordre (`porte()` leur ajoute `door`, `from`, `tries`, `december`).
     Pages autonomes réutilisées sous leur propre identifiant (`?id=…`, classements séparés de novembre) : `course` (porte 1,
     `public/jeux/course-des-eclats.html`, course sans fin en 3D (rendu réaliste : ombres portées, glace brillante qui reflète le ciel, neige mate ; qualité qui baisse toute seule si l'ordinateur peine, `RQ`) : parcours du jour, défis du jour, tenues débloquées par les éclats ramassés ; textes courts ;
-    console `window.course` : `bot()`, `sim(s)`), quatre circuits d'hiver de `col-du-fuji.html?circuit=lac|village|quais|golem`,
+    console `window.course` : `bot()`, `sim(s)`), quatre circuits d'hiver de `col-du-fuji.html?circuit=lac|village|quais|golem` (image HD sans palette ni tramage : `HD` ; le lac (porte 2) se court en bobsleigh (`vehicle: 'bob'`, `buildBob`) sur un tracé serré de 15 virages (épingle, chicanes, rayon mini 21 m) avec des plaques de verglas (`ice: true`, `ICE`, `onIce` : adhérence à 30 %)),
     `tokyo.html?theme=village` (livraisons au village), `blind-test.html` (10 airs de Noël du domaine public, boîte à musique synthétisée),
     `train-de-noel`, `regate`, `montgolfiere`, `lanternes`, `vol-du-soir` habillés par `Pixel.porte()` ; plus les grands jeux et missions du site
     (`STAND`, `MONTS`, `BOULE`, `REVEILLON`, `CHRONO`, `GOLEM` = l'aventure qui commence face au Golem, `golemOnly`).

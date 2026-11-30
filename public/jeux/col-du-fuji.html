@@ -300,8 +300,11 @@ body { background: var(--ink); color: var(--paper); overflow: hidden; font-famil
   // Décembre (« Les éclats de l'Étoile ») : la même course sur quatre circuits d'hiver de l'archipel, ?circuit=lac|village|quais|golem
   // (neige, sapins, glace, route qui glisse un peu plus). Sans paramètre : le Col du Fuji de novembre, inchangé.
   const WINTERS = {
-    lac: { name: 'Le tour du lac gelé', h1: 'Le tour du <span>lac gelé</span>', text: 'Une boucle rapide autour du grand lac gelé, entre les sapins et les cabanes de pêche. Trois tours chronométrés : sur la neige, ça glisse, dérape tôt.',
-      lake: { x: 0, z: 0, r: 210, level: 30 }, center: 'cabanes', grip: 0.82, cp: (() => { const o = []; for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2, w = 1 + 0.09 * Math.sin(a * 3 + 0.6); o.push([Math.sin(a) * 360 * w, -Math.cos(a) * 280 * w, 36 + 3 * Math.sin(a * 2)]); } return o; })() },
+    lac: { name: 'Le tour du lac gelé', h1: 'Le tour du <span>lac gelé</span>', text: 'Trois tours en bobsleigh autour du lac gelé : une épingle, des chicanes, et des plaques de verglas qui font glisser.',
+      // tracé technique (décembre 2026) : épingle, chicane, double virage, 2 km ; dessiné à la tortue (tools/fuji/turtle.mjs + track.mjs :
+      // rayon mini 21 m, 15 entrées de virage serré, 65 m au moins entre deux portions de route), départ au début de la grande ligne droite
+      lake: { x: 107, z: 227, r: 106, level: 30 }, center: 'cabanes', grip: 0.9, vehicle: 'bob', ice: true,
+      cp: [[0, 0, 36], [24.1, 0, 36], [48.3, 0, 36], [72.4, 0, 36], [96.5, 0, 36.1], [120.7, 0, 36.1], [144.8, 0, 36.2], [168.9, 0, 36.2], [193.1, 0, 36.3], [217.2, 0, 36.3], [241.3, 0, 36.4], [265.5, 0, 36.5], [289.6, 0, 36.6], [313.7, 0, 36.7], [337.9, 0, 36.8], [360.5, 7.4, 36.9], [374.9, 26.3, 37], [383.1, 49, 37.1], [390, 72, 37.2], [390, 96.2, 37.3], [390, 120.3, 37.4], [390, 144.4, 37.5], [390, 168.6, 37.6], [390.1, 192.7, 37.7], [399.5, 214.5, 37.8], [396.1, 237.2, 37.9], [390, 259.9, 38], [390, 284, 38.1], [390, 308.1, 38.2], [390, 332.3, 38.3], [381.9, 354.3, 38.4], [361.8, 367.5, 38.5], [340.5, 378.6, 38.5], [316.5, 380.3, 38.6], [292.4, 380.3, 38.7], [268.2, 380.3, 38.8], [244.1, 380.3, 38.8], [220, 380.3, 38.9], [196.3, 383.2, 38.9], [180.6, 400.7, 38.9], [179, 424.6, 39], [179, 448.8, 39], [179, 472.9, 39], [174.9, 496.4, 39], [157.2, 512, 39], [133.6, 512.3, 39], [115.5, 497.1, 38.9], [111, 473.8, 38.9], [111, 449.7, 38.9], [111, 425.5, 38.8], [109.6, 401.6, 38.8], [94.5, 383.6, 38.7], [70.9, 380.3, 38.6], [46.8, 380.3, 38.5], [22.6, 380.3, 38.5], [-1.5, 380.3, 38.4], [-25.6, 380.3, 38.3], [-49.8, 380.3, 38.2], [-73.9, 380.3, 38.1], [-98, 380.3, 38], [-122.2, 380.3, 37.9], [-146.3, 380.3, 37.8], [-170.4, 380.3, 37.7], [-193.6, 375.7, 37.6], [-205, 355.4, 37.5], [-198.8, 332.3, 37.4], [-190.5, 309.6, 37.3], [-182.3, 287, 37.2], [-174, 264.3, 37.1], [-165.8, 241.6, 37], [-157.5, 218.9, 36.9], [-149.3, 196.2, 36.8], [-141, 173.6, 36.7], [-132.9, 150.8, 36.6], [-133.4, 126.9, 36.5], [-137.6, 103.2, 36.4], [-141.8, 79.4, 36.3], [-146, 55.6, 36.3], [-149.9, 31.8, 36.2], [-142.1, 9.7, 36.2], [-120.7, 0, 36.1], [-96.5, 0, 36.1], [-72.4, 0, 36], [-48.3, 0, 36], [-24.1, 0, 36]] },
     village: { name: 'Le Grand Prix du village', h1: 'Le Grand Prix <span>du village</span>', text: 'Le Maire a tracé son circuit entre les chalets du village de Noël : des virages serrés, le grand sapin au milieu, et la foule sous les guirlandes. Trois tours.',
       lake: { x: 1400, z: -1400, r: 300, level: 30 }, center: 'sapin', grip: 0.86, cp: [[0, 0, 50], [160, -10, 52], [250, 40, 55], [260, 140, 58], [180, 190, 60], [150, 280, 62], [230, 350, 64], [200, 450, 62], [60, 470, 58], [-40, 400, 56], [-30, 300, 55], [-140, 260, 54], [-200, 160, 52], [-130, 60, 50]] },
     quais: { name: 'Les quais de l’Archipel', h1: 'Les quais <span>de l’Archipel</span>', text: 'Le long des quais du centre de tri : de grandes lignes droites entre les conteneurs, deux épingles au bord de l’eau et le phare au loin. Trois tours.',
@@ -311,8 +314,12 @@ body { background: var(--ink); color: var(--paper); overflow: hidden; font-famil
   };
   const CIRCUIT = new URLSearchParams(location.search).get('circuit');
   const WIN = WINTERS[CIRCUIT] || null;
+  const HD = !!WIN;                         // circuits d'hiver : image pleine définition, sans palette ni tramage
+  const BOB = !!(WIN && WIN.vehicle === 'bob'); // le lac : un bobsleigh au lieu de la voiture
   const GNAME = WIN ? 'Fantôme du circuit' : 'Fantôme du col';
   if (WIN) {
+    document.querySelector('.note').textContent = (WIN.vehicle === 'bob' ? 'Les trois bobs' : 'Les trois voitures') + ' sont identiques : choisis ta couleur.';
+    document.querySelector('.tip').textContent = 'Dérape dans les épingles, garde le turbo pour les lignes droites.';
     document.title = WIN.name; document.querySelector('.card h1').innerHTML = WIN.h1; document.querySelector('.card h1 + p').textContent = WIN.text;
     document.querySelector('.card .eyebrow').textContent = 'Contre-la-montre · porte de décembre';
     const logo = document.querySelector('.bar .logo'); logo.lastChild.textContent = WIN.name;
@@ -381,6 +388,23 @@ body { background: var(--ink); color: var(--paper); overflow: hidden; font-famil
   }
   // point du monde à une abscisse s et un décalage latéral d (positif à droite)
   function worldAt(s, d, out) { const q = trackAt(s); out.set(q.x + Math.cos(q.phi) * d, q.y, q.z + Math.sin(q.phi) * d); return out; }
+  // le verglas (circuit du lac) : des plaques à l'entrée de certains virages serrés et sur deux lignes droites, toujours aux mêmes endroits ;
+  // dessus, l'adhérence tombe à 30 % : le bob glisse, il faut entrer droit et braquer tôt (ou passer à côté)
+  const ICE = [];
+  if (WIN && WIN.ice) {
+    let r = 913; const rr = () => (r = (r * 16807) % 2147483647) / 2147483647;
+    for (let i = 0; i < T.N; i++) {
+      const k0 = Math.abs(T.K[(i + T.N - 1) % T.N]), k1 = Math.abs(T.K[i]);
+      if (k1 > 0.03 && k0 <= 0.03) { const s0 = i * T.ds - 16 - rr() * 14; if (s0 > 70 && s0 < T.L - 60 && (!ICE.length || s0 - ICE[ICE.length - 1].s0 > 140)) ICE.push({ s0, len: 16 + rr() * 14, dc: (rr() - 0.5) * 6, hw: 2.6 + rr() * 2 }); }
+    }
+    for (const f of [0.18, 0.62]) ICE.push({ s0: f * T.L, len: 26, dc: (rr() - 0.5) * 4, hw: 3.4 });
+    ICE.sort((a, b) => a.s0 - b.s0);
+  }
+  function onIce(s, d) {
+    if (!ICE.length) return false; const sm = mod(s, T.L);
+    for (const p of ICE) { const u = sm - p.s0; if (u >= 0 && u <= p.len && Math.abs(d - p.dc) < p.hw * (0.45 + 0.55 * Math.sin(Math.PI * u / p.len))) return true; }
+    return false;
+  }
 
   // ================================================================ le terrain autour du circuit
   const S = 6400, NG = 300, CELLG = S / NG, TCX = C.center[0], TCZ = C.center[1];
@@ -430,8 +454,10 @@ body { background: var(--ink); color: var(--paper); overflow: hidden; font-famil
 
   // ================================================================ rendu
   const glCanvas = $('gl'), hudCanvas = $('hud');
-  const renderer = new THREE.WebGLRenderer({ canvas: glCanvas, antialias: false, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(1);
+  const renderer = new THREE.WebGLRenderer({ canvas: glCanvas, antialias: HD, powerPreference: 'high-performance' });
+  renderer.setPixelRatio(HD ? Math.min(window.devicePixelRatio || 1, 1.25) : 1);
+  if (HD) { const st = document.createElement('style'); st.textContent = '#stage canvas#gl{image-rendering:auto}'; document.head.appendChild(st);
+    const vig = document.createElement('div'); vig.style.cssText = 'position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 55%,rgba(6,8,20,.36) 100%)'; glCanvas.after(vig); }
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(64, 16 / 9, 0.5, 7000);
   camera.rotation.order = 'YXZ';
@@ -500,8 +526,10 @@ body { background: var(--ink); color: var(--paper); overflow: hidden; font-famil
         // érables et pins vus de loin : petites taches (cellules de 4 m)
         vec2 lp = vW.xz / 4.0; vec2 cell = floor(lp); vec2 f = fract(lp) - 0.5;
         float r = hash12(cell), r2 = hash12(cell + 17.31);
-        if (r < tx.a * 0.85 && length(f) < 0.22 + 0.22 * r2)
-          col = ${WIN ? 'r2 < 0.55 ? vec3(0.16, 0.26, 0.22) : r2 < 0.8 ? vec3(0.24, 0.36, 0.3) : vec3(0.9, 0.93, 0.98)' : 'r2 < 0.3 ? vec3(0.78, 0.17, 0.2) : r2 < 0.55 ? vec3(0.9, 0.36, 0.2) : r2 < 0.72 ? vec3(0.95, 0.68, 0.25) : vec3(0.2, 0.3, 0.27)'};
+        ${HD ? `// en HD : taches douces, seulement au loin (de près, les vrais sapins prennent le relais)
+        float rad = 0.22 + 0.22 * r2, m = r < tx.a * 0.85 ? (1.0 - smoothstep(rad - 0.1, rad, length(f))) * smoothstep(90.0, 220.0, dist) : 0.0;
+        col = mix(col, r2 < 0.55 ? vec3(0.2, 0.3, 0.27) : r2 < 0.8 ? vec3(0.3, 0.4, 0.36) : vec3(0.9, 0.93, 0.98), m * 0.85);` : `if (r < tx.a * 0.85 && length(f) < 0.22 + 0.22 * r2)
+          col = ${WIN ? 'r2 < 0.55 ? vec3(0.16, 0.26, 0.22) : r2 < 0.8 ? vec3(0.24, 0.36, 0.3) : vec3(0.9, 0.93, 0.98)' : 'r2 < 0.3 ? vec3(0.78, 0.17, 0.2) : r2 < 0.55 ? vec3(0.9, 0.36, 0.2) : r2 < 0.72 ? vec3(0.95, 0.68, 0.25) : vec3(0.2, 0.3, 0.27)'};`}
         float ndl = max(dot(normalize(vN), sunDir), 0.0);
         col *= vec3(0.58, 0.5, 0.68) + vec3(0.7, 0.48, 0.34) * ndl;
         gl_FragColor = vec4(mix(col, haze, fogK(vW)), 1.0);
@@ -810,8 +838,41 @@ body { background: var(--ink); color: var(--paper); overflow: hidden; font-famil
   // contre-la-montre : une seule voiture, trois couleurs (vitesse de pointe, adhérence, recharge du turbo)
   const CAR = { vmax: 56.6, grip: 8.4 * (WIN ? WIN.grip : 1), turbo: 1.4 };
   PILOTS.forEach((p) => Object.assign(p, CAR));
+  if (BOB) PILOTS.forEach((p, i) => { p.car = ['Le bob rouge', 'Le bob bleu', 'Le bob jaune'][i]; });
   const wheelGeo = new THREE.CylinderGeometry(0.36, 0.36, 0.3, 8).rotateZ(Math.PI / 2);
+  // le bobsleigh (circuit du lac) : coque tournée au nez pointu, bandes blanches, patins chromés, Flocon dans le baquet
+  function buildBob(p) {
+    const g = new THREE.Group();
+    const paint = new THREE.MeshPhongMaterial({ color: p.color, shininess: 95, specular: 0x999999 });
+    const white = new THREE.MeshPhongMaterial({ color: 0xf2f4f8, shininess: 70, specular: 0x777777 });
+    const dark = new THREE.MeshPhongMaterial({ color: 0x1a1c26, shininess: 40, specular: 0x333344 });
+    const chrome = new THREE.MeshPhongMaterial({ color: 0xc9d1dc, shininess: 150, specular: 0xffffff });
+    const prof = [];
+    for (let i = 0; i <= 30; i++) { const t = i / 30, y = -1.9 + t * 3.72;
+      const r = t < 0.38 ? 0.5 * Math.pow(Math.sin(t / 0.38 * Math.PI / 2), 0.75) : t > 0.93 ? 0.5 * Math.pow(Math.max(0, Math.cos((t - 0.93) / 0.07 * Math.PI / 2)), 0.45) : 0.5;
+      prof.push(new THREE.Vector2(Math.max(0.002, r), y)); }
+    const hullGeo = new THREE.LatheGeometry(prof, 32); hullGeo.rotateX(-Math.PI / 2);
+    const add = (geo, mat, x, y, z, sx, sy, sz, rx) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.scale.set(sx, sy, sz); if (rx) m.rotation.x = rx; g.add(m); return m; };
+    add(hullGeo, paint, 0, 0.5, 0, 1.0, 0.62, 1);
+    const band = new THREE.TorusGeometry(0.5, 0.03, 8, 32);
+    for (const z of [-0.95, -0.75]) add(band, white, 0, 0.5, z, 1.0, 0.62, 1);
+    add(new THREE.SphereGeometry(1, 20, 12), dark, 0, 0.78, 0.45, 0.33, 0.07, 0.95);
+    add(new THREE.SphereGeometry(1, 16, 12), new THREE.MeshPhongMaterial({ color: 0x2c3d78, shininess: 30 }), 0, 0.9, 0.8, 0.2, 0.2, 0.2);
+    add(new THREE.SphereGeometry(1, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2), paint, 0, 0.98, 0.8, 0.21, 0.17, 0.21);
+    add(new THREE.SphereGeometry(1, 10, 8), white, 0, 1.17, 0.8, 0.06, 0.06, 0.06);
+    for (const x of [-0.36, 0.36]) for (const [z, l] of [[-1.05, 1.0], [0.95, 0.95]]) { add(BOX, chrome, x, 0.07, z, 0.05, 0.07, l); add(BOX, chrome, x, 0.13, z - l / 2 + 0.02, 0.05, 0.07, 0.12, -0.6); }
+    for (const x of [-0.5, 0.5]) { add(BOX, dark, x, 0.72, 1.62, 0.05, 0.34, 0.05); add(BOX, dark, x * 0.92, 0.88, 1.7, 0.05, 0.05, 0.22); }
+    add(BOX, dark, 0, 0.42, -1.92, 0.42, 0.1, 0.08);
+    if (!buildBob.shadow) { const c = document.createElement('canvas'); c.width = 64; c.height = 128; const x = c.getContext('2d'); x.translate(32, 64); x.scale(1, 2);
+      const gr = x.createRadialGradient(0, 0, 4, 0, 0, 31); gr.addColorStop(0, 'rgba(26,22,40,0.75)'); gr.addColorStop(0.55, 'rgba(26,22,40,0.45)'); gr.addColorStop(1, 'rgba(26,22,40,0)');
+      x.fillStyle = gr; x.beginPath(); x.arc(0, 0, 31, 0, TAU); x.fill(); buildBob.shadow = new THREE.CanvasTexture(c); }
+    const sh = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 4.6).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: buildBob.shadow, transparent: true, depthWrite: false }));
+    sh.position.y = 0.05; sh.renderOrder = 3; g.add(sh);
+    g.rotation.order = 'YXZ'; g.userData.wheels = [];
+    return g;
+  }
   function buildCar(p) {
+    if (BOB) return buildBob(p);
     const g = new THREE.Group();
     const paint = new THREE.MeshPhongMaterial({ color: p.color, flatShading: true, shininess: 40, specular: 0x444444 });
     const dark = new THREE.MeshPhongMaterial({ color: 0x24242e, flatShading: true, shininess: 60, specular: 0x666688 });
@@ -834,10 +895,35 @@ body { background: var(--ink); color: var(--paper); overflow: hidden; font-famil
     g.userData.wheels = wheels;
     return g;
   }
+  if (ICE.length) {
+    const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d');
+    const im = g.createImageData(256, 256);
+    for (let j = 0; j < 256; j++) for (let i = 0; i < 256; i++) {
+      const u = i / 255 * 2 - 1, v = j / 255 * 2 - 1, n = 0.12 * Math.sin(u * 9 + v * 4) + 0.08 * Math.sin(v * 13 - u * 6) + 0.05 * Math.sin((u + v) * 23);
+      const e = 1 - smooth(0.7, 1.0, Math.hypot(u, v * 0.9) + n), k = (j * 256 + i) * 4;
+      const gl = 0.85 + 0.15 * Math.sin(u * 5 + v * 9); im.data[k] = Math.round(120 * gl); im.data[k + 1] = Math.round(178 * gl); im.data[k + 2] = Math.round(222 * gl); im.data[k + 3] = Math.round(e * 215);
+    }
+    g.putImageData(im, 0, 0);
+    g.strokeStyle = 'rgba(235,248,255,0.75)'; g.lineWidth = 1.4;
+    for (let k = 0; k < 14; k++) { let x = 128 + (Math.sin(k * 7.1) * 70), y = 128 + Math.cos(k * 3.3) * 80; g.beginPath(); g.moveTo(x, y); for (let q = 0; q < 5; q++) { x += Math.sin(k + q * 2.1) * 22; y += Math.cos(k * 1.7 + q) * 22; g.lineTo(x, y); } g.stroke(); }
+    const tex = new THREE.CanvasTexture(c);
+    const iceMat = new THREE.MeshPhongMaterial({ map: tex, transparent: true, depthWrite: false, shininess: 160, specular: 0xf0f8ff, color: 0xffffff, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+    for (const p of ICE) {
+      const ns = Math.ceil(p.len / 1.5), nc = 6, pos = [], uv = [], idx = [];
+      for (let a = 0; a <= ns; a++) for (let b = 0; b <= nc; b++) {
+        const sv = p.s0 + p.len * a / ns, dv = p.dc + (b / nc * 2 - 1) * p.hw; worldAt(sv, dv, P);
+        pos.push(P.x, trackAt(sv).y + 0.1, P.z); uv.push(b / nc, a / ns);
+      }
+      for (let a = 0; a < ns; a++) for (let b = 0; b < nc; b++) { const i0 = a * (nc + 1) + b; idx.push(i0, i0 + nc + 1, i0 + 1, i0 + 1, i0 + nc + 1, i0 + nc + 2); }
+      const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); geo.setIndex(idx); geo.computeVertexNormals();
+      if (geo.attributes.normal.getY(0) < 0) { for (let q = 0; q < idx.length; q += 3) { const t = idx[q + 1]; idx[q + 1] = idx[q + 2]; idx[q + 2] = t; } geo.setIndex(idx); geo.computeVertexNormals(); }
+      const m = new THREE.Mesh(geo, iceMat); m.renderOrder = 2; scene.add(m);
+    }
+  }
   const cars = PILOTS.map((p) => { const mesh = buildCar(p); scene.add(mesh); return { p, mesh, s: 0, d: 0, v: 0, psi: 0, psiV: 0, lap: 0, finished: 0, time: 0, ai: true, skill: 1, drift: false, slip: 0, wallT: 0, turbo: 0.5, turboOn: 0, roll: 0, lapStart: 0, laps: [] }; });
 
   // ================================================================ petites fumées, étincelles
-  const dot = (() => { const c = document.createElement('canvas'); c.width = c.height = 16; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.beginPath(); g.arc(8, 8, 7.5, 0, TAU); g.fill(); const t = new THREE.CanvasTexture(c); t.magFilter = t.minFilter = THREE.NearestFilter; return t; })();
+  const dot = (() => { const c = document.createElement('canvas'); c.width = c.height = 16; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.beginPath(); g.arc(8, 8, 7.5, 0, TAU); g.fill(); const t = new THREE.CanvasTexture(c); t.magFilter = t.minFilter = HD ? THREE.LinearFilter : THREE.NearestFilter; return t; })();
   const puffs = [];
   for (let i = 0; i < 260; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: dot, transparent: true, depthWrite: false })); s.visible = false; s.userData = { life: 0, max: 1, s0: 1, s1: 1, c0: new THREE.Color(), c1: new THREE.Color(), vel: new THREE.Vector3() }; scene.add(s); puffs.push(s); }
   let puffI = 0;
@@ -867,14 +953,18 @@ body { background: var(--ink); color: var(--paper); overflow: hidden; font-famil
     let vmax = p.vmax * (c.ai && mode !== 'menu' ? c.skill : 1), acc = 9;
     if (c.turboOn > 0) { c.turboOn -= dt; vmax *= 1.24; acc = 16; }
     let a = acc * (1 - c.v / vmax);
-    if (ctl.brake) a = -20;
+    const ice = ICE.length && onIce(c.s, c.d);
+    if (ctl.brake) a = ice ? -7 : -20;
     if (ctl.drift) a -= 3.5;
     a -= 9.81 * q.slope * 0.8;
     c.v = clamp(c.v + a * dt, 0, vmax * 1.05);
     // direction : la voiture tourne, sa trajectoire suit avec plus ou moins d'adhérence
-    const yawMax = 1.75 * (1 - 0.42 * Math.min(1, c.v / 50)) * (ctl.drift ? 1.5 : 1);
+    const yawMax = 1.75 * (1 - 0.42 * Math.min(1, c.v / 50)) * (ctl.drift ? 1.5 : 1) * (ice ? 0.85 : 1);
     c.psi += ctl.steer * yawMax * dt * Math.min(1, c.v / 6);
-    const grip = ctl.drift ? 1.5 : p.grip;
+    const grip = (ctl.drift ? 1.5 : p.grip) * (ice ? 0.3 : 1);
+    if (ice && !c.onIce && c === me && !c.sim && (mode === 'race' || mode === 'free')) { feed('Verglas', 'gold'); sfx('ice', 0.7); }
+    c.onIce = ice;
+    if (ice && !c.sim && c.v > 10 && c.slip > 0.03 && Math.random() < 0.22) { worldAt(c.s, c.d + (Math.random() - 0.5) * 0.8, P); puff(P.add(new THREE.Vector3(0, 0.12, 0)), 0.18, 0.55, 0.35, 0xeaf6ff, 0xbfe6ff, new THREE.Vector3((Math.random() - 0.5) * 2, 0.8, (Math.random() - 0.5) * 2)); }
     c.psiV += (c.psi - c.psiV) * Math.min(1, grip * dt);
     c.psi = clamp(c.psi, -1.1, 1.1); c.psiV = clamp(c.psiV, -1.1, 1.1);
     const dsdt = c.v * Math.cos(c.psiV) / Math.max(0.3, 1 - q.k * c.d);
@@ -1257,7 +1347,8 @@ body { background: var(--ink); color: var(--paper); overflow: hidden; font-famil
     const sw = stage.clientWidth || 1, sh = stage.clientHeight || 1;
     const px = clamp(Math.round(sw / 600), 1, 4);
     RW = Math.ceil(sw / px); RH = Math.ceil(sh / px);
-    renderer.setSize(RW, RH, false); rt.setSize(RW, RH);
+    if (HD) renderer.setSize(sw, sh, false); else renderer.setSize(RW, RH, false);
+    rt.setSize(RW, RH);
     hudCanvas.width = RW; hudCanvas.height = RH;
     camera.aspect = RW / RH; camera.updateProjectionMatrix();
   }
@@ -1314,6 +1405,7 @@ body { background: var(--ink); color: var(--paper); overflow: hidden; font-famil
     const pm = (x, z) => [mx + (x - MAP.x0) / (MAP.x1 - MAP.x0) * mw, my + (z - MAP.z0) / (MAP.z1 - MAP.z0) * mh];
     let prev = pm(T.X[0], T.Z[0]);
     for (let i = 8; i <= T.N; i += 8) { const p = pm(T.X[i % T.N], T.Z[i % T.N]); line(prev[0], prev[1], p[0], p[1], '#e8e4e0'); prev = p; }
+    for (const q of ICE) { const w = worldAt(q.s0 + q.len / 2, q.dc, tmpV), pp = pm(w.x, w.z); hud.fillStyle = '#9fe6ff'; hud.fillRect(Math.round(pp[0]) - 1, Math.round(pp[1]) - 1, 2, 2); }
     const st = pm(T.X[0], T.Z[0]); hud.fillStyle = '#e0452e'; hud.fillRect(Math.round(st[0]) - 1, Math.round(st[1]) - 1, 3, 3);
     for (const c of cars) { if (!c.mesh.visible) continue; const p = pm(c.mesh.position.x, c.mesh.position.z); hud.fillStyle = '#14141c'; hud.fillRect(Math.round(p[0]) - 2, Math.round(p[1]) - 2, 5, 5); hud.fillStyle = c === me && Math.floor(time * 4) % 2 ? '#ffffff' : css(c.p.color); hud.fillRect(Math.round(p[0]) - 1, Math.round(p[1]) - 1, 3, 3); }
     if (ghostMesh.visible) { const p = pm(ghostMesh.position.x, ghostMesh.position.z); hud.fillStyle = '#9a96a8'; hud.fillRect(Math.round(p[0]) - 1, Math.round(p[1]) - 1, 3, 3); }
@@ -1346,8 +1438,8 @@ body { background: var(--ink); color: var(--paper); overflow: hidden; font-famil
     waterMat.uniforms.time.value = time; skyMat.uniforms.time.value = time;
     leafMat.uniforms.camPos.value.copy(camera.position); leafMat.uniforms.time.value = time;
     sky.position.copy(camera.position);
-    renderer.setRenderTarget(rt); renderer.render(scene, camera);
-    renderer.setRenderTarget(null); renderer.render(postScene, postCam);
+    if (HD) { renderer.setRenderTarget(null); renderer.render(scene, camera); }
+    else { renderer.setRenderTarget(rt); renderer.render(scene, camera); renderer.setRenderTarget(null); renderer.render(postScene, postCam); }
     hud.clearRect(0, 0, RW, RH);
     drawHud();
     $('spdTag').textContent = Math.round(me.v * 3.6) + ' KM/H';
@@ -1398,6 +1490,7 @@ body { background: var(--ink); color: var(--paper); overflow: hidden; font-famil
   function engineSound() {
     if (!eng) return;
     const t = actx.currentTime, v = me.v, gear = Math.min(5, Math.floor(v / 12)), rpm = (v - gear * 12) / 12;
+    if (BOB) { eng.osc.frequency.setTargetAtTime(34 + v * 0.7, t, 0.08); eng.osc2.frequency.setTargetAtTime(17 + v * 0.35, t, 0.08); eng.g.gain.setTargetAtTime(soundOn && mode !== 'menu' ? 0.035 : 0, t, 0.1); eng.sg.gain.setTargetAtTime(soundOn && mode !== 'menu' ? (me.drift || me.onIce ? 0.07 : 0.015 + v * 0.0004) : 0, t, 0.05); return; }
     eng.osc.frequency.setTargetAtTime(70 + gear * 12 + rpm * 90 + (me.turboOn > 0 ? 30 : 0), t, 0.05);
     eng.osc2.frequency.setTargetAtTime((70 + gear * 12 + rpm * 90) / 2, t, 0.05);
     eng.g.gain.setTargetAtTime(soundOn && mode !== 'menu' ? 0.07 + rpm * 0.03 : 0, t, 0.1);
@@ -1411,6 +1504,7 @@ body { background: var(--ink); color: var(--paper); overflow: hidden; font-famil
     else if (kind === 'go') tone(1320, 0, 0.4);
     else if (kind === 'win') [784, 988, 1175, 1568].forEach((f, i) => tone(f, i * 0.12, 0.25));
     else if (kind === 'turbo') { tone(220, 0, 0.5, 'sawtooth'); tone(440, 0.05, 0.4, 'sawtooth'); }
+    else if (kind === 'ice') { const s2 = actx.createBufferSource(); s2.buffer = eng.buf; const f = actx.createBiquadFilter(), g = actx.createGain(); f.type = 'highpass'; f.frequency.value = 2600; s2.connect(f); f.connect(g); g.connect(actx.destination); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.25 * vol, t + 0.05); g.gain.exponentialRampToValueAtTime(0.001, t + 0.6); s2.start(t, Math.random()); s2.stop(t + 0.65); }
     else { const s = actx.createBufferSource(); s.buffer = eng.buf; const f = actx.createBiquadFilter(), g = actx.createGain(); f.type = 'lowpass'; f.frequency.value = 300; s.connect(f); f.connect(g); g.connect(actx.destination); g.gain.setValueAtTime(0.5 * vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.3); s.start(t, Math.random()); s.stop(t + 0.35); }
   }
   function toggleSound() { soundOn = !soundOn; if (soundOn) { initAudio(); if (actx && actx.state === 'suspended') actx.resume(); } $('sndLabel').textContent = soundOn ? 'Son actif' : 'Son coupé'; }
@@ -1421,7 +1515,13 @@ body { background: var(--ink); color: var(--paper); overflow: hidden; font-famil
   rival = ['champ', 'moi', 'col'].includes(store.get(RIVAL_KEY)) ? store.get(RIVAL_KEY) : 'champ';
   function refreshIntro() {
     $('pilots').innerHTML = PILOTS.map((p) => `<button type="button" class="pilot" data-id="${p.id}" aria-pressed="${p.id === pilotId}"><b><i style="background:${p.css}"></i>${p.name}</b><span>${p.car}</span></button>`).join('');
-    const G = [
+    const G = WIN ? [
+      ['Dérapage', isTouch ? 'bouton' : 'Espace', 'Dans les épingles : on tourne plus vite, le turbo se remplit.'],
+      ['Turbo', isTouch ? 'bouton' : 'Maj · F', '+24 % pendant 1,8 s.'],
+      ...(ICE.length ? [['Verglas', 'plaques bleues', 'Ça glisse : entre droit, braque tôt.']] : []),
+      ['Rails', 'ralentissent', 'Freine avant les virages serrés' + (isTouch ? '.' : ' (↓).')],
+      ['Fantôme', teamGhost ? fmtC(loadGhost() ? loadGhost().t : teamGhost.t) : '—', (BOB ? 'Le bob' : 'La voiture') + ' transparent' + (BOB ? '' : 'e') + ' : le chrono à battre.']
+    ] : [
       ['Dérapage', isTouch ? 'bouton' : 'Espace · clic', 'Maintiens-le dans les épingles : la voiture pivote plus vite et la jauge de turbo se remplit, d’autant plus que l’angle est grand.'],
       ['Turbo', isTouch ? 'bouton' : 'Maj · F · clic droit', '+24 % de vitesse pendant 1,8 s, un tiers de jauge par coup. Il paie surtout en sortie de virage, avant une ligne droite.'],
       ['Rails', 'ralentissent', 'Frotter le rail coûte de la vitesse : mieux vaut freiner un peu avant un virage serré' + (isTouch ? '.' : ' (↓).')],
@@ -1449,7 +1549,7 @@ body { background: var(--ink); color: var(--paper); overflow: hidden; font-famil
     $('rivals').querySelectorAll('.pilot').forEach((b) => b.addEventListener('click', () => { rival = b.dataset.r; store.set(RIVAL_KEY, rival); refreshIntro(); }));
     $('goals').innerHTML = G.map(([a, b, c]) => `<li><i></i><span>${a}</span><b>${b}</b><small>${c}</small></li>`).join('');
     $('pilots').querySelectorAll('.pilot').forEach((b) => b.addEventListener('click', () => { pilotId = b.dataset.id; store.set('col-du-fuji:pilote', pilotId); refreshIntro(); }));
-    $('keys').innerHTML = isTouch
+    $('keys').innerHTML = WIN ? (isTouch ? '<b>◀ ▶</b><span>diriger</span><b>Frein</b><span>avant les virages</span>' : '<b>← →</b><span>diriger</span><b>↓</b><span>frein</span><b>C</b><span>caméra</span>') : isTouch
       ? '<b>◀ ▶</b><span>diriger (l’accélérateur est automatique)</span><b>Frein</b><span>avant les virages serrés</span><b>Dérapage · Turbo</b><span>boutons de droite</span><b>01 / Poursuite</b><span>toucher l’étiquette : caméra</span>'
       : '<b>← → ou souris</b><span>diriger (l’accélérateur est automatique)</span><b>↓</b><span>frein</span><b>C</b><span>caméra : poursuite, capot, hélico, TV</span><b>Échap</b><span>quitter les essais libres</span>';
     const r = Number(store.get(TIME_KEY)) || 0;

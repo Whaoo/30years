@@ -170,7 +170,7 @@
 
   // les épisodes suivants : l'archipel, l'île où tombent les éclats du jour, une réplique, puis « à toi de jouer »
   const EPI = {
-    2: { isle: 'sapins', d: 2, text: 'Un éclat a glissé jusqu’au bout du lac gelé, là où la glace craque.', say: [['m', 'Mon vieux kart des neiges ! Accroche-toi, Flocon : on fait le tour du lac.']] },
+    2: { isle: 'sapins', d: 2, text: 'Un éclat a glissé jusqu’au bout du lac gelé, là où la glace craque.', say: [['m', 'Mon vieux bob ! Accroche-toi, Flocon : trois tours du lac, et gare au verglas.']] },
     3: { isle: 'etoile', d: 3, text: 'Pour partir à l’aventure, il faut une écharpe bien chaude. Au marché du village, Mamie vend ses tricots.', say: [['m', 'Trois pelotes, deux bonnets, une écharpe… et un éclat en prime !']] },
     4: { isle: 'mont', d: 4, text: 'Sur les Monts Givrés, le Yéti a un éclat planté dans le crâne. Il n’est pas de bonne humeur.', say: [['f', 'Il faut grimper jusqu’en haut… sans le réveiller.']] },
     5: { isle: 'etoile', d: 7, text: 'Pendant le week-end, trois éclats sont tombés sur le village. Depuis, les bonshommes grognons barrent les rues.', say: [['m', 'Plus rien n’est livré ! Prends le traîneau, Flocon, et fais vite.']] },
