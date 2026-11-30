@@ -40,8 +40,9 @@ const JEUX = {
 // Col du Fuji : 3 tours en centièmes de seconde (le pilote d'essai le plus rapide fait 3:01)
 // Régate du lac : centièmes de seconde aussi (le barreur d'essai fait un peu plus de 3 min)
 const CHRONOS = { envers: { min: 10 }, fuji: { min: 16000 }, regate: { min: 12000 },
-    // décembre : circuits et régate en centièmes (seuils larges, seuls les temps absurdes sont écartés)
-    'circuit-lac': { min: 11000 }, 'circuit-village': { min: 4000 }, 'circuit-quais': { min: 4000 }, 'circuit-golem': { min: 4000 }, 'regate-colis': { min: 6000 } };
+    // décembre : circuits et régate en centièmes (seuils larges, seuls les temps absurdes sont écartés ;
+    // le tour du lac en bob : 10 s, à la demande du commanditaire, pas d'autre contrôle)
+    'circuit-lac': { min: 1000 }, 'circuit-village': { min: 4000 }, 'circuit-quais': { min: 4000 }, 'circuit-golem': { min: 4000 }, 'regate-colis': { min: 6000 } };
 // Col du Fuji, les 10 autres circuits (fuji-2 à fuji-11) : un classement chacun ; temps minimal = 80 % du pilote d'essai rapide
 const MIN_CIRCUITS = {2: 11200, 3: 14600, 4: 9800, 5: 13100, 6: 16000, 7: 11100, 8: 6200, 9: 9100, 10: 9200, 11: 11700};
 for (const [n, min] of Object.entries(MIN_CIRCUITS)) { JEUX['fuji-' + n] = 60000; CHRONOS['fuji-' + n] = { min }; }

@@ -164,6 +164,11 @@ assert.equal((await appel('POST', 'admin', { action: 'effacer-pseudo', pseudo: '
 r = await appel('GET', 'classement?jeu=culture');
 assert.deepEqual(r.data.top.map((t) => t.pseudo), ['Ana', 'Lou', 'Zoé']);
 
+// le tour du lac en bob (porte 2) : seul un chrono sous 10 s est refusé
+const bob = (await appel('POST', 'pseudo', { pseudo: 'Bob' })).data;
+assert.equal((await appel('POST', 'score', { jeu: 'circuit-lac', score: 999 }, bob.jeton)).status, 400, 'moins de 10 s');
+assert.equal((await appel('POST', 'score', { jeu: 'circuit-lac', score: 1000 }, bob.jeton)).status, 200, '10 s pile');
+
 // sans base : message clair
 const sansBase = await onRequest({ request: new Request('https://x/api/config'), env: {} });
 assert.equal(sansBase.status, 503);
