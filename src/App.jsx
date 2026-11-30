@@ -23,21 +23,16 @@ import { useWeather } from './hooks/useWeather';
 import { DATE_PARAM, useNow } from './hooks/useNow';
 import { useDialMode } from './hooks/useDialMode';
 import { usePenguinPlay } from './hooks/usePenguinPlay';
-import { ENVERS_BOARD, announceActive, dismissAnnounce, formatTime, isEnversOpen } from './envers/config';
 import { config as classementEnLigne, importerSiBesoin } from './utils/leaderboard';
-import NewsBanner from './envers/NewsBanner';
 import GamesNews from './components/GamesNews';
-import { dismissGamesNews, gamesNewsActive, gamesNewsWindow } from './utils/gamesNews';
+import { dismissGamesNews, gamesNewsActive } from './utils/gamesNews';
 import { TEASER, TEASER_DAY, teaserDue, teaserLater, teaserSeen, teaserWindow } from './components/teaserWindow';
-import Crack from './envers/Crack';
 
 const HOUR = 3600000;
 
 /* global __TEST_MODE__ */
 // Panneau « Test » : seulement en mode test (npm run dev, préversion dev). Sur main il n'est pas inclus dans le site.
 const TestPanel = __TEST_MODE__ ? lazy(() => import('./components/TestPanel')) : null;
-// La cave sous la page : chargée seulement quand on y descend
-const EnversGame = lazy(() => import('./envers/EnversGame'));
 const BoardModal = lazy(() => import('./components/BoardModal'));
 // « Dans mon agenda » : les anniversaires à ajouter à l'agenda du téléphone ; /agenda ou ?agenda l'ouvre directement (lien à partager, QR code)
 const AgendaModal = lazy(() => import('./components/AgendaModal'));
@@ -52,8 +47,6 @@ const PATH_GAMES = { '/aventure': ADVENTURE.id, '/bougies': CANDLES.id, '/quiz':
 function pathGame() {
     return PATH_GAMES[window.location.pathname.replace(/\/+$/, '')] || null;
 }
-// /envers ouvre directement la cave, en mode test uniquement (en production, il faut trouver le passage)
-const enversPath = () => __TEST_MODE__ && window.location.pathname.replace(/\/+$/, '') === '/envers';
 
 function greeting(now, isToday) {
     if (isToday) return 'C’est le grand jour !';
@@ -94,9 +87,6 @@ function App() {
         return __TEST_MODE__ || isUnlocked(g, advent, now, { isBirthday: sorted[0].days === 0 }) ? g.id : null;
     });
 
-    const [envers, setEnvers] = useState(enversPath);
-    const [stage, setStage] = useState(0); // passage : 0 rien, 1 ça gratte, 2 ça craque
-    const [newsHidden, setNewsHidden] = useState(false);
     const [gamesNewsHidden, setGamesNewsHidden] = useState(false);
     const [gamesList, setGamesList] = useState(false); // fenêtre « Tous les jeux »
     const [teaserOpen, setTeaserOpen] = useState(false); // la vidéo du teaser en mode cinéma
@@ -113,19 +103,16 @@ function App() {
             window.history.replaceState(null, '', '/' + (q.toString() ? '?' + q : ''));
         }
     }, []);
-    // Classements en ligne : disponibles si l'API répond ; la cave a son classement dans une fenêtre à part
+    // Classements en ligne : disponibles si l'API répond
     const [enLigne, setEnLigne] = useState(false);
     const [board, setBoard] = useState(null); // fenêtre des classements : { jeu, fin }
     useEffect(() => {
         classementEnLigne().then((c) => setEnLigne(!!c));
         importerSiBesoin(); // anciens records de ce navigateur, pour ceux qui ont déjà un pseudo
     }, []);
-    const [enversCovered, setEnversCovered] = useState(false); // la page reste visible pendant la première seconde de la chute
-    const stageRef = useRef({ n: 0, last: 0, timer: 0 });
-    const touchY = useRef(null);
 
     const gameOpen = useRef(false);
-    gameOpen.current = !!gameId || envers || !!board; // partie, cave ou classements ouverts : pas de rechargement ni de passage
+    gameOpen.current = !!gameId || !!board; // partie ou classements ouverts : pas de rechargement ni de gag
     const reloadPending = useRef(false);
     const toastTimer = useRef();
     const confettiTimer = useRef();
@@ -206,22 +193,20 @@ function App() {
         return () => clearInterval(id);
     }, [isToday, firstId, wave]);
 
-    const enversOpen = isEnversOpen(now);
-    // Les classements de tous les jeux ouverts (bouton « Classements »), la cave en premier
+    // Les classements de tous les jeux ouverts (bouton « Classements »)
     // Jeux libres déjà sortis (les jeux du jour s'ouvrent à leur date) et le dernier jeu du jour
     const freeGames = FREE_GAMES.filter((g) => isUnlocked(g, advent, now));
     const todays = dailyGames(now);
     const today = todays[0] || null;
     const boardGames = enLigne
         ? [
-            ENVERS_BOARD,
             ...todays,
             ...freeGames.filter((g) => !todays.includes(g)), QUIZ, CANDLES,
             ...[ADVENTURE, ...GAMES].filter((g) => isUnlocked(g, advent, now))
         ]
         : [];
     const openBoards = boardGames.length ? () => { setGamesList(false); setBoard({ jeu: (today || boardGames[0]).id, fin: null }); } : null;
-    // Deux annonces successives : la cave jusqu'au 18/11 à 9 h, puis les jeux libres (même fermé, le bandeau des jeux ne rend pas la place à la cave)
+    // Bandeau des jeux libres (jusqu'au 29/11)
     const newsGames = todays.length ? todays : [CULTURE, GEO];
     const newsId = todays.length ? todays.map((g) => g.id).join('+') : 'quiz-geo';
     const showTeaser = !teaserHidden && !teaserOpen && teaserDue(now, teaserSeen());
@@ -232,48 +217,10 @@ function App() {
             ? { eyebrow: 'Vidéo · 20 s', title: 'Le teaser', label: 'Quelque chose arrive… demain 9 h', onClick: () => setTeaserOpen(true) }
             : { eyebrow: 'Aujourd’hui · 13 h 30', title: 'Le teaser', label: 'Pas de jeu aujourd’hui : rendez-vous à 13 h 30', onClick: () => flash('Patience : rendez-vous à 13 h 30.') })
         : null;
-    const news = announceActive(now, isToday) && !newsHidden && !gamesNewsWindow(now, isToday);
 
-    // Le passage vers l'Envers : trois coups vers le bas (molette ou glissé), sans pause de plus de 4 secondes
-    const passageStep = useCallback(() => {
-        const st = stageRef.current;
-        const t = performance.now();
-        if (t - st.last < 380) return; // un seul coup de molette envoie plusieurs évènements
-        st.last = t;
-        st.n += 1;
-        clearTimeout(st.timer);
-        if (st.n >= 3) {
-            st.n = 0;
-            setStage(0);
-            dismissAnnounce();
-            setNewsHidden(true);
-            setEnvers(true);
-            return;
-        }
-        setStage(st.n);
-        st.timer = setTimeout(() => {
-            st.n = 0;
-            setStage(0);
-        }, 4000);
-    }, []);
-
-    useEffect(() => () => clearTimeout(stageRef.current.timer), []);
-    useEffect(() => {
-        if (!envers) {
-            setEnversCovered(false);
-            return undefined;
-        }
-        const t = setTimeout(() => setEnversCovered(true), 1100);
-        return () => clearTimeout(t);
-    }, [envers]);
-
-    // Molette : pas de scroll, mais des gags (et, à partir du 12 novembre, le passage vers la cave)
+    // Molette : pas de scroll, mais des gags
     const onWheel = useCallback((e) => {
         if (gameOpen.current) return;
-        if (enversOpen && e.deltaY > 0) {
-            passageStep();
-            return;
-        }
         if (gagBusy.current) return;
         gagBusy.current = true;
         gagCount.current += 1;
@@ -291,33 +238,7 @@ function App() {
             flash('Sept scrolls pour rien ? Mode aurore débloqué.');
             setTimeout(() => setShake(false), 700);
         }
-    }, [flash, enversOpen, passageStep]);
-
-    const onTouchStart = (e) => {
-        touchY.current = e.touches[0]?.clientY ?? null;
-    };
-    const onTouchEnd = (e) => {
-        const y0 = touchY.current;
-        touchY.current = null;
-        const y1 = e.changedTouches[0]?.clientY;
-        if (!enversOpen || gameOpen.current || y0 === null || y1 === undefined) return;
-        if (y0 - y1 > 60) passageStep(); // glissé vers le haut = on descend dans la page
-    };
-
-    const closeEnvers = useCallback((result) => {
-        setEnvers(false);
-        if (enversPath()) window.history.replaceState(null, '', '/');
-        if (result?.kind === 'win') {
-            const record = saveScore('envers', Math.round(result.time), true);
-            classementEnLigne().then((c) => { if (c) setBoard({ jeu: ENVERS_BOARD.id, fin: { jeu: ENVERS_BOARD.id, score: Math.round(result.time), n: Date.now() } }); });
-            boom();
-            flash(`Bravo ! Cave éclairée et message retrouvé en ${formatTime(result.time)}${record ? ' · nouveau record' : ''}.`);
-        } else if (result?.kind === 'quit') {
-            flash(`Retour à la surface : ${result.found} lettre${result.found > 1 ? 's' : ''} sur 11 gardée${result.found > 1 ? 's' : ''} pour la prochaine fois.`);
-        }
-        // une victoire ouvre le classement (le score y part) : le rechargement horaire attend qu'on le ferme
-        if (reloadPending.current && result?.kind !== 'win') window.location.reload();
-    }, [boom, flash]);
+    }, [flash]);
 
     const closeBoard = useCallback(() => {
         setBoard(null);
@@ -333,7 +254,7 @@ function App() {
         flash(on ? 'Mode aurore activé.' : 'Retour à la normale.');
     }, [disco, flash]);
 
-    if (isDial) return <Dial theme={theme} sorted={sorted} advent={advent} news={announceActive(now, isToday)} />;
+    if (isDial) return <Dial theme={theme} sorted={sorted} advent={advent} news={false} />;
 
     // En décembre, le calendrier de l'Avent est affiché par défaut
     const isAvent = advent.isDecember && (view ?? 'avent') === 'avent';
@@ -393,11 +314,11 @@ function App() {
 
 
     return (
-        <div className={`app${gameId || enversCovered || teaserOpen ? ' is-gaming' : ''}`} style={themeStyle(theme)} onWheel={onWheel} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
+        <div className={`app${gameId || teaserOpen ? ' is-gaming' : ''}`} style={themeStyle(theme)} onWheel={onWheel}>
             <Background theme={theme} disco={disco} />
             {!gameId && <WeatherParticles type={theme.weatherParticles} />}
 
-            <div className={`layout${shake ? ' is-shaking' : ''}${stage ? ` envers-stage-${stage}` : ''}`}>
+            <div className={`layout${shake ? ' is-shaking' : ''}`}>
                 <Header
                     theme={theme}
                     weather={weather}
@@ -438,20 +359,19 @@ function App() {
                 </main>
 
                 <footer className="footer-hint hide-short">
-                    <p className="glass">{footerHint(stage, news, enversOpen)}</p>
+                    <p className="glass">Psst : les pingouins ont des secrets.</p>
                 </footer>
             </div>
 
-            {stage > 0 && !envers && <Crack stage={stage} />}
-            {gamesList && !gameId && !envers && !board && (
+            {gamesList && !gameId && !board && (
                 <GamesList games={freeGames} todays={todays} bests={bests} now={now} onPlay={(id) => { setGamesList(false); openGame(id); }} onBoards={openBoards} onClose={() => setGamesList(false)} />
             )}
-            {agendaOpen && !gameId && !envers && (
+            {agendaOpen && !gameId && (
                 <Suspense fallback={null}>
                     <AgendaModal people={AGENDA_PEOPLE} onClose={closeAgenda} />
                 </Suspense>
             )}
-            {gamesNews && !gameId && !envers && !board && !gamesList && !agendaOpen && (
+            {gamesNews && !gameId && !board && !gamesList && !agendaOpen && (
                 <GamesNews
                     games={newsGames}
                     daily={!!today}
@@ -468,14 +388,6 @@ function App() {
                     }}
                 />
             )}
-            {news && !gameId && !envers && !board && (
-                <NewsBanner
-                    onClose={() => {
-                        dismissAnnounce();
-                        setNewsHidden(true);
-                    }}
-                />
-            )}
             {toast && (
                 <div className="toast-wrap" role="status">
                     <span className="toast">{toast}</span>
@@ -483,13 +395,12 @@ function App() {
             )}
             {confetti > 0 && <Confetti key={confetti} />}
             <Gags gag={gag} people={sorted} />
-            {TestPanel && !gameId && !envers && (
+            {TestPanel && !gameId && (
                 <Suspense fallback={null}>
                     <TestPanel
                         now={now}
                         sorted={sorted}
                         onPlay={setGameId}
-                        onEnvers={() => setEnvers(true)}
                         onClearBests={() => {
                             const ids = ALL_GAMES.map((g) => g.id);
                             clearBests(ids);
@@ -509,12 +420,12 @@ function App() {
                     now={now}
                 />
             )}
-            {board && !envers && (
+            {board && (
                 <Suspense fallback={null}>
                     <BoardModal games={boardGames} jeu={board.jeu} fin={board.fin} onPick={(jeu) => setBoard((b) => ({ ...b, jeu }))} onClose={closeBoard} />
                 </Suspense>
             )}
-            {showTeaser && !gameId && !board && !gamesList && !envers && (
+            {showTeaser && !gameId && !board && !gamesList && (
                 <Suspense fallback={null}>
                     <TeaserPopup
                         onWatch={() => setTeaserOpen(true)}
@@ -530,21 +441,8 @@ function App() {
                     <FilmPlayer film={TEASER} onClose={() => { setTeaserOpen(false); setTeaserHidden(true); }} onPlay={() => setTeaserOpen(false)} />
                 </Suspense>
             )}
-            {envers && (
-                <Suspense fallback={<div className="envers envers--loading" />}>
-                    <EnversGame onClose={closeEnvers} />
-                </Suspense>
-            )}
         </div>
     );
-}
-
-function footerHint(stage, news, enversOpen) {
-    if (stage === 1) return 'Tu as entendu ? Ça gratte sous la page…';
-    if (stage === 2) return 'Encore un petit coup…';
-    if (news) return 'Psst : il y a du nouveau tout en bas… insiste un peu.';
-    if (enversOpen) return 'Psst : les pingouins ont des secrets. Et il y a quelque chose plus bas…';
-    return 'Psst : les pingouins ont des secrets. Et il n’y a rien plus bas… quoique.';
 }
 
 export default App;
