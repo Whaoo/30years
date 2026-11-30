@@ -82,11 +82,13 @@
   const { TAU, clamp, lerp, smooth, mod, angDiff, hash2, fbm, store, report, isTouch, GEO, mtx } = Pixel;
   const stage = $('stage');
   const feed = Pixel.feeder($('feed'));
+  const PORTE = Pixel.porte({ 'regate-colis': { title: 'La régate des colis', h1: 'La régate <span>des colis</span>', eyebrow: 'Voile · porte de décembre', accent: '#7fd6e8',
+    text: 'Des colis tombés à l’eau dérivent entre les îles de l’archipel : trois bouées à contourner pour les repêcher, puis retour à la ligne. Face au vent, la voile faseye et le bateau s’arrête. À toi de choisir tes bords.' } });
   const snd = Pixel.sound();
   Pixel.bar({ sound: snd, feed });
 
   // ================================================================ le vent du jour, le parcours, les risées
-  const rr = Pixel.rng(Pixel.daySeed('regate'));
+  const rr = Pixel.rng(Pixel.daySeed(PORTE ? PORTE.seed : 'regate'));
   const WIND_FROM = rr() * TAU;                 // d'où vient le vent (cap : 0 = vers -z)
   const W0 = 6.2;                               // vent moyen, m/s
   const SHIFT_A = 0.1 + rr() * 0.08, SHIFT_T = 38 + rr() * 20, SHIFT_P = rr() * TAU;   // le vent oscille de ±6 à 10°

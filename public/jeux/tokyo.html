@@ -84,6 +84,18 @@
   if (!window.THREE || !window.Pixel) { document.querySelector('.card p:not(.eyebrow)').textContent = 'La bibliothèque 3D n’a pas pu se charger. Recharge la page.'; return; }
   const { TAU, clamp, lerp, smooth, mod, angDiff, store, report, isTouch, GEO, mtx, fmtInt } = Pixel;
   const stage = $('stage');
+  // Décembre (porte 7) : ?theme=village, la même tournée dans les ruelles enneigées du village de Noël (traîneau à moteur,
+  // boutiques au lieu des restaurants, bonshommes grognons au lieu des travaux, on roule à droite). Sans paramètre : Tokyo, inchangé.
+  const VIL = new URLSearchParams(location.search).get('theme') === 'village';
+  if (VIL) {
+    document.title = 'Livraisons de nuit au village';
+    document.querySelector('.card h1').innerHTML = 'Livraisons de nuit <span>au village</span>';
+    document.querySelector('.card h1 + p').textContent = 'Trois éclats sont tombés sur le village : depuis, les bonshommes grognons barrent les rues et plus rien n’est livré. Trois minutes de tournée en traîneau à moteur : récupère les paquets dans les boutiques, livre-les avant la nuit noire.';
+    document.querySelector('.card .eyebrow').textContent = 'Rapidité et itinéraire · porte de décembre';
+    document.querySelector('.card .tip').textContent = 'Regarde la carte en haut à droite avant de foncer : les petites flèches sont les sens uniques, les croix rouges les rues barrées par les bonshommes grognons. Le plus court n’est pas toujours le plus droit.';
+    document.querySelector('.bar .logo').lastChild.textContent = 'Livraisons au village';
+    document.documentElement.style.setProperty('--accent', '#ffd23f');
+  }
   const feed = Pixel.feeder($('feed'));
   const snd = Pixel.sound();
   Pixel.bar({ sound: snd, feed });
@@ -91,7 +103,7 @@
   // ================================================================ le quartier : 7×7 îlots, rues à double sens ou à sens unique, travaux
   const NB = 7, BS = 26, SW = 10, PITCH = BS + SW, ORG = -(NB * PITCH + SW) / 2;
   const cc = (k) => ORG + SW / 2 + k * PITCH;            // axe de la rue n° k (lignes et colonnes)
-  const rr = Pixel.rng(Pixel.daySeed('tokyo'));
+  const rr = Pixel.rng(Pixel.daySeed(VIL ? 'livraisons' : 'tokyo'));
   // sens : h[r][k] rue horizontale r, tronçon entre colonnes k et k+1 (+1 vers l'est, −1 vers l'ouest, 0 double sens)
   let H, Vt, closed;
   const node = (c, r) => r * (NB + 1) + c;
@@ -133,8 +145,8 @@
   const nearNode = (x, z) => node(clamp(Math.round((x - cc(0)) / PITCH), 0, NB), clamp(Math.round((z - cc(0)) / PITCH), 0, NB));
 
   // ---------------------------------------------------------------- restaurants, commandes du jour (les mêmes pour tout le monde)
-  const RESTOS = ['Ramen Kumo', 'Gyoza Hoshi', 'Sushi Nami', 'Curry Tora', 'Onigiri Sora', 'Yakitori Kaze'];
-  const NEON = [0xff3d7f, 0x3de0ff, 0xffd23f, 0x9dff6a, 0xb06aff, 0xff9a3c];
+  const RESTOS = VIL ? ['La boulangerie', 'Le chocolatier', 'La poste', 'L’atelier des jouets', 'La fromagerie', 'Le marché'] : ['Ramen Kumo', 'Gyoza Hoshi', 'Sushi Nami', 'Curry Tora', 'Onigiri Sora', 'Yakitori Kaze'];
+  const NEON = VIL ? [0xd0343a, 0x3de0ff, 0xffd23f, 0x9dff6a, 0xff9a3c, 0xffc0d8] : [0xff3d7f, 0x3de0ff, 0xffd23f, 0x9dff6a, 0xb06aff, 0xff9a3c];
   // un point au bord d'une rue, devant un îlot : { x, z, ry (vers la façade), seg }
   function curbPoint() {
     for (;;) {
@@ -161,7 +173,8 @@
   const PAL = [0x07080f, 0x0b0d1a, 0x141833, 0x1e2448, 0x2a3160, 0x3a427a, 0x565f9e, 0x7f86b8, 0xb4b8d8, 0xe6e6f2, 0xffffff,
     0x1a1420, 0x2e2230, 0x4a3448, 0x6a4a5c,
     0xff3d7f, 0xff7ab0, 0xffc0d8, 0x3de0ff, 0x7af0ff, 0xc0f8ff, 0xffd23f, 0xfff2a0, 0x9dff6a, 0xd0ffb0, 0xb06aff, 0xd8b0ff, 0xff9a3c, 0xffc890,
-    0xd0343a, 0xa8242e, 0x6e1a24, 0xf2c14e, 0x8a5034, 0x5a3a2a, 0x34343f, 0x4a4a58, 0x6a6878, 0x8f8c9c, 0x2f6a3a];
+    0xd0343a, 0xa8242e, 0x6e1a24, 0xf2c14e, 0x8a5034, 0x5a3a2a, 0x34343f, 0x4a4a58, 0x6a6878, 0x8f8c9c, 0x2f6a3a,
+    ...(VIL ? [0xd2dcef, 0xaebbdc, 0x8a98c2, 0x3e5a4c, 0x1d3b2e, 0x6b4630] : [])];
   const V = Pixel.view({ stage, gl: $('gl'), hud: $('hud'), palette: PAL, fov: 58, near: 0.3, far: 1500, dither: 0.06 });
   const { scene, camera, hud } = V;
   const text = Pixel.hudText(hud), line = Pixel.hudLine(hud);
@@ -177,8 +190,10 @@
         vec3 c = mix(vec3(0.16, 0.12, 0.26), vec3(0.04, 0.05, 0.12), smoothstep(0.0, 0.5, e));
         if (hash12(floor(vec2(az * 300.0, e * 300.0))) > 0.996 && e > 0.15) c = vec3(0.9, 0.9, 1.0);
         // silhouettes de tours au loin, quelques fenêtres
-        float sky = 0.04 + 0.07 * vn(az * 22.0, 1.0) * step(0.35, vn(az * 7.0, 2.0)) + 0.03 * vn(az * 60.0, 3.0);
-        if (e < sky) { c = vec3(0.09, 0.08, 0.18); if (hash12(floor(vec2(az * 400.0, e * 600.0))) > 0.93) c = vec3(1.0, 0.85, 0.5); }
+        ${VIL ? `float sky = 0.05 + 0.1 * vn(az * 4.0, 1.0) + 0.03 * vn(az * 15.0, 3.0);
+        if (e < sky) { c = e > sky - 0.025 ? vec3(0.7, 0.74, 0.88) : vec3(0.14, 0.15, 0.28); }
+        float au = sin(az * 3.0 + time * 0.2) * 0.5 + 0.5; c = mix(c, vec3(0.37, 0.89, 0.63), smoothstep(0.18, 0.3, e) * (1.0 - smoothstep(0.38, 0.6, e)) * au * au * 0.4);` : `float sky = 0.04 + 0.07 * vn(az * 22.0, 1.0) * step(0.35, vn(az * 7.0, 2.0)) + 0.03 * vn(az * 60.0, 3.0);
+        if (e < sky) { c = vec3(0.09, 0.08, 0.18); if (hash12(floor(vec2(az * 400.0, e * 600.0))) > 0.93) c = vec3(1.0, 0.85, 0.5); }`}
         if (e < 0.0) c = haze; gl_FragColor = vec4(c, 1.0); }`
   });
   const sky = new THREE.Mesh(new THREE.SphereGeometry(1200, 32, 16), skyMat); sky.renderOrder = -10; sky.frustumCulled = false; scene.add(sky);
@@ -188,10 +203,11 @@
     vertexShader: 'varying vec3 vW; void main(){ vec4 w = modelMatrix * vec4(position,1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }',
     fragmentShader: `uniform float fogNear, fogFar, time; uniform vec3 camPos, haze; varying vec3 vW; ${Pixel.GLSL.hash} ${Pixel.GLSL.fog}
       void main(){
-        vec3 c = vec3(0.1, 0.11, 0.18) * (0.85 + 0.25 * hash12(floor(vW.xz * 0.8)));
+        ${VIL ? `vec3 c = vec3(0.46, 0.5, 0.66) * (0.9 + 0.18 * hash12(floor(vW.xz * 0.6)));
+        float pz = hash12(floor(vW.xz / vec2(2.0, 2.0))); if (pz > 0.9) c = mix(c, vec3(0.72, 0.76, 0.9), 0.6);` : `vec3 c = vec3(0.1, 0.11, 0.18) * (0.85 + 0.25 * hash12(floor(vW.xz * 0.8)));
         // reflets de néons dans les flaques
         float pz = hash12(floor(vW.xz / vec2(1.2, 3.5)));
-        if (pz > 0.965) c = mix(c, pz > 0.99 ? vec3(1.0, 0.24, 0.5) : pz > 0.978 ? vec3(0.24, 0.88, 1.0) : vec3(1.0, 0.82, 0.25), 0.2);
+        if (pz > 0.965) c = mix(c, pz > 0.99 ? vec3(1.0, 0.24, 0.5) : pz > 0.978 ? vec3(0.24, 0.88, 1.0) : vec3(1.0, 0.82, 0.25), 0.2);`}
         gl_FragColor = vec4(mix(c, haze, fogK(vW)), 1.0); }`
   });
   const SPAN = NB * PITCH + SW;
@@ -207,7 +223,8 @@
   (function buildCity() {
     const parts = [], glow = [], marks = [];
     const r2 = Pixel.rng(Pixel.daySeed('tokyo-ville'));
-    const WALL = [0x2a3160, 0x3a427a, 0x2e2230, 0x4a3448, 0x1e2448, 0x565f9e, 0x34343f];
+    const WALL = VIL ? [0x6e1a24, 0x5a3a2a, 0x8a5034, 0x3e5a4c, 0x3a427a, 0xa8242e, 0x6b4630] : [0x2a3160, 0x3a427a, 0x2e2230, 0x4a3448, 0x1e2448, 0x565f9e, 0x34343f];
+    const PRISM = new THREE.CylinderGeometry(1, 1, 1, 3); PRISM.rotateZ(Math.PI / 2); PRISM.rotateX(-Math.PI / 2); // toit : axe x, faîte en haut, base à y = −0,5
     for (const b of BLOCKS) {
       // trottoir
       parts.push({ geo: GEO.BOX, m: mtx((b.x0 + b.x1) / 2, 0.1, (b.z0 + b.z1) / 2, 0, b.x1 - b.x0 + 2.4, 0.2, b.z1 - b.z0 + 2.4), c: 0x4a4a58 });
@@ -217,8 +234,10 @@
         const t0 = k / n, t1 = (k + 1) / n;
         const x0 = cut ? lerp(b.x0, b.x1, t0) : b.x0, x1 = cut ? lerp(b.x0, b.x1, t1) : b.x1;
         const z0 = cut ? b.z0 : lerp(b.z0, b.z1, t0), z1 = cut ? b.z1 : lerp(b.z0, b.z1, t1);
-        const h = 7 + r2() * 13, w = x1 - x0 - 0.6, d = z1 - z0 - 0.6, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
+        const h = VIL ? 5 + r2() * 5 : 7 + r2() * 13, w = x1 - x0 - 0.6, d = z1 - z0 - 0.6, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
         parts.push({ geo: GEO.BOX, m: mtx(cx, h / 2, cz, 0, w, h, d), c: WALL[Math.floor(r2() * WALL.length)] });
+        if (VIL) { const along = w > d; parts.push({ geo: PRISM, m: mtx(cx, h + 1.1, cz, along ? 0 : Math.PI / 2, (along ? w : d) + 0.6, 2.2, ((along ? d : w) / 2 + 0.4) / 0.87), c: 0xe6e6f2 });
+          for (let g = -1; g <= 1; g += 0.25) glow.push({ geo: GEO.BOX, m: mtx(cx + (along ? g * w / 2 : (w / 2 + 0.1) * (g > 0 ? 1 : -1) * 0), h + 0.1, cz + (along ? d / 2 + 0.1 : g * d / 2), 0, 0.3, 0.3, 0.3), c: [0xd0343a, 0xffd23f, 0x9dff6a, 0x3de0ff][Math.floor((g + 1) * 4) % 4] }); }
         // fenêtres allumées sur les quatre faces
         for (let y = 3; y < h - 1; y += 3.2) for (const [fx, fz, len] of [[1, 0, d], [-1, 0, d], [0, 1, w], [0, -1, w]]) {
           for (let s = -len / 2 + 1.4; s < len / 2 - 1; s += 2.4) if (r2() < 0.42) {
@@ -227,20 +246,21 @@
           }
         }
         // enseignes verticales au néon
-        if (r2() < 0.7) {
+        if (!VIL && r2() < 0.7) {
           const face = Math.floor(r2() * 4), [fx, fz] = [[1, 0], [-1, 0], [0, 1], [0, -1]][face], col = NEON[Math.floor(r2() * NEON.length)];
           const px = cx + fx * (w / 2 + 0.6), pz = cz + fz * (d / 2 + 0.6), hh = 3 + r2() * 5;
           glow.push({ geo: GEO.BOX, m: mtx(px, 4 + hh / 2, pz, 0, fz ? 1 : 0.3, hh, fx ? 1 : 0.3), c: col });
         }
         // toit : réservoirs, antennes
-        if (r2() < 0.5) parts.push({ geo: GEO.CYL, m: mtx(cx + (r2() - 0.5) * w * 0.5, h + 1, cz + (r2() - 0.5) * d * 0.5, 0, 1.2, 2, 1.2), c: 0x6a6878 });
+        if (r2() < 0.5) parts.push({ geo: GEO.CYL, m: mtx(cx + (r2() - 0.5) * w * 0.5, h + 1 + (VIL ? 1.4 : 0), cz + (r2() - 0.5) * d * 0.5, 0, VIL ? 0.5 : 1.2, 2, VIL ? 0.5 : 1.2), c: VIL ? 0x4a4a58 : 0x6a6878 });
       }
       // distributeurs et lanternes le long des trottoirs
       for (let k = 0; k < 3; k++) {
         const side = Math.floor(r2() * 4), t = r2();
         const [px, pz] = side === 0 ? [lerp(b.x0, b.x1, t), b.z0 - 0.7] : side === 1 ? [lerp(b.x0, b.x1, t), b.z1 + 0.7] : side === 2 ? [b.x0 - 0.7, lerp(b.z0, b.z1, t)] : [b.x1 + 0.7, lerp(b.z0, b.z1, t)];
-        if (r2() < 0.5) { parts.push({ geo: GEO.BOX, m: mtx(px, 1, pz, 0, 0.9, 1.9, 0.9), c: 0xe6e6f2 }); glow.push({ geo: GEO.BOX, m: mtx(px, 1.3, pz, 0, 0.95, 0.9, 0.95), c: NEON[Math.floor(r2() * 3)] }); }
-        else { glow.push({ geo: GEO.SPH, m: mtx(px, 2.4, pz, 0, 0.45, 0.6, 0.45), c: 0xff3d7f }); }
+        if (VIL && r2() < 0.6) { parts.push({ geo: GEO.CONE7, m: mtx(px, 1.2, pz, 0, 0.9, 2.4, 0.9), c: 0x2f6a3a }); parts.push({ geo: GEO.CONE7, m: mtx(px, 2.2, pz, 0, 0.4, 0.6, 0.4), c: 0xe6e6f2 }); glow.push({ geo: GEO.BOX, m: mtx(px, 2.6, pz, 0.7, 0.25, 0.25, 0.25), c: 0xffd23f }); }
+        else if (r2() < 0.5) { parts.push({ geo: GEO.BOX, m: mtx(px, 1, pz, 0, 0.9, 1.9, 0.9), c: 0xe6e6f2 }); glow.push({ geo: GEO.BOX, m: mtx(px, 1.3, pz, 0, 0.95, 0.9, 0.95), c: NEON[Math.floor(r2() * 3)] }); }
+        else { glow.push({ geo: GEO.SPH, m: mtx(px, 2.4, pz, 0, 0.45, 0.6, 0.45), c: VIL ? 0xffd23f : 0xff3d7f }); }
       }
     }
     // tout autour, d'autres pâtés de maisons (décor)
@@ -275,9 +295,15 @@
     }
     for (const b of BARRIERS) {
       const cx = (b.x0 + b.x1) / 2, cz = (b.z0 + b.z1) / 2, w = b.x1 - b.x0, d = b.z1 - b.z0;
+      if (VIL) { // trois bonshommes grognons en travers de la rue, yeux rouges
+        for (let s = -0.33; s <= 0.34; s += 0.33) { const x = cx + (w > d ? s * w : 0), z = cz + (d > w ? s * d : 0);
+          parts.push({ geo: GEO.SPH, m: mtx(x, 0.9, z, 0, 1.0, 1.0, 1.0), c: 0xe6e6f2 }); parts.push({ geo: GEO.SPH, m: mtx(x, 2.1, z, 0, 0.7, 0.7, 0.7), c: 0xe6e6f2 });
+          parts.push({ geo: GEO.CYL, m: mtx(x, 2.9, z, 0, 0.45, 0.6, 0.45), c: 0x14141c }); glow.push({ geo: GEO.BOX, m: mtx(x, 2.25, z, 0, 0.75, 0.12, 0.75), c: 0xd0343a }); }
+      } else {
       parts.push({ geo: GEO.BOX, m: mtx(cx, 0.6, cz, 0, w, 1.2, d), c: 0xd0343a });
       for (let s = -0.4; s <= 0.4; s += 0.4) parts.push({ geo: GEO.BOX, m: mtx(cx + (w > d ? s * w : 0), 0.65, cz + (d > w ? s * d : 0), 0, w > d ? 0.5 : w + 0.05, 0.3, d > w ? 0.5 : d + 0.05), c: 0xe6e6f2 });
       glow.push({ geo: GEO.BOX, m: mtx(cx, 1.4, cz, 0, 0.4, 0.4, 0.4), c: 0xff9a3c });
+      }
     }
     // façades des restaurants : enseigne à leur couleur, lanternes rouges
     for (const r of restos) {
@@ -310,7 +336,7 @@
     scene.add(g);
     return g;
   }
-  const scooter = buildScooter(0xff3d7f);
+  const scooter = buildScooter(VIL ? 0xd0343a : 0xff3d7f);
   // voitures du quartier : elles suivent les rues dans le bon sens
   const CARS = [];
   const carCols = [0xe6e6f2, 0x3de0ff, 0xffd23f, 0x2a3160, 0xd0343a, 0x9dff6a];
@@ -329,7 +355,8 @@
     if (c.s >= PITCH) { c.s -= PITCH; const prev = c.a; c.a = c.b; const opts = OUT[c.a].filter((n) => n !== prev); const l = opts.length ? opts : OUT[c.a]; c.b = l[Math.floor(Math.random() * l.length)]; }
     const [ax, az] = nodePos(c.a), [bx, bz] = nodePos(c.b), t = c.s / PITCH;
     const dx = Math.sign(bx - ax), dz = Math.sign(bz - az);
-    c.x = lerp(ax, bx, t) + dz * 2.2; c.z = lerp(az, bz, t) - dx * 2.2;   // on roule à gauche au Japon
+    const sd = VIL ? -1 : 1;   // on roule à gauche au Japon, à droite au village
+    c.x = lerp(ax, bx, t) + sd * dz * 2.2; c.z = lerp(az, bz, t) - sd * dx * 2.2;
     c.h = Math.atan2(dx, -dz);
     c.g.position.set(c.x, 0, c.z); c.g.rotation.y = -c.h;
   }
@@ -458,7 +485,7 @@
     snd.win();
   }
   const MENTIONS = [1600, 1200, 800];
-  const REC_KEY = 'tokyo:record';
+  const REC_KEY = VIL ? 'livraisons:record' : 'tokyo:record';
 
   // ================================================================ caméras, dessin
   const camS = { pos: new THREE.Vector3(), yaw: 0, init: false };

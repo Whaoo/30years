@@ -79,6 +79,8 @@
   const { TAU, clamp, lerp, smooth, store, report, isTouch, GEO, mtx, fmtInt, css } = Pixel;
   const stage = $('stage');
   const feed = Pixel.feeder($('feed'));
+  const PORTE = Pixel.porte({ 'train-tri': { title: 'La Trieuse s’emballe', h1: 'La Trieuse <span>s’emballe</span>', eyebrow: 'Aiguillages · porte de décembre', accent: '#7fd6e8',
+    text: 'Trois éclats sont tombés sur l’Archipel du Tri et la Grande Trieuse envoie les wagons n’importe où. Bascule les aiguillages pour que chaque wagon de colis arrive à la gare de sa couleur. Ils vont de plus en plus vite…' } });
   const snd = Pixel.sound();
   Pixel.bar({ sound: snd, feed });
 
@@ -135,7 +137,7 @@
 
   // ---------------------------------------------------------------- la suite des 40 trains du jour (les mêmes pour tout le monde)
   const N_TRAINS = 40;
-  const rr = Pixel.rng(Pixel.daySeed('train-noel'));
+  const rr = Pixel.rng(Pixel.daySeed(PORTE ? PORTE.seed : 'train-noel'));
   const SEQ = [];
   for (let k = 0; k < N_TRAINS; k++) {
     let c; do { c = Math.floor(rr() * 6); } while (SEQ.length >= 2 && SEQ[k - 1] === c && SEQ[k - 2] === c);

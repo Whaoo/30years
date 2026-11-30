@@ -1,4 +1,4 @@
-// Bandeau des jeux libres, du mercredi 18 novembre 2026 à 9 h au 30 novembre inclus.
+// Bandeau des jeux libres, du mercredi 18 novembre 2026 à 9 h au dimanche 29 novembre inclus (le 30 : le teaser seul).
 // D'abord « Le Grand Quiz et Où est-ce ? », puis chaque jour ouvré le jeu du jour (`dailyGame` dans src/games/index.js).
 // Il remplace le bandeau de la cave (qui s'arrête au même moment), sauf le jour d'un anniversaire.
 // Fermé, ou le jeu ouvert depuis le bandeau : on ne le remontre plus pour ce jeu-là (une clé par annonce).

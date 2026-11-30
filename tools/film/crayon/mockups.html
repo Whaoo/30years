@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Planches d'intention — décembre</title>
+<style>
+  @font-face { font-family: "Crimson Pro"; src: url("../v3/fonts/CrimsonPro-Regular.ttf"); font-weight: 400; }
+  @font-face { font-family: "Crimson Pro"; src: url("../v3/fonts/CrimsonPro-Italic.ttf"); font-weight: 400 600; font-style: italic; }
+  @font-face { font-family: "Gloock"; src: url("../v3/fonts/Gloock-Regular.ttf"); }
+  @font-face { font-family: "Bricolage Grotesque"; src: url("../v3/fonts/BricolageGrotesque-Bold.ttf"); font-weight: 700; }
+  body { margin: 0; background: #1b1826; }
+  canvas { width: 100%; height: auto; display: block; }
+</style>
+</head>
+<body>
+<canvas id="c" width="1280" height="720"></canvas>
+<script src="engine.js"></script>
+<script src="cast.js"></script>
+<script src="scenes.js"></script>
+<script src="mockups.js"></script>
+<script>
+'use strict';
+const cv = document.getElementById('c'); setupCanvas(cv);
+/* rend une planche et l'enregistre dans Claude outputs/film-crayon/ */
+window.renderMock = async (id, save = true) => {
+  const m = MOCKS.find(x => x.id === id); const ctx = cv.getContext('2d');
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.fillStyle = PAL.paper; ctx.fillRect(0, 0, W, H);
+  const a = performance.now(); m.draw(ctx, Kit(ctx, hashStr(id))); finishFrame(ctx);
+  const ms = Math.round(performance.now() - a);
+  if (save) { const b = await new Promise(r => cv.toBlob(r, 'image/jpeg', 0.92)); await fetch('/save?name=mock-' + id + '.jpg', { method: 'POST', body: b }); }
+  return ms;
+};
+document.fonts.load('400 30px "Gloock"').then(() => { window.READY = true; });
+</script>
+</body>
+</html>

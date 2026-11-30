@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La Grande Quête de Flocon — version crayon</title>
+<style>
+  @font-face { font-family: "Crimson Pro"; src: url("../v3/fonts/CrimsonPro-Regular.ttf"); font-weight: 400; font-style: normal; }
+  @font-face { font-family: "Crimson Pro"; src: url("../v3/fonts/CrimsonPro-Italic.ttf"); font-weight: 400 600; font-style: italic; }
+  @font-face { font-family: "Crimson Pro"; src: url("../v3/fonts/CrimsonPro-Bold.ttf"); font-weight: 600 700; font-style: normal; }
+  @font-face { font-family: "Gloock"; src: url("../v3/fonts/Gloock-Regular.ttf"); }
+  @font-face { font-family: "Bricolage Grotesque"; src: url("../v3/fonts/BricolageGrotesque-Bold.ttf"); font-weight: 700; }
+  body { margin: 0; background: #1b1826; color: #f4ecd8; font: 14px/1.4 system-ui, sans-serif; }
+  #wrap { max-width: 1280px; margin: 0 auto; padding: 12px; }
+  canvas { width: 100%; height: auto; display: block; border-radius: 10px; background: #f4ecd8; }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
+  button, select { font: inherit; padding: 6px 12px; border-radius: 8px; border: 1px solid #5a4a7a; background: #2c2640; color: #f4ecd8; cursor: pointer; }
+  button.main { background: #f3c331; color: #1b1826; border-color: #f3c331; font-weight: 700; }
+  input[type=range] { flex: 1; min-width: 200px; }
+  #time { font-variant-numeric: tabular-nums; min-width: 120px; }
+  #status { margin-top: 8px; opacity: .85; white-space: pre-wrap; font-variant-numeric: tabular-nums; }
+  body.solo #ui { display: none; } body.solo #wrap { padding: 0; } body.solo canvas { border-radius: 0; }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <canvas id="c" width="1280" height="720"></canvas>
+  <div id="ui">
+    <div class="bar">
+      <button id="play" class="main">▶ Lecture</button>
+      <input id="scrub" type="range" min="0" max="245" step="0.01" value="0">
+      <span id="time">0:00.00</span>
+    </div>
+    <div class="bar">
+      <select id="part"></select>
+      <button id="sound">Préparer le son</button>
+      <button id="export">Exporter en MP4</button>
+      <label><input id="poster" type="checkbox" checked> affiche JPG</label>
+    </div>
+    <div id="status"></div>
+  </div>
+</div>
+<script src="engine.js"></script>
+<script src="cast.js"></script>
+<script src="scenes.js"></script>
+<script>
+  // ?film=intro : le film d'ouverture de la nouvelle histoire (v0)
+  if (new URLSearchParams(location.search).get('film') === 'intro') document.write('<script src="mockups.js"><\/script><script src="intro.js"><\/script>');
+</script>
+<script src="music.js" onerror="console.warn('music.js absent : film muet')"></script>
+<script>
+'use strict';
+const cv = document.getElementById('c'), $ = id => document.getElementById(id);
+const statusEl = $('status'), scrub = $('scrub'), timeEl = $('time'), partSel = $('part');
+const say = s => { statusEl.textContent = s; };
+const fmt = t => `${Math.floor(t / 60)}:${(t % 60).toFixed(2).padStart(5, '0')}`;
+const q = new URLSearchParams(location.search);
+if (q.has('solo')) document.body.classList.add('solo');
+setupCanvas(cv);
+
+scrub.max = DUR;
+const opt = (v, txt) => { const o = document.createElement('option'); o.value = v; o.textContent = txt; return o; };
+partSel.appendChild(opt('all', `Film complet (${fmt(DUR)})`));
+PARTS.forEach(p => partSel.appendChild(opt(p.id, `${p.title} (${fmt(p.to - p.from)})`)));
+
+let T = parseFloat(q.get('t') || '0'), playing = false, t0 = 0, wall0 = 0, musicBuf = null, src = null, actx = null;
+async function fontsReady() {
+  await Promise.all([`400 40px "Gloock"`, `400 30px "Crimson Pro"`, `italic 400 30px "Crimson Pro"`, `italic 600 30px "Crimson Pro"`, `600 30px "Crimson Pro"`, `700 16px "Bricolage Grotesque"`].map(f => document.fonts.load(f)));
+}
+function show(t) { T = t; renderAt(t); scrub.value = t; timeEl.textContent = fmt(t); }
+
+async function getMusic() {
+  if (musicBuf) return musicBuf;
+  if (!window.FilmMusic) return null;
+  say('Composition de la bande-son…'); const a = performance.now();
+  musicBuf = await FilmMusic.render();
+  say(`Bande-son prête (${((performance.now() - a) / 1000).toFixed(1)} s).`);
+  return musicBuf;
+}
+function stopAudio() { if (src) { try { src.stop(); } catch (e) { } src = null; } }
+function startAudio(at) {
+  if (!musicBuf) return;
+  actx = actx || new AudioContext({ sampleRate: 48000 });
+  stopAudio(); src = actx.createBufferSource(); src.buffer = musicBuf; src.connect(actx.destination); src.start(0, at);
+}
+function loop() {
+  if (!playing) return;
+  const t = t0 + (performance.now() - wall0) / 1000;
+  if (t >= DUR) { playing = false; $('play').textContent = '▶ Lecture'; stopAudio(); return; }
+  show(t); requestAnimationFrame(loop);
+}
+$('play').onclick = () => {
+  playing = !playing; $('play').textContent = playing ? '❚❚ Pause' : '▶ Lecture';
+  if (playing) { t0 = T; wall0 = performance.now(); startAudio(T); loop(); } else stopAudio();
+};
+scrub.oninput = () => { show(parseFloat(scrub.value)); if (playing) { t0 = T; wall0 = performance.now(); startAudio(T); } };
+partSel.onchange = () => { const p = PARTS.find(x => x.id === partSel.value); show(p ? p.from : 0); };
+$('sound').onclick = () => getMusic();
+
+/* ---------------- export MP4 (WebCodecs H.264 + AAC, multiplexage mp4-muxer) ---------------- */
+const yieldNow = () => new Promise(r => { const ch = new MessageChannel(); ch.port1.onmessage = () => r(); ch.port2.postMessage(0); });
+function loadScript(url) { return new Promise((res, rej) => { const s = document.createElement('script'); s.src = url; s.onload = res; s.onerror = rej; document.head.appendChild(s); }); }
+async function save(name, data) {
+  const r = await fetch('/save?name=' + encodeURIComponent(name), { method: 'POST', body: data });
+  if (!r.ok) throw new Error('sauvegarde : ' + r.status);
+  return r.text();
+}
+async function exportVideo(from, to, name, opts = {}) {
+  if (!window.Mp4Muxer) await loadScript('https://cdn.jsdelivr.net/npm/mp4-muxer@5.1.3/build/mp4-muxer.min.js');
+  const bitrate = opts.bitrate || 1_600_000, fps = FPS;
+  const vcfg = { codec: 'avc1.640028', width: W, height: H, bitrate, framerate: fps, bitrateMode: 'variable', latencyMode: 'quality', avc: { format: 'avc' } };
+  if (!(await VideoEncoder.isConfigSupported(vcfg)).supported) throw new Error('H.264 non pris en charge par ce navigateur');
+  const music = await getMusic();
+  let acodec = null, acfg = null;
+  if (music) {
+    acfg = { codec: 'mp4a.40.2', sampleRate: 48000, numberOfChannels: 2, bitrate: 128000 };
+    if ((await AudioEncoder.isConfigSupported(acfg)).supported) acodec = 'aac';
+    else { acfg = { codec: 'opus', sampleRate: 48000, numberOfChannels: 2, bitrate: 128000 }; if ((await AudioEncoder.isConfigSupported(acfg)).supported) acodec = 'opus'; }
+  }
+  const muxer = new Mp4Muxer.Muxer({
+    target: new Mp4Muxer.ArrayBufferTarget(), fastStart: 'in-memory', firstTimestampBehavior: 'offset',
+    video: { codec: 'avc', width: W, height: H, frameRate: fps },
+    audio: acodec ? { codec: acodec, numberOfChannels: 2, sampleRate: 48000 } : undefined
+  });
+  let err = null;
+  const venc = new VideoEncoder({ output: (c, m) => muxer.addVideoChunk(c, m), error: e => { err = e; } });
+  venc.configure(vcfg);
+  const n = Math.round((to - from) * fps), start = performance.now();
+  for (let f = 0; f < n; f++) {
+    if (err) throw err;
+    renderAt(from + f / fps);
+    const vf = new VideoFrame(cv, { timestamp: Math.round(f * 1e6 / fps), duration: Math.round(1e6 / fps) });
+    venc.encode(vf, { keyFrame: f % (fps * 2) === 0 }); vf.close();
+    while (venc.encodeQueueSize > 6) await new Promise(r => setTimeout(r, 1));
+    if (f % 30 === 0) {
+      const el = (performance.now() - start) / 1000, eta = el / (f + 1) * (n - f - 1);
+      say(`${name} : image ${f}/${n} (${(f / n * 100).toFixed(1)} %) — ${(el * 1000 / (f + 1)).toFixed(0)} ms/image — reste ~${Math.round(eta)} s`);
+      await yieldNow();
+    }
+  }
+  await venc.flush(); venc.close();
+  if (acodec) {
+    const aenc = new AudioEncoder({ output: (c, m) => muxer.addAudioChunk(c, m), error: e => { err = e; } });
+    aenc.configure(acfg);
+    const sr = 48000, a0 = Math.round(from * sr), a1 = Math.min(music.length, Math.round(to * sr)), L = music.getChannelData(0), R = music.getChannelData(1);
+    const fade = Math.round(0.03 * sr), block = 4800;
+    for (let s = a0; s < a1; s += block) {
+      const m = Math.min(block, a1 - s), data = new Float32Array(m * 2);
+      for (let i = 0; i < m; i++) {
+        const g = Math.min(1, (s + i - a0) / fade, (a1 - s - i) / fade);
+        data[i] = L[s + i] * g; data[m + i] = R[s + i] * g;
+      }
+      const ad = new AudioData({ format: 'f32-planar', sampleRate: sr, numberOfFrames: m, numberOfChannels: 2, timestamp: Math.round((s - a0) * 1e6 / sr), data });
+      aenc.encode(ad); ad.close();
+    }
+    await aenc.flush(); aenc.close();
+  }
+  if (err) throw err;
+  muxer.finalize();
+  const buf = muxer.target.buffer;
+  say(`${name} : enregistrement (${(buf.byteLength / 1048576).toFixed(1)} Mo)…`);
+  const res = await save(name, buf);
+  if (opts.poster != null) {
+    renderAt(opts.poster);
+    const blob = await new Promise(r => cv.toBlob(r, 'image/jpeg', 0.9));
+    await save(name.replace(/\.mp4$/, '.jpg'), blob);
+  }
+  return { bytes: buf.byteLength, seconds: (performance.now() - start) / 1000, audio: acodec, res };
+}
+const POSTERS = { intro: 49, all: 7.2, prologue: 7.2, chapitre2: 99, chapitre3: 118, chapitre4: 148.5, noel: 207 };
+$('export').onclick = async () => {
+  const id = partSel.value, p = PARTS.find(x => x.id === id);
+  const [from, to, name] = p ? [p.from, p.to, `${p.id}.mp4`] : [0, DUR, 'flocon-crayon.mp4'];
+  playing = false; stopAudio();
+  try {
+    const r = await exportVideo(from, to, name, { poster: $('poster').checked ? POSTERS[id] : null });
+    say(`Terminé : ${name} — ${(r.bytes / 1048576).toFixed(1)} Mo en ${Math.round(r.seconds)} s (audio : ${r.audio || 'aucun'})\n${r.res}`);
+  } catch (e) { console.error(e); say('Erreur : ' + e.message); }
+};
+window.exportVideo = exportVideo; window.getMusic = getMusic;
+fontsReady().then(() => { show(T); say('Prêt. Choisis un film puis « Exporter en MP4 », ou lance la lecture.'); window.READY = true; });
+</script>
+</body>
+</html>

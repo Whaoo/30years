@@ -297,7 +297,29 @@ body { background: var(--ink); color: var(--paper); overflow: hidden; font-famil
   const isNew = (c) => !!opensAt(c) && isOpen(c) && NOW - opensAt(c) < 15 * 3600e3; // sorti aujourd'hui
   const dayFr = (d) => d.toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' });
   const CIRCUIT_KEY = 'col-du-fuji:circuit', NEWEST_KEY = 'col-du-fuji:dernier-sorti';
-  const C = (() => {
+  // Décembre (« Les éclats de l'Étoile ») : la même course sur quatre circuits d'hiver de l'archipel, ?circuit=lac|village|quais|golem
+  // (neige, sapins, glace, route qui glisse un peu plus). Sans paramètre : le Col du Fuji de novembre, inchangé.
+  const WINTERS = {
+    lac: { name: 'Le tour du lac gelé', h1: 'Le tour du <span>lac gelé</span>', text: 'Une boucle rapide autour du grand lac gelé, entre les sapins et les cabanes de pêche. Trois tours chronométrés : sur la neige, ça glisse, dérape tôt.',
+      lake: { x: 0, z: 0, r: 210, level: 30 }, center: 'cabanes', grip: 0.82, cp: (() => { const o = []; for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2, w = 1 + 0.09 * Math.sin(a * 3 + 0.6); o.push([Math.sin(a) * 360 * w, -Math.cos(a) * 280 * w, 36 + 3 * Math.sin(a * 2)]); } return o; })() },
+    village: { name: 'Le Grand Prix du village', h1: 'Le Grand Prix <span>du village</span>', text: 'Le Maire a tracé son circuit entre les chalets du village de Noël : des virages serrés, le grand sapin au milieu, et la foule sous les guirlandes. Trois tours.',
+      lake: { x: 1400, z: -1400, r: 300, level: 30 }, center: 'sapin', grip: 0.86, cp: [[0, 0, 50], [160, -10, 52], [250, 40, 55], [260, 140, 58], [180, 190, 60], [150, 280, 62], [230, 350, 64], [200, 450, 62], [60, 470, 58], [-40, 400, 56], [-30, 300, 55], [-140, 260, 54], [-200, 160, 52], [-130, 60, 50]] },
+    quais: { name: 'Les quais de l’Archipel', h1: 'Les quais <span>de l’Archipel</span>', text: 'Le long des quais du centre de tri : de grandes lignes droites entre les conteneurs, deux épingles au bord de l’eau et le phare au loin. Trois tours.',
+      lake: { x: 220, z: -620, r: 520, level: 4 }, sea: true, center: 'phare', grip: 0.9, cp: [[0, 0, 14], [400, 0, 14], [520, 40, 14], [540, 140, 16], [450, 190, 18], [150, 190, 20], [60, 240, 22], [60, 330, 24], [180, 380, 24], [480, 380, 22], [560, 450, 20], [500, 540, 18], [100, 540, 16], [-120, 480, 14], [-160, 300, 14], [-140, 100, 14], [-80, 20, 14]] },
+    golem: { name: 'La piste du Golem', h1: 'La piste <span>du Golem</span>', text: 'La route de glace qui grimpe jusqu’au fort du Golem, puis redescend à toute allure. De la pente, du vent, et des pics de glace au bord. Trois tours.',
+      lake: { x: -1400, z: 1400, r: 300, level: 20 }, center: 'fort', grip: 0.8, cp: [[0, 0, 40], [200, -30, 48], [380, 20, 62], [460, 150, 80], [420, 300, 100], [300, 380, 116], [150, 420, 124], [0, 380, 118], [-120, 300, 104], [-160, 180, 90], [-100, 100, 74], [-200, 40, 60], [-180, -60, 50], [-80, -60, 44]] }
+  };
+  const CIRCUIT = new URLSearchParams(location.search).get('circuit');
+  const WIN = WINTERS[CIRCUIT] || null;
+  const GNAME = WIN ? 'Fantôme du circuit' : 'Fantôme du col';
+  if (WIN) {
+    document.title = WIN.name; document.querySelector('.card h1').innerHTML = WIN.h1; document.querySelector('.card h1 + p').textContent = WIN.text;
+    document.querySelector('.card .eyebrow').textContent = 'Contre-la-montre · porte de décembre';
+    const logo = document.querySelector('.bar .logo'); logo.lastChild.textContent = WIN.name;
+    document.documentElement.style.setProperty('--accent', '#7fd6e8');
+  }
+  const C = WIN ? { id: 'w-' + CIRCUIT, name: WIN.name, blurb: WIN.text, fujiAz: 0.95, lake: WIN.lake, pagoda: null, torii: null, cp: WIN.cp,
+    center: [Math.round(WIN.cp.reduce((a, q) => a + q[0], 0) / WIN.cp.length), Math.round(WIN.cp.reduce((a, q) => a + q[1], 0) / WIN.cp.length)] } : (() => {
     const newest = OPEN[OPEN.length - 1];
     let q = Number(new URLSearchParams(location.search).get('circuit'));
     if (!q) {
@@ -310,7 +332,8 @@ body { background: var(--ink); color: var(--paper); overflow: hidden; font-famil
     try { localStorage.setItem(NEWEST_KEY, String(newest.id)); } catch { /* navigation privée */ }
     return OPEN.find((c) => c.id === q) || (q ? newest : CIRCUITS[0]);
   })();
-  const BOARD = C.id === 1 ? 'fuji' : 'fuji-' + C.id;
+  const BOARD = WIN ? (new URLSearchParams(location.search).get('id') || 'circuit-' + CIRCUIT) : C.id === 1 ? 'fuji' : 'fuji-' + C.id;
+  if (WIN) document.querySelector('.circ').hidden = true; // décembre : un seul circuit par porte
   const W = 12;                      // largeur de la route
   const FUJI_AZ = C.fujiAz;          // direction du Fuji (angle de cap : 0 = -z, positif vers +x)
   const CP = C.cp;
@@ -425,7 +448,8 @@ body { background: var(--ink); color: var(--paper); overflow: hidden; font-famil
   // ---------------------------------------------------------------- texture du sol : sous-bois roux, prairies, rochers, rives
   const TEX = 1024, texData = new Uint8Array(TEX * TEX * 4);
   const hex = (h) => [(h >> 16) & 255, (h >> 8) & 255, h & 255];
-  const GC = { rust: hex(0xb8603a), brown: hex(0x94573a), orange: hex(0xd2843e), gold: hex(0xd8a65a), olive: hex(0x8f8a52), moss: hex(0x6b7a4e), rock: hex(0x7f7894), rock2: hex(0x625e7c), sand: hex(0xd8bc90), gravel: hex(0x8a7c70) };
+  const GC = WIN ? { rust: hex(0xeef3fb), brown: hex(0xd2dcef), orange: hex(0xe6ecf7), gold: hex(0xc4d0e8), olive: hex(0xb1bedb), moss: hex(0xaebbdc), rock: hex(0x7f7894), rock2: hex(0x625e7c), sand: hex(0xb8e4f2), gravel: hex(0xc9d2e4) }
+    : { rust: hex(0xb8603a), brown: hex(0x94573a), orange: hex(0xd2843e), gold: hex(0xd8a65a), olive: hex(0x8f8a52), moss: hex(0x6b7a4e), rock: hex(0x7f7894), rock2: hex(0x625e7c), sand: hex(0xd8bc90), gravel: hex(0x8a7c70) };
   for (let j = 0; j < TEX; j++) for (let i = 0; i < TEX; i++) {
     const x = TCX - S / 2 + (i + 0.5) / TEX * S, z = TCZ - S / 2 + (j + 0.5) / TEX * S;
     const u = (i + 0.5) / TEX, v = (j + 0.5) / TEX;
@@ -477,7 +501,7 @@ body { background: var(--ink); color: var(--paper); overflow: hidden; font-famil
         vec2 lp = vW.xz / 4.0; vec2 cell = floor(lp); vec2 f = fract(lp) - 0.5;
         float r = hash12(cell), r2 = hash12(cell + 17.31);
         if (r < tx.a * 0.85 && length(f) < 0.22 + 0.22 * r2)
-          col = r2 < 0.3 ? vec3(0.78, 0.17, 0.2) : r2 < 0.55 ? vec3(0.9, 0.36, 0.2) : r2 < 0.72 ? vec3(0.95, 0.68, 0.25) : vec3(0.2, 0.3, 0.27);
+          col = ${WIN ? 'r2 < 0.55 ? vec3(0.16, 0.26, 0.22) : r2 < 0.8 ? vec3(0.24, 0.36, 0.3) : vec3(0.9, 0.93, 0.98)' : 'r2 < 0.3 ? vec3(0.78, 0.17, 0.2) : r2 < 0.55 ? vec3(0.9, 0.36, 0.2) : r2 < 0.72 ? vec3(0.95, 0.68, 0.25) : vec3(0.2, 0.3, 0.27)'};
         float ndl = max(dot(normalize(vN), sunDir), 0.0);
         col *= vec3(0.58, 0.5, 0.68) + vec3(0.7, 0.48, 0.34) * ndl;
         gl_FragColor = vec4(mix(col, haze, fogK(vW)), 1.0);
@@ -496,7 +520,8 @@ body { background: var(--ink); color: var(--paper); overflow: hidden; font-famil
       void main(){
         float u = vUv.x, s = vUv.y, au = abs(u);
         vec3 c = vec3(0.29, 0.29, 0.35) * (0.92 + 0.12 * hash12(floor(vec2(u * 3.0, s * 3.0))));
-        if (au > ${W / 2}.0) c = vec3(0.55, 0.48, 0.44) * (0.9 + 0.15 * hash12(floor(vec2(u * 2.0, s * 2.0))));
+        ${WIN ? 'c = mix(c, vec3(0.62, 0.68, 0.8), 0.35 * step(0.9, hash12(floor(vec2(u * 0.8, s * 0.25)))));' : ''}
+        if (au > ${W / 2}.0) c = ${WIN ? 'vec3(0.86, 0.89, 0.96)' : 'vec3(0.55, 0.48, 0.44)'} * (0.9 + 0.15 * hash12(floor(vec2(u * 2.0, s * 2.0))));
         else if (au > ${W / 2 - 0.75} && au < ${W / 2 - 0.35}) c = vec3(0.92, 0.9, 0.88);
         else if (au < 0.13 && fract(s / 12.0) < 0.5) c = vec3(0.92, 0.9, 0.88);
         // vibreurs rouge et blanc à l'intérieur des virages serrés
@@ -534,12 +559,13 @@ body { background: var(--ink); color: var(--paper); overflow: hidden; font-famil
     fragmentShader: `uniform float time, fogNear, fogFar; uniform vec3 camPos, haze, sunDir; varying vec3 vW;
       ${GLSL_HASH} ${FOG_GLSL}
       void main(){
-        vec3 c = vec3(0.30, 0.42, 0.62);
+        vec3 c = ${WIN ? (WIN.sea ? 'vec3(0.2, 0.3, 0.46)' : 'vec3(0.74, 0.86, 0.94)') : 'vec3(0.30, 0.42, 0.62)'};
         vec3 v = normalize(vW - camPos);
         float sun = max(dot(normalize(vec2(v.x, v.z)), normalize(sunDir.xz)), 0.0);
         c = mix(c, vec3(0.92, 0.62, 0.5), pow(sun, 6.0) * 0.6);
         vec2 p = vW.xz / vec2(9.0, 2.5) + vec2(time * 0.25, 0.0); vec2 cell = floor(p); vec2 f = fract(p);
         float dash = step(0.84, hash12(cell)) * step(f.x, 0.5) * step(0.4, f.y) * step(f.y, 0.62);
+        ${WIN && !WIN.sea ? 'dash = 0.0; vec2 q = vW.xz / 14.0; vec2 qi = floor(q); vec2 qf = fract(q); if (min(qf.x, qf.y) < 0.04 && hash12(qi) < 0.35) c = vec3(0.55, 0.7, 0.84);' : ''}
         c = mix(c, mix(vec3(0.75, 0.82, 0.9), vec3(1.0, 0.82, 0.6), pow(sun, 3.0)), dash);
         gl_FragColor = vec4(mix(c, haze, fogK(vW)), 1.0);
       }`
@@ -626,9 +652,10 @@ body { background: var(--ink); color: var(--paper); overflow: hidden; font-famil
     if (Math.hypot(P.x - LAKE.x, P.z - LAKE.z) < LAKE.r + 10) continue;
     const y = heightAt(P.x, P.z); if (y < LAKE.level + 3) continue;
     const sc = 0.8 + rand() * 0.7, ry = rand() * TAU;
-    const pine = rand() < 0.18;
+    const pine = WIN ? true : rand() < 0.18;
     lit.push({ geo: BOX, m: mtx(P.x, y + 1.6 * sc, P.z, ry, 0.6 * sc, 3.2 * sc, 0.6 * sc), c: 0x4a2e28 });
-    if (pine) { for (let q = 0; q < 2; q++) lit.push({ geo: CONE7, m: mtx(P.x, y + (4.5 + q * 3.2) * sc, P.z, ry, (3.6 - q * 1.2) * sc, 5 * sc, (3.6 - q * 1.2) * sc), c: q ? 0x3e5a4c : 0x2a3d3a }); }
+    if (pine) { for (let q = 0; q < 2; q++) lit.push({ geo: CONE7, m: mtx(P.x, y + (4.5 + q * 3.2) * sc, P.z, ry, (3.6 - q * 1.2) * sc, 5 * sc, (3.6 - q * 1.2) * sc), c: q ? 0x3e5a4c : 0x2a3d3a });
+      if (WIN) lit.push({ geo: CONE7, m: mtx(P.x, y + 9.6 * sc, P.z, ry, 1.5 * sc, 2.2 * sc, 1.5 * sc), c: 0xeef3fb }); }
     else {
       const c = MAPLE[Math.floor(rand() * MAPLE.length)];
       lit.push({ geo: ICO, m: mtx(P.x, y + 4.4 * sc, P.z, ry, 3.4 * sc, 2.6 * sc, 3.4 * sc), c });
@@ -651,6 +678,12 @@ body { background: var(--ink); color: var(--paper); overflow: hidden; font-famil
     const q = trackAt(s), side = k % 2 ? 1 : -1;
     worldAt(s, side * (W / 2 + 4.2), P);
     const y = q.y, ry = q.phi;
+    if (WIN) { // réverbère de village : mât sombre, lanterne dorée, chapeau de neige
+      lit.push({ geo: CYL, m: mtx(P.x, y + 2.2, P.z, 0, 0.14, 4.4, 0.14), c: 0x24242e });
+      glow.push({ geo: BOX, m: mtx(P.x, y + 4.7, P.z, ry, 0.7, 0.8, 0.7), c: 0xffd060 });
+      lit.push({ geo: CONE4, m: mtx(P.x, y + 5.4, P.z, ry + Math.PI / 4, 0.75, 0.6, 0.75), c: 0xe8e4e0 });
+      continue;
+    }
     lit.push({ geo: BOX, m: mtx(P.x, y + 0.25, P.z, ry, 1.4, 0.5, 1.4), c: 0x8f8c9c });
     lit.push({ geo: CYL, m: mtx(P.x, y + 1.2, P.z, ry, 0.25, 1.5, 0.25), c: 0x8f8c9c });
     lit.push({ geo: BOX, m: mtx(P.x, y + 2.0, P.z, ry, 1.1, 0.2, 1.1), c: 0x6a6878 });
@@ -663,13 +696,22 @@ body { background: var(--ink); color: var(--paper); overflow: hidden; font-famil
   for (const s of GATES) {
     const q = trackAt(s + 6), ry = -q.phi;
     const half = W / 2 + 2.6;
-    for (const side of [-1, 1]) { worldAt(s + 6, side * half, P); lit.push({ geo: CYL, m: mtx(P.x, q.y + 5, P.z, 0, 0.55, 10, 0.55), c: 0xe0452e }); lit.push({ geo: BOX, m: mtx(P.x, q.y + 0.4, P.z, ry, 1.6, 0.8, 1.6), c: 0x24242e }); }
+    const POST = WIN ? 0x94573a : 0xe0452e, BEAM = WIN ? 0xa8242e : 0xe0452e, CAP = WIN ? 0xe8e4e0 : 0x24242e;
+    for (const side of [-1, 1]) { worldAt(s + 6, side * half, P); lit.push({ geo: CYL, m: mtx(P.x, q.y + 5, P.z, 0, 0.55, 10, 0.55), c: POST }); lit.push({ geo: BOX, m: mtx(P.x, q.y + 0.4, P.z, ry, 1.6, 0.8, 1.6), c: 0x24242e }); }
     worldAt(s + 6, 0, P);
-    lit.push({ geo: BOX, m: mtx(P.x, q.y + 10.3, P.z, ry, half * 2 + 6, 0.9, 1.6), c: 0xe0452e });
-    lit.push({ geo: BOX, m: mtx(P.x, q.y + 10.95, P.z, ry, half * 2 + 7, 0.45, 1.9), c: 0x24242e });
-    lit.push({ geo: BOX, m: mtx(P.x, q.y + 8.1, P.z, ry, half * 2 + 3, 0.6, 0.7), c: 0xe0452e });
-    lit.push({ geo: BOX, m: mtx(P.x, q.y + 9.2, P.z, ry, 1.6, 1.8, 0.4), c: 0x24242e });
-    if (s === 0) for (let k = 0; k < 9; k++) glow.push({ geo: BOX, m: local(P.x, q.y + 7.2, P.z, ry, -half + 1.5 + k * (half * 2 - 3) / 8, 0, 0.6, 0.8, 1.1, 0.8), c: 0xe8583a });
+    if (WIN) { // arche de départ d'hiver : une poutre de bois, une couche de neige, une banderole et des sapins au pied
+      lit.push({ geo: BOX, m: mtx(P.x, q.y + 9.8, P.z, ry, half * 2 + 1.2, 1.1, 1.2), c: 0x6e3f2c });
+      lit.push({ geo: BOX, m: mtx(P.x, q.y + 10.55, P.z, ry, half * 2 + 1.6, 0.5, 1.5), c: 0xeef3fb });
+      lit.push({ geo: BOX, m: mtx(P.x, q.y + 8.4, P.z, ry, half * 1.1, 1.4, 0.2), c: 0xa8242e });
+      for (const side of [-1, 1]) { worldAt(s + 6, side * (half + 2.4), P); lit.push({ geo: CONE7, m: mtx(P.x, q.y + 2.5, P.z, 0, 2, 5, 2), c: 0x2a3d3a }); lit.push({ geo: CONE7, m: mtx(P.x, q.y + 4.8, P.z, 0, 1, 1.6, 1), c: 0xeef3fb }); }
+      worldAt(s + 6, 0, P);
+    } else {
+      lit.push({ geo: BOX, m: mtx(P.x, q.y + 10.3, P.z, ry, half * 2 + 6, 0.9, 1.6), c: BEAM });
+      lit.push({ geo: BOX, m: mtx(P.x, q.y + 10.95, P.z, ry, half * 2 + 7, 0.45, 1.9), c: CAP });
+      lit.push({ geo: BOX, m: mtx(P.x, q.y + 8.1, P.z, ry, half * 2 + 3, 0.6, 0.7), c: BEAM });
+      lit.push({ geo: BOX, m: mtx(P.x, q.y + 9.2, P.z, ry, 1.6, 1.8, 0.4), c: 0x24242e });
+    }
+    if (s === 0 || WIN) for (let k = 0; k < 9; k++) glow.push({ geo: BOX, m: local(P.x, q.y + 7.2, P.z, ry, -half + 1.5 + k * (half * 2 - 3) / 8, 0, 0.6, 0.8, 1.1, 0.8), c: WIN ? (k % 2 ? 0xffd060 : 0xe8583a) : 0xe8583a });
   }
   // l'allée des « mille torii » : un portique tous les 14 m sur la ligne droite du départ
   if (C.torii) for (let s = C.torii[0]; s <= C.torii[1]; s += 14) {
@@ -680,8 +722,8 @@ body { background: var(--ink); color: var(--paper); overflow: hidden; font-famil
     lit.push({ geo: BOX, m: mtx(P.x, q.y + 8.7, P.z, ry, half * 2 + 3.6, 0.3, 1.2), c: 0x24242e });
     lit.push({ geo: BOX, m: mtx(P.x, q.y + 6.6, P.z, ry, half * 2 + 1, 0.4, 0.5), c: 0xe0452e });
   }
-  // pagode à cinq toits sur la colline, à l'intérieur de la boucle (quand il y a la place)
-  if (C.pagoda) {
+  // pagode à cinq toits sur la colline, à l'intérieur de la boucle (hiver : le grand sapin, le phare, le fort du Golem ou des cabanes)
+  if (!WIN && C.pagoda) {
     const [px, pz] = C.pagoda, py = heightAt(px, pz);
     for (let k = 0; k < 5; k++) {
       const w = 9 - k * 1.25, y = py + k * 4.6;
@@ -689,6 +731,30 @@ body { background: var(--ink); color: var(--paper); overflow: hidden; font-famil
       lit.push({ geo: CONE4, m: mtx(px, y + 4.3, pz, 0.3 + Math.PI / 4, w * 0.85, 1.6, w * 0.85), c: 0x34343f });
     }
     lit.push({ geo: CYL, m: mtx(px, py + 26, pz, 0, 0.2, 7, 0.2), c: 0xd8a65a });
+  } else if (WIN) {
+    const px = TCX, pz = TCZ, py = heightAt(px, pz);
+    if (WIN.center === 'sapin') {
+      lit.push({ geo: CYL, m: mtx(px, py + 3, pz, 0, 1.2, 6, 1.2), c: 0x4a2e28 });
+      for (let k = 0; k < 5; k++) lit.push({ geo: CONE7, m: mtx(px, py + 8 + k * 6, pz, k, 16 - k * 3, 12, 16 - k * 3), c: k % 2 ? 0x3e5a4c : 0x2a3d3a });
+      glow.push({ geo: ICO, m: mtx(px, py + 40, pz, 0, 2.4, 2.4, 2.4), c: 0xffd060 });
+      rnd = 4242; for (let k = 0; k < 60; k++) { const a = rand() * TAU, h = rand(), r = (16 - h * 14) * 0.95; glow.push({ geo: BOX, m: mtx(px + Math.sin(a) * r, py + 7 + h * 30, pz + Math.cos(a) * r, 0, 0.7, 0.7, 0.7), c: [0xffd060, 0xe8583a, 0xbfe6ff][k % 3] }); }
+    } else if (WIN.center === 'phare') {
+      const lx = LAKE.x + 120, lz = LAKE.z + LAKE.r - 60, ly = Math.max(LAKE.level, heightAt(lx, lz));
+      for (let k = 0; k < 6; k++) lit.push({ geo: CYL, m: mtx(lx, ly + 2.5 + k * 5, lz, 0, 3.2 - k * 0.25, 5, 3.2 - k * 0.25), c: k % 2 ? 0xe8e4e0 : 0xd0343a });
+      glow.push({ geo: BOX, m: mtx(lx, ly + 33, lz, 0, 2.4, 2.4, 2.4), c: 0xfff2b0 });
+      lit.push({ geo: CONE7, m: mtx(lx, ly + 36, lz, 0, 2.6, 3, 2.6), c: 0x24242e });
+      rnd = 5150; for (let k = 0; k < 40; k++) { const x = px + (rand() - 0.5) * 220, z = pz + (rand() - 0.5) * 160; if (nearestRoad(x, z, 30).d < W / 2 + 8) continue; const y = heightAt(x, z), st = rand() < 0.4 ? 2 : 1;
+        for (let q = 0; q < st; q++) lit.push({ geo: BOX, m: mtx(x, y + 1.6 + q * 3.2, z, (k % 2) * Math.PI / 2, 6, 3.2, 2.6), c: [0xd0343a, 0x3d6688, 0xf08a3c, 0x6a6878, 0xe8d06a][(k + q) % 5] }); }
+      for (let k = 0; k < 3; k++) { const x = px - 80 + k * 80, z = pz - 40, y = heightAt(x, z); lit.push({ geo: BOX, m: mtx(x, y + 18, z, 0, 1.4, 36, 1.4), c: 0xf08a3c }); lit.push({ geo: BOX, m: mtx(x + 12, y + 35, z, 0, 30, 1.4, 1.4), c: 0xf08a3c }); }
+    } else if (WIN.center === 'fort') {
+      for (let k = 0; k < 8; k++) { const a = k / 8 * TAU, x = px + Math.sin(a) * 26, z = pz + Math.cos(a) * 26; lit.push({ geo: CONE4, m: mtx(x, py + 9, z, a, 5, 18 + (k % 3) * 6, 5), c: k % 2 ? 0x8fb0c4 : 0xb1a8cf }); }
+      lit.push({ geo: BOX, m: mtx(px, py + 8, pz, 0.3, 30, 16, 30), c: 0x8fb0c4 }); lit.push({ geo: CONE4, m: mtx(px, py + 26, pz, 0.3 + Math.PI / 4, 18, 20, 18), c: 0xb1a8cf });
+      glow.push({ geo: BOX, m: mtx(px, py + 12, pz - 15.2, 0.3, 5, 6, 0.4), c: 0xbfe6ff });
+      rnd = 31; for (let k = 0; k < 70; k++) { const s2 = rand() * T.L, side = rand() < 0.5 ? -1 : 1; worldAt(s2, side * (W / 2 + 5 + rand() * 14), P); const y = heightAt(P.x, P.z); lit.push({ geo: CONE4, m: mtx(P.x, y + 2, P.z, rand() * 3, 1 + rand(), 4 + rand() * 5, 1 + rand()), c: rand() < 0.5 ? 0xbfe6ff : 0x8fb0c4 }); }
+    } else {
+      rnd = 77; for (let k = 0; k < 10; k++) { const a = k / 10 * TAU + 0.3, r = LAKE.r * (0.3 + rand() * 0.55), x = LAKE.x + Math.sin(a) * r, z = LAKE.z + Math.cos(a) * r, y = LAKE.level;
+        lit.push({ geo: BOX, m: mtx(x, y + 1.6, z, a, 4, 3.2, 3.4), c: [0xa8242e, 0x94573a, 0x3d6688][k % 3] }); lit.push({ geo: CONE4, m: mtx(x, y + 4, z, a + Math.PI / 4, 3.6, 1.8, 3.6), c: 0xe8e4e0 }); glow.push({ geo: BOX, m: mtx(x, y + 1.8, z, a, 4.05, 0.8, 1), c: 0xffd060 }); }
+    }
   }
   // un petit village au bord du lac
   {
@@ -704,7 +770,7 @@ body { background: var(--ink); color: var(--paper); overflow: hidden; font-famil
       const y = heightAt(x, z); if (y < LAKE.level + 1) continue;
       const ry = rand() * 0.6;
       lit.push({ geo: BOX, m: mtx(x, y + 2.5, z, ry, 12, 5, 9), c: k % 2 ? 0xe8dcc8 : 0x94573a });
-      lit.push({ geo: roof, m: mtx(x, y + 5, z, ry, 1, 1, 1), c: 0x3a3a4a });
+      lit.push({ geo: roof, m: mtx(x, y + 5, z, ry, 1, 1, 1), c: WIN ? 0xe8e4e0 : 0x3a3a4a });
       glow.push({ geo: BOX, m: local(x, y, z, ry, 2, 2.6, 4.6, 2.2, 1.6, 0.2), c: 0xffd060 });
     }
   }
@@ -722,13 +788,13 @@ body { background: var(--ink); color: var(--paper); overflow: hidden; font-famil
   // feuilles qui tombent autour de la caméra
   const leafGeo = new THREE.BufferGeometry();
   const LN = 900, lp = new Float32Array(LN * 3), lc = new Float32Array(LN * 3);
-  for (let i = 0; i < LN; i++) { lp[i * 3] = hash2(i, 1, 5) * 160; lp[i * 3 + 1] = hash2(i, 2, 5) * 50; lp[i * 3 + 2] = hash2(i, 3, 5) * 160; const c = new THREE.Color(MAPLE[i % MAPLE.length]); lc[i * 3] = c.r; lc[i * 3 + 1] = c.g; lc[i * 3 + 2] = c.b; }
+  for (let i = 0; i < LN; i++) { lp[i * 3] = hash2(i, 1, 5) * 160; lp[i * 3 + 1] = hash2(i, 2, 5) * 50; lp[i * 3 + 2] = hash2(i, 3, 5) * 160; const c = new THREE.Color(WIN ? 0xffffff : MAPLE[i % MAPLE.length]); lc[i * 3] = c.r; lc[i * 3 + 1] = c.g; lc[i * 3 + 2] = c.b; }
   leafGeo.setAttribute('position', new THREE.BufferAttribute(lp, 3)); leafGeo.setAttribute('color', new THREE.BufferAttribute(lc, 3));
   const leafMat = new THREE.ShaderMaterial({
     uniforms: { camPos: { value: new THREE.Vector3() }, time: { value: 0 } },
     vertexShader: `uniform vec3 camPos; uniform float time; attribute vec3 color; varying vec3 vC;
       void main(){ vC = color; vec3 box = vec3(160.0, 50.0, 160.0);
-        vec3 p = position + vec3(time * 2.5 + sin(time * 1.3 + position.z) * 3.0, -time * 2.2, sin(time * 0.9 + position.x) * 3.0);
+        vec3 p = position + vec3(time * ${WIN ? '0.8' : '2.5'} + sin(time * 1.3 + position.z) * 3.0, -time * ${WIN ? '3.2' : '2.2'}, sin(time * 0.9 + position.x) * 3.0);
         p = mod(p - camPos + box * 0.5, box) - box * 0.5 + camPos;
         gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.0); gl_PointSize = 2.0; }`,
     fragmentShader: `varying vec3 vC; void main(){ gl_FragColor = vec4(vC, 1.0); }`
@@ -742,7 +808,7 @@ body { background: var(--ink); color: var(--paper); overflow: hidden; font-famil
     { id: 'sophie', name: 'Sophie', color: 0xf2c81e, css: 'var(--sophie)', car: 'L’Éclair jaune' }
   ];
   // contre-la-montre : une seule voiture, trois couleurs (vitesse de pointe, adhérence, recharge du turbo)
-  const CAR = { vmax: 56.6, grip: 8.4, turbo: 1.4 };
+  const CAR = { vmax: 56.6, grip: 8.4 * (WIN ? WIN.grip : 1), turbo: 1.4 };
   PILOTS.forEach((p) => Object.assign(p, CAR));
   const wheelGeo = new THREE.CylinderGeometry(0.36, 0.36, 0.3, 8).rotateZ(Math.PI / 2);
   function buildCar(p) {
@@ -891,7 +957,8 @@ body { background: var(--ink); color: var(--paper); overflow: hidden; font-famil
   const prog = (c) => (c.lap - 1) * T.L + c.s;
   // la course en cours, 10 fois par seconde : de quoi refaire le fantôme si le chrono est battu
   const rec = { pr: [], d: [], psi: [] };
-  const GHOST_KEY = C.id === 1 ? 'col-du-fuji:fantome:1' : 'col-du-fuji:fantome:c' + C.id, TIME_KEY = C.id === 1 ? 'col-du-fuji:chrono' : 'col-du-fuji:chrono:c' + C.id;
+  const GHOST_KEY = WIN ? `col-du-fuji:${CIRCUIT}:fantome` : C.id === 1 ? 'col-du-fuji:fantome:1' : 'col-du-fuji:fantome:c' + C.id,
+    TIME_KEY = WIN ? `col-du-fuji:${CIRCUIT}:chrono` : C.id === 1 ? 'col-du-fuji:chrono' : 'col-du-fuji:chrono:c' + C.id;
   const timeKey = (id) => (id === 1 ? 'col-du-fuji:chrono' : 'col-du-fuji:chrono:c' + id);
   let ghost = null, teamGhost = null;
   const ghostMesh = buildCar({ color: 0xf3f0f6 });
@@ -945,7 +1012,7 @@ body { background: var(--ink); color: var(--paper); overflow: hidden; font-famil
     return champ || mine || teamGhost;
   }
   const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-  const ghostLabel = (g) => (g.kind === 'champ' ? g.pseudo + (g.premier ? ' (n°1)' : '') : g.kind === 'col' ? 'Fantôme du col' : 'Ton record');
+  const ghostLabel = (g) => (g.kind === 'champ' ? g.pseudo + (g.premier ? ' (n°1)' : '') : g.kind === 'col' ? GNAME : 'Ton record');
   // temps mis par le fantôme pour atteindre une progression donnée (pour l'écart affiché)
   function ghostTimeAt(p) {
     const a = ghost.pr;
@@ -992,7 +1059,7 @@ body { background: var(--ink); color: var(--paper); overflow: hidden; font-famil
     raceT = 0; bestLap = Infinity; Object.assign(race, { drift: 0, walls: 0, contacts: 0 });
     countdown = kind === 'free' ? 0 : 3.6;
     if (kind === 'free') { mode = 'free'; feed('Essais libres : Échap pour le menu'); }
-    else if (ghost) feed((ghost.kind === 'champ' ? 'Fantôme de ' + ghostLabel(ghost) : ghost.kind === 'col' ? 'Fantôme du col' : 'Ton fantôme') + ' : ' + fmtC(ghost.t));
+    else if (ghost) feed((ghost.kind === 'champ' ? 'Fantôme de ' + ghostLabel(ghost) : ghost.kind === 'col' ? GNAME : 'Ton fantôme') + ' : ' + fmtC(ghost.t));
     camState.init = false;
     $('intro').hidden = true; $('results').hidden = true; $('app').classList.remove('menu');
     $('rTag').hidden = false; $('board').hidden = kind === 'free';
@@ -1018,7 +1085,7 @@ body { background: var(--ink); color: var(--paper); overflow: hidden; font-famil
     const mention = t <= MENTIONS[0] ? 'S' : t <= MENTIONS[1] ? 'A' : t <= MENTIONS[2] ? 'B' : 'C';
     $('resMention').textContent = mention;
     $('resEyebrow').textContent = me.p.name + ' · ' + me.p.car;
-    $('resTitle').textContent = g && diff < 0 ? (g.kind === 'col' ? 'Fantôme du col battu !' : g.kind === 'champ' ? (g.premier ? 'Le n°1 est battu !' : 'Fantôme battu !') : 'Nouveau record !') : isRec ? 'Premier chrono !' : 'Arrivée';
+    $('resTitle').textContent = g && diff < 0 ? (g.kind === 'col' ? GNAME + ' battu !' : g.kind === 'champ' ? (g.premier ? 'Le n°1 est battu !' : 'Fantôme battu !') : 'Nouveau record !') : isRec ? 'Premier chrono !' : 'Arrivée';
     $('resRec').textContent = (EMBED ? 'Chrono envoyé au classement · ' : '') + (isRec ? (prev ? 'Ancien record : ' + fmtC(prev) : 'C’est ton premier record') : 'Record : ' + fmtC(prev));
     report(results.cs);
     if (isRec) shareGhost(results.cs);
@@ -1034,7 +1101,7 @@ body { background: var(--ink); color: var(--paper); overflow: hidden; font-famil
   }
   // un nouveau record : son fantôme part avec, le site l'envoie au classement après le chrono (il devient celui du n° 1 s'il l'est)
   function shareGhost(cs) {
-    if (!EMBED || rec.pr.length < 50) return;
+    if (!EMBED || WIN || rec.pr.length < 50) return;
     try { window.parent.postMessage({ type: '30years:fantome', game: BOARD, score: cs, data: { car: pilotId, pr: rec.pr, d: rec.d, psi: rec.psi } }, window.location.origin); } catch (e) { /* idem */ }
   }
   // un record fait avant que les fantômes partent au classement : son fantôme est resté sur cet appareil. On le propose
@@ -1159,6 +1226,7 @@ body { background: var(--ink); color: var(--paper); overflow: hidden; font-famil
 
   // ================================================================ rendu pixel (même chaîne que « Vol du soir »)
   const PAL = [0x2e2a5a, 0x46407a, 0x6a5a96, 0x9a6fa8, 0xc77f9e, 0xe68f8a, 0xf2a774, 0xf7c27e, 0xfbe0a8,
+    ...(WIN ? [0xeef3fb, 0xd2dcef, 0xaebbdc, 0xb8e4f2, 0x7fb6d0, 0x1d3b2e] : []),
     0x3f4277, 0x5a5c92, 0x7f7fb0, 0xb1a8cf, 0xe6dcef, 0xfff4f2,
     0xa8242e, 0xd0343a, 0xe8583a, 0xf08a3c, 0xf6b84a, 0xe8d06a,
     0x2a3d3a, 0x3e5a4c, 0x6b7a4e, 0x8f8a52, 0x6e3f2c, 0x94573a, 0xb8774a, 0xd29a64, 0xe4c08c,
@@ -1374,7 +1442,7 @@ body { background: var(--ink); color: var(--paper); overflow: hidden; font-famil
     const R = [
       ['champ', champ ? esc(champ.pseudo) : 'Le n° 1', champ ? (champ.premier ? 'n° 1 · ' : 'meilleur fantôme · ') + fmtC(champ.t) : champState === 'attente' ? 'on le cherche…' : champState === 'aucun' ? 'pas encore de fantôme' : 'hors ligne', !champ],
       ['moi', 'Ton record', mine ? fmtC(mine.t) : 'pas encore de chrono', !mine],
-      ['col', 'Le col', teamGhost ? fmtC(teamGhost.t) : '—', false]
+      ['col', WIN ? 'Le circuit' : 'Le col', teamGhost ? fmtC(teamGhost.t) : '—', false]
     ];
     const cur = loadGhost() ? loadGhost().kind : 'col';
     $('rivals').innerHTML = R.map(([id, a, b, off]) => `<button type="button" class="pilot" data-r="${id}" aria-pressed="${cur === id}"${off ? ' disabled' : ''}><b>${a}</b><span>${b}</span></button>`).join('');
@@ -1439,7 +1507,8 @@ body { background: var(--ink); color: var(--paper); overflow: hidden; font-famil
   // ================================================================ départ
   teamGhost = simGhost(0.97);
   if (C.id !== 1) MENTIONS = MENTION_RATIOS.map((r) => Math.round(teamGhost.t * r));
-  loadChamp(); offerMyGhost();
+  if (WIN) champState = 'aucun'; // décembre : pas de fantôme du n° 1 (le classement de la porte suffit)
+  else { loadChamp(); offerMyGhost(); }
   demoSetup(); refreshIntro(); setCam(0);
   window.fuji = {
     setup, toMenu, setCam, input, cars, T, C, BOARD, CIRCUITS, NOW, open: () => OPEN.map((c) => c.id), MENTIONS: () => MENTIONS, champ: () => champ, setRival(r) { rival = r; refreshIntro(); },

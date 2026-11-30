@@ -547,6 +547,23 @@ html, body, #root { height: 100%; }
 .advent__best { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; color: rgba(255, 255, 255, 0.9); }
 .app .door--game:not(.door--today) .door__kind { color: #ffd36e; }
 
+/* Vue Avent : la colonne de droite ne garde que les mini-jeux (plus grands), et un rappel le jour d'un anniversaire */
+.side--avent { grid-template-rows: minmax(0, 1fr); }
+.side--avent.has-bday { grid-template-rows: auto minmax(0, 1fr); }
+.side--avent .games-tile { min-height: 0; gap: clamp(10px, 1.6vh, 16px); }
+.side--avent .games-tile__grid { flex: 1; min-height: 0; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); gap: clamp(6px, 1vh, 10px); }
+.side--avent .gbtn { justify-content: center; gap: clamp(2px, 0.6vh, 6px); border-radius: 18px; }
+.side--avent .gbtn svg { width: clamp(20px, 3vh, 28px); height: clamp(20px, 3vh, 28px); }
+.side--avent .gbtn__name { font-size: clamp(12px, 1.6vh, 14px); }
+.bday-strip {
+  flex-direction: row; align-items: center; gap: 12px; text-align: left; cursor: pointer;
+  border: 1px solid rgba(255, 211, 110, 0.5); color: #fff; font: inherit; transition: transform 0.2s ease;
+}
+.bday-strip:hover { transform: translateY(-2px); }
+.bday-strip svg { flex: none; color: #ffd36e; }
+.bday-strip > span { display: flex; flex-direction: column; min-width: 0; }
+.bday-strip strong { font-size: 15px; }
+.bday-strip > span > span { font-size: 13px; color: rgba(255, 255, 255, 0.78); }
 .games-tile { gap: 8px; padding-top: clamp(10px, 1.6vh, 16px); padding-bottom: clamp(10px, 1.6vh, 16px); }
 .games-tile__head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
 .games-tile__title { font-family: 'Bricolage Grotesque', 'DM Sans', sans-serif; font-weight: 800; font-size: clamp(18px, 2.6vh, 24px); }
@@ -947,6 +964,80 @@ html, body, #root { height: 100%; }
 .dial__foot--new strong { font-weight: 700; }
 .dial__foot--new span { font-size: max(8px, 3.6vmin); opacity: 0.8; }
 
+/* ---------- La grande quête de décembre (QuestModal) ---------- */
+.quest__body { flex: 1 1 0; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, 300px); gap: clamp(12px, 2vw, 22px); }
+.quest__map {
+  position: relative; min-height: 0; border-radius: 22px; overflow: hidden;
+  background: #c7def4;
+}
+.quest__art { position: absolute; inset: 0; width: 100%; height: 100%; }
+.quest__path { position: absolute; inset: 0; width: 100%; height: 100%; }
+.quest__path path { fill: none; stroke: #a5121f; stroke-width: 4; stroke-dasharray: 2 9; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.quest__home { position: absolute; transform: translate(-30%, -150%); padding: 4px 10px; border-radius: 999px; background: rgba(20, 30, 60, 0.75); font-size: 12px; font-weight: 700; white-space: nowrap; }
+.quest__stop { position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.quest__pin {
+  width: 52px; height: 52px; border-radius: 50%; border: 3px solid #fff;
+  display: grid; place-items: center; cursor: pointer;
+  font-family: 'Bricolage Grotesque', 'DM Sans', sans-serif; font-weight: 800; font-size: 22px;
+  background: #ffd36e; box-shadow: 0 6px 0 #c98a12; transition: transform 0.2s;
+}
+.app .quest__pin { color: #2a1d05; }
+.quest__pin:hover:not(:disabled) { transform: translateY(-3px); }
+.quest__pin:disabled { cursor: default; background: #8aa0c0; box-shadow: 0 6px 0 #5c6f8f; }
+.app .quest__pin:disabled { color: #eef3ff; }
+.quest__stop.is-done .quest__pin { background: #2bb673; box-shadow: 0 6px 0 #1d8551; }
+.app .quest__stop.is-done .quest__pin { color: #fff; }
+.quest__stop.is-open .quest__pin { animation: questPulse 1.6s ease-in-out infinite; }
+.quest__label { display: flex; flex-direction: column; align-items: center; padding: 6px 12px; border-radius: 14px; background: rgba(12, 18, 42, 0.82); text-align: center; white-space: nowrap; }
+.quest__label strong { font-family: 'Bricolage Grotesque', 'DM Sans', sans-serif; font-size: 15px; }
+.quest__label span { font-size: 12px; color: rgba(255, 255, 255, 0.8); }
+.quest__skip { padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.5); background: rgba(12, 18, 42, 0.7); font-size: 12px; font-weight: 700; cursor: pointer; }
+.quest__side { min-width: 0; display: flex; flex-direction: column; gap: 14px; overflow: auto; }
+.quest__card { display: flex; gap: 12px; align-items: flex-start; padding: 14px; border-radius: 20px; background: rgba(255, 255, 255, 0.08); }
+.quest__card p { margin: 4px 0 10px; font-size: 14px; color: rgba(255, 255, 255, 0.82); }
+.quest__card .btn--primary { min-height: 42px; padding: 0 18px; font-size: 15px; display: inline-flex; align-items: center; gap: 8px; }
+.quest__films { flex: none; list-style: none; margin: -4px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.quest__film { flex: none; }
+.quest__film button {
+  width: 100%; display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 6px 12px 6px 6px;
+  border: 0; border-radius: 14px; background: rgba(255, 255, 255, 0.06); color: #fff; font: inherit; font-size: 14px; text-align: left; cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+.quest__film button:hover:not(:disabled) { background: rgba(255, 255, 255, 0.14); transform: translateX(2px); }
+.quest__film button:disabled { cursor: default; opacity: 0.55; }
+.quest__film-ico { flex: none; display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: #ffd36e; color: #1d2542; }
+.quest__film.is-locked .quest__film-ico, .quest__film.is-seen .quest__film-ico { background: rgba(255, 255, 255, 0.18); color: #fff; }
+.quest__film-title { flex: 1; min-width: 0; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.quest__film-note { flex: none; font-size: 12px; color: rgba(255, 255, 255, 0.7); }
+.quest__rules { margin: 0; font-size: 13px; line-height: 1.5; color: rgba(255, 255, 255, 0.75); }
+.quest__code { display: flex; flex-direction: column; gap: 8px; font-size: 13px; color: rgba(255, 255, 255, 0.8); }
+.quest__code div { display: flex; gap: 8px; }
+.quest__code input {
+  width: 96px; min-height: 42px; padding: 0 12px; border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.3); background: rgba(255, 255, 255, 0.08);
+  color: #fff; font: 800 18px 'Bricolage Grotesque', 'DM Sans', sans-serif; letter-spacing: 0.18em; text-transform: uppercase;
+}
+.quest__code .btn--ghost { min-height: 42px; padding: 0 16px; font-size: 14px; }
+.quest__msg { margin: 0; font-weight: 700; color: #ffd36e; }
+.quest__shards { gap: 6px; }
+.quest__shard { display: inline-grid; place-items: center; color: rgba(255, 255, 255, 0.3); }
+.quest__shard.is-on { color: #7fe8ff; }
+@keyframes questPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.08); } }
+@media (max-width: 760px) {
+  .quest__body { grid-template-columns: 1fr; grid-template-rows: minmax(260px, 1fr) auto; }
+  .quest__label span { display: none; }
+  .quest__label strong { font-size: 12px; }
+}
+@media (prefers-reduced-motion: reduce) { .quest__stop.is-open .quest__pin { animation: none; } }
+
+.advent__quest {
+  align-self: flex-start; display: inline-flex; align-items: center; gap: 8px;
+  padding: 8px 14px; border-radius: 999px; border: 1px solid rgba(255, 211, 110, 0.6);
+  background: rgba(255, 211, 110, 0.14); font-size: 14px; font-weight: 700; cursor: pointer;
+}
+.app .advent__quest { color: #ffe3a1; }
+.advent__quest:hover { background: rgba(255, 211, 110, 0.26); }
+
 /* ---------- Mode cinéma (FilmPlayer) et grande annonce du film (FilmPromo) ---------- */
 .cinema { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; background: rgba(2, 5, 14, 0.96); animation: fadeIn 0.3s ease-out; }
 .cinema__video {
@@ -1017,3 +1108,89 @@ html, body, #root { height: 100%; }
 @keyframes frostIn { from { opacity: 0; transform: scale(1.04); } to { opacity: 0.9; transform: none; } }
 @keyframes teaserFlake { from { transform: translate3d(0, -20px, 0); } to { transform: translate3d(30px, 105vh, 0); } }
 @media (prefers-reduced-motion: reduce) { .teaser__flakes { display: none; } .teaser__frame, .teaser__frost { animation: none; } }
+
+/* ================================================================ décembre 2026 : « Les éclats de l'Étoile » */
+/* l'épisode, joué en direct dans l'archipel 3D (public/jeux/archipel.html?episode=N) */
+.cinema__frame {
+  width: min(96vw, calc(94vh * 16 / 9)); max-width: 100%; aspect-ratio: 16 / 9; height: auto; border: 0; display: block;
+  border-radius: clamp(14px, 2vw, 28px); background: #0d1422; box-shadow: 0 0 90px 10px rgba(70, 110, 190, 0.16);
+}
+@media (max-aspect-ratio: 4 / 3) { .cinema__frame { width: 100vw; height: min(100vh, 100dvh); aspect-ratio: auto; border-radius: 0; } }
+.cinema__wait { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 8px; pointer-events: none; text-align: center; color: #fff; animation: fadeIn 0.4s ease-out; }
+.cinema__wait b { font: 800 clamp(26px, 4vw, 44px)/1.1 'Bricolage Grotesque', 'DM Sans', sans-serif; text-wrap: balance; }
+.cinema__wait small { font-size: 14px; color: rgba(255, 255, 255, 0.7); }
+.cinema__wait .eyebrow { color: #ffd36e; }
+.promo__poster--plain { background: radial-gradient(120% 90% at 50% 15%, #3b4a7a, #0d1422 70%); }
+.promo__poster--plain::before { content: ''; position: absolute; inset: 0; background: radial-gradient(circle at 50% 38%, rgba(255, 214, 122, 0.55), rgba(255, 214, 122, 0) 22%); }
+
+/* la porte du calendrier : épisode et éclats */
+.chip-tag--shard { display: inline-flex; align-items: center; gap: 5px; color: #14172b; background: #bff0ff; }
+.chip-tag--shard.is-won { background: #8de0b0; }
+.advent__episode { margin-top: 2px; }
+.app .advent__episode { color: #bff0ff; }
+.advent__episode:hover { background: rgba(159, 216, 255, 0.24); }
+.app .door--weekend { opacity: 0.55; }
+.app .door--done:not(.door--today) { color: #bff0ff; border-color: rgba(191, 240, 255, 0.7); }
+.door--done svg { color: #bff0ff; }
+.games-tile__more { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.25); background: rgba(255, 255, 255, 0.08); font: 700 12px 'DM Sans', sans-serif; cursor: pointer; }
+.app .games-tile__more { color: rgba(255, 255, 255, 0.9); }
+.games-tile__more:hover { background: rgba(255, 255, 255, 0.16); }
+.games-tile__more:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+
+/* la quête : l'archipel en 3D, les portes, le classement, le code de passage */
+.qmap { display: flex; flex-direction: column; gap: 12px; width: min(1180px, 100%); height: min(760px, 100%); min-height: 0; padding: 14px; border-radius: 22px; background: rgba(14, 18, 44, 0.98); border: 1px solid rgba(255, 255, 255, 0.14); box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5); color: #fff; animation: fadeIn 0.2s ease-out; }
+.qmap__head { display: flex; align-items: center; gap: 12px; }
+.qmap__head h3 { margin: 0; flex: 1 1 auto; display: flex; align-items: center; gap: 8px; font: 800 20px 'Bricolage Grotesque', 'DM Sans', sans-serif; }
+.qmap__count { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px; background: #bff0ff; color: #14172b; font-weight: 800; font-size: 13px; white-space: nowrap; }
+.qmap__body { flex: 1 1 0; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 380px); gap: 14px; }
+.qmap__world { min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 8px; }
+.qmap__frame { flex: 1 1 0; min-height: 0; width: 100%; border: 0; border-radius: 16px; background: #0d1422; }
+.qmap__legend { margin: 0; display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12px; color: rgba(255, 255, 255, 0.75); }
+.qmap__legend span { display: inline-flex; align-items: center; gap: 6px; }
+.qmap__legend i { width: 9px; height: 13px; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); background: #5a6c84; }
+.qmap__legend i.is-done { background: #bff6ff; }
+.qmap__legend i.is-open { background: #ffd27a; }
+.qmap__hint { margin-left: auto; }
+.qmap__side { min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 12px; overflow-y: auto; padding-right: 2px; }
+.qmap__doors { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 5px; }
+.qdoor { display: grid; grid-template-columns: 38px minmax(0, 1fr) auto auto; align-items: center; gap: 8px; padding: 7px 8px; border-radius: 12px; background: rgba(255, 255, 255, 0.06); }
+.qdoor.is-locked { opacity: 0.5; }
+.qdoor.is-done { background: rgba(141, 224, 176, 0.12); }
+.qdoor.is-open, .qdoor.is-started { background: rgba(255, 211, 110, 0.12); }
+.qdoor__d { display: flex; flex-direction: column; align-items: center; line-height: 1; font: 800 18px 'Bricolage Grotesque', 'DM Sans', sans-serif; }
+.qdoor__d small { font: 700 9px 'DM Sans', sans-serif; letter-spacing: 0.06em; text-transform: uppercase; color: rgba(255, 255, 255, 0.6); margin-bottom: 2px; }
+.qdoor__txt { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.qdoor__txt b { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.qdoor__txt > span { font-size: 11px; color: rgba(255, 255, 255, 0.7); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.qdoor__shards { display: inline-flex; gap: 1px; color: #5a6c84; }
+.qdoor.is-open .qdoor__shards, .qdoor.is-started .qdoor__shards { color: #ffd27a; }
+.qdoor.is-done .qdoor__shards { color: #bff6ff; }
+.qdoor__acts { display: inline-flex; gap: 4px; }
+.qdoor__btn { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.25); background: rgba(255, 255, 255, 0.08); cursor: pointer; }
+.app .qdoor__btn { color: #fff; }
+.qdoor__btn:hover { background: rgba(255, 255, 255, 0.2); }
+.qdoor__btn:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.app .qdoor__btn--go { background: var(--accent, #ffd36e); border-color: transparent; color: #14172b; }
+.qdoor--final { border: 1.5px dashed rgba(255, 211, 110, 0.7); }
+.qmap__board { padding: 10px 12px; border-radius: 14px; background: rgba(255, 255, 255, 0.06); }
+.qmap__board h4 { margin: 0 0 4px; display: flex; align-items: center; gap: 6px; font: 800 15px 'Bricolage Grotesque', 'DM Sans', sans-serif; }
+.qmap__note { margin: 0 0 8px; font-size: 11px; color: rgba(255, 255, 255, 0.65); }
+.qmap__board ol { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 3px; }
+.qmap__board li { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto auto; gap: 8px; align-items: center; font-size: 13px; padding: 3px 6px; border-radius: 8px; }
+.qmap__board li.is-me { background: rgba(255, 211, 110, 0.18); }
+.qmap__board li b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.qmap__board li > span { display: inline-flex; align-items: center; gap: 3px; color: rgba(255, 255, 255, 0.75); font-variant-numeric: tabular-nums; }
+.qmap__rank { font-weight: 800; color: #ffd36e !important; }
+.qmap__pts { font-weight: 800; color: #fff !important; }
+.qmap__code { display: flex; flex-direction: column; gap: 6px; font-size: 12px; color: rgba(255, 255, 255, 0.75); }
+.qmap__code div { display: flex; gap: 8px; }
+.qmap__code input { width: 90px; padding: 8px 10px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.3); background: rgba(0, 0, 0, 0.3); color: #fff; font: 800 16px 'DM Sans', sans-serif; letter-spacing: 0.2em; text-transform: uppercase; }
+.qmap__code .btn { min-height: 38px; padding: 0 16px; }
+.qmap__code p { margin: 0; color: #bff0ff; }
+@media (max-width: 860px) {
+  .qmap { height: 100%; padding: 10px; }
+  .qmap__body { grid-template-columns: 1fr; grid-template-rows: minmax(220px, 42%) minmax(0, 1fr); }
+  .qmap__hint { display: none; }
+  .qmap__count { font-size: 12px; padding: 4px 9px; }
+}
+.games-tile__quest { align-self: stretch; justify-content: space-between; font-size: 13px; padding: 7px 12px; }

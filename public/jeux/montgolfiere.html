@@ -104,6 +104,8 @@
   const { TAU, clamp, lerp, smooth, hash2, fbm, store, report, isTouch, GEO, mtx, fmtInt } = Pixel;
   const stage = $('stage');
   const feed = Pixel.feeder($('feed'));
+  const PORTE = Pixel.porte({ 'ballon-phare': { title: 'Le vent d’en haut', h1: 'Le vent <span>d’en haut</span>', eyebrow: 'Logique · porte de décembre', accent: '#ffd36e',
+    text: 'Un éclat s’est coincé tout en haut du phare : seule la montgolfière peut l’atteindre. Elle ne se dirige pas : elle monte, elle descend, et chaque couche d’air la pousse dans sa direction. Cinq ciels, le moins de tours possible.' } });
   const snd = Pixel.sound();
   Pixel.bar({ sound: snd, feed });
 
@@ -200,7 +202,7 @@
     }
     return null;
   }
-  const SEED = Pixel.daySeed('montgolfiere');
+  const SEED = Pixel.daySeed(PORTE ? PORTE.seed : 'montgolfiere');
   const puzzles = LEVELS.map((_, i) => { for (let k = 0; k < 40; k++) { const p = generate(i, SEED + i * 7919 + k * 104729); if (p) return p; } return null; });
 
   // ================================================================ rendu : plateau 9×9 de cases de 8 m, étages de 7 m

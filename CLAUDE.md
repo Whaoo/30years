@@ -31,10 +31,58 @@ Ce fichier donne le contexte du projet à Claude Code. Le reste de la doc est da
 
 - `src/utils/birthdayLogic.js` : la liste des anniversaires (`{ name, date: 'JJ-MM' }`, pas d'année, pas d'âge affiché).
 - `src/utils/advent.js` : les 25 portes du calendrier de l'Avent (affiché par défaut en décembre, verrouillé sinon).
+  Vue Avent allégée : à droite, seulement la tuile des mini-jeux (et un rappel cliquable le jour d'un anniversaire) ;
+  la liste des prochains anniversaires reste dans l'onglet « Anniversaires ».
 - `src/utils/theme.js` : saisons × moment de la journée × météo (Open-Meteo).
+- `src/december/` : décembre 2026, « Les éclats de l'Étoile », la source de vérité du calendrier et de la quête.
+  - `calendar.js` : `DOORS`, une porte par jour ouvré du 1er au 24 (18 portes, rien le week-end), chacune avec UN jeu (`game`),
+    ses essais officiels (`tries` : 2 pour les grands jeux et missions, 4 sinon), ses éclats (`shards` : 1, ou 3 le lundi pour le week-end,
+    24 en tout), son île (`island`) et son épisode (n° = rang de la porte ; 19 = le film final du 25). Ouverture à 9 h, heure de Paris (`day(d)`).
+    Tout reste jouable jusqu'au 8 janvier (`QUEST_UNTIL`). L'API des classements importe aussi ce fichier.
+  - `quest.js` : progression (`30years:quest`) : `tries[jeu]` (scores des parties finies, dans l'ordre), `done`, `eps` (épisodes vus).
+    Finir une partie d'une porte ouverte rend ses éclats (`recordTry`, appelé par `App.jsx` à chaque score) ; score officiel = meilleur
+    des N premiers essais (`officialOf`) ; « Passer » après 3 échecs ; code de passage de 4 lettres pour un autre navigateur (`redeemCode`).
+  - `seed.js` : « scénario du jour » : graine = date de Paris + identifiant du jeu. `results.js` : écran de fin commun des grands jeux.
+- Épisodes : joués en direct dans l'archipel 3D, `public/jeux/archipel.html?episode=N` (`EpisodePlayer.jsx`, plein cadre, puis « À toi de jouer »).
+  La page prévient le site par `postMessage { type: '30years:episode', ep, state: 'start' | 'end' }`. Affiches : `public/film/episodes/epNN.jpg`.
+  `archipel.html?quete=<24 chiffres>` montre la carte des 24 éclats (0 à venir, 1 à rapporter, 2 rapporté) dans `QuestModal.jsx`.
+  Sources : `tools/archipel/src/` (page.html + scripts 1 à 6 ; `6-episodes.js` = épisodes, intérieur de l'igloo peint en 2D, carte de la quête),
+  assemblées par `node tools/archipel/build.mjs` (ne jamais modifier `public/jeux/archipel.html` à la main).
+- `FilmPromo.jsx` annonce l'épisode du jour tant qu'il n'est pas vu (« Plus tard » : jusqu'au lendemain). `TeaserPopup.jsx` + `teaserWindow.js` :
+  l'annonce givrée du 30 novembre (13 h 30 → 1er décembre 9 h), vidéo `public/film/teaser.mp4` jouée par `FilmPlayer.jsx`.
+- `src/components/QuestModal.jsx` : la quête (bouton de la tuile « Les jeux de décembre ») : carte 3D, les 18 portes, classement de la quête, code de passage.
 - `src/games/index.js` : le registre des jeux.
-  - `GAMES` : les 14 mini-jeux de l'Avent, débloqués porte par porte en décembre (portes 1-4, 7-9, 11-12, 14-18).
-  - `ADVENTURE` (« L'aventure de Flocon », `src/games/adventure/`) apparaît le 10/12/2026 (porte 10 + bouton de l'en-tête).
+  - `DECEMBER_GAMES` : les 18 jeux des portes, dans l'ordre (`porte()` leur ajoute `door`, `from`, `tries`, `december`).
+    Pages autonomes réutilisées sous leur propre identifiant (`?id=…`, classements séparés de novembre) : `course` (porte 1,
+    `public/jeux/course-des-eclats.html`, course sans fin en 3D pixel : parcours du jour, défis du jour, tenues débloquées par les éclats ramassés ;
+    console `window.course` : `bot()`, `sim(s)`), quatre circuits d'hiver de `col-du-fuji.html?circuit=lac|village|quais|golem`,
+    `tokyo.html?theme=village` (livraisons au village), `blind-test.html` (10 airs de Noël du domaine public, boîte à musique synthétisée),
+    `train-de-noel`, `regate`, `montgolfiere`, `lanternes`, `vol-du-soir` habillés par `Pixel.porte()` ; plus les grands jeux et missions du site
+    (`STAND`, `MONTS`, `BOULE`, `REVEILLON`, `CHRONO`, `GOLEM` = l'aventure qui commence face au Golem, `golemOnly`).
+  - Les 16 mini-jeux d'avant, l'aventure complète, le chœur et l'air de Papi sont « hors quête » (`always`), dans l'Historique avec les jeux de novembre.
+  - Aucun « clicker » (cibles qui apparaissent et qu'on clique) dans le calendrier de décembre : demande explicite du commanditaire.
+  - `GAMES` : les 16 mini-jeux d'origine de l'Avent, désormais hors quête (Historique, toujours ouverts).
+    Dont `guirlande` (porte 10, `GarlandGame.jsx` : relier les ampoules, grilles du jour) et `relais` (porte 16, `RelayGame.jsx` : jeu de fusion au relais colis, 3 min).
+  - `MONTS` (« Les Monts Givrés », `src/games/monts/`) : grand jeu de la porte 4. Plateforme en 3 niveaux + yéti (~4 min),
+    tronçons de niveaux tirés par la graine du jour, mode tranquille, contrôles tactiles. `/monts` l'ouvre pour tester ; console : `window.monts`.
+  - `REVEILLON` (« Opération Réveillon », `src/games/reveillon/`) : grand jeu de la porte 11. Défense du sapin (~4 min) : une carte par jour (graine),
+    8 vagues (nuit : mimiques révélées par le phare, blizzard, monstres pressés), boss qui se coupe en trois, 10 cadeaux, 4 tours × 3 niveaux,
+    9 emplacements dont 2 près du sapin ; les chauves-souris volent en ligne droite vers le sapin, les biscuits sprintent quand on les touche.
+    Score = 500/cadeau + monstres + 20/s d'avance (« Vague suivante ») + poissons restants. Réglage global : `HP_SCALE`. `/reveillon` ; console : `window.reveillon`.
+  - `CHRONO` (« Chronoflocon », `src/games/chrono/`) : grand jeu de la porte 18. Gestion du centre de tri (~4 min) : glisser d'une île à l'autre
+    (ou deux clics) ouvre une liaison (train sur les ponts de banquise dessinés entre les îles, bateau sur les chenaux, avion entre les pistes : `LINKS`) ;
+    cliquer Trains/Bateaux/Avions dans le dépôt (touches 1-3) choisit le véhicule et allume ses trajets possibles ; cliquer une liaison
+    en retire un véhicule (jusqu'à 3 par liaison) ; les colis suivent le plus court chemin tout seuls. Tutoriel guidé en 4 étapes au premier Matin,
+    îles « À relier » signalées en rouge. Événements qui demandent d'agir : panne (cliquer le véhicule), iceberg (3 clics), pont fendu (ses trains
+    reviennent au dépôt, 18 s sans pont), plus brouillard, tempête, rush de 10 colis et aurore.
+    3 tournées (50/70/80 s, réseau conservé, un renfort à choisir entre deux). Le Soir est surchargé : heure de pointe (`peak` dans `ROUNDS`,
+    bande rouge sur la frise) où les colis arrivent presque trois fois plus vite ; il donne un bateau et un avion pour relier Aurore.
+    Humeur : baisse pour chaque colis qui attend plus de 11 s (plus encore après 22 s) et dès que plus de 8 colis attendent, au plus 3,5 points/s ;
+    un colis livré en retard la remonte peu. À zéro : Mamie envoie un traîneau une fois, puis sursis de 8 s, puis on rejoue la tournée ;
+    le Matin ne se perd pas. Express dorés, Radio Banquise (événements annoncés 8 s avant), traîneau joker. Mentions : S 8500, A 6500, B 4500.
+    Score = (colis × 15 + rapidité + express × 50) × (1 + 0,4 × humeur) + 150 si le joker est gardé. `/chrono` ; console : `window.chrono`.
+  - `ADVENTURE` (« L'aventure de Flocon », `src/games/adventure/`) : l'aventure complète, hors quête (la porte 24 joue `GOLEM`, qui commence face au Golem). 6 vagues au nombre de monstres fini,
+    puis le Golem (au plus 12 mini-golems), graine du jour, bonus de temps, écran de fin commun, « Reprendre la vague » après un K.O.
   - `QUIZ` (« Qui fête quand ? », `always`) : ouvert toute l'année depuis la liste des anniversaires.
   - `CANDLES` (« Souffle les bougies », `birthdayOnly`) : bouton du compte à rebours, uniquement le jour J.
   - `FREE_GAMES` : jeux libres sans lien avec les pingouins ni le calendrier : `CULTURE` (« Le Grand Quiz », 9 thèmes + « Le Juste Titre »),
@@ -60,6 +108,8 @@ Ce fichier donne le contexte du projet à Claude Code. Le reste de la doc est da
     `proposerFantome`), ton record (`col-du-fuji:fantome:1`, `…:c<n>`) ou le « fantôme du col » simulé au chargement (mentions des
     circuits 2 à 11 calées sur lui) ; score = temps en centièmes (`lowerIsBetter`, `format`, `CHRONOS`) ;
     console `window.fuji` (`setup('race')`, `bot(n, { k, turbo, drift })`, `state()`, `C`, `champ()`).
+    En décembre, `?circuit=lac|village|quais|golem` (avec `&id=circuit-…`) joue l'un des quatre circuits d'hiver des portes
+    (`WINTERS` dans la page : neige, sapins, glace, route qui glisse plus ; pas de choix de circuit ni de fantôme du n° 1).
     Les jeux suivants partagent `public/jeux/lib/pixel.js` (rendu basse résolution + palette, ATH, messages, pas fixe, son, styles communs,
     `Pixel.report(jeu, score)`). `GOLF` (« Golf au couchant », 24/11) : `public/jeux/golf-au-couchant.html`, 6 trous de mini-golf
     (`HOLES` : couloir, pentes, rochers, sable, eau), physique sans hasard ; points par trou (trou en un 500, birdie 400, par 300…) ;
@@ -76,7 +126,7 @@ Ce fichier donne le contexte du projet à Claude Code. Le reste de la doc est da
     100 + 3 points par seconde d'avance, 50 en retard, −10 / s à contresens. Console `window.tokyo` (`start()`, `bot(n)`).
     Le lundi 30, pas de jeu du jour (`DAILY_UNTIL`) ni de bandeau des jeux : seulement le teaser de décembre (annonce givrée dès 13 h 30,
     `TeaserPopup.jsx` + `teaserWindow.js`, vidéo `public/film/teaser.mp4` dans `FilmPlayer.jsx` ; tuile « Le teaser » dans `GameTiles.jsx`).
-    Le Train de Noël prévu ce jour-là n'est pas sorti : sa page `public/jeux/train-de-noel.html` est gardée pour décembre.
+    Le Train de Noël prévu ce jour-là (`public/jeux/train-de-noel.html`) est gardé pour la porte 14 (« La Trieuse s’emballe », `?id=train-tri`).
   - `LANTERNES` (« Les Lanternes », 20/11) : `public/jeux/lanternes.html`, logique façon « lumières » : toucher une lanterne inverse
     elle et ses voisines en croix ; 5 jardins du jour (3×3 à 5×5), objectif = solution la plus courte (algèbre dans le corps à deux éléments).
   - `SAPIN` (« Le Grand Sapin », 26/11) : `public/jeux/grand-sapin.html`, saut vertical façon Doodle Jump autour d'un sapin géant
@@ -100,9 +150,23 @@ Ce fichier donne le contexte du projet à Claude Code. Le reste de la doc est da
     menu « Jeux » de l'en-tête sur téléphone (la colonne de droite y est masquée), tuile des mini-jeux en décembre ;
     bandeau du 18/11 à 9 h au 29/11 (`GamesNews.jsx` + `src/utils/gamesNews.js`) : Le Grand Quiz et Où est-ce ?,
     puis le jeu du jour ; fermé ou joué, il ne revient qu'avec le jeu suivant (`30years:jeux-news` = `vu:<id>`).
-  - Les adresses `/aventure`, `/quiz` et `/bougies` ouvrent ces jeux à tout moment pour tester ;
+  - Les adresses `/aventure`, `/monts`, `/reveillon`, `/chrono`, `/quiz` et `/bougies` ouvrent ces jeux à tout moment pour tester ;
     `/culture` et `/ou-est-ce` ouvrent les jeux libres (adresses à partager).
+- Missions de décembre (`MISSION_GAMES` dans `src/games/index.js`, histoire « Le Réveillon de Mamie », en cours) : le gros jeu du jour,
+  à côté du mini-jeu de la porte. Pas encore placées dans le calendrier : `?jeu=boule`, `?jeu=stand`, `?jeu=choeur`, `?jeu=papi` en mode test.
+  Elles sont dessinées au crayon comme les films : `src/games/crayon/kit.js` est GÉNÉRÉ depuis `tools/film/crayon/engine.js` et `cast.js`
+  (`node tools/film/crayon/build-game-kit.mjs`) ; `src/games/crayon/sprites.js` peint les sprites une fois, hors écran (jamais dans la boucle).
+  - `BOULE` (« La grande boule », mission de la porte 10, `src/games/boule/`) : vue de dessus, pousser une boule de neige jusqu'à la place ; elle grossit sur la neige
+    fraîche, emporte les objets assez petits, perd de la neige contre les murs. Village du jour (graine). Score = diamètre × 10 (× 0,5 sans arrivée)
+    + objets + 10/s d'avance. Console : `window.boule` (`bot()`, `game` pour avancer la partie à la main).
+  - `STAND` (« Le stand du marché », mission de la porte 3, `src/games/stand/`) : pelote + modèle, tricot en rythme (zone verte), servir le bon client ; caisse :
+    commander de la laine ou défaire un tricot. 3 heures de marché, clients du jour. Score = sous × 5 + ravis × 15 + série × 20. Console : `window.stand`.
+  - `CHOEUR` / `PAPI` (« Le chœur du réveillon », 3 déc., et « L'air de Papi », 23 déc., `src/games/choeur/`) : jeu de rythme à 3 voix, son synthétisé
+    en direct (Web Audio, horloge du son = horloge de la partie), chants originaux ; l'air de Papi reprend le thème des films. Deux classements séparés.
+    Console : `window.choeur` (`autoplay(0.9)`, `noAudio = true` pour les tests sans son).
 - `src/games/GameCanvas.jsx` : moteur commun des jeux canvas (boucle, mise à l'échelle, clavier, souris, tactile).
+  `fixedStep` : mise à jour à pas fixe de 1/120 s (obligatoire pour les jeux de décembre, sinon la partie dépend de la fréquence de l'écran).
+  Les gestionnaires `pointer*` reçoivent l'identifiant du doigt (multi-touch).
 - Vue Speed Dial de Vivaldi : `?dial`, `/dial`, ou fenêtre de 480 px de côté ou moins (`src/components/Dial.jsx`).
 - Agenda des anniversaires (gratuit, sans compte ni serveur) : des fichiers iCalendar à télécharger et ajouter une fois à l'agenda du téléphone.
   `/anniversaires.ics` (tout le monde) et `/anniversaires/<prenom>-<jjmm>.ics` (une personne) sont générés à chaque build depuis
@@ -125,8 +189,8 @@ Ce fichier donne le contexte du projet à Claude Code. Le reste de la doc est da
   `scores` (chaque partie, date de Paris) et `records` (meilleur score par joueur et par jeu). Ni e-mail ni adresse IP.
 - Côté site : `src/utils/leaderboard.js` (client, pseudo + clé dans `30years:joueur`) et `src/components/Leaderboard.jsx`
   (panneau « Classement » de la fenêtre de jeu). En fin de partie (score > 0), le panneau s'ouvre : sans pseudo, il le demande une fois
-  en montrant la place qu'aurait ce score ; ensuite chaque score part tout seul. Onglets « Toujours » et « Aujourd'hui »
-  (jeux de la quête : premier essai du jour, comme le score officiel). Si l'API ne répond pas (`npm run dev`, base absente), rien ne s'affiche.
+  en montrant la place qu'aurait ce score ; ensuite chaque score part tout seul. Onglets « Officiel » (portes de décembre : meilleur des N premiers essais depuis l'ouverture), « Toujours » et « Aujourd'hui »
+  Si l'API ne répond pas (`npm run dev`, base absente), rien ne s'affiche.
   Avant chaque jeu (`GameModal.jsx`) : sans pseudo, `PseudoGate.jsx` le demande d'abord (« Jouer sans pseudo » : plus demandé jusqu'au
   prochain chargement). Avant certains jeux, une question à quelqu'un (`src/utils/avis.js` + `AvisPopup.jsx`, ex. « Laura, tu as pensé quoi
   de Hunger Games du coup ? » avant les jeux du 20/11) : 5 étoiles + commentaire, `POST /api/avis`, table `avis` créée par l'API à la
@@ -153,8 +217,12 @@ Ce fichier donne le contexte du projet à Claude Code. Le reste de la doc est da
 
 - Performance : pas de `backdrop-filter`, animations en `transform`/`opacity`, décor masqué pendant un jeu (`.app.is-gaming`),
   sprites des jeux dessinés une fois dans un canvas hors écran. Viser 60 images/s.
+  Dans les boucles de jeu : pas de `shadowBlur`, pas de dégradé recréé à chaque image (décors préparés hors écran), halos en image.
+- Jeux de décembre : une partie dure 2 à 6 minutes maximum, et chaque jeu affiche un score détaillé pour se comparer entre collègues.
+- Git depuis le PC du commanditaire (Windows, fins de ligne CRLF) : committer avec `git -c core.autocrlf=true`.
 - Le bouton « Souhaiter un joyeux anniversaire » n'est actif que le jour J.
 - Tester les jeux : en mode test, la console expose `window.flocon` (aventure, ex. `flocon.startWave(10)` pour le boss),
-  `window.fort`, `window.traineau`, `window.foule`, `window.chorale` et `window.bougies`.
-- Calendrier : les portes sans jeu ont un texte vide (`null` dans `src/utils/advent.js`) en attendant les vrais textes.
-- Ne pas committer `preview-local/` ni `design demos/`.
+  `window.fort`, `window.traineau`, `window.foule`, `window.chorale`, `window.bougies`, `window.guirlande` (`solve()`) et `window.relais`.
+- Calendrier : les week-ends n'ont pas de porte (texte « Pas de porte aujourd’hui » dans `src/utils/advent.js`), le 25 = film final.
+- Ne pas committer `preview-local/`, `design demos/` ni `Claude outputs/`.
+- `GET /api/quete` : classement de la quête (points de place cumulés sur les portes ouvertes : round(100 × (N − place + 1) / N)).

@@ -49,7 +49,7 @@ function GamesMenu({ games }) {
     );
 }
 
-export default function Header({ theme, weather, isAvent, isDecember, daysToStart, onHome, onAvent, onLogo, onAdventure, onBoards, onHistory, games = [] }) {
+export default function Header({ theme, weather, isAvent, isDecember, daysToStart, onHome, onAvent, onLogo, onAdventure, onQuest, onBoards, onHistory, games = [] }) {
     return (
         <header className="header">
             <div className="header__left">
@@ -64,10 +64,10 @@ export default function Header({ theme, weather, isAvent, isDecember, daysToStar
                 <WeatherWidget weather={weather} night={theme.timeOfDay === 'night'} />
             </div>
             <div className="header__right">
-                {onAdventure && (
-                    <button type="button" className="adv-btn" onClick={onAdventure} aria-label="Jouer à L’aventure de Flocon">
-                        <Icon name="gift" size={18} />
-                        <span>Aventure</span>
+                {onQuest && (
+                    <button type="button" className="adv-btn" onClick={onQuest} aria-label="Ouvrir la Grande Quête de Flocon">
+                        <Icon name="map" size={18} />
+                        <span>La quête</span>
                     </button>
                 )}
                 {onHistory && (

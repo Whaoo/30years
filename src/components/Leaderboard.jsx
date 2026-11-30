@@ -45,7 +45,7 @@ const finsEnvoyees = new WeakSet();
 
 function Leaderboard({ game, fin, onClose, choix = null }) {
     const [joueur, setJoueur] = useState(moi);
-    const [portee, setPortee] = useState(game.quest ? 'jour' : 'tout');
+    const [portee, setPortee] = useState(game.december ? 'officiel' : 'tout');
     const [board, setBoard] = useState(null);
     const [etat, setEtat] = useState('chargement'); // chargement | pret | erreur
     const [message, setMessage] = useState('');
@@ -155,7 +155,7 @@ function Leaderboard({ game, fin, onClose, choix = null }) {
                     efface = setTimeout(() => setNeufs(new Set()), 2600);
                     setBoard(b);
                     // ma place a pu bouger : le message « tu es 2e sur 5 » suit
-                    if (b.moi) setResultat((r) => (r ? (portee === 'jour' ? { ...r, jour: { rang: b.moi.rang, total: b.total } } : { ...r, rang: b.moi.rang, total: b.total }) : r));
+                    if (b.moi) setResultat((r) => (r ? (portee !== 'tout' ? { ...r, jour: { rang: b.moi.rang, total: b.total } } : { ...r, rang: b.moi.rang, total: b.total }) : r));
                 } else calmes++;
             } catch { /* réseau : on réessaiera au prochain tour */ }
             finally { enCours = false; }
@@ -214,12 +214,13 @@ function Leaderboard({ game, fin, onClose, choix = null }) {
 
     let titre = null;
     if (resultat) {
-        const r = portee === 'jour' ? resultat.jour : resultat;
+        const r = portee !== 'tout' ? resultat.jour : resultat;
         if (portee === 'jour') titre = `Aujourd’hui, tu es ${rangTxt(r.rang)} sur ${r.total}.`;
+        else if (portee === 'officiel') titre = `Classement officiel de la porte : tu es ${rangTxt(r.rang)} sur ${r.total}.`;
         else if (resultat.record) titre = `Nouveau record perso ! Tu es ${rangTxt(r.rang)} sur ${r.total}.`;
         else titre = `Pas de record cette fois (le tien : ${fmt(resultat.meilleur)}). Tu restes ${rangTxt(r.rang)} sur ${r.total}.`;
     } else if (attente != null && board?.potentiel) {
-        titre = `Ce score te placerait ${rangTxt(board.potentiel)} ${portee === 'jour' ? 'aujourd’hui' : 'au classement'}.`;
+        titre = `Ce score te placerait ${rangTxt(board.potentiel)} ${portee === 'jour' ? 'aujourd’hui' : portee === 'officiel' ? 'au classement officiel' : 'au classement'}.`;
     } else if (essai != null && board?.potentiel) {
         titre = `Ton record (${fmt(essai)}) te placerait ${rangTxt(board.potentiel)}. Choisis un pseudo pour l’inscrire au classement.`;
     }
@@ -229,6 +230,7 @@ function Leaderboard({ game, fin, onClose, choix = null }) {
             <div className="lb__head">
                 <h3 className="lb__title"><Icon name="trophy" size={18} /> Classement</h3>
                 <div className="lb__tabs" role="group" aria-label="Période">
+                    {game.december && <button type="button" aria-pressed={portee === 'officiel'} onClick={() => changerPortee('officiel')} title={`Le meilleur de tes ${game.tries} premiers essais : c’est lui qui compte pour la quête`}>Officiel</button>}
                     <button type="button" aria-pressed={portee === 'tout'} onClick={() => changerPortee('tout')}>Toujours</button>
                     <button type="button" aria-pressed={portee === 'jour'} onClick={() => changerPortee('jour')}>Aujourd’hui</button>
                 </div>
@@ -284,7 +286,7 @@ function Leaderboard({ game, fin, onClose, choix = null }) {
             {etat === 'erreur' && <p className="lb__vide">{message || 'Classement indisponible pour le moment.'}</p>}
             {etat === 'pret' && board && (
                 lignes.length === 0
-                    ? <p className="lb__vide">{portee === 'jour' ? 'Personne n’a encore joué aujourd’hui.' : 'Personne au classement pour l’instant : à toi l’honneur !'}</p>
+                    ? <p className="lb__vide">{portee === 'jour' ? 'Personne n’a encore joué aujourd’hui.' : portee === 'officiel' ? 'Pas encore de score officiel sur cette porte : à toi l’honneur !' : 'Personne au classement pour l’instant : à toi l’honneur !'}</p>
                     : (<>
                         {podium && (
                             <ol className="lb__podium" aria-label="Podium">
@@ -322,7 +324,7 @@ function Leaderboard({ game, fin, onClose, choix = null }) {
             {board && board.total > 0 && (
                 <p className="lb__pied">
                     <span className={`lb__direct${direct ? ' is-on' : ''}`} title={direct ? 'Mis à jour toutes les 20 secondes' : 'Mise à jour en pause : reviens sur l’onglet pour la relancer'}>{direct ? 'En direct' : 'En pause'}</span>
-                    {board.total} joueur{board.total > 1 ? 's' : ''}{portee === 'jour' ? ' aujourd’hui' : ''}{joueur ? ` · tu joues en tant que ${joueur.pseudo}` : ''}
+                    {board.total} joueur{board.total > 1 ? 's' : ''}{portee === 'jour' ? ' aujourd’hui' : portee === 'officiel' ? ` · ${game.tries} essais officiels` : ''}{joueur ? ` · tu joues en tant que ${joueur.pseudo}` : ''}
                 </p>
             )}
         </aside>

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import Icon from './Icons';
-import { markTeaserSeen } from './teaserWindow';
+import { markFilmSeen } from '../december/quest';
 
 // Mode cinéma : un film (l'annonce du 30 novembre) en pleine page, sur fond noir,
 // dans la fenêtre du navigateur (pas de plein écran), la vidéo aux bords arrondis et fondus.
@@ -16,7 +16,7 @@ export default function FilmPlayer({ film, onClose, onPlay }) {
     const [chrome, setChrome] = useState(true);
 
     useEffect(() => {
-        markTeaserSeen();
+        markFilmSeen(film.id);
         const v = videoRef.current;
         const play = v && v.play();
         if (play && play.catch) play.catch(() => {});

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Test de la musique</title>
+<style>body { font: 15px system-ui, sans-serif; margin: 2em; } button { font-size: 1em; padding: .5em 1em; }</style>
+</head>
+<body>
+<!-- Page de test : rend la bande-son, affiche crête / RMS par fenêtre de 10 s dans la console, puis la joue. -->
+<button id="go">Rendre et écouter</button>
+<span id="st"></span>
+<script src="music.js"></script>
+<script>
+  const db = x => (20 * Math.log10(Math.max(x, 1e-9))).toFixed(1);
+  // statistiques par fenêtre de 10 s (crête et RMS en dBFS)
+  function stats(buf) {
+    const L = buf.getChannelData(0), R = buf.getChannelData(1), sr = buf.sampleRate, rows = [];
+    for (let t = 0; t < buf.duration; t += 10) {
+      let pk = 0, s = 0; const a = Math.round(t * sr), b = Math.min(L.length, Math.round((t + 10) * sr));
+      for (let i = a; i < b; i++) { pk = Math.max(pk, Math.abs(L[i]), Math.abs(R[i])); s += L[i] * L[i] + R[i] * R[i]; }
+      rows.push({ de: t, a: Math.min(t + 10, buf.duration), crete: db(pk), rms: db(Math.sqrt(s / (2 * (b - a)))) });
+    }
+    return rows;
+  }
+  document.getElementById('go').onclick = async () => {
+    const st = document.getElementById('st');
+    st.textContent = ' rendu en cours…';
+    const t0 = performance.now();
+    const buf = await FilmMusic.render();
+    st.textContent = ' rendu en ' + ((performance.now() - t0) / 1000).toFixed(1) + ' s — lecture';
+    console.table(stats(buf));
+    console.log('Total :', FilmMusic.lastInfo);
+    const ac = new AudioContext(), src = ac.createBufferSource();
+    src.buffer = buf; src.connect(ac.destination); src.start();
+  };
+</script>
+</body>
+</html>
