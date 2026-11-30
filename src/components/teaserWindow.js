@@ -12,6 +12,9 @@ export const TEASER = {
     poster: '/film/teaser.jpg'
 };
 
+// le jour du teaser (pas de jeu du jour ce jour-là : la tuile des jeux l'annonce dès minuit)
+export const TEASER_DAY = new Date('2026-11-30T00:00:00+01:00');
+
 const LATER = '30years:teaser:plus-tard';
 const LATER_MS = 3 * 3600000;
 

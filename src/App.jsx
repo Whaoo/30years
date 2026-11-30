@@ -28,7 +28,7 @@ import { usePenguinPlay } from './hooks/usePenguinPlay';
 import { config as classementEnLigne, importerSiBesoin } from './utils/leaderboard';
 import GamesNews from './components/GamesNews';
 import { dismissGamesNews, gamesNewsActive } from './utils/gamesNews';
-import { TEASER, teaserDue, teaserLater, teaserWindow } from './components/teaserWindow';
+import { TEASER, TEASER_DAY, teaserDue, teaserLater, teaserWindow } from './components/teaserWindow';
 
 const HOUR = 3600000;
 
@@ -245,6 +245,12 @@ function App() {
     const todays = advent.isDecember ? [] : dailyGames(now);
     // Historique : les jeux de novembre, les anciens mini-jeux de l'Avent et les bonus, hors quête
     const historyGames = advent.isDecember ? [...freeGames, ...GAMES, ADVENTURE, CHOEUR, PAPI] : freeGames;
+    // Le 30 novembre, pas de jeu du jour : la tuile annonce le teaser (13 h 30), puis permet de le (re)voir
+    const teaserTile = now >= TEASER_DAY && now < TEASER.until
+        ? (teaserWindow(now)
+            ? { eyebrow: 'Vidéo · 20 s', title: 'Le teaser', label: 'Quelque chose arrive… demain 9 h', onClick: () => setFilmOpen(TEASER.id) }
+            : { eyebrow: 'Aujourd’hui · 13 h 30', title: 'Le teaser', label: 'Pas de jeu aujourd’hui : rendez-vous à 13 h 30', onClick: () => flash('Patience : rendez-vous à 13 h 30.') })
+        : null;
     const doorNow = isQuestSeason(now) ? currentDoor(now) : null;
     const doorGame = doorNow ? getGame(doorNow.game) : null;
     const today = todays[0] || null;
@@ -426,7 +432,8 @@ function App() {
                                 play={play}
                                 onQuiz={() => openGame(QUIZ.id)}
                             />
-                            <GameTiles todays={todays} games={freeGames} bests={bests} onPlay={openGame} onHistory={() => setGamesList(true)} />
+                            <GameTiles todays={todays} games={freeGames} bests={bests} onPlay={openGame} onHistory={() => setGamesList(true)}
+                                teaser={teaserTile} />
                         </aside>
                     )}
                 </main>
