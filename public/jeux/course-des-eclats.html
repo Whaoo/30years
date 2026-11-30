@@ -236,11 +236,11 @@
   const hero = new THREE.Group(); scene.add(hero);
   const heroBody = new THREE.Group(); hero.add(heroBody);
   let heroMesh = null, flipL, flipR, footL, footR;
-  const SPH_HI = new THREE.SphereGeometry(1, 20, 14);
+  const SPH_HI = new THREE.SphereGeometry(1, 20, 14), HERO_NAVY = 0x2c3d78; // un bleu nuit un peu plus clair : il reste bleu à contre-jour
   function buildHero(t) {
     if (heroMesh) heroBody.remove(heroMesh);
     heroMesh = mesh([
-      P(SPH_HI, mtx(0, 0.72, 0, 0, 0.46, 0.62, 0.42), C.navy),
+      P(SPH_HI, mtx(0, 0.72, 0, 0, 0.46, 0.62, 0.42), HERO_NAVY),
       P(SPH_HI, mtx(0, 0.62, -0.2, 0, 0.34, 0.46, 0.26), C.snow),
       P(GEO.CONE4, mtx(0, 0.98, -0.42, 0, 0.09, 0.2, 0.09, 0, 0, 0), C.orange),
       P(GEO.BOX, mtx(-0.15, 1.08, -0.36, 0, 0.11, 0.11, 0.04), C.white), P(GEO.BOX, mtx(0.15, 1.08, -0.36, 0, 0.11, 0.11, 0.04), C.white),
@@ -251,8 +251,8 @@
     heroBody.add(heroMesh);
   }
   const limb = (c, sx, sy, sz) => { const m = new THREE.Mesh(merge([P(GEO.BOX, mtx(0, -sy / 2, 0, 0, sx, sy, sz), c)]), SMOOTH); m.castShadow = true; return m; };
-  flipL = limb(C.navy, 0.08, 0.42, 0.2); flipL.position.set(-0.46, 0.92, 0); heroBody.add(flipL);
-  flipR = limb(C.navy, 0.08, 0.42, 0.2); flipR.position.set(0.46, 0.92, 0); heroBody.add(flipR);
+  flipL = limb(HERO_NAVY, 0.08, 0.42, 0.2); flipL.position.set(-0.46, 0.92, 0); heroBody.add(flipL);
+  flipR = limb(HERO_NAVY, 0.08, 0.42, 0.2); flipR.position.set(0.46, 0.92, 0); heroBody.add(flipR);
   footL = limb(C.orange, 0.16, 0.08, 0.26); footL.position.set(-0.16, 0.1, -0.06); hero.add(footL);
   footR = limb(C.orange, 0.16, 0.08, 0.26); footR.position.set(0.16, 0.1, -0.06); hero.add(footR);
   const blob = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 1.3).rotateX(-Math.PI / 2), bend(new THREE.MeshBasicMaterial({ map: haloTex, color: 0x000000, transparent: true, opacity: 0.45, depthWrite: false }))); scene.add(blob);
