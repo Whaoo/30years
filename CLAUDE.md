@@ -63,8 +63,20 @@ Ce fichier donne le contexte du projet à Claude Code. Le reste de la doc est da
   - Aucun « clicker » (cibles qui apparaissent et qu'on clique) dans le calendrier de décembre : demande explicite du commanditaire.
   - `GAMES` : les 16 mini-jeux d'origine de l'Avent, désormais hors quête (Historique, toujours ouverts).
     Dont `guirlande` (porte 10, `GarlandGame.jsx` : relier les ampoules, grilles du jour) et `relais` (porte 16, `RelayGame.jsx` : jeu de fusion au relais colis, 3 min).
-  - `MONTS` (« Les Monts Givrés », `src/games/monts/`) : grand jeu de la porte 4. Plateforme en 3 niveaux + yéti (~4 min),
-    tronçons de niveaux tirés par la graine du jour, mode tranquille, contrôles tactiles. `/monts` l'ouvre pour tester ; console : `window.monts`.
+  - `MONTS` (« Les Monts Givrés », `src/games/monts/`) : grand jeu de la porte 4. Plateforme en 3 niveaux (la vallée ; la grotte de glace, sombre ;
+    le blizzard, vent et écharpe-planeur) + le Yéti grognon, 4 à 5 min pour un bon joueur. Niveaux en tronçons (`levels.js`) : départ et tutoriels fixes,
+    puis 11 tronçons tirés par la graine du jour dans trois paliers (facile, moyen, dur, toujours dans cet ordre) ; trous, plateformes mobiles (`m`)
+    ou qui s'effondrent (`crack`), glaçons qui tombent en rythme (`drip`), stalactites, ressorts, pics, plafonds à glisser.
+    Monstres : leur sauter dessus élimine (rebond) ; le bonhomme de neige s'endort d'abord (« z », réveil au bout de 5 s), un second saut l'élimine ;
+    les toucher de côté coûte un cœur. Bonus « flocon de givre » (`pw` ; cachettes `pws`, quelques-unes tirées par niveau) : 15 s, ou jusqu'au prochain coup,
+    de boules de glace (X, bouton ❄ sur téléphone) qui rebondissent au sol : elles endorment un monstre éveillé, éliminent un endormi, cassent
+    les boules de neige du yéti et le givrent (5 boules : gelé 3 s). Le Yéti (`makeYeti`/`drawYeti` dans `art.js` : corps et bras peints une fois hors écran)
+    reprend son ombre du film de l'épisode 4 : masse voûtée, tête enfoncée, bras jusqu'au sol, fourrure gris-bleu à liseré clair, éclat bleu au front ;
+    arène dans la brume avec deux corniches hors de portée de sa charge. Attaques (ordre du jour) : boules de neige, saut écrasant (ondes au sol),
+    charge, grondement (secousse, paquets de neige annoncés par leur ombre) ; il souffle après 1, puis 2, puis 3 attaques d'affilée :
+    3 sauts sur l'éclat quand il souffle ou qu'il est gelé. Score = poissons × 10 + doré × 100 + cadeau × 500 + monstre éliminé × 50
+    + 10 par seconde sous 8 min − 300 par vie perdue. `/monts` l'ouvre pour tester ; console : `window.monts` (`level(i)`, `chunk(niveau, palier, rang)`,
+    `boss(coups)`, `winBoss()`, `power()`, et pour les robots de test `snap()`, `restore(état)`, `step(n)`, `geom()`).
   - `REVEILLON` (« Opération Réveillon », `src/games/reveillon/`) : grand jeu de la porte 11. Défense du sapin (~4 min) : une carte par jour (graine),
     8 vagues (nuit : mimiques révélées par le phare, blizzard, monstres pressés), boss qui se coupe en trois, 10 cadeaux, 4 tours × 3 niveaux,
     9 emplacements dont 2 près du sapin ; les chauves-souris volent en ligne droite vers le sapin, les biscuits sprintent quand on les touche.

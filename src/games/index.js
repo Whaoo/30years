@@ -198,7 +198,7 @@ export const MONTS = porte({
     short: 'Monts',
     icon: 'mountain',
     unit: 'pts',
-    help: '← → pour courir, Espace pour sauter (deux fois : double saut ; maintenir : saut plus haut), ↓ ou Maj pour glisser. Au niveau 3, maintiens Espace en l’air pour planer. Saute sur la tête du yéti quand il reprend son souffle. P pour la pause.',
+    help: '← → courir, Espace sauter (deux fois : double saut), ↓ glisser. Saute sur les monstres (les bonshommes de neige s’endorment d’abord). Flocon de givre : X lance des boules de glace pendant 15 s. Niveau 3 : maintiens Espace pour planer. Le yéti : saute sur l’éclat de son front quand il souffle. P : pause.',
     component: lazy(() => import('./monts/MontsGame'))
 });
 
