@@ -21,7 +21,7 @@
 .pick { display: inline-flex; align-items: center; gap: 6px; padding: 6px 8px 5px; border: 1px solid var(--line); background: transparent; color: var(--soft); font: 400 8px/1 var(--pixel); text-transform: uppercase; cursor: pointer; }
 .pick i { width: 10px; height: 10px; }
 .pick[aria-pressed="true"] { border-color: var(--accent); color: var(--paper); }
-.pick:disabled { opacity: 0.45; cursor: not-allowed; }
+.pick:disabled { opacity: 0.5; cursor: not-allowed; } .pick b { font-weight: 400; color: var(--amber); }
 #count { position: absolute; left: 50%; top: 38%; transform: translate(-50%, -50%); font: 700 64px/1 var(--pixel); color: var(--paper); text-shadow: 4px 4px 0 #000; pointer-events: none; }
 #stage canvas#gl { image-rendering: auto; }
 #vig { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 50% 45%, transparent 55%, rgba(6, 8, 20, 0.42) 100%); }
@@ -490,15 +490,17 @@
     $('defisTitle').textContent = `Défis du jour · ${defisDone.length}/3`;
   }
 
-  // tenues : débloquées par le total d'éclats ramassés en décembre
+  // tenues : débloquées par le total des éclats ramassés, toutes courses additionnées (ajoutés à la fin de chaque course,
+  // dans ce navigateur : course:total) ; seuils need de TENUES : 250, 800, 2 000, 4 000. Une tenue fermée affiche son seuil.
   let total = +(store.get('course:total') || 0), tenue = store.get('course:tenue') || 'sarcelle';
   function renderTenues() {
     $('tenues').innerHTML = '';
     for (const t of TENUES) { const b = document.createElement('button'); b.type = 'button'; b.className = 'pick'; b.disabled = total < t.need; b.setAttribute('aria-pressed', String(t.id === tenue));
-      b.innerHTML = `<i style="background:#${t.hat.toString(16).padStart(6, '0')}"></i>`; b.append(t.name); b.title = total < t.need ? `${t.need} éclats au total pour la débloquer` : t.name;
+      b.innerHTML = `<i style="background:#${t.hat.toString(16).padStart(6, '0')}"></i>`; b.append(t.name); b.title = total < t.need ? `À ${fmtInt(t.need)} éclats cumulés` : t.name;
+      if (total < t.need) { const n = document.createElement('b'); n.textContent = fmtInt(t.need); b.append(n); }
       b.addEventListener('click', () => { tenue = t.id; store.set('course:tenue', tenue); buildHero(t); renderTenues(); }); $('tenues').appendChild(b); }
     const next = TENUES.find((t) => total < t.need);
-    $('tenueNote').textContent = next ? `Prochaine tenue : ${fmtInt(total)} / ${fmtInt(next.need)} éclats` : 'Toutes les tenues sont à toi';
+    $('tenueNote').textContent = next ? `${fmtInt(total)} / ${fmtInt(next.need)} éclats, toutes courses additionnées` : 'Toutes les tenues sont à toi';
   }
   buildHero(TENUES.find((t) => t.id === tenue) || TENUES[0]);
 
