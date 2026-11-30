@@ -4,7 +4,8 @@ import { DOORS, FINAL_DAY, day } from './calendar';
 // Une vidéo prête ? Déposer le fichier (H.264 720p, environ 2 Mb/s, moins de 12 Mo, -movflags +faststart)
 // et ajouter ici sa durée. Sans vidéo, l'épisode se joue comme avant, en direct dans l'archipel 3D (EpisodePlayer).
 // L'épisode 1 recevra une nouvelle musique : il suffira de remplacer ep01.mp4 (même nom).
-const VIDEOS = { 1: '1 min 25', 2: '50 s', 3: '45 s', 4: '46 s', 5: '45 s' };
+// (durées lues dans les fichiers : 85,0 s ; 50,0 s ; 45,0 s ; 46,0 s ; 45,5 s)
+const VIDEOS = { 1: '1 min 25', 2: '50 s', 3: '45 s', 4: '46 s', 5: '46 s' };
 
 export const FINAL_EP = DOORS.length + 1; // 19 : le film final du 25
 const nn = (n) => String(n).padStart(2, '0');
