@@ -16,6 +16,7 @@ const GUARD_LINES = [
 
 // Le calendrier de l'Avent « Les éclats de l'Étoile » : à gauche la porte choisie (son épisode et son jeu),
 // à droite la grille des 25 portes. Une porte de jour ouvré a un épisode et un jeu ; finir une partie rend ses éclats.
+// Sur téléphone, la porte choisie passe au-dessus de la grille, dans une carte qui défile (voir app.css).
 export default function AdventCalendar({ now, bests = {}, onPlay, onEpisode, onEpisodes }) {
     const { openCount, todayDoor } = adventState(now);
     const [selected, setSelected] = useState(null);
@@ -24,6 +25,7 @@ export default function AdventCalendar({ now, bests = {}, onPlay, onEpisode, onE
     const [waving, setWaving] = useState(false);
     const guardClicks = useRef(0);
     const waveTimer = useRef();
+    const card = useRef(null);
     const q = loadQuest();
 
     useEffect(() => () => clearTimeout(waveTimer.current), []);
@@ -47,6 +49,9 @@ export default function AdventCalendar({ now, bests = {}, onPlay, onEpisode, onE
     const pick = (n) => {
         setSelected(n);
         setGuard(null);
+        // téléphone : la grille est sous la porte choisie, on remonte pour la montrer
+        const c = card.current;
+        if (c && c.scrollTop > 0 && c.scrollHeight > c.clientHeight + 1) c.scrollTo({ top: 0, behavior: 'smooth' });
         if (n > openCount) setCheat((c) => c + 1);
         else cheer();
     };
@@ -68,7 +73,7 @@ export default function AdventCalendar({ now, bests = {}, onPlay, onEpisode, onE
     else if (current >= 24) kindClass = 'chip-tag chip-tag--gold';
 
     return (
-        <article className="advent glass" aria-label="Calendrier de l'Avent">
+        <article className="advent glass" aria-label="Calendrier de l'Avent" ref={card}>
             <section className="advent__feature" aria-label="Porte sélectionnée">
                 <div className="chips">
                     {(!unlocked || teaser.kind) && <span className={kindClass}>{unlocked ? teaser.kind : 'Fermée'}</span>}
@@ -128,7 +133,7 @@ export default function AdventCalendar({ now, bests = {}, onPlay, onEpisode, onE
                             hatColor="#d63a3a"
                             mood={waving && unlocked ? 'happy' : 'normal'}
                             wave={waving}
-                            size="clamp(84px, 18vh, 200px)"
+                            size="clamp(56px, min(18vh, 100cqh - 56px), 200px)"
                         />
                     </button>
                 </div>

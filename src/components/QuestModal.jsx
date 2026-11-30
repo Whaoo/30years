@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { forwardRef, useEffect, useMemo, useRef, useState } from 'react';
 import Icon from './Icons';
 import { DOORS, day, episodeNumber, FINAL_DAY } from '../december/calendar';
 import { doorState, loadQuest, officialOf, redeemCode, shardCount, shardTotal } from '../december/quest';
@@ -20,7 +20,7 @@ export function questString(now, q = loadQuest()) {
     }).join('');
 }
 
-function QuestBoard() {
+function useQuestBoard() {
     const [rows, setRows] = useState(null);
     useEffect(() => {
         let live = true;
@@ -30,10 +30,14 @@ function QuestBoard() {
             .catch(() => {});
         return () => { live = false; };
     }, []);
-    if (!rows || !rows.length) return null;
+    return rows && rows.length ? rows : null;
+}
+
+const QuestBoard = forwardRef(function QuestBoard({ rows }, ref) {
+    if (!rows) return null;
     const me = moi()?.pseudo;
     return (
-        <section className="qmap__board" aria-label="Classement de la quête">
+        <section className="qmap__board" aria-label="Classement de la quête" ref={ref}>
             <h4><Icon name="trophy" size={16} /> Classement de la quête</h4>
             <p className="qmap__note">Chaque porte rapporte des points selon ta place (meilleur des essais officiels) : 100 pour le premier, un peu moins pour chaque suivant.</p>
             <ol>
@@ -48,7 +52,7 @@ function QuestBoard() {
             </ol>
         </section>
     );
-}
+});
 
 export default function QuestModal({ now, onPlay, onEpisode, onClose }) {
     const [q, setQ] = useState(() => loadQuest());
@@ -56,6 +60,8 @@ export default function QuestModal({ now, onPlay, onEpisode, onClose }) {
     const [msg, setMsg] = useState('');
     const shards = shardCount(q);
     const quete = useMemo(() => questString(now, q), [now, q]);
+    const rows = useQuestBoard();
+    const board = useRef(null);
 
     useEffect(() => {
         const onKey = (e) => { if (e.key === 'Escape') onClose(); };
@@ -82,7 +88,7 @@ export default function QuestModal({ now, onPlay, onEpisode, onClose }) {
             <div className="qmap">
                 <div className="qmap__head">
                     <h3><Icon name="map" size={18} /> Les éclats de l’Étoile</h3>
-                    <span className="qmap__count"><Icon name="shard" size={15} /> {shards}/{shardTotal} éclats rapportés</span>
+                    <span className="qmap__count"><Icon name="shard" size={15} /> {shards}/{shardTotal} éclats<span className="hide-xs">&nbsp;rapportés</span></span>
                     <button type="button" className="lb__close" onClick={onClose} aria-label="Fermer"><Icon name="close" size={18} /></button>
                 </div>
                 <div className="qmap__body">
@@ -96,6 +102,11 @@ export default function QuestModal({ now, onPlay, onEpisode, onClose }) {
                         </p>
                     </div>
                     <div className="qmap__side">
+                        {rows && (
+                            <button type="button" className="qmap__jump" onClick={() => board.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>
+                                <Icon name="trophy" size={15} /> Voir le classement de la quête <span aria-hidden="true">↓</span>
+                            </button>
+                        )}
                         <ol className="qmap__doors">
                             {DOORS.map((p) => {
                                 const s = doorState(p, now, q);
@@ -129,7 +140,7 @@ export default function QuestModal({ now, onPlay, onEpisode, onClose }) {
                                 {finalOpen && <span className="qdoor__acts"><button type="button" className="qdoor__btn qdoor__btn--go" onClick={() => onEpisode(19)} aria-label="Le film final"><Icon name="film" size={15} /></button></span>}
                             </li>
                         </ol>
-                        <QuestBoard />
+                        <QuestBoard rows={rows} ref={board} />
                         <form className="qmap__code" onSubmit={submit}>
                             <label htmlFor="qcode">Une porte finie sur un autre navigateur ? Son code de passage :</label>
                             <div>

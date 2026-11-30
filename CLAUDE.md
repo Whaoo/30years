@@ -52,6 +52,9 @@ Ce fichier donne le contexte du projet à Claude Code. Le reste de la doc est da
   Un épisode n'est visible qu'à partir de son jour (9 h, heure de Paris ; `?date=` pour tester) et se revoit ensuite sans limite :
   depuis sa porte (« Revoir l'épisode »), la carte de la quête, ou la liste « Les épisodes » (`EpisodesList.jsx`, avec le teaser en tête :
   lien « Tous les épisodes » de la porte, menu « Jeux » du téléphone).
+- Téléphone (≤ 760 px, et paysage ≤ 500 px de haut) : colonne de droite masquée (menu « Jeux »), la porte choisie au-dessus de la grille
+  dans une carte qui défile (seule exception à « jamais de scroll »), pastilles des classements sur une ligne qui défile, lien vers le
+  classement de la quête, en-tête des jeux réduit.
   `archipel.html?quete=<24 chiffres>` montre la carte des 24 éclats (0 à venir, 1 à rapporter, 2 rapporté) dans `QuestModal.jsx`.
   Sources : `tools/archipel/src/` (page.html + scripts 1 à 6 ; `6-episodes.js` = épisodes, intérieur de l'igloo peint en 2D, carte de la quête),
   assemblées par `node tools/archipel/build.mjs` (ne jamais modifier `public/jeux/archipel.html` à la main).

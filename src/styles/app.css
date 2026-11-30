@@ -419,7 +419,9 @@ html, body, #root { height: 100%; }
 .chip-tag--locked { color: #14172b; background: #fff; }
 .advent__title { margin: 0; font-weight: 800; font-size: clamp(26px, 5.4vh, 54px); line-height: 0.98; letter-spacing: -0.02em; }
 .advent__text { margin: 0; font-size: clamp(14px, 2vh, 18px); line-height: 1.45; color: rgba(255, 255, 255, 0.92); }
-.guard-zone { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 8px; }
+.guard-zone { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 8px; container-type: size; }
+/* le pingouin gardien prend la place qui reste ; s'il n'y en a plus (écran peu haut), il s'efface au lieu de chevaucher les boutons */
+@container (max-height: 110px) { .guard-zone > * { display: none; } }
 .advent__wait { margin: 0; text-align: center; font-size: 15px; font-weight: 700; color: #ffd36e; }
 .advent__nav { display: flex; gap: 10px; }
 .advent__nav .btn { flex: 1 1 0; min-height: 46px; padding: 0 14px; font-size: 15px; }
@@ -1154,7 +1156,6 @@ html, body, #root { height: 100%; }
 .app .games-tile__quest { color: #ffe3a1; }
 .games-tile__quest:hover { background: rgba(255, 211, 110, 0.26); }
 
-
 /* la quête : l'archipel en 3D, les portes, le classement, le code de passage */
 .qmap { display: flex; flex-direction: column; gap: 12px; width: min(1180px, 100%); height: min(760px, 100%); min-height: 0; padding: 14px; border-radius: 22px; background: rgba(14, 18, 44, 0.98); border: 1px solid rgba(255, 255, 255, 0.14); box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5); color: #fff; animation: fadeIn 0.2s ease-out; }
 .qmap__head { display: flex; align-items: center; gap: 12px; }
@@ -1259,4 +1260,93 @@ html, body, #root { height: 100%; }
 @media (max-height: 500px) and (orientation: landscape) {
   .cinema__full { left: auto; right: max(80px, calc(env(safe-area-inset-right, 0px) + 64px)); top: max(16px, env(safe-area-inset-top, 0px)); bottom: auto; transform: none; }
   .cinema__caption { display: none; }
+}
+
+/* la quête : lien vers le classement (téléphone) */
+.qmap__jump { display: none; align-items: center; justify-content: center; gap: 8px; flex: none; padding: 9px 12px; border-radius: 12px; border: 1px solid rgba(255, 211, 110, 0.5); background: rgba(255, 211, 110, 0.12); font: 700 13px 'DM Sans', sans-serif; cursor: pointer; }
+.app .qmap__jump { color: #ffe3a1; }
+.qmap__board { scroll-margin-top: 8px; }
+
+/* ================================================================ téléphone (portrait 360-430 px, paysage) */
+@media (max-width: 760px) {
+  /* la porte choisie au-dessus, la grille des portes dessous : la carte défile s'il le faut, plus rien ne se chevauche */
+  .main { grid-template-rows: minmax(0, 1fr); }
+  .advent { flex-direction: column; overflow-y: auto; overscroll-behavior: contain; gap: 16px; padding: 16px; border-radius: 26px; }
+  .advent__feature { flex: none; gap: 10px; }
+  .advent__title { font-size: clamp(25px, 7.4vw, 34px); line-height: 1.02; }
+  .advent__text { font-size: 15px; line-height: 1.4; }
+  .chip-tag { font-size: 11px; padding: 5px 10px; }
+  .advent__play { gap: 8px 12px; }
+  .advent__play .btn { max-width: 100%; }
+  .advent__best { font-size: 13px; }
+  .doors { flex: none; grid-template-rows: none; grid-auto-rows: auto; gap: 7px; }
+  .door { aspect-ratio: 1 / 0.92; }
+  .door__n { font-size: 22px; }
+  .door__kind { font-size: 8.5px; letter-spacing: 0.03em; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .footer-hint { display: none; }
+  .layout { padding-bottom: 12px; }
+  /* la quête : un lien mène au classement, en bas de la liste des portes */
+  .qmap__jump { display: flex; }
+  .qmap__head h3 { font-size: 17px; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .qmap__head h3 svg { flex: none; }
+  .qmap__body { grid-template-rows: minmax(200px, 36%) minmax(0, 1fr); }
+  /* classements : les pastilles des jeux sur une seule ligne qui défile */
+  .board-jeux { flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+  .board-jeux::-webkit-scrollbar { display: none; }
+  .board-jeux button { flex: none; white-space: nowrap; }
+  .board-box { max-height: 100%; }
+  /* fenêtre de jeu : un en-tête plus court, pour laisser la place au jeu */
+  .game-modal { padding: 6px; }
+  .game-panel { padding: 10px 12px; gap: 8px; }
+  .game-head { gap: 8px; }
+  .game-head__title { gap: 3px; }
+  .game-head__title .eyebrow { font-size: 11px; padding: 4px 9px; }
+  .game-title { font-size: 20px; line-height: 1.1; }
+  .game-close { width: 42px; height: 42px; }
+  .game-help { font-size: 12px; }
+}
+/* très petits téléphones : l'en-tête tient sur une ligne */
+@media (max-width: 400px) {
+  .qmap__head { gap: 8px; }
+  .qmap__head h3 { font-size: 16px; }
+  .qmap__head h3 svg { display: none; }
+  .header__right { gap: 5px; }
+  .segs .seg { padding: 0 10px; font-size: 13.5px; }
+  .adv-btn { padding: 0 12px; }
+  .jeux-menu__btn { padding: 0 12px 0 10px; gap: 5px; }
+}
+/* téléphone en paysage (peu de hauteur) : comme sur téléphone, la colonne de droite cède la place au menu « Jeux » ;
+   la porte choisie et la grille restent côte à côte, la porte défile si elle est longue */
+@media (max-height: 500px) and (min-width: 761px) and (max-width: 1100px) {
+  .main, .main--avent { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
+  .side, .hide-sm, .guard-zone { display: none !important; }
+  .jeux-menu { display: block; }
+  .seg__long { display: none; }
+  .seg__short { display: inline; }
+  .layout { padding-top: 10px; padding-bottom: 10px; gap: 10px; }
+  .logo, .adv-btn, .seg, .jeux-menu__btn { min-height: 42px; }
+  .adv-btn { padding: 0 14px; }
+  .advent { padding: 14px 16px; border-radius: 24px; gap: 16px; }
+  .advent__feature { overflow-y: auto; overscroll-behavior: contain; gap: 8px; padding-right: 4px; }
+  .advent__title { font-size: 26px; }
+  .advent__text { font-size: 14px; }
+  .chip-tag { font-size: 11px; padding: 4px 9px; }
+  .advent__nav .btn { min-height: 40px; }
+  .doors { flex: 0 0 auto; width: min(46%, 380px); gap: 6px; }
+  .door__n { font-size: 20px; }
+  .door__kind { font-size: 8px; }
+  .qmap__body { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
+  .qmap__jump { display: flex; }
+  .qmap__legend { display: none; }
+}
+@media (max-height: 500px) {
+  .game-modal { padding: 4px; }
+  .game-panel { padding: 8px 12px; gap: 6px; border-radius: 16px; }
+  .game-head__title .eyebrow, .game-help { display: none; }
+  .game-title { font-size: 18px; }
+  .game-close { width: 38px; height: 38px; }
+  .game-board-btn { padding: 6px 10px; font-size: 13px; }
+  .board-box { max-height: 100%; }
+  .board-jeux { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .board-jeux button { flex: none; white-space: nowrap; }
 }

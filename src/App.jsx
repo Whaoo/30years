@@ -277,13 +277,12 @@ function App() {
     const doorNow = isQuestSeason(now) ? currentDoor(now) : null;
     const doorGame = doorNow ? getGame(doorNow.game) : null;
     const today = todays[0] || null;
+    // en décembre, les jeux des portes d'abord (le plus récent en tête), puis les autres
+    const doorBoards = DECEMBER_GAMES.filter((g) => isUnlocked(g, advent, now)).reverse();
     const boardGames = enLigne
-        ? [
-            ...todays,
-            ...freeGames.filter((g) => !todays.includes(g)), QUIZ, CANDLES,
-            ...DECEMBER_GAMES.filter((g) => isUnlocked(g, advent, now)).reverse(),
-            ...(advent.isDecember ? [...GAMES, ADVENTURE] : [])
-        ]
+        ? (advent.isDecember
+            ? [...doorBoards, ...freeGames, QUIZ, CANDLES, ...GAMES, ADVENTURE]
+            : [...todays, ...freeGames.filter((g) => !todays.includes(g)), QUIZ, CANDLES, ...doorBoards])
         : [];
     const openBoards = boardGames.length ? () => { setGamesList(false); setBoard({ jeu: (doorGame || today || boardGames[0]).id, fin: null }); } : null;
     // Bandeau des jeux libres (du 18 au 30 novembre)
