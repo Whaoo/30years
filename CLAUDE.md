@@ -42,7 +42,7 @@ Ce fichier donne le contexte du projet à Claude Code. Le reste de la doc est da
     Ce sont des pages autonomes dans `public/jeux/` affichées dans un cadre (`FrameGame.jsx`, plein écran autorisé) ;
     elles renvoient leur score par `postMessage` (`{ type: '30years:score', game, score }`). Le record du site ne compte que les parties
     solo de 10 questions de culture G / de 10 lieux. Contours de la carte : IGN Admin Express via france-geojson (Licence ouverte).
-  - Jeux du jour (`DAILY_GAMES`, un par jour ouvré du 20 au 30/11/2026, deux le 20 : `VOL` et `LANTERNES`, le 25 : `BALLON` et `MOUETTES`, le 26 : `REGATE` et `SAPIN`) : chacun a une date `from`
+  - Jeux du jour (`DAILY_GAMES`, un par jour ouvré du 20 au 27/11/2026, deux le 20 : `VOL` et `LANTERNES`, le 25 : `BALLON` et `MOUETTES`, le 26 : `REGATE` et `SAPIN`) : chacun a une date `from`
     (9 h, heure du navigateur) et s'ouvre seul, sans mise en ligne ce jour-là (`isUnlocked`) ; `dailyGames(now)` = ceux sortis en dernier. Ajouter un jeu : sa page dans `public/jeux/`,
     son entrée dans `src/games/index.js` (avec `from`) et son score maximal dans `JEUX` (`classement/api.js`).
     `VOL` (« Vol du soir », 20/11) : `public/jeux/vol-du-soir.html`, jet de Noël en 3D pixel (three.js r149 servi par le site :
@@ -74,9 +74,9 @@ Ce fichier donne le contexte du projet à Claude Code. Le reste de la doc est da
     `TOKYO` (« Livraisons de nuit à Tokyo », 27/11) : `public/jeux/tokyo.html`, scooter dans un quartier 7×7 (sens uniques,
     rues en travaux, voitures qui roulent à gauche) ; 18 commandes du jour à récupérer puis livrer en 3 min (2 au plus à la fois),
     100 + 3 points par seconde d'avance, 50 en retard, −10 / s à contresens. Console `window.tokyo` (`start()`, `bot(n)`).
-    `TRAIN` (« Le Train de Noël », 30/11) : `public/jeux/train-de-noel.html`, un tunnel, 5 aiguillages, 6 gares de couleur ;
-    40 trains du jour (`SEQ`, la même suite pour tout le monde) de plus en plus rapprochés ; 100 par bonne gare + 10 par train
-    de série (jusqu'à +100). Console `window.train` (`autoplay(n)` : aiguilleur parfait).
+    Le lundi 30, pas de jeu du jour (`DAILY_UNTIL`) ni de bandeau des jeux : seulement le teaser de décembre (annonce givrée dès 13 h 30,
+    `TeaserPopup.jsx` + `teaserWindow.js`, vidéo `public/film/teaser.mp4` dans `FilmPlayer.jsx` ; tuile « Le teaser » dans `GameTiles.jsx`).
+    Le Train de Noël prévu ce jour-là n'est pas sorti : sa page `public/jeux/train-de-noel.html` est gardée pour décembre.
   - `LANTERNES` (« Les Lanternes », 20/11) : `public/jeux/lanternes.html`, logique façon « lumières » : toucher une lanterne inverse
     elle et ses voisines en croix ; 5 jardins du jour (3×3 à 5×5), objectif = solution la plus courte (algèbre dans le corps à deux éléments).
   - `SAPIN` (« Le Grand Sapin », 26/11) : `public/jeux/grand-sapin.html`, saut vertical façon Doodle Jump autour d'un sapin géant
@@ -98,7 +98,7 @@ Ce fichier donne le contexte du projet à Claude Code. Le reste de la doc est da
   - Où on les trouve : deux tuiles sous la liste « Ensuite » (`GameTiles.jsx` : les jeux du jour ; s'il n'y en a qu'un, « Historique »),
     bouton « Historique » de l'en-tête (`GamesList.jsx` : tous les jeux de novembre, jouables après leur jour),
     menu « Jeux » de l'en-tête sur téléphone (la colonne de droite y est masquée), tuile des mini-jeux en décembre ;
-    bandeau du 18/11 à 9 h au 30/11 (`GamesNews.jsx` + `src/utils/gamesNews.js`, qui remplace le bandeau de la cave) : Le Grand Quiz et Où est-ce ?,
+    bandeau du 18/11 à 9 h au 29/11 (`GamesNews.jsx` + `src/utils/gamesNews.js`, qui remplace le bandeau de la cave) : Le Grand Quiz et Où est-ce ?,
     puis le jeu du jour ; fermé ou joué, il ne revient qu'avec le jeu suivant (`30years:jeux-news` = `vu:<id>`).
   - Les adresses `/aventure`, `/quiz` et `/bougies` ouvrent ces jeux à tout moment pour tester ;
     `/culture` et `/ou-est-ce` ouvrent les jeux libres (adresses à partager).

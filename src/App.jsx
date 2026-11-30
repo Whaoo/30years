@@ -28,6 +28,7 @@ import { config as classementEnLigne, importerSiBesoin } from './utils/leaderboa
 import NewsBanner from './envers/NewsBanner';
 import GamesNews from './components/GamesNews';
 import { dismissGamesNews, gamesNewsActive, gamesNewsWindow } from './utils/gamesNews';
+import { TEASER, TEASER_DAY, teaserDue, teaserLater, teaserSeen, teaserWindow } from './components/teaserWindow';
 import Crack from './envers/Crack';
 
 const HOUR = 3600000;
@@ -40,6 +41,9 @@ const EnversGame = lazy(() => import('./envers/EnversGame'));
 const BoardModal = lazy(() => import('./components/BoardModal'));
 // « Dans mon agenda » : les anniversaires à ajouter à l'agenda du téléphone ; /agenda ou ?agenda l'ouvre directement (lien à partager, QR code)
 const AgendaModal = lazy(() => import('./components/AgendaModal'));
+// Le teaser de décembre, le 30 novembre à partir de 13 h 30 : annonce givrée, puis la vidéo en mode cinéma
+const FilmPlayer = lazy(() => import('./components/FilmPlayer'));
+const TeaserPopup = lazy(() => import('./components/TeaserPopup'));
 const agendaAsked = () => window.location.pathname.replace(/\/+$/, '') === '/agenda' || new URLSearchParams(window.location.search).has('agenda');
 const AGENDA_PEOPLE = agendaPeople(birthdays);
 
@@ -95,6 +99,8 @@ function App() {
     const [newsHidden, setNewsHidden] = useState(false);
     const [gamesNewsHidden, setGamesNewsHidden] = useState(false);
     const [gamesList, setGamesList] = useState(false); // fenêtre « Tous les jeux »
+    const [teaserOpen, setTeaserOpen] = useState(false); // la vidéo du teaser en mode cinéma
+    const [teaserHidden, setTeaserHidden] = useState(false);
     const [agendaOpen, setAgendaOpen] = useState(agendaAsked);
     // anniversaires pas encore ajoutés à l'agenda depuis ce navigateur (null : jamais rien ajouté) ; relu à la fermeture de la fenêtre
     const agendaNew = useMemo(() => (agendaOpen ? null : notYetAdded(AGENDA_PEOPLE)), [agendaOpen]);
@@ -218,7 +224,14 @@ function App() {
     // Deux annonces successives : la cave jusqu'au 18/11 à 9 h, puis les jeux libres (même fermé, le bandeau des jeux ne rend pas la place à la cave)
     const newsGames = todays.length ? todays : [CULTURE, GEO];
     const newsId = todays.length ? todays.map((g) => g.id).join('+') : 'quiz-geo';
-    const gamesNews = gamesNewsActive(now, isToday, newsId) && !gamesNewsHidden;
+    const showTeaser = !teaserHidden && !teaserOpen && teaserDue(now, teaserSeen());
+    const gamesNews = gamesNewsActive(now, isToday, newsId) && !gamesNewsHidden && !showTeaser;
+    // Le 30 novembre, pas de jeu du jour : la tuile annonce le teaser (13 h 30), puis permet de le (re)voir
+    const teaserTile = now >= TEASER_DAY && now < TEASER.until
+        ? (teaserWindow(now)
+            ? { eyebrow: 'Vidéo · 20 s', title: 'Le teaser', label: 'Quelque chose arrive… demain 9 h', onClick: () => setTeaserOpen(true) }
+            : { eyebrow: 'Aujourd’hui · 13 h 30', title: 'Le teaser', label: 'Pas de jeu aujourd’hui : rendez-vous à 13 h 30', onClick: () => flash('Patience : rendez-vous à 13 h 30.') })
+        : null;
     const news = announceActive(now, isToday) && !newsHidden && !gamesNewsWindow(now, isToday);
 
     // Le passage vers l'Envers : trois coups vers le bas (molette ou glissé), sans pause de plus de 4 secondes
@@ -380,7 +393,7 @@ function App() {
 
 
     return (
-        <div className={`app${gameId || enversCovered ? ' is-gaming' : ''}`} style={themeStyle(theme)} onWheel={onWheel} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
+        <div className={`app${gameId || enversCovered || teaserOpen ? ' is-gaming' : ''}`} style={themeStyle(theme)} onWheel={onWheel} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
             <Background theme={theme} disco={disco} />
             {!gameId && <WeatherParticles type={theme.weatherParticles} />}
 
@@ -420,7 +433,7 @@ function App() {
                         />
                         {isAvent
                             ? <GamesTile openCount={advent.openCount} now={now} bests={bests} onPlay={openGame} />
-                            : <GameTiles todays={todays} games={freeGames} bests={bests} onPlay={openGame} onHistory={() => setGamesList(true)} />}
+                            : <GameTiles todays={todays} games={freeGames} bests={bests} onPlay={openGame} onHistory={() => setGamesList(true)} teaser={teaserTile} />}
                     </aside>
                 </main>
 
@@ -499,6 +512,22 @@ function App() {
             {board && !envers && (
                 <Suspense fallback={null}>
                     <BoardModal games={boardGames} jeu={board.jeu} fin={board.fin} onPick={(jeu) => setBoard((b) => ({ ...b, jeu }))} onClose={closeBoard} />
+                </Suspense>
+            )}
+            {showTeaser && !gameId && !board && !gamesList && !envers && (
+                <Suspense fallback={null}>
+                    <TeaserPopup
+                        onWatch={() => setTeaserOpen(true)}
+                        onLater={() => {
+                            teaserLater();
+                            setTeaserHidden(true);
+                        }}
+                    />
+                </Suspense>
+            )}
+            {teaserOpen && (
+                <Suspense fallback={<div className="cinema" />}>
+                    <FilmPlayer film={TEASER} onClose={() => { setTeaserOpen(false); setTeaserHidden(true); }} onPlay={() => setTeaserOpen(false)} />
                 </Suspense>
             )}
             {envers && (

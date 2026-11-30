@@ -48,6 +48,12 @@ const PATHS = {
     ),
     play: <path d="M7 4.5v15l12.5-7.5Z" />,
     close: <path d="M6 6l12 12M18 6 6 18" />,
+    film: (
+        <>
+            <rect x="3" y="5" width="18" height="14" rx="2" />
+            <path d="M10 9.5v5l4.5-2.5Z" />
+        </>
+    ),
     trophy: (
         <>
             <path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0Z" />

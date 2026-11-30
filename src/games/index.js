@@ -300,15 +300,8 @@ export const TOKYO = {
     help: '↑ gaz, ↓ frein, ← → pour tourner. Anneaux jaunes : récupérer ; bleus : livrer. Les sens uniques sont sur la carte en haut à droite. C : vue du dessus.',
     component: lazy(() => import('./FrameGame'))
 };
-export const TRAIN = {
-    id: 'train', title: 'Le Train de Noël', short: 'Train de Noël',
-    eyebrow: 'Jeu du jour · lun. 30 nov.',
-    from: new Date(2026, 10, 30, 9, 0),
-    icon: 'train', unit: 'pts', frame: '/jeux/train-de-noel.html',
-    pitch: 'Aiguillages : chaque train à la gare de sa couleur',
-    help: 'Clique (ou touche) une pastille dorée pour basculer l’aiguillage ; 1 à 5 au clavier. La flèche montre la sortie que prendra le prochain train.',
-    component: lazy(() => import('./FrameGame'))
-};
+// Le Train de Noël (prévu le lundi 30) ne sort pas : ce jour-là, seulement le teaser de décembre.
+// Sa page (public/jeux/train-de-noel.html) est gardée pour décembre.
 // deuxième jeu du vendredi 20 : logique, en même temps que « Vol du soir »
 export const LANTERNES = {
     id: 'lanternes', title: 'Les Lanternes', short: 'Lanternes',
@@ -338,10 +331,13 @@ export const MOUETTES = {
     help: 'Examine les lieux (loupes), interroge les témoins (bulles), puis « Réfléchir » : chaque déduction juste du premier coup rapporte le plus. Seule ta première enquête compte au classement.',
     component: lazy(() => import('./FrameGame'))
 };
-export const DAILY_GAMES = [VOL, LANTERNES, FUJI, GOLF, BALLON, MOUETTES, REGATE, SAPIN, TOKYO, TRAIN];
+export const DAILY_GAMES = [VOL, LANTERNES, FUJI, GOLF, BALLON, MOUETTES, REGATE, SAPIN, TOKYO];
+// Fin des jeux du jour : le lundi 30, la place est au teaser (plus de « jeu du jour »)
+export const DAILY_UNTIL = new Date(2026, 10, 30);
 // le dernier jeu du jour sorti (null avant le premier)
 // Les jeux du jour : ceux sortis le plus récemment (deux le vendredi 20), dans l'ordre du registre
 export function dailyGames(now = new Date()) {
+    if (now >= DAILY_UNTIL) return [];
     const out = DAILY_GAMES.filter((g) => now >= g.from);
     if (!out.length) return [];
     const last = Math.max(...out.map((g) => +g.from));

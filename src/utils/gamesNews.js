@@ -3,7 +3,7 @@
 // Il remplace le bandeau de la cave (qui s'arrête au même moment), sauf le jour d'un anniversaire.
 // Fermé, ou le jeu ouvert depuis le bandeau : on ne le remontre plus pour ce jeu-là (une clé par annonce).
 export const GAMES_NEWS_FROM = new Date(2026, 10, 18, 9, 0);
-export const GAMES_NEWS_UNTIL = new Date(2026, 11, 1);
+export const GAMES_NEWS_UNTIL = new Date(2026, 10, 30); // le 30 : le teaser seul
 const KEY = '30years:jeux-news';
 
 export function gamesNewsWindow(now, isBirthday) {
