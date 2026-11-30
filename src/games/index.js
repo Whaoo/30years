@@ -198,7 +198,7 @@ export const MONTS = porte({
     short: 'Monts',
     icon: 'mountain',
     unit: 'pts',
-    help: '← → pour courir, Espace pour sauter (deux fois : double saut ; maintenir : saut plus haut), ↓ ou Maj pour glisser. Au niveau 3, maintiens Espace en l’air pour planer. Saute sur la tête du yéti quand il reprend son souffle. P pour la pause.',
+    help: '← → courir, Espace sauter (deux fois : double saut), ↓ glisser, X lancer la glace (avec le flocon de givre). Saute sur les monstres, et sur l’éclat du yéti quand il souffle. P : pause.',
     component: lazy(() => import('./monts/MontsGame'))
 });
 

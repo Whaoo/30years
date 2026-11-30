@@ -22,7 +22,9 @@ import { DOORS, YEAR, day } from '../src/december/calendar.js';
 const JEUX = {
     snowball: 20000, chorale: 500, fishing: 20000, fort: 50000, flappy: 5000, traineau: 50000, curling: 20000,
     guirlande: 50000, runner: 100000, collegue: 20000, memory: 20000, relais: 100000, slide: 50000, tower: 50000,
-    sled: 100000, ice: 100000, monts: 100000, reveillon: 100000, chrono: 60000, aventure: 200000,
+    sled: 100000, ice: 100000, reveillon: 100000, chrono: 60000, aventure: 200000,
+    // Les Monts Givrés : au plus 256 poissons, 3 dorés, 3 cadeaux, 38 monstres et 4 800 de temps (même en 0 s) = 11 060
+    monts: 15000,
     quiz: 1500, bougies: 20000, culture: 1500, geo: 10000,
     // jeux du jour (un par jour ouvré du 20 au 30 novembre)
     vol: 20000, fuji: 60000, golf: 3000, montgolfiere: 3000, regate: 90000, tokyo: 6000, train: 8000, lanternes: 3000,
