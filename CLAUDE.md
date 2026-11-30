@@ -43,8 +43,15 @@ Ce fichier donne le contexte du projet à Claude Code. Le reste de la doc est da
     Finir une partie d'une porte ouverte rend ses éclats (`recordTry`, appelé par `App.jsx` à chaque score) ; score officiel = meilleur
     des N premiers essais (`officialOf`) ; « Passer » après 3 échecs ; code de passage de 4 lettres pour un autre navigateur (`redeemCode`).
   - `seed.js` : « scénario du jour » : graine = date de Paris + identifiant du jeu. `results.js` : écran de fin commun des grands jeux.
-- Épisodes : joués en direct dans l'archipel 3D, `public/jeux/archipel.html?episode=N` (`EpisodePlayer.jsx`, plein cadre, puis « À toi de jouer »).
-  La page prévient le site par `postMessage { type: '30years:episode', ep, state: 'start' | 'end' }`. Affiches : `public/film/episodes/epNN.jpg`.
+- Épisodes : `src/december/episodes.js` (`VIDEOS` : les épisodes filmés et leur durée). Un épisode filmé se joue en vidéo,
+  `public/film/episodes/epNN.mp4` (H.264 720p, ~1,5-2 Mb/s, AAC 128 k, faststart, < 12 Mo), dans `FilmPlayer.jsx` (mode cinéma, bouton
+  « Plein écran » sur téléphone qui passe en paysage si possible, puis « À toi de jouer ») ; pour une nouvelle vidéo : déposer le fichier et
+  ajouter sa durée dans `VIDEOS` (l'épisode 1 recevra une nouvelle musique : remplacer `ep01.mp4`, même nom). Sans vidéo, l'épisode se joue
+  en direct dans l'archipel 3D, `public/jeux/archipel.html?episode=N` (`EpisodePlayer.jsx`) ; la page prévient le site par
+  `postMessage { type: '30years:episode', ep, state: 'start' | 'end' }`. Affiches : `public/film/episodes/epNN.jpg`.
+  Un épisode n'est visible qu'à partir de son jour (9 h, heure de Paris ; `?date=` pour tester) et se revoit ensuite sans limite :
+  depuis sa porte (« Revoir l'épisode »), la carte de la quête, ou la liste « Les épisodes » (`EpisodesList.jsx`, avec le teaser en tête :
+  lien « Tous les épisodes » de la porte, menu « Jeux » du téléphone).
   `archipel.html?quete=<24 chiffres>` montre la carte des 24 éclats (0 à venir, 1 à rapporter, 2 rapporté) dans `QuestModal.jsx`.
   Sources : `tools/archipel/src/` (page.html + scripts 1 à 6 ; `6-episodes.js` = épisodes, intérieur de l'igloo peint en 2D, carte de la quête),
   assemblées par `node tools/archipel/build.mjs` (ne jamais modifier `public/jeux/archipel.html` à la main).

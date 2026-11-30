@@ -292,7 +292,8 @@ const PATHS = {
             <path d="M3.5 7.5 12 3l8.5 4.5v9L12 21l-8.5-4.5Z" />
             <path d="M3.5 7.5 12 12l8.5-4.5M12 12v9" />
         </>
-    )
+    ),
+    expand: <path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" />
 };
 
 export default function Icon({ name, size = 18 }) {

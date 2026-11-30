@@ -1132,6 +1132,12 @@ html, body, #root { height: 100%; }
 .app .door--weekend { opacity: 0.55; }
 .app .door--done:not(.door--today) { color: #bff0ff; border-color: rgba(191, 240, 255, 0.7); }
 .door--done svg { color: #bff0ff; }
+.advent__eps { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.advent__eps .advent__episode { margin-top: 0; }
+.advent__all { padding: 8px 14px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.28); background: rgba(255, 255, 255, 0.08); font: 700 14px 'DM Sans', sans-serif; cursor: pointer; }
+.app .advent__all { color: #fff; }
+.advent__all:hover { background: rgba(255, 255, 255, 0.18); }
+.advent__all:focus-visible, .advent__quest:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 /* Les barres du bas de la tuile des jeux (quête, épisodes, historique) : même largeur, même hauteur, même forme */
 .games-tile__bar {
   align-self: stretch; display: flex; align-items: center; gap: 8px; min-width: 0; min-height: 34px;
@@ -1204,4 +1210,53 @@ html, body, #root { height: 100%; }
   .qmap__body { grid-template-columns: 1fr; grid-template-rows: minmax(220px, 42%) minmax(0, 1fr); }
   .qmap__hint { display: none; }
   .qmap__count { font-size: 12px; padding: 4px 9px; }
+}
+
+/* ================================================================ la liste « Les épisodes » (EpisodesList) */
+.eplist { width: min(520px, 100%); }
+.eplist .glist__pied { margin-top: -4px; }
+.eplist__item { grid-template-columns: 96px minmax(0, 1fr) auto; }
+.eplist__thumb {
+  position: relative; width: 96px; aspect-ratio: 16 / 9; overflow: hidden; display: grid; place-items: center;
+  border-radius: 10px; background: radial-gradient(120% 90% at 50% 15%, #3b4a7a, #0d1422 70%); color: #fff;
+}
+.eplist__thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.eplist__thumb svg { position: relative; box-sizing: content-box; padding: 6px; border-radius: 50%; background: rgba(0, 0, 0, 0.55); }
+.eplist__item b { flex-wrap: wrap; row-gap: 2px; }
+.eplist .glist__rec { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; }
+.eplist__vu { display: inline-flex; align-items: center; gap: 3px; font-size: 11px; font-weight: 700; color: #8de0b0; }
+.eplist__item.is-locked { cursor: default; opacity: 0.55; }
+.eplist__item.is-locked:hover { background: rgba(255, 255, 255, 0.07); }
+.eplist__item.is-locked .eplist__thumb { background: rgba(255, 255, 255, 0.06); }
+.eplist__item.is-locked .eplist__thumb svg { background: none; }
+@media (max-width: 420px) { .eplist__item { grid-template-columns: 76px minmax(0, 1fr) auto; gap: 8px; padding: 8px 10px; } .eplist__thumb { width: 76px; } }
+
+/* le lecteur : titre de l'épisode en haut, bouton « Plein écran » sur téléphone */
+.cinema__caption {
+  position: absolute; left: max(20px, env(safe-area-inset-left, 0px)); top: max(16px, env(safe-area-inset-top, 0px)); right: 90px;
+  margin: 0; display: flex; flex-direction: column; gap: 2px; color: #fff; pointer-events: none; opacity: 0; transition: opacity 0.3s;
+}
+.cinema.is-chrome .cinema__caption { opacity: 1; }
+.cinema__caption span { font-size: 12px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #ffd36e; }
+.cinema__caption b { font: 800 clamp(18px, 2.2vw, 26px)/1.15 'Bricolage Grotesque', 'DM Sans', sans-serif; }
+.cinema__full {
+  display: none; position: absolute; left: 50%; transform: translateX(-50%); bottom: max(24px, env(safe-area-inset-bottom, 0px));
+  align-items: center; gap: 8px; min-height: 46px; padding: 0 20px; border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.3); background: rgba(0, 0, 0, 0.5); font: 700 15px 'DM Sans', sans-serif; cursor: pointer;
+}
+.app .cinema__full { color: #fff; }
+.cinema__full:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+@media (pointer: coarse), (max-width: 760px) { .cinema__full { display: inline-flex; } }
+/* en plein écran, la vidéo entière (sans arrondi ni fondu) */
+.cinema__video:fullscreen { object-fit: contain; border-radius: 0; box-shadow: none; -webkit-mask-image: none; mask-image: none; }
+.cinema__video:-webkit-full-screen { object-fit: contain; border-radius: 0; box-shadow: none; -webkit-mask-image: none; mask-image: none; }
+/* téléphone en portrait : la vidéo prend toute la largeur, le bouton juste dessous */
+@media (max-aspect-ratio: 4 / 5) {
+  .cinema__video { width: 100vw; border-radius: 0; }
+  .cinema__full { bottom: auto; top: calc(50% + 28.2vw + 18px); }
+}
+/* téléphone en paysage : la vidéo prend la hauteur ; le bouton passe en haut, à côté de la croix */
+@media (max-height: 500px) and (orientation: landscape) {
+  .cinema__full { left: auto; right: max(80px, calc(env(safe-area-inset-right, 0px) + 64px)); top: max(16px, env(safe-area-inset-top, 0px)); bottom: auto; transform: none; }
+  .cinema__caption { display: none; }
 }

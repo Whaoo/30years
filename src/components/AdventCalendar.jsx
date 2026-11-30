@@ -16,7 +16,7 @@ const GUARD_LINES = [
 
 // Le calendrier de l'Avent « Les éclats de l'Étoile » : à gauche la porte choisie (son épisode et son jeu),
 // à droite la grille des 25 portes. Une porte de jour ouvré a un épisode et un jeu ; finir une partie rend ses éclats.
-export default function AdventCalendar({ now, bests = {}, onPlay, onEpisode }) {
+export default function AdventCalendar({ now, bests = {}, onPlay, onEpisode, onEpisodes }) {
     const { openCount, todayDoor } = adventState(now);
     const [selected, setSelected] = useState(null);
     const [guard, setGuard] = useState(null);
@@ -86,12 +86,19 @@ export default function AdventCalendar({ now, bests = {}, onPlay, onEpisode }) {
                         ? teaser.text
                         : 'Cette porte est verrouillée. Le pingouin garde la clé et ne se laisse pas amadouer.'}
                 </p>
-                {unlocked && (p || teaser.final) && onEpisode && (
-                    <button type="button" className="advent__quest advent__episode" onClick={() => onEpisode(p ? episodeNumber(p) : 19)}>
-                        <Icon name="film" size={16} />
-                        <span>{teaser.final ? 'Le film final' : `${seen ? 'Revoir' : 'Regarder'} l’épisode ${episodeNumber(p)}`}</span>
-                        <span aria-hidden="true">›</span>
-                    </button>
+                {((unlocked && (p || teaser.final) && onEpisode) || onEpisodes) && (
+                    <div className="advent__eps">
+                        {unlocked && (p || teaser.final) && onEpisode && (
+                            <button type="button" className="advent__quest advent__episode" onClick={() => onEpisode(p ? episodeNumber(p) : 19)}>
+                                <Icon name="film" size={16} />
+                                <span>{teaser.final ? 'Le film final' : `${seen ? 'Revoir' : 'Regarder'} l’épisode ${episodeNumber(p)}`}</span>
+                                <span aria-hidden="true">›</span>
+                            </button>
+                        )}
+                        {onEpisodes && (
+                            <button type="button" className="advent__all" onClick={onEpisodes}>Tous les épisodes</button>
+                        )}
+                    </div>
                 )}
                 {unlocked && game && onPlay && (
                     <div className="advent__play">
