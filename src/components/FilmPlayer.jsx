@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import Icon from './Icons';
-import { markFilmSeen } from '../december/quest';
+import { markEpisodeSeen, markFilmSeen } from '../december/quest';
+import { nowWithOffset } from '../hooks/useNow';
 
-// Mode cinéma : un film (l'annonce du 30 novembre) en pleine page, sur fond noir,
-// dans la fenêtre du navigateur (pas de plein écran), la vidéo aux bords arrondis et fondus.
-// Ouvert depuis un clic (grande annonce ou carte de la quête) : ce geste autorise le son.
-// Échap ou la croix referment ; à la fin, « À toi de jouer ! » ouvre la quête.
+// Mode cinéma : une vidéo (le teaser du 30 novembre, un épisode de décembre) en pleine page, sur fond noir,
+// dans la fenêtre du navigateur, la vidéo aux bords arrondis et fondus.
+// Ouvert depuis un clic (grande annonce, porte du calendrier, liste des épisodes) : ce geste autorise le son.
+// Échap ou la croix referment ; à la fin, « À toi de jouer ! » ouvre le jeu de la porte (ou la quête après le teaser).
+// Sur téléphone, un bouton « Plein écran » (en plus de celui de la vidéo), qui passe l'écran en paysage quand c'est possible.
 const clampTime = (v, t) => Math.max(0, Math.min((v.duration || t) - 0.1, t));
 
 export default function FilmPlayer({ film, onClose, onPlay }) {
@@ -14,14 +16,18 @@ export default function FilmPlayer({ film, onClose, onPlay }) {
     const hideTimer = useRef(0);
     const [ended, setEnded] = useState(false);
     const [chrome, setChrome] = useState(true);
+    // onClose change à chaque rendu de la page : gardé dans une référence pour ne pas relancer le film
+    const closeRef = useRef(onClose);
+    closeRef.current = onClose;
 
     useEffect(() => {
         markFilmSeen(film.id);
+        if (film.ep) markEpisodeSeen(film.ep);
         const v = videoRef.current;
         const play = v && v.play();
         if (play && play.catch) play.catch(() => {});
         const onKey = (e) => {
-            if (e.key === 'Escape') onClose();
+            if (e.key === 'Escape') closeRef.current();
             if (!v) return;
             if (e.code === 'Space') {
                 e.preventDefault();
@@ -35,33 +41,59 @@ export default function FilmPlayer({ film, onClose, onPlay }) {
             }
         };
         // Avancer et reculer dans la vidéo demande que le serveur sache envoyer un morceau du fichier
-        // (requêtes « Range »). Si ce n'est pas le cas, on télécharge le film entier en arrière-plan,
-        // puis on bascule sur cette copie locale à l'endroit exact où on en est : la barre de lecture marche partout.
+        // (requêtes « Range », le cas de Cloudflare). Sinon (serveur local), une fois la vidéo ouverte, on télécharge
+        // le film entier en arrière-plan, puis on bascule sur cette copie à l'endroit exact où on en est.
+        // Avec un serveur normal, rien de plus n'est téléchargé (important sur téléphone).
         const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
         let blobUrl = '';
         const fullySeekable = () => v.seekable.length > 0 && v.seekable.start(0) <= 0.5 && v.seekable.end(0) >= (v.duration || 0) - 1;
-        fetch(film.sources[0].src, ctrl ? { signal: ctrl.signal } : undefined)
-            .then((r) => (r.ok ? r.blob() : null))
-            .then((blob) => {
-                if (!blob || !videoRef.current || fullySeekable()) return;
-                blobUrl = URL.createObjectURL(blob);
-                const at = v.currentTime;
-                const wasPlaying = !v.paused;
-                v.addEventListener('loadedmetadata', () => {
-                    v.currentTime = at;
-                    if (wasPlaying) v.play().catch(() => {});
-                }, { once: true });
-                v.src = blobUrl;
-            })
-            .catch(() => { /* hors ligne ou fenêtre fermée : on garde la lecture en continu */ });
+        const ensureSeekable = () => {
+            if (fullySeekable()) return;
+            fetch(film.sources[0].src, ctrl ? { signal: ctrl.signal } : undefined)
+                .then((r) => (r.ok ? r.blob() : null))
+                .then((blob) => {
+                    if (!blob || !videoRef.current || fullySeekable()) return;
+                    blobUrl = URL.createObjectURL(blob);
+                    const at = v.currentTime;
+                    const wasPlaying = !v.paused;
+                    v.addEventListener('loadedmetadata', () => {
+                        v.currentTime = at;
+                        if (wasPlaying) v.play().catch(() => {});
+                    }, { once: true });
+                    v.src = blobUrl;
+                })
+                .catch(() => { /* hors ligne ou fenêtre fermée : on garde la lecture en continu */ });
+        };
+        if (v.readyState >= 1) ensureSeekable();
+        else v.addEventListener('loadedmetadata', ensureSeekable, { once: true });
+        // plein écran sur téléphone : on tente de basculer en paysage (Android ; l'iPhone le fait tout seul)
+        const onFullscreen = () => {
+            const o = window.screen && window.screen.orientation;
+            if (!o) return;
+            try {
+                if (document.fullscreenElement) { const r = o.lock && o.lock('landscape'); if (r && r.catch) r.catch(() => {}); }
+                else if (o.unlock) o.unlock();
+            } catch { /* verrouillage non permis : tant pis */ }
+        };
         window.addEventListener('keydown', onKey);
+        document.addEventListener('fullscreenchange', onFullscreen);
         return () => {
             window.removeEventListener('keydown', onKey);
+            document.removeEventListener('fullscreenchange', onFullscreen);
+            v.removeEventListener('loadedmetadata', ensureSeekable);
             clearTimeout(hideTimer.current);
             if (ctrl) ctrl.abort();
             if (blobUrl) URL.revokeObjectURL(blobUrl);
         };
-    }, [onClose, film]);
+    }, [film]);
+
+    const fullscreen = () => {
+        const v = videoRef.current;
+        if (!v) return;
+        if (v.requestFullscreen) v.requestFullscreen().catch(() => {});
+        else if (v.webkitEnterFullscreen) v.webkitEnterFullscreen(); // iPhone
+        if (v.paused) v.play().catch(() => {});
+    };
 
     // Les boutons s'effacent pendant la lecture et reviennent quand la souris bouge
     const wake = () => {
@@ -84,13 +116,25 @@ export default function FilmPlayer({ film, onClose, onPlay }) {
             >
                 {film.sources.map((s) => <source key={s.src} src={s.src} type={s.type} />)}
             </video>
-            <button type="button" className="cinema__close" onClick={onClose} aria-label="Fermer le film (Échap)">
+            {film.ep && (
+                <p className="cinema__caption">
+                    <span>Épisode {film.ep}</span>
+                    <b>{film.title}</b>
+                </p>
+            )}
+            <button type="button" className="cinema__close" onClick={() => closeRef.current()} aria-label={film.ep ? 'Fermer l’épisode (Échap)' : 'Fermer le film (Échap)'}>
                 <Icon name="close" size={24} />
             </button>
+            {!ended && (
+                <button type="button" className="cinema__full" onClick={fullscreen}>
+                    <Icon name="expand" size={18} />
+                    Plein écran
+                </button>
+            )}
             {ended && (
                 <div className="cinema__end">
-                    <p className="cinema__eyebrow">{film.teaser ? 'Rendez-vous demain, 1er décembre, à 9 h' : film.final ? 'Joyeux Noël à toute l’équipe !' : film.ep ? `Épisode ${film.ep} · la suite de la quête` : 'La Grande Quête de Flocon'}</p>
-                    {film.final || film.teaser ? (
+                    <p className="cinema__eyebrow">{film.teaser ? (nowWithOffset() < film.until ? 'Rendez-vous demain, 1er décembre, à 9 h' : 'Le calendrier de l’Avent est ouvert') : film.final ? 'Joyeux Noël à toute l’équipe !' : film.ep ? `Épisode ${film.ep} · ${film.title}` : 'La Grande Quête de Flocon'}</p>
+                    {film.final || film.teaser || !onPlay ? (
                         <button type="button" className="btn btn--primary btn--icon cinema__go" onClick={onClose}>
                             <Icon name="close" size={20} />
                             Fermer
@@ -102,7 +146,7 @@ export default function FilmPlayer({ film, onClose, onPlay }) {
                         </button>
                     )}
                     <button type="button" className="btn btn--ghost" onClick={() => { setEnded(false); videoRef.current.currentTime = 0; videoRef.current.play(); }}>
-                        Revoir le film
+                        {film.ep ? 'Revoir l’épisode' : 'Revoir le film'}
                     </button>
                 </div>
             )}

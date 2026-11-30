@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import Icon from './Icons';
 import { markEpisodeSeen } from '../december/quest';
 
-// Un épisode de « Les éclats de l'Étoile », joué en direct dans l'archipel 3D (public/jeux/archipel.html?episode=N),
+// Un épisode de « Les éclats de l'Étoile » pas encore filmé (sinon : sa vidéo dans FilmPlayer, voir src/december/episodes.js),
+// joué en direct dans l'archipel 3D (public/jeux/archipel.html?episode=N),
 // en pleine page sur fond noir, comme le mode cinéma. Ouvert depuis un clic : ce geste autorise le son.
 // La page prévient quand l'épisode est fini (postMessage { type: '30years:episode', ep, state: 'end' }) :
 // l'écran de fin propose le jeu de la porte (« À toi de jouer ! »), de revoir l'épisode, ou de fermer.

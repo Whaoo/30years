@@ -1,0 +1,46 @@
+import { DOORS, FINAL_DAY, day } from './calendar';
+
+// Les épisodes en vidéo : public/film/episodes/epNN.mp4, avec leur affiche epNN.jpg.
+// Une vidéo prête ? Déposer le fichier (H.264 720p, environ 2 Mb/s, moins de 12 Mo, -movflags +faststart)
+// et ajouter ici sa durée. Sans vidéo, l'épisode se joue comme avant, en direct dans l'archipel 3D (EpisodePlayer).
+// L'épisode 1 recevra une nouvelle musique : il suffira de remplacer ep01.mp4 (même nom).
+// (durées lues dans les fichiers : 85,0 s ; 50,0 s ; 45,0 s ; 46,0 s ; 45,5 s)
+const VIDEOS = { 1: '1 min 25', 2: '50 s', 3: '45 s', 4: '46 s', 5: '46 s' };
+
+export const FINAL_EP = DOORS.length + 1; // 19 : le film final du 25
+const nn = (n) => String(n).padStart(2, '0');
+
+export const hasVideo = (n) => !!VIDEOS[n];
+export const episodePoster = (n) => `/film/episodes/ep${nn(n)}.jpg`;
+// durée affichée : celle de la vidéo, sinon celle de l'épisode en 3D
+export const episodeLength = (n) => VIDEOS[n] || (n === 1 ? '1 min 20' : n === FINAL_EP ? '35 s' : '20 s');
+export const episodeTitle = (n) => (n === FINAL_EP ? 'L’Étoile sur le sapin' : DOORS[n - 1]?.title || '');
+// sortie de l'épisode : 9 h (heure de Paris) le jour de sa porte, le 25 pour le film final ; on peut le revoir ensuite sans limite
+export const episodeDate = (n) => (n === FINAL_EP ? FINAL_DAY : day(DOORS[n - 1].d));
+export const episodeOut = (n, now) => n >= 1 && n <= FINAL_EP && now >= episodeDate(n);
+
+// identifiant du film d'un épisode pour le mode cinéma (FilmPlayer) : 'ep01'…
+export const episodeFilmId = (n) => `ep${nn(n)}`;
+export function episodeFilm(n) {
+    if (!VIDEOS[n]) return null;
+    return {
+        id: episodeFilmId(n),
+        ep: n,
+        title: episodeTitle(n),
+        length: VIDEOS[n],
+        sources: [{ src: `/film/episodes/ep${nn(n)}.mp4`, type: 'video/mp4' }],
+        poster: episodePoster(n)
+    };
+}
+export function filmEpisode(id) {
+    const m = /^ep(\d{2})$/.exec(String(id || ''));
+    return m ? episodeFilm(Number(m[1])) : null;
+}
+
+// Tous les épisodes, dans l'ordre : { n, title, date, out, video }
+export function allEpisodes(now) {
+    return Array.from({ length: FINAL_EP }, (_, i) => {
+        const n = i + 1;
+        return { n, title: episodeTitle(n), date: episodeDate(n), out: episodeOut(n, now), video: hasVideo(n) };
+    });
+}

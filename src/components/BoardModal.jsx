@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect } from 'react';
+import { Suspense, lazy, useEffect, useRef } from 'react';
 
 const Leaderboard = lazy(() => import('./Leaderboard'));
 
@@ -12,13 +12,22 @@ export default function BoardModal({ games, jeu, fin, onPick, onClose }) {
         return () => window.removeEventListener('keydown', onKey);
     }, [onClose]);
     const game = games.find((g) => g.id === jeu) || games[0];
+    // sur téléphone, les pastilles tiennent sur une ligne qui défile : celle du jeu choisi reste en vue
+    const strip = useRef(null);
+    useEffect(() => {
+        const s = strip.current;
+        const b = s?.querySelector('[aria-pressed="true"]');
+        if (!b || s.scrollWidth <= s.clientWidth) return;
+        const rs = s.getBoundingClientRect(), rb = b.getBoundingClientRect();
+        s.scrollLeft += rb.left - rs.left - (rs.width - rb.width) / 2;
+    }, [game?.id]);
     if (!game) return null;
     return (
         <div className="game-modal board-modal" role="dialog" aria-modal="true" aria-label={`Classement : ${game.title}`} onWheel={(e) => e.stopPropagation()}
             onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
             <div className="board-box">
                 {games.length > 1 && (
-                    <div className="board-jeux" role="group" aria-label="Choix du jeu">
+                    <div className="board-jeux" role="group" aria-label="Choix du jeu" ref={strip}>
                         {games.map((g) => (
                             <button key={g.id} type="button" aria-pressed={g.id === game.id} title={g.title} onClick={() => onPick(g.id)}>
                                 {g.short || g.title}
