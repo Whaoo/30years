@@ -9,7 +9,7 @@
 <style>
 /* Course sans fin (porte du 1er décembre, ouverte tout le mois) : Flocon file sur la route de glace de l'archipel,
    trois couloirs, sauter, glisser sur le ventre, ramasser les éclats. Le parcours change chaque jour (graine du jour),
-   le record tient tout décembre. Rendu « pixel » et styles communs : lib/pixel.js. */
+   le record tient tout décembre. Image 3D réaliste (ombres, glace qui reflète le ciel) ; ATH, messages et styles communs : lib/pixel.js. */
 :root { --accent: #7fd6e8; --accent-ink: #0b0f1e; }
 #stage { background: #2b355c; cursor: default; }
 .tag.tc .s { color: var(--accent); } .tag.tc .m { padding: 1px 5px; background: var(--amber); color: var(--ink); }
@@ -23,6 +23,8 @@
 .pick[aria-pressed="true"] { border-color: var(--accent); color: var(--paper); }
 .pick:disabled { opacity: 0.45; cursor: not-allowed; }
 #count { position: absolute; left: 50%; top: 38%; transform: translate(-50%, -50%); font: 700 64px/1 var(--pixel); color: var(--paper); text-shadow: 4px 4px 0 #000; pointer-events: none; }
+#stage canvas#gl { image-rendering: auto; }
+#vig { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 50% 45%, transparent 55%, rgba(6, 8, 20, 0.42) 100%); }
 #pauseBox { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(11, 15, 30, 0.55); font: 700 24px/1 var(--pixel); color: var(--paper); text-transform: uppercase; }
 </style>
 </head>
@@ -30,19 +32,20 @@
 <div id="app" class="menu">
   <div id="stage">
     <canvas id="gl"></canvas>
+    <div id="vig"></div>
     <canvas id="hud"></canvas>
     <div class="tag tl" id="dTag" hidden><span class="sq"></span><span id="hDist">0 M</span></div>
     <div class="tag tc" id="cTag" hidden><span class="s" id="hShards">0 ÉCLATS</span><span id="hStars"></span></div>
     <div class="tag tr" id="rTag">RECORD —</div>
     <div id="feed" aria-live="polite"></div>
     <div id="count" hidden></div>
-    <div id="pauseBox" hidden>Pause · P pour reprendre</div>
+    <div id="pauseBox" hidden>Pause</div>
     <div class="over" id="intro">
       <div class="card card--wide">
         <div class="col">
-          <p class="eyebrow" id="introEyebrow">Porte 1 · course · ouverte tout décembre</p>
+          <p class="eyebrow" id="introEyebrow">Porte 1 · parcours du jour</p>
           <h1>La course des <span>éclats</span></h1>
-          <p>L’Étoile s’est brisée : ses éclats ont roulé sur la route de glace qui relie les îles. Flocon file aussi loin qu’il peut, en ramassant tout ce qui brille. Et l’ombre glacée n’est jamais loin.</p>
+          <p>Cours le plus loin possible. Évite les obstacles, ramasse les éclats.</p>
           <div class="actions">
             <button class="go" id="goPlay" type="button">Courir</button>
             <span class="rec" id="introRec"></span>
@@ -54,10 +57,9 @@
         <div class="col">
           <p class="eyebrow" id="defisTitle">Défis du jour</p>
           <ul id="defis"></ul>
-          <p class="tip">Le parcours du jour est le même pour tout le monde : les obstacles changent chaque matin. Le record, lui, tient jusqu’à Noël.</p>
           <ul class="goals" id="goals"></ul>
         </div>
-        <div class="keys" id="keys"><b>&larr; &rarr;</b><span>Changer de couloir (ou glisser le doigt)</span><b>&uarr; Espace</b><span>Sauter</span><b>&darr;</b><span>Glisser sur le ventre (en l’air : redescendre vite)</span><b>P</b><span>Pause</span></div>
+        <div class="keys" id="keys"><b>&larr; &rarr;</b><span>Couloir</span><b>&uarr;</b><span>Sauter</span><b>&darr;</b><span>Glisser</span><b>P</b><span>Pause</span></div>
       </div>
     </div>
     <div class="over" id="results" hidden>
@@ -103,8 +105,42 @@
     stone: 0x6878a8, stone2: 0x4e5c8f, warm: 0xf7c27e, water: 0x2b355c, water2: 0x1f2747, pink: 0xe68f8a, aurora: 0x5fe3a1 };
 
   // ================================================================ rendu : monde « courbé » (la route tourne et plonge à l'horizon)
-  const V = Pixel.view({ stage, gl: $('gl'), hud: $('hud'), palette: PAL, fov: 62, near: 0.1, far: 900, target: 520, dither: 0.07 });
+  // Image réaliste : pleine définition antialiasée, ombres portées, tons ACES, reflets du ciel (glace brillante, neige mate).
+  // Pixel.view ne garde que la caméra et l'ATH (police pixel) ; l'image 3D a son propre moteur, sur #gl.
+  // Si l'ordinateur peine, la définition puis les ombres baissent toutes seules (RQ).
+  const V = Pixel.view({ stage, gl: document.createElement('canvas'), hud: $('hud'), palette: PAL, fov: 62, near: 0.1, far: 900, target: 520, dither: 0.07 });
   const { scene, camera } = V;
+  const renderer = new THREE.WebGLRenderer({ canvas: $('gl'), antialias: true, powerPreference: 'high-performance' });
+  renderer.outputEncoding = THREE.sRGBEncoding; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  const RQ = { pr: Math.min(window.devicePixelRatio || 1, 1.25), slow: 0, ema: 0, last: 0 };
+  function sizeGL() { renderer.setPixelRatio(RQ.pr); renderer.setSize(stage.clientWidth || 1, stage.clientHeight || 1, false); }
+  new ResizeObserver(sizeGL).observe(stage); sizeGL();
+  const lin = (hex) => new THREE.Color(hex).convertSRGBToLinear();
+  function linColors(g) { const a = g.attributes.color, c = new THREE.Color(); for (let i = 0; i < a.count; i++) { c.setRGB(a.getX(i), a.getY(i), a.getZ(i)).convertSRGBToLinear(); a.setXYZ(i, c.r, c.g, c.b); } return g; }
+  const merge = (parts) => linColors(mergeParts(parts));
+  // textures faites main : glace (nuages, rayures de patins, fissures) et neige (grain, paillettes)
+  function canvasTex(w, h, draw, rep) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c);
+    t.wrapS = t.wrapT = THREE.RepeatWrapping; t.encoding = THREE.sRGBEncoding; t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy()); if (rep) t.repeat.set(rep[0], rep[1]); return t; }
+  const tr = rng(99);
+  const iceTex = canvasTex(512, 512, (g, w, h) => {
+    g.fillStyle = '#5a9dbb'; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 70; i++) { const x = tr() * w, y = tr() * h, r = 20 + tr() * 90, q = g.createRadialGradient(x, y, 0, x, y, r); const l = tr() < 0.5;
+      q.addColorStop(0, l ? 'rgba(150,205,228,.28)' : 'rgba(40,96,128,.25)'); q.addColorStop(1, 'rgba(0,0,0,0)'); for (const dx of [-w, 0, w]) for (const dy of [-h, 0, h]) { g.save(); g.translate(dx, dy); g.fillStyle = q; g.fillRect(x - r, y - r, r * 2, r * 2); g.restore(); } }
+    g.lineCap = 'round';
+    for (let i = 0; i < 60; i++) { const x = tr() * w, y = tr() * h, l = 40 + tr() * 160, a = (tr() - 0.5) * 0.25; g.strokeStyle = `rgba(215,238,250,${0.05 + tr() * 0.12})`; g.lineWidth = 0.6 + tr() * 1.2;
+      for (const dy of [-h, 0, h]) { g.beginPath(); g.moveTo(x, y + dy); g.lineTo(x + Math.sin(a) * l, y + dy + Math.cos(a) * l); g.stroke(); } }
+    for (let i = 0; i < 5; i++) { let x = tr() * w, y = tr() * h; g.strokeStyle = 'rgba(235,248,255,.35)'; g.lineWidth = 1; g.beginPath(); g.moveTo(x, y);
+      for (let k = 0; k < 7; k++) { x += (tr() - 0.5) * 60; y += (tr() - 0.5) * 60; g.lineTo(x, y); } g.stroke(); }
+    for (let i = 0; i < 160; i++) { g.fillStyle = `rgba(225,245,255,${0.1 + tr() * 0.25})`; g.beginPath(); g.arc(tr() * w, tr() * h, 0.6 + tr() * 1.4, 0, 6.3); g.fill(); }
+  }, [1, 3]);
+  const snowTex = canvasTex(256, 256, (g, w, h) => {
+    const im = g.createImageData(w, h);
+    for (let i = 0; i < w * h; i++) { const v = 228 + tr() * 22, s = tr() > 0.997 ? 30 : 0; im.data[i * 4] = Math.min(255, v - 6 + s); im.data[i * 4 + 1] = Math.min(255, v - 2 + s); im.data[i * 4 + 2] = Math.min(255, v + 8 + s); im.data[i * 4 + 3] = 255; }
+    g.putImageData(im, 0, 0); g.filter = 'blur(1px)'; g.drawImage(g.canvas, 0, 0); g.filter = 'none';
+  }, [24, 4]);
+  const haloTex = canvasTex(64, 64, (g, w) => { const q = g.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2); q.addColorStop(0, 'rgba(255,255,255,1)'); q.addColorStop(0.25, 'rgba(255,255,255,.45)'); q.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = q; g.fillRect(0, 0, w, w); });
+  haloTex.encoding = THREE.LinearEncoding;
   const BEND = { value: new THREE.Vector2(0, 0.0016) };
   function bend(m) {
     m.onBeforeCompile = (sh) => {
@@ -120,23 +156,41 @@
     };
     return m;
   }
-  const MAT = bend(new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true }));
-  const GLOW = bend(new THREE.MeshBasicMaterial({ vertexColors: true }));
-  const mesh = (parts, glow) => new THREE.Mesh(mergeParts(parts), glow ? GLOW : MAT);
+  const MAT = bend(new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.82, metalness: 0 }));
+  const SMOOTH = bend(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.5, metalness: 0 }));
+  const GLOW = bend(new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false }));
+  const mesh = (parts, glow, mat) => { const m = new THREE.Mesh(merge(parts), glow ? GLOW : mat || MAT); if (!glow) { m.castShadow = true; m.receiveShadow = true; } return m; };
+  // le sol : neige mate (une teinte par île), glace brillante qui reflète le ciel, eau des quais
+  const PLANE = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
+  const ICE = bend(new THREE.MeshStandardMaterial({ map: iceTex, roughness: 0.16, metalness: 0, envMapIntensity: 1.25 }));
+  const ICE_LAKE = bend(new THREE.MeshStandardMaterial({ map: iceTex, color: lin(0xb6d4ff), roughness: 0.1, metalness: 0, envMapIntensity: 1.4 }));
+  const WATER = bend(new THREE.MeshStandardMaterial({ color: lin(0x1b2a4a), roughness: 0.08, metalness: 0, envMapIntensity: 1.2 }));
+  const SNOW = {};
+  const snowMat = (hex) => SNOW[hex] || (SNOW[hex] = bend(new THREE.MeshStandardMaterial({ map: snowTex, color: lin(hex), roughness: 0.92, metalness: 0, envMapIntensity: 0.9 })));
+  const HALO = (hex, op) => bend(new THREE.MeshBasicMaterial({ map: haloTex, color: lin(hex), transparent: true, opacity: op, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
+  const LAMPS = bend(new THREE.PointsMaterial({ map: haloTex, color: lin(0xffc27a), size: 3.2, transparent: true, opacity: 0.3, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
+  let curLamps = null;
   const P = (geo, m, c) => ({ geo, m, c });
   const PRISM = new THREE.CylinderGeometry(1, 1, 1, 3); PRISM.rotateZ(Math.PI / 2); PRISM.rotateX(-Math.PI / 2); // toit à deux pans : axe x, faîte en haut, base à y = −0,5
   const OCT = new THREE.OctahedronGeometry(1, 0);
 
-  scene.fog = new THREE.Fog(0xc77f9e, 70, 190);
-  const hemi = new THREE.HemisphereLight(0xf2e6ff, 0x4e5c8f, 0.75); scene.add(hemi);
-  const sun = new THREE.DirectionalLight(0xffd9b0, 0.75); sun.position.set(-0.6, 0.5, -1); scene.add(sun);
+  scene.fog = new THREE.Fog(lin(0xc77f9e), 60, 210);
+  const hemi = new THREE.HemisphereLight(lin(0xf2e6ff), lin(0x4e5c8f), 0.3); scene.add(hemi);
+  // le soleil couchant, bas devant Flocon (ombres longues vers la caméra) ; la nuit, la lune, plus haute et bleutée
+  const sun = new THREE.DirectionalLight(lin(0xffd0a0), 2.4); sun.castShadow = true;
+  sun.shadow.mapSize.set(isTouch ? 1024 : 2048, isTouch ? 1024 : 2048);
+  Object.assign(sun.shadow.camera, { left: -20, right: 20, top: 28, bottom: -28, near: 1, far: 150 }); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.035;
+  scene.add(sun, sun.target);
+  const fill = new THREE.DirectionalLight(lin(0xb8c8ff), 0.75); fill.position.set(0.35, 0.7, 1); scene.add(fill); // lumière d'appoint côté caméra : Flocon reste lisible à contre-jour
+  const SUNDIR = new THREE.Vector3(-0.6, 0.5, -1).normalize(), MOONDIR = new THREE.Vector3(0.45, 0.9, -0.55).normalize(), LDIR = new THREE.Vector3();
+  const SUNCOL = lin(0xffd0a0), MOONCOL = lin(0x9fb4ff);
 
-  // le ciel : dégradé du couchant à la nuit, étoiles et aurore (suit la caméra, jamais courbé)
-  const SKY = { tod: { value: 0 }, t: { value: 0 } };
+  // le ciel : dégradé du couchant à la nuit, étoiles et aurore (suit la caméra, jamais courbé) ; il sert aussi de reflet (scene.environment)
+  const SKY = { tod: { value: 0 }, t: { value: 0 }, lin: { value: 0 } };
   const sky = new THREE.Mesh(new THREE.SphereGeometry(600, 24, 12), new THREE.ShaderMaterial({
     side: THREE.BackSide, depthWrite: false, fog: false, uniforms: SKY,
     vertexShader: 'varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-    fragmentShader: `uniform float tod; uniform float t; varying vec3 vP;
+    fragmentShader: `uniform float tod; uniform float t; uniform float lin; varying vec3 vP;
       float h1(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
       void main(){ float e = clamp(vP.y, -0.1, 1.0);
         vec3 dTop = vec3(0.27, 0.25, 0.48), dMid = vec3(0.78, 0.50, 0.62), dLow = vec3(0.98, 0.70, 0.48);
@@ -149,9 +203,18 @@
         c += vec3(st);
         float a = sin(vP.x * 5.0 + t * 0.3 + sin(vP.z * 3.0 + t * 0.2) * 1.5) * 0.5 + 0.5; float band = smoothstep(0.2, 0.35, e) * (1.0 - smoothstep(0.45, 0.7, e));
         c = mix(c, vec3(0.37, 0.89, 0.63), band * a * a * 0.55 * smoothstep(0.55, 1.0, tod));
+        if (lin > 0.5) c = pow(c, vec3(2.2));
         gl_FragColor = vec4(c, 1.0); }`
   }));
   sky.renderOrder = -1; scene.add(sky);
+  // reflets : le ciel du moment, recalculé quand l'heure change
+  const pmrem = new THREE.PMREMGenerator(renderer), envScene = new THREE.Scene(); envScene.add(new THREE.Mesh(sky.geometry, sky.material));
+  let envRT = null, envTod = -1;
+  function updateEnv(tod) {
+    if (envRT && Math.abs(tod - envTod) < 0.04) return;
+    envTod = tod; SKY.lin.value = 1; const old = envRT; envRT = pmrem.fromScene(envScene, 0.03, 0.1, 1000); SKY.lin.value = 0;
+    scene.environment = envRT.texture; if (old) old.dispose();
+  }
 
   // les montagnes lointaines (suivent la caméra : l'horizon ne bouge pas)
   const far = (() => {
@@ -159,7 +222,7 @@
     for (let i = 0; i < 26; i++) { const side = i % 2 ? 1 : -1, x = side * (90 + r() * 160), z = -120 - r() * 300, h = 40 + r() * 80;
       parts.push(P(GEO.CONE4, mtx(x, h / 2 - 4, z, r() * 3, 30 + r() * 40, h, 30 + r() * 40), r() < 0.5 ? C.stone2 : C.stone));
       parts.push(P(GEO.CONE4, mtx(x, h * 0.8 - 4, z, 0, (30 + r() * 30) * 0.35, h * 0.4, 18), C.snow2)); }
-    const m = new THREE.Mesh(mergeParts(parts), new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true })); scene.add(m); return m;
+    const m = new THREE.Mesh(merge(parts), new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.95, metalness: 0 })); scene.add(m); return m;
   })();
 
   // ================================================================ Flocon (formes du pingouin du site, en volumes)
@@ -173,27 +236,28 @@
   const hero = new THREE.Group(); scene.add(hero);
   const heroBody = new THREE.Group(); hero.add(heroBody);
   let heroMesh = null, flipL, flipR, footL, footR;
+  const SPH_HI = new THREE.SphereGeometry(1, 20, 14);
   function buildHero(t) {
     if (heroMesh) heroBody.remove(heroMesh);
     heroMesh = mesh([
-      P(GEO.SPH, mtx(0, 0.72, 0, 0, 0.46, 0.62, 0.42), C.navy),
-      P(GEO.SPH, mtx(0, 0.62, -0.2, 0, 0.34, 0.46, 0.26), C.snow),
+      P(SPH_HI, mtx(0, 0.72, 0, 0, 0.46, 0.62, 0.42), C.navy),
+      P(SPH_HI, mtx(0, 0.62, -0.2, 0, 0.34, 0.46, 0.26), C.snow),
       P(GEO.CONE4, mtx(0, 0.98, -0.42, 0, 0.09, 0.2, 0.09, 0, 0, 0), C.orange),
       P(GEO.BOX, mtx(-0.15, 1.08, -0.36, 0, 0.11, 0.11, 0.04), C.white), P(GEO.BOX, mtx(0.15, 1.08, -0.36, 0, 0.11, 0.11, 0.04), C.white),
       P(GEO.BOX, mtx(-0.14, 1.07, -0.39, 0, 0.05, 0.06, 0.02), C.ink), P(GEO.BOX, mtx(0.14, 1.07, -0.39, 0, 0.05, 0.06, 0.02), C.ink),
       P(GEO.CYL, mtx(0, 0.86, 0, 0, 0.47, 0.12, 0.43), t.scarf), P(GEO.BOX, mtx(0.2, 0.68, 0.36, 0, 0.12, 0.34, 0.06), t.scarf),
-      P(GEO.SPH, mtx(0, 1.2, 0, 0, 0.36, 0.26, 0.34), t.hat), P(GEO.CYL, mtx(0, 1.16, 0, 0, 0.38, 0.08, 0.36), C.snow2), P(GEO.SPH, mtx(0, 1.5, 0, 0, 0.11, 0.11, 0.11), C.white)
-    ]);
+      P(SPH_HI, mtx(0, 1.2, 0, 0, 0.36, 0.26, 0.34), t.hat), P(GEO.CYL, mtx(0, 1.16, 0, 0, 0.38, 0.08, 0.36), C.snow2), P(SPH_HI, mtx(0, 1.5, 0, 0, 0.11, 0.11, 0.11), C.white)
+    ], false, SMOOTH);
     heroBody.add(heroMesh);
   }
-  const limb = (c, sx, sy, sz) => new THREE.Mesh(mergeParts([P(GEO.BOX, mtx(0, -sy / 2, 0, 0, sx, sy, sz), c)]), MAT);
+  const limb = (c, sx, sy, sz) => { const m = new THREE.Mesh(merge([P(GEO.BOX, mtx(0, -sy / 2, 0, 0, sx, sy, sz), c)]), SMOOTH); m.castShadow = true; return m; };
   flipL = limb(C.navy, 0.08, 0.42, 0.2); flipL.position.set(-0.46, 0.92, 0); heroBody.add(flipL);
   flipR = limb(C.navy, 0.08, 0.42, 0.2); flipR.position.set(0.46, 0.92, 0); heroBody.add(flipR);
   footL = limb(C.orange, 0.16, 0.08, 0.26); footL.position.set(-0.16, 0.1, -0.06); hero.add(footL);
   footR = limb(C.orange, 0.16, 0.08, 0.26); footR.position.set(0.16, 0.1, -0.06); hero.add(footR);
-  const blob = new THREE.Mesh(new THREE.CircleGeometry(0.5, 10).rotateX(-Math.PI / 2), bend(new THREE.MeshBasicMaterial({ color: 0x4e5c8f }))); scene.add(blob);
+  const blob = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 1.3).rotateX(-Math.PI / 2), bend(new THREE.MeshBasicMaterial({ map: haloTex, color: 0x000000, transparent: true, opacity: 0.45, depthWrite: false }))); scene.add(blob);
   // l'ombre glacée qui talonne Flocon après un faux pas
-  const shade = new THREE.Mesh(mergeParts([P(GEO.ICO, mtx(0, 1.2, 0, 0, 1.1), C.ink), P(GEO.ICO, mtx(-0.8, 1.7, 0.4, 0.5, 0.8), C.navy), P(GEO.ICO, mtx(0.8, 1.5, 0.3, 1, 0.9), C.ink),
+  const shade = new THREE.Mesh(merge([P(GEO.ICO, mtx(0, 1.2, 0, 0, 1.1), C.ink), P(GEO.ICO, mtx(-0.8, 1.7, 0.4, 0.5, 0.8), C.navy), P(GEO.ICO, mtx(0.8, 1.5, 0.3, 1, 0.9), C.ink),
     P(GEO.BOX, mtx(-0.35, 1.45, -0.9, 0, 0.18, 0.1, 0.1), C.ice2), P(GEO.BOX, mtx(0.35, 1.45, -0.9, 0, 0.18, 0.1, 0.1), C.ice2)]), GLOW);
   shade.visible = false; scene.add(shade);
 
@@ -212,7 +276,9 @@
   let D = rng(2);        // aléatoire du décor (cosmétique)
   const chunks = new Map(); let nextRowS = 40;
   const obs = [], shards = [], movers = [];
-  const SH_GEO = OCT, SH_MAT = bend(new THREE.MeshBasicMaterial({ color: 0xb8f0ff })), ST_MAT = bend(new THREE.MeshBasicMaterial({ color: 0xffd36e })), PU_MAT = bend(new THREE.MeshBasicMaterial({ color: 0xff9f43 }));
+  const SH_GEO = OCT, SH_MAT = bend(new THREE.MeshBasicMaterial({ color: lin(0xd2f6ff), toneMapped: false })), ST_MAT = bend(new THREE.MeshBasicMaterial({ color: lin(0xffd36e), toneMapped: false }));
+  const QUAD = new THREE.PlaneGeometry(1, 1), SH_HALO = HALO(0x7fd6e8, 0.6), ST_HALO = HALO(0xffc040, 0.75), PU_HALO = HALO(0xffe0a0, 0.55);
+  const halo = (mat, x, y, s, k) => { const h = new THREE.Mesh(QUAD, mat); h.scale.setScalar(k); h.position.set(x, y, -s); scene.add(h); return h; };
 
   // décor des bords, selon l'île
   function pine(parts, x, z, h, c) { parts.push(P(GEO.CYL, mtx(x, h * 0.12, z, 0, 0.18 * h / 4, h * 0.24, 0.18 * h / 4), C.wood2));
@@ -220,7 +286,7 @@
   function igloo(parts, x, z, s) { parts.push(P(GEO.SPH, mtx(x, 0, z, 0, 2.2 * s, 1.9 * s, 2.2 * s), C.snow)); parts.push(P(GEO.BOX, mtx(x + (x > 0 ? -2 : 2) * s, 0.55 * s, z, 0, 1.4 * s, 1.1 * s, 1.1 * s), C.snow2)); }
   function chalet(parts, glow, x, z, s, c) { const w = 3.4 * s, h = 2.6 * s; parts.push(P(GEO.BOX, mtx(x, h / 2, z, 0, w, h, w * 0.9), c)); parts.push(P(PRISM, mtx(x, h + 0.8 * s, z, Math.PI / 2, w * 0.98, 1.6 * s, (w / 2 + 0.35) / 0.87), C.snow));
     const fx = x > 0 ? x - w / 2 - 0.02 : x + w / 2 + 0.02; glow.push(P(GEO.BOX, mtx(fx, h * 0.5, z - w * 0.18, 0, 0.06, 0.6 * s, 0.5 * s), C.warm)); glow.push(P(GEO.BOX, mtx(fx, h * 0.5, z + w * 0.18, 0, 0.06, 0.6 * s, 0.5 * s), C.gold)); }
-  function lamp(parts, glow, x, z) { parts.push(P(GEO.CYL, mtx(x, 1.3, z, 0, 0.07, 2.6, 0.07), C.ink)); glow.push(P(GEO.BOX, mtx(x, 2.75, z, 0.6, 0.32, 0.36, 0.32), C.gold)); }
+  function lamp(parts, glow, x, z) { parts.push(P(GEO.CYL, mtx(x, 1.3, z, 0, 0.07, 2.6, 0.07), C.ink)); glow.push(P(GEO.BOX, mtx(x, 2.75, z, 0.6, 0.32, 0.36, 0.32), C.gold)); if (curLamps) curLamps.push(x, 2.75, z); }
   function decor(parts, glow, b, z0, z1) {
     const n = b === 4 ? 4 : 9;
     for (let i = 0; i < n; i++) {
@@ -255,7 +321,7 @@
       parts.push(P(GEO.BOX, mtx(x, 1.75, z, 0, w + 0.3, 1.3, 0.3), b === 3 ? C.gold : b === 1 ? C.wood : b === 4 ? C.ice2 : C.pine));
       for (let k = 0; k < Math.round(w * 1.5); k++) glow.push(P(GEO.BOX, mtx(x - w / 2 + 0.3 + k / 1.5, 1.08, z - 0.2, 0, 0.16, 0.16, 0.16), k % 2 ? C.gold : C.red)); }
     else if (kind === 'log') { parts.push(P(GEO.CYL, mtx(x, 0.32, z, 0, 0.32, w, 0.32).multiply(new THREE.Matrix4().makeRotationZ(Math.PI / 2)), b === 3 ? C.stone2 : C.wood)); parts.push(P(GEO.BOX, mtx(x, 0.6, z, 0, w, 0.08, 0.4), C.snow)); }
-    else if (kind === 'gap') { glow.push(P(GEO.BOX, mtx(x, 0.035, z, 0, w, 0.03, 2.6), C.water2)); for (let k = 0; k < 8; k++) glow.push(P(GEO.BOX, mtx(x - w / 2 + (k + 0.5) * w / 8, 0.05, z + (k % 2 ? 1.25 : -1.25), 0.6, 0.5, 0.03, 0.5), C.ice3)); }
+    else if (kind === 'gap') { glow.push(P(GEO.BOX, mtx(x, 0.035, z, 0, w, 0.03, 2.6), C.ink)); for (let k = 0; k < 8; k++) parts.push(P(GEO.BOX, mtx(x - w / 2 + (k + 0.5) * w / 8, 0.06, z + (k % 2 ? 1.25 : -1.25), 0.6, 0.55, 0.08, 0.55), C.snow)); }
   }
 
   // une rangée d'obstacles (le parcours dépend seulement de la graine du jour et de la distance)
@@ -285,9 +351,9 @@
     if (R() < 0.045) addPower(L3[free], s - 12, ['aimant', 'bouclier', 'double'][Math.floor(R() * 3)]);
     return lerp(24, 13, d) + R() * lerp(9, 5, d);
   }
-  function addShard(x, y, s, star) { const m = new THREE.Mesh(SH_GEO, star ? ST_MAT : SH_MAT); m.scale.set(star ? 0.42 : 0.26, star ? 0.6 : 0.42, star ? 0.42 : 0.26); m.position.set(x, y, -s); scene.add(m); shards.push({ m, x, y, s, star, got: false }); }
+  function addShard(x, y, s, star) { const m = new THREE.Mesh(SH_GEO, star ? ST_MAT : SH_MAT); m.scale.set(star ? 0.42 : 0.26, star ? 0.6 : 0.42, star ? 0.42 : 0.26); m.position.set(x, y, -s); scene.add(m); shards.push({ m, h: halo(star ? ST_HALO : SH_HALO, x, y, s, star ? 2.6 : 1.5), x, y, s, star, got: false }); }
   function addPower(x, s, kind) { const g = new THREE.Group(); const c = mesh([P(GEO.BOX, mtx(0, 0, 0, 0.6, 0.6, 0.6, 0.6), kind === 'aimant' ? C.gold : kind === 'bouclier' ? C.ice2 : C.pink), P(GEO.BOX, mtx(0, 0, 0, 0.6, 0.66, 0.2, 0.66), C.white)], true);
-    g.add(c); g.position.set(x, 1.1, -s); scene.add(g); shards.push({ m: g, x, y: 1.1, s, power: kind, got: false }); }
+    g.add(c); g.position.set(x, 1.1, -s); scene.add(g); shards.push({ m: g, h: halo(PU_HALO, x, 1.1, s, 2.4), x, y: 1.1, s, power: kind, got: false }); }
   function makeSled(lane, s, b) { // un traîneau fou qui fonce vers Flocon dans un couloir
     const g = mesh([P(GEO.BOX, mtx(0, 0.55, 0, 0, 1.4, 0.5, 2.4), b === 3 ? C.orange : C.red), P(GEO.BOX, mtx(0, 0.15, 0, 0, 1.5, 0.1, 2.6), C.gold), P(GEO.BOX, mtx(0, 1.0, 0.8, 0, 1.4, 0.6, 0.6), C.wood),
       P(GEO.BOX, mtx(0, 1.0, -0.3, 0, 1.2, 0.5, 1.2), C.teal)]);
@@ -296,18 +362,22 @@
     obs.push(o); return o;
   }
   function buildChunk(i) {
-    const z0 = -i * CH, z1 = z0 - CH, s0 = i * CH, b = biomeAt(s0), B = BIOMES[b], parts = [], glow = [];
-    parts.push(P(GEO.BOX, mtx(0, -0.5, (z0 + z1) / 2, 0, 160, 1, CH), b === 3 ? C.water : B.ground));
-    if (b === 3) parts.push(P(GEO.BOX, mtx(0, -0.25, (z0 + z1) / 2, 0, 34, 0.5, CH), C.stone2));
-    parts.push(P(GEO.BOX, mtx(0, -0.01, (z0 + z1) / 2, 0, LANE * 3 + 1, 0.04, CH), b === 4 ? C.ice2 : C.ice));
-    for (const sx of [-1, 1]) { parts.push(P(GEO.BOX, mtx(sx * (LANE * 1.5 + 0.8), 0.18, (z0 + z1) / 2, 0, 0.6, 0.36, CH), B.side));
-      for (let k = 0; k < 4; k++) parts.push(P(GEO.BOX, mtx(sx * LANE / 2, 0.02, z0 - (k + 0.5) * CH / 4, 0, 0.08, 0.02, CH / 8), C.ice3)); }
-    if (i % 2 === 0) for (let k = 0; k < 6; k++) parts.push(P(GEO.BOX, mtx((D() - 0.5) * 6, 0.015, z0 - D() * CH, D() * 3, 0.5 + D(), 0.01, 0.06), C.white));
+    const z0 = -i * CH, z1 = z0 - CH, zc = (z0 + z1) / 2, s0 = i * CH, b = biomeAt(Math.max(0, s0)), B = BIOMES[b], parts = [], glow = [];
+    const g = new THREE.Group();
+    const plane = (mat, w, y) => { const m = new THREE.Mesh(PLANE, mat); m.scale.set(w, 1, CH); m.position.set(0, y, zc); m.receiveShadow = true; g.add(m); };
+    plane(b === 3 ? WATER : snowMat(B.ground), 160, b === 3 ? -0.35 : 0);
+    if (b === 3) parts.push(P(GEO.BOX, mtx(0, -0.25, zc, 0, 34, 0.5, CH), C.stone2));
+    plane(b === 4 ? ICE_LAKE : ICE, LANE * 3 + 1, 0.012);
+    for (const sx of [-1, 1]) { parts.push(P(GEO.BOX, mtx(sx * (LANE * 1.5 + 0.8), 0.18, zc, 0, 0.6, 0.36, CH), B.side));
+      for (let k = 0; k < 4; k++) parts.push(P(GEO.BOX, mtx(sx * LANE / 2, 0.02, z0 - (k + 0.5) * CH / 4, 0, 0.07, 0.02, CH / 8), C.snow2)); }
+    curLamps = [];
     decor(parts, glow, b, z0, z1);
-    while (nextRowS < s0 + CH) { nextRowS += row(nextRowS, parts, glow, biomeAt(nextRowS)); }
-    const g = new THREE.Group(); g.add(mesh(parts)); if (glow.length) g.add(mesh(glow, true)); scene.add(g); chunks.set(i, g);
+    if (i >= 0) while (nextRowS < s0 + CH) { nextRowS += row(nextRowS, parts, glow, biomeAt(nextRowS)); }
+    g.add(mesh(parts)); if (glow.length) g.add(mesh(glow, true));
+    if (curLamps.length) { const pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.Float32BufferAttribute(curLamps, 3)); g.add(new THREE.Points(pg, LAMPS)); }
+    scene.add(g); chunks.set(i, g);
   }
-  function dropChunk(i) { const g = chunks.get(i); scene.remove(g); g.traverse((o) => { if (o.geometry) o.geometry.dispose(); }); chunks.delete(i); }
+  function dropChunk(i) { const g = chunks.get(i); scene.remove(g); g.traverse((o) => { if (o.geometry && o.geometry !== PLANE) o.geometry.dispose(); }); chunks.delete(i); }
 
   // ================================================================ partie
   const G = { mode: 'menu', s: 0, v: 0, lane: 1, x: 0, fromX: 0, y: 0, vy: 0, slide: 0, t: 0, shards: 0, stars: 0, chase: 0, stumbles: 0, end: '',
@@ -319,11 +389,11 @@
   function dailyDefis() {
     const r = rng(daySeed('course-defis')), pick = (a) => a[Math.floor(r() * a.length)];
     return [
-      { id: 'dist', text: `Courir ${pick([900, 1200, 1500, 1800])} m d’une traite`, test: (g, v) => g.s >= v, v: 0 },
-      { id: 'eclats', text: `Ramasser ${pick([60, 90, 120])} éclats dans une course`, test: (g, v) => g.shards >= v, v: 0 },
-      pick([{ id: 'glisse', text: `Glisser ${pick([6, 10, 14])} fois sous un obstacle`, test: (g, v) => g.slides >= v, v: 0 },
+      { id: 'dist', text: `Courir ${pick([900, 1200, 1500, 1800])} m`, test: (g, v) => g.s >= v, v: 0 },
+      { id: 'eclats', text: `Ramasser ${pick([60, 90, 120])} éclats`, test: (g, v) => g.shards >= v, v: 0 },
+      pick([{ id: 'glisse', text: `Glisser ${pick([6, 10, 14])} fois sous une barrière`, test: (g, v) => g.slides >= v, v: 0 },
         { id: 'saut', text: `Sauter ${pick([5, 8])} crevasses`, test: (g, v) => g.gaps >= v, v: 0 },
-        { id: 'etoile', text: 'Attraper une étoile dorée', test: (g) => g.stars >= 1, v: 0 },
+        { id: 'etoile', text: 'Attraper une étoile', test: (g) => g.stars >= 1, v: 0 },
         { id: 'net', text: 'Courir 700 m sans faux pas', test: (g) => g.s - g.cleanFrom >= 700, v: 0 }])
     ].map((d) => { const m = d.text.match(/(\d+)/); d.v = m ? +m[1] : 1; return d; });
   }
@@ -343,17 +413,17 @@
       b.innerHTML = `<i style="background:#${t.hat.toString(16).padStart(6, '0')}"></i>`; b.append(t.name); b.title = total < t.need ? `${t.need} éclats au total pour la débloquer` : t.name;
       b.addEventListener('click', () => { tenue = t.id; store.set('course:tenue', tenue); buildHero(t); renderTenues(); }); $('tenues').appendChild(b); }
     const next = TENUES.find((t) => total < t.need);
-    $('tenueNote').textContent = next ? `${fmtInt(total)} éclats ramassés en tout · prochaine tenue à ${fmtInt(next.need)}` : `${fmtInt(total)} éclats ramassés : toutes les tenues sont à toi`;
+    $('tenueNote').textContent = next ? `Prochaine tenue : ${fmtInt(total)} / ${fmtInt(next.need)} éclats` : 'Toutes les tenues sont à toi';
   }
   buildHero(TENUES.find((t) => t.id === tenue) || TENUES[0]);
 
   const recKey = `course:record:${GAME}`;
   let record = +(store.get(recKey) || 0);
-  const showRec = () => { $('rTag').textContent = record ? `RECORD ${fmtInt(record)}` : 'RECORD —'; $('introRec').textContent = record ? `Ton record de décembre : ${fmtInt(record)}` : ''; };
+  const showRec = () => { $('rTag').textContent = record ? `RECORD ${fmtInt(record)}` : 'RECORD —'; $('introRec').textContent = record ? `Record : ${fmtInt(record)}` : ''; };
 
   function reset() {
     for (const i of [...chunks.keys()]) dropChunk(i);
-    for (const sh of shards) scene.remove(sh.m); shards.length = 0;
+    for (const sh of shards) scene.remove(sh.m, sh.h); shards.length = 0;
     for (const o of movers) scene.remove(o.m); movers.length = 0; obs.length = 0;
     R = rng(daySeed('course')); D = rng(daySeed('course') ^ 0x5bd1e995); nextRowS = 46;
     Object.assign(G, { s: 0, v: speedAt(0), lane: 1, x: 0, fromX: 0, y: 0, vy: 0, slide: 0, t: 0, shards: 0, stars: 0, chase: 0, stumbles: 0, end: '', aimant: 0, bouclier: 0, double: 0,
@@ -361,11 +431,11 @@
     ensureChunks();
   }
   function ensureChunks() {
-    const first = Math.max(0, Math.floor((G.s - 20) / CH)), last = Math.floor((G.s + AHEAD) / CH);
+    const first = Math.max(-1, Math.floor((G.s - 20) / CH)), last = Math.floor((G.s + AHEAD) / CH);
     for (const i of [...chunks.keys()]) if (i < first) dropChunk(i);
     for (let i = first; i <= last; i++) if (!chunks.has(i)) buildChunk(i);
     for (let k = obs.length - 1; k >= 0; k--) if (-obs[k].z0 < G.s - 20 && obs[k].kind !== 'sled') obs.splice(k, 1);
-    for (let k = shards.length - 1; k >= 0; k--) if (shards[k].s < G.s - 12) { scene.remove(shards[k].m); shards.splice(k, 1); }
+    for (let k = shards.length - 1; k >= 0; k--) if (shards[k].s < G.s - 12) { scene.remove(shards[k].m, shards[k].h); shards.splice(k, 1); }
     for (let k = movers.length - 1; k >= 0; k--) if (-movers[k].m.position.z < G.s - 20) { scene.remove(movers[k].m); const j = obs.indexOf(movers[k]); if (j >= 0) obs.splice(j, 1); movers.splice(k, 1); }
   }
 
@@ -385,8 +455,8 @@
     setTimeout(results, 1100);
   }
   function stumble(why) {
-    if (G.bouclier > 0) { G.bouclier = 0; feed('Bonnet de givre : sauvé !', 'gold'); G.flash = 0.3; return false; }
-    if (G.chase > 0) { finish('Rattrapé par l’ombre glacée'); return true; }
+    if (G.bouclier > 0) { G.bouclier = 0; feed('Sauvé !', 'gold'); G.flash = 0.3; return false; }
+    if (G.chase > 0) { finish('Rattrapé par l’ombre'); return true; }
     G.chase = 7; G.stumbles++; G.cleanFrom = G.s; G.shake = 0.4; feed(why, 'bad'); snd.tone(160, 0, 0.25, 0.8, 'sawtooth'); return false;
   }
 
@@ -428,9 +498,9 @@
       if (!xo || !yo) { if (o.kind === 'bar' && !o.passed && xo && G.slide > 0) { o.passed = true; G.slides++; } continue; }
       o.hit = true;
       const lateral = G.laneT < 1 && Math.abs(L3[G.lane] - (o.x0 + o.x1) / 2) < 1;
-      if (lateral && o.kind !== 'bar' && o.kind !== 'log') { G.fromX = G.x; G.lane = G.prevLane; G.laneT = 0; if (stumble('Aïe ! Faux pas')) return; continue; }
-      if (G.bouclier > 0) { G.bouclier = 0; feed('Bonnet de givre : sauvé !', 'gold'); G.flash = 0.3; continue; }
-      finish(o.kind === 'wall' ? (BIOMES[biomeAt(G.s)].id === 'village' || BIOMES[biomeAt(G.s)].id === 'banquise' ? 'Nez à nez avec un bonhomme grognon' : 'Droit dans le mur') : o.kind === 'bar' ? 'Il fallait glisser dessous' : o.kind === 'sled' ? 'Percuté par un traîneau fou' : o.kind === 'log' ? 'Il fallait sauter' : 'Droit dans un bloc');
+      if (lateral && o.kind !== 'bar' && o.kind !== 'log') { G.fromX = G.x; G.lane = G.prevLane; G.laneT = 0; if (stumble('Faux pas')) return; continue; }
+      if (G.bouclier > 0) { G.bouclier = 0; feed('Sauvé !', 'gold'); G.flash = 0.3; continue; }
+      finish(o.kind === 'wall' ? (BIOMES[biomeAt(G.s)].id === 'village' || BIOMES[biomeAt(G.s)].id === 'banquise' ? 'Bonhomme grognon' : 'Dans le mur') : o.kind === 'bar' ? 'Il fallait glisser' : o.kind === 'sled' ? 'Traîneau fou' : o.kind === 'log' ? 'Il fallait sauter' : 'Dans le bloc');
       return;
     }
     // éclats, étoiles, bonus
@@ -438,28 +508,30 @@
       if (sh.got) continue; const dz = sh.s - G.s; if (dz > 30 || dz < -2) continue;
       if (G.aimant > 0 && !sh.power && dz < 14 && dz > -1) { sh.x = lerp(sh.x, G.x, 8 * dt); sh.y = lerp(sh.y, G.y + 0.8, 8 * dt); sh.s = lerp(sh.s, G.s, 6 * dt); sh.m.position.set(sh.x, sh.y, -sh.s); }
       if (Math.abs(dz) < 0.9 && Math.abs(sh.x - G.x) < 0.95 && sh.y > G.y - 0.3 && sh.y < G.y + h + 0.5) {
-        sh.got = true; sh.m.visible = false;
-        if (sh.power) { G[sh.power] = sh.power === 'bouclier' ? 30 : 10; feed(sh.power === 'aimant' ? 'Écharpe aimantée : 10 s' : sh.power === 'bouclier' ? 'Bonnet de givre : un choc pardonné' : 'Éclats doublés : 10 s', 'gold'); snd.win(); }
-        else if (sh.star) { G.stars++; feed('Étoile dorée ! +100', 'gold'); snd.tone(1175, 0, 0.12); snd.tone(1568, 0.08, 0.2); }
+        sh.got = true; sh.m.visible = sh.h.visible = false;
+        if (sh.power) { G[sh.power] = sh.power === 'bouclier' ? 30 : 10; feed(sh.power === 'aimant' ? 'Aimant' : sh.power === 'bouclier' ? 'Bouclier' : 'Éclats ×2', 'gold'); snd.win(); }
+        else if (sh.star) { G.stars++; feed('Étoile +100', 'gold'); snd.tone(1175, 0, 0.12); snd.tone(1568, 0.08, 0.2); }
         else { G.shards += G.double > 0 ? 2 : 1; snd.tone(1320 + (G.shards % 5) * 90, 0, 0.06, 0.45); }
       }
     }
     const b = biomeAt(G.s); if (b !== G.biome) { if (G.biome >= 0) feed(BIOMES[b].name, 'gold'); G.biome = b; }
-    for (const d of DEFIS) if (!G.defis.includes(d.id) && d.test(G, d.v)) { G.defis.push(d.id); if (!defisDone.includes(d.id)) { defisDone.push(d.id); store.set(defisKey, defisDone.join(',')); feed('Défi du jour réussi !', 'good'); snd.win(); } }
+    for (const d of DEFIS) if (!G.defis.includes(d.id) && d.test(G, d.v)) { G.defis.push(d.id); if (!defisDone.includes(d.id)) { defisDone.push(d.id); store.set(defisKey, defisDone.join(',')); feed('Défi réussi', 'good'); snd.win(); } }
     ensureChunks();
   }
 
   // ================================================================ image
   const snowPts = (() => { const n = 500, g = new THREE.BufferGeometry(), a = new Float32Array(n * 3); for (let i = 0; i < n; i++) { a[i * 3] = (Math.random() - 0.5) * 40; a[i * 3 + 1] = Math.random() * 14; a[i * 3 + 2] = -Math.random() * 50; }
-    g.setAttribute('position', new THREE.BufferAttribute(a, 3)); const p = new THREE.Points(g, new THREE.PointsMaterial({ color: 0xffffff, size: 0.09 })); scene.add(p); return p; })();
-  const fogDay = new THREE.Color(0xc77f9e), fogNight = new THREE.Color(0x2b355c), tmp = new THREE.Color();
+    g.setAttribute('position', new THREE.BufferAttribute(a, 3)); const p = new THREE.Points(g, new THREE.PointsMaterial({ map: haloTex, color: 0xffffff, size: 0.16, transparent: true, opacity: 0.9, depthWrite: false })); scene.add(p); return p; })();
+  const fogDay = lin(0xc77f9e), fogNight = lin(0x2b355c);
   let camX = 0, camY = 3.2, shake = 0, rt = 0;
   function render(dt) {
     rt += dt;
     const s = G.s, run = G.mode === 'run' || G.mode === 'count' || G.mode === 'crash';
     // heure : du couchant (0) à la nuit d'aurore (1), au fil de la course
     const tod = G.mode === 'menu' ? 0.15 : smooth(250, 2200, s); SKY.tod.value = tod;
-    scene.fog.color.copy(fogDay).lerp(fogNight, tod); hemi.intensity = lerp(0.8, 0.55, tod); sun.intensity = lerp(0.8, 0.3, tod); sun.color.setHex(tod > 0.5 ? 0x9fb4ff : 0xffd9b0);
+    scene.fog.color.copy(fogDay).lerp(fogNight, tod); hemi.intensity = lerp(0.3, 0.22, tod);
+    LDIR.copy(SUNDIR).lerp(MOONDIR, smooth(0.35, 0.75, tod)).normalize(); sun.intensity = lerp(2.4, 0.9, tod); sun.color.copy(SUNCOL).lerp(MOONCOL, smooth(0.3, 0.7, tod));
+    renderer.toneMappingExposure = lerp(1.05, 1.3, tod); fill.intensity = lerp(0.75, 0.45, tod); LAMPS.opacity = lerp(0.12, 0.85, tod); updateEnv(tod);
     BEND.value.set(0.0022 * Math.sin(s / 210) + 0.0012 * Math.sin(s / 97 + 1), 0.0016 + 0.0008 * Math.sin(s / 160));
     // Flocon
     const pz = -s, slide = G.slide > 0 && G.y < 0.05;
@@ -472,10 +544,11 @@
     if (G.mode === 'crash') { heroBody.rotation.x = lerp(heroBody.rotation.x, 1.4, 0.2); }
     hero.visible = !(G.bouclier > 0 && G.bouclier < 2 && Math.floor(rt * 8) % 2);
     blob.position.set(G.x, 0.03, pz); blob.scale.setScalar(1 - Math.min(0.6, G.y / 4));
+    sun.target.position.set(G.x * 0.5, 0, pz - 14); sun.position.copy(sun.target.position).addScaledVector(LDIR, 70);
     shade.visible = G.chase > 0 || (G.mode === 'crash' && G.end.includes('ombre'));
     if (shade.visible) { const k = G.mode === 'crash' ? 1 : Math.min(1, G.chase / 2); shade.position.set(G.x * 0.6, 0, pz + lerp(9, 2.6, k)); shade.rotation.y = rt; }
     // les éclats tournent
-    for (const sh of shards) if (!sh.got && sh.s - s < 120) { sh.m.rotation.y = rt * 3 + sh.s; if (sh.power) sh.m.position.y = 1.1 + Math.sin(rt * 3 + sh.s) * 0.15; }
+    for (const sh of shards) if (!sh.got && sh.s - s < 120) { sh.m.rotation.y = rt * 3 + sh.s; if (sh.power) sh.m.position.y = 1.1 + Math.sin(rt * 3 + sh.s) * 0.15; sh.h.position.copy(sh.m.position); sh.h.quaternion.copy(camera.quaternion); }
     // caméra : derrière, un peu au-dessus ; secousse au faux pas
     shake = Math.max(0, (G.shake || 0)); G.shake = Math.max(0, (G.shake || 0) - dt);
     camX = lerp(camX, G.x * 0.75, 1 - Math.exp(-dt * 7)); camY = lerp(camY, 3.1 + G.y * 0.45, 1 - Math.exp(-dt * 5));
@@ -485,11 +558,15 @@
     camera.fov = lerp(60, 68, smooth(11, 24, G.v)); camera.updateProjectionMatrix();
     sky.position.copy(camera.position); far.position.set(camera.position.x * 0.9, 0, camera.position.z);
     const sp = snowPts.geometry.attributes.position; for (let i = 0; i < sp.count; i++) { let y = sp.getY(i) - dt * 2.2, z = sp.getZ(i); if (y < 0) y += 14; if (z > pz + 6) z -= 50; if (z < pz - 44) z += 50; sp.setY(i, y); sp.setZ(i, z); } sp.needsUpdate = true; snowPts.position.x = camera.position.x;
-    V.render();
+    renderer.render(scene, camera); V.hud.clearRect(0, 0, V.RW, V.RH);
+    // qualité automatique : si les images traînent (plus de 24 ms pendant ~1,5 s), moins de définition, puis plus d'ombres
+    const now = performance.now(); if (RQ.last && G.mode === 'run') { const f = now - RQ.last; RQ.ema = RQ.ema ? RQ.ema * 0.95 + Math.min(f, 100) * 0.05 : f;
+      if (RQ.ema > 24) { if (++RQ.slow > 90) { RQ.slow = 0; RQ.ema = 16; if (RQ.pr > 1) { RQ.pr = 1; sizeGL(); } else if (sun.castShadow) sun.castShadow = false; else if (RQ.pr > 0.75) { RQ.pr = 0.75; sizeGL(); } } } else RQ.slow = Math.max(0, RQ.slow - 1); }
+    RQ.last = now;
     // ATH : bonus en cours, distance, éclats
     const hud = V.hud, text = Pixel.hudText(hud); let y = V.RH - 16;
     for (const [k, lab, col] of [['aimant', 'AIMANT', '#ffd36e'], ['double', 'X2', '#e68f8a'], ['bouclier', 'BOUCLIER', '#7fd6e8']]) if (G[k] > 0 && run) { const w = Math.round(40 * Math.min(1, G[k] / (k === 'bouclier' ? 30 : 10))); text(lab, 8, y - 8, col); hud.fillStyle = col; hud.fillRect(8, y, w, 3); y -= 18; }
-    if (G.chase > 0 && G.mode === 'run') text('L’OMBRE TE TALONNE', V.RW / 2, V.RH - 22, '#ff8a7a', 'c');
+    if (G.chase > 0 && G.mode === 'run') text('ATTENTION : L’OMBRE TE SUIT', V.RW / 2, V.RH - 22, '#ff8a7a', 'c');
     if (G.flash > 0) { hud.fillStyle = 'rgba(184,240,255,' + (G.flash * 1.5).toFixed(2) + ')'; hud.fillRect(0, 0, V.RW, V.RH); }
     if (G.mode === 'count') $('count').textContent = G.count > 1.6 ? '3' : G.count > 0.8 ? '2' : '1';
     $('hDist').textContent = `${fmtInt(G.s)} M`; $('hShards').textContent = `${G.shards} ÉCLATS`; $('hStars').textContent = G.stars ? `${G.stars} ★` : '';
@@ -503,11 +580,11 @@
     if (best) { record = sc; store.set(recKey, String(sc)); }
     $('resTitle').textContent = G.end || 'Fin de course';
     $('resRows').innerHTML = '';
-    for (const [a, b, c] of [['Distance', `${fmtInt(G.s)} m`, fmtInt(G.s)], ['Éclats', `${G.shards} × 10`, fmtInt(G.shards * 10)], ['Étoiles dorées', `${G.stars} × 100`, fmtInt(G.stars * 100)]]) {
+    for (const [a, b, c] of [['Distance', `${fmtInt(G.s)} m`, fmtInt(G.s)], ['Éclats', `${G.shards} × 10`, fmtInt(G.shards * 10)], ['Étoiles', `${G.stars} × 100`, fmtInt(G.stars * 100)]]) {
       const dt = document.createElement('dt'), d1 = document.createElement('dd'), d2 = document.createElement('dd'); dt.textContent = a; d1.textContent = b; d1.className = 'n'; d2.textContent = c; $('resRows').append(dt, d1, d2); }
     $('resTotal').textContent = fmtInt(sc); $('resMention').textContent = sc >= 6000 ? 'S' : sc >= 3500 ? 'A' : sc >= 1800 ? 'B' : 'C';
-    $('resRec').textContent = best ? 'Nouveau record de décembre !' : `Record de décembre : ${fmtInt(record)}`;
-    $('resEyebrow').textContent = `Parcours du ${new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })} · ${G.defis.length ? `${G.defis.length} défi${G.defis.length > 1 ? 's' : ''} réussi${G.defis.length > 1 ? 's' : ''}` : 'défis du jour à tenter'}`;
+    $('resRec').textContent = best ? 'Nouveau record !' : `Record : ${fmtInt(record)}`;
+    $('resEyebrow').textContent = G.defis.length ? `${G.defis.length} défi${G.defis.length > 1 ? 's' : ''} réussi${G.defis.length > 1 ? 's' : ''}` : 'Fin de course';
     $('results').hidden = false; $('dTag').hidden = $('cTag').hidden = true; showRec();
     report('course', sc);
     setTimeout(() => $('again').focus(), 50);
@@ -530,8 +607,8 @@
   });
   stage.addEventListener('pointerup', () => { if (touch0 && !touch0.done) act('jump'); touch0 = null; });
   $('goPlay').addEventListener('click', start); $('again').addEventListener('click', start); $('toMenu').addEventListener('click', toMenu);
-  $('goals').innerHTML = '<li><i></i><span>Distance</span><b>1 pt / m</b></li><li><i></i><span>Éclat</span><b>10 pts</b></li><li><i></i><span>Étoile dorée</span><b>100 pts</b></li><li><i></i><span>Deux faux pas de suite</span><b>l’ombre t’attrape</b></li>';
-  if (isTouch) $('keys').innerHTML = '<b>Glisser</b><span>Gauche, droite : couloir · haut : sauter · bas : glisser</span><b>Toucher</b><span>Sauter</span>';
+  $('goals').innerHTML = '<li><i></i><span>1 mètre</span><b>1 pt</b></li><li><i></i><span>Éclat</span><b>10 pts</b></li><li><i></i><span>Étoile</span><b>100 pts</b></li><li><i></i><span>2 faux pas de suite</span><b>perdu</b></li>';
+  if (isTouch) $('keys').innerHTML = '<b>&larr; &rarr;</b><span>Couloir</span><b>&uarr;</b><span>Sauter</span><b>&darr;</b><span>Glisser</span>';
 
   const L = Pixel.loop(step, render);
   reset(); renderDefis(); renderTenues(); showRec();

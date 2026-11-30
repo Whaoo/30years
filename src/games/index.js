@@ -504,8 +504,8 @@ const frame = (game) => porte({ ...game, component: lazy(() => import('./FrameGa
 export const COURSE = frame({
     id: 'course', title: 'La course des éclats', short: 'Course', icon: 'sled', unit: 'm',
     frame: '/jeux/course-des-eclats.html?id=course',
-    pitch: 'Course sans fin à travers l’archipel, ouverte tout décembre',
-    help: '← → (ou glisser) pour changer de couloir, ↑ ou Espace pour sauter, ↓ pour glisser sous les obstacles. Ramasse les éclats, évite les blocs de glace. Chaque jour, la piste change ; le record tient tout décembre.'
+    pitch: 'Course sans fin sur la route de glace',
+    help: '← → couloir · ↑ sauter · ↓ glisser. Ramasse les éclats, évite le reste.'
 });
 const circuit = (id, name, slug, title, pitch) => frame({
     id, title, short: name, icon: 'car', unit: '', lowerIsBetter: true, format: chrono,
