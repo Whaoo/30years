@@ -71,7 +71,7 @@ function episodePromo(now) {
     return { ep: n, eyebrow: episodeInfo(n).eyebrow, title: p.title, length: EP_LEN(n), poster: `/film/episodes/ep${String(n).padStart(2, '0')}.jpg`,
         text: n === 1
             ? 'Cette nuit, l’Étoile de Noël s’est brisée en vingt-quatre éclats, tombés aux quatre coins de l’archipel. Le premier épisode, en 3D et avec le son, puis la première course.'
-            : `${p.pitch}. L’épisode, puis à toi de jouer : ${p.shards > 1 ? `${p.shards} éclats` : 'un éclat'} à rapporter.` };
+            : `${/[.!?…]$/.test(p.pitch) ? p.pitch : `${p.pitch}.`} L’épisode, puis à toi de jouer : ${p.shards > 1 ? `${p.shards} éclats` : 'un éclat'} à rapporter.` };
 }
 const laterKey = (now) => `30years:episodeLater:${parisDay(now)}`;
 
