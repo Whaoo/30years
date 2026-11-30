@@ -3,7 +3,8 @@ import { decemberGames, formatScore } from '../games';
 import { shardCount, shardTotal } from '../december/quest';
 
 // Tuile « Les jeux de décembre » de la vue Avent : les 18 jeux des portes, chacun verrouillé jusqu'à sa porte (9 h).
-// En bas, l'Historique : les jeux de novembre et les mini-jeux d'avant, hors classement de la quête.
+// En bas, deux barres de même largeur : la quête (carte et classement) et l'Historique
+// (les jeux de novembre et les mini-jeux d'avant, hors classement de la quête).
 export default function GamesTile({ now = new Date(), bests, onPlay, onHistory, onQuest }) {
     const games = decemberGames();
     const open = games.filter((g) => now >= g.from).length;
@@ -34,16 +35,17 @@ export default function GamesTile({ now = new Date(), bests, onPlay, onHistory, 
                 })}
             </div>
             {onQuest && (
-                <button type="button" className="advent__quest games-tile__quest" onClick={onQuest}>
+                <button type="button" className="games-tile__bar games-tile__quest" onClick={onQuest}>
                     <Icon name="shard" size={16} />
                     <span>La quête : {shardCount()}/{shardTotal} éclats · carte et classement</span>
                     <span aria-hidden="true">›</span>
                 </button>
             )}
             {onHistory && (
-                <button type="button" className="games-tile__more" onClick={onHistory}>
+                <button type="button" className="games-tile__bar games-tile__more" onClick={onHistory}>
                     <Icon name="history" size={16} />
-                    Novembre et bonus : les autres jeux, hors quête
+                    <span>Novembre et bonus : les autres jeux, hors quête</span>
+                    <span aria-hidden="true">›</span>
                 </button>
             )}
         </div>
