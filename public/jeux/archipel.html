@@ -1933,7 +1933,8 @@ button:focus-visible, #time:focus-visible { outline: 2px solid #fff; outline-off
         power: (k, S) => { const ids = SHARDS.map((s, i) => [s.isle, HIT[i]]).filter((x) => x[0] === S.def.id); const n = ids.filter((x) => k > x[1]).length; return 1 - 0.75 * Math.min(1, n / Math.max(1, ids.length)); },
         cam: (k, tt, D) => { const p = starAt(D); return V(lerp(p[0], 10, sm(0.1, 0.6, k)), 4, lerp(p[2], 10, sm(0.1, 0.6, k)), 0.15 + 0.25 * k, lerp(0.12, 0.5, sm(0.08, 0.5, k)), lerp(110, 430, sm(0.08, 0.5, k))); },
         act: (k, tt, D) => { const bang = sm(0.16, 0.22, k), p = starAt(D); poseStar(bang * (1 - sm(0.22, 0.4, k)), D, tt, sm(0, 0.18, k), k > 0.21);
-          const n = SHARDS.filter((s, i) => k > HIT[i]).length; if (n > D.hit) { if (D.hit < 0 && k > 0.2) sting('brise'); else if (D.hit >= 0) sting('tinte'); D.hit = n; }
+          if (k > 0.2 && !D.bang) { D.bang = true; if (k < 0.3) sting('brise'); }
+          const n = SHARDS.filter((s, i) => k > HIT[i]).length; if (n > D.hit) { if (D.hit >= 0) sting('tinte'); D.hit = n; }
           if (k > 0.2) D.spots.forEach((q, i) => { if (!q) return; const u = (k - 0.2) / (HIT[i] - 0.2); poseComet(act('comet#' + i), [p[0], p[1] + 30 * Math.sin(Math.PI * clamp01(u)), p[2]], q, u, 0.42); }); },
         cap: { day: '', title: '', text: 'L’Étoile se brisa en vingt-quatre éclats, éparpillés aux quatre coins du royaume. Et là où ils tombaient, tout se détraquait.' } },
       { scene: 'archipel', dur: 9, hour: 20.3, lit: 0.5, fx: 0.4, power: 0.35, fadeOut: 0.5, names: 'eclats', labels: (k) => sm(0.12, 0.3, k) * (1 - sm(0.9, 1, k)), init: () => { const D = archGeo(); D.spots = shardSpots(); return D; },
