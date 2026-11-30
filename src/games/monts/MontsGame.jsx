@@ -211,6 +211,7 @@ function createMonts(api, props) {
         s.hearts = 3;
         s.windT = 0;
         s.power = 0;
+        s.toast = null;
         updateMovers();
         L.movers.forEach((m) => {
             m.dx = 0;
@@ -1576,7 +1577,7 @@ function createMonts(api, props) {
         const dd = day.split('-').reverse().slice(0, 2).join('/');
         text(ctx, `Parcours du ${dd} : le même pour tout le monde aujourd’hui.`, W / 2, 304, { size: 13, weight: 600, align: 'center', color: 'rgba(255,255,255,0.8)' });
         if (q.done[ID]?.score) text(ctx, `Ton meilleur score de quête : ${q.done[ID].score.toLocaleString('fr-FR')}`, W / 2, 324, { size: 13, weight: 700, align: 'center', color: '#7be0a3' });
-        if (coarse && window.innerHeight > window.innerWidth) text(ctx, 'Tourne ton téléphone pour jouer en grand ↻', W / 2, 346, { size: 15, weight: 800, align: 'center', color: '#ffd36e' });
+        if (coarse && window.innerHeight > window.innerWidth) text(ctx, 'Tourne ton téléphone pour jouer en grand ↻', W / 2, 434, { size: 16, weight: 800, align: 'center', color: '#1d2542' });
     }
 
     function drawIntro(ctx) {
