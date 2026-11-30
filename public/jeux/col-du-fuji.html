@@ -300,7 +300,7 @@ body { background: var(--ink); color: var(--paper); overflow: hidden; font-famil
   // Décembre (« Les éclats de l'Étoile ») : la même course sur quatre circuits d'hiver de l'archipel, ?circuit=lac|village|quais|golem
   // (neige, sapins, glace, route qui glisse un peu plus). Sans paramètre : le Col du Fuji de novembre, inchangé.
   const WINTERS = {
-    lac: { name: 'Le tour du lac gelé', h1: 'Le tour du <span>lac gelé</span>', text: 'Trois tours en bobsleigh autour du lac gelé : une épingle, des chicanes, et des plaques de verglas qui font glisser.',
+    lac: { name: 'Le tour du lac gelé', h1: 'Le tour du <span>lac gelé</span>', text: 'Trois tours en bobsleigh autour du lac gelé : 15 virages, une épingle, des chicanes et des plaques de verglas où l’adhérence tombe à 30\u00a0%.',
       // tracé technique (décembre 2026) : épingle, chicane, double virage, 2 km ; dessiné à la tortue (tools/fuji/turtle.mjs + track.mjs :
       // rayon mini 21 m, 15 entrées de virage serré, 65 m au moins entre deux portions de route), départ au début de la grande ligne droite
       lake: { x: 107, z: 227, r: 106, level: 30 }, center: 'cabanes', grip: 0.9, vehicle: 'bob', ice: true,
@@ -1535,8 +1535,9 @@ body { background: var(--ink); color: var(--paper); overflow: hidden; font-famil
       return `<option value="${c.id}"${c.id === C.id ? ' selected' : ''}>${c.id}. ${esc(c.name)}${isNew(c) ? ' · nouveau' : ''}${r ? ' · ' + fmtC(r) : ''}</option>`;
     }).join('');
     $('blurb').textContent = (isNew(C) ? 'Nouveau aujourd’hui ! ' : '')
-      + (C.id === 1 ? 'Une route de col au pied du Fuji, entre les érables rouges, les lanternes de pierre et les portiques vermillon. Trois tours chronométrés, seul sur la route : le meilleur temps gagne.' : C.blurb + ' ' + (T.L / 1000).toFixed(1).replace('.', ',') + ' km, trois tours chronométrés.')
-      + (NEXT ? ' Prochain circuit ' + dayFr(opensAt(NEXT)) + ' à 9 h.' : '');
+      + (C.id === 1 ? 'Une route de col au pied du Fuji, entre les érables rouges, les lanternes de pierre et les portiques vermillon. Trois tours chronométrés, seul sur la route : le meilleur temps gagne.'
+        : C.blurb + ' ' + (T.L / 1000).toFixed(1).replace('.', ',') + (WIN ? ' km le tour.' : ' km, trois tours chronométrés.'))
+      + (NEXT && !WIN ? ' Prochain circuit ' + dayFr(opensAt(NEXT)) + ' à 9 h.' : ''); // décembre : pas d'annonce des circuits du Fuji
     // l'adversaire fantôme
     const mine = myGhost();
     const R = [

@@ -4,17 +4,19 @@ import { sprite, decor } from '../crayon/sprites';
 // Le stand du marché : décor du marché de Noël, Mamie qui tricote, clients et tricots, peints une fois.
 const DUSK = { light: -2.0, rim: '#ffd9a0', rimAmt: 0.55, shadow: '#2a2560', shadowAmt: 0.42 };
 
+// name : la couleur seule (« bleu ») ; f / fp : accordée à un mot féminin (« écharpe bleue », « moufles bleues »)
 export const YARN = [
-    { id: 'rouge', col: '#d8392b', name: 'rouge' },
-    { id: 'jaune', col: '#f3c331', name: 'jaune' },
-    { id: 'bleu', col: '#2f63d0', name: 'bleu' },
-    { id: 'vert', col: '#1f9c7c', name: 'vert' },
-    { id: 'violet', col: '#8b3fd0', name: 'violet' }
+    { id: 'rouge', col: '#d8392b', name: 'rouge', f: 'rouge', fp: 'rouges' },
+    { id: 'jaune', col: '#f3c331', name: 'jaune', f: 'jaune', fp: 'jaunes' },
+    { id: 'bleu', col: '#2f63d0', name: 'bleu', f: 'bleue', fp: 'bleues' },
+    { id: 'vert', col: '#1f9c7c', name: 'vert', f: 'verte', fp: 'vertes' },
+    { id: 'violet', col: '#8b3fd0', name: 'violet', f: 'violette', fp: 'violettes' }
 ];
+// mêmes prix et rangs que l'épisode 3 : bonnet 3 rangs 12 sous, écharpe 4 rangs 18 sous, moufles 3 rangs 10 sous (laine : 20 sous)
 export const ITEMS = [
-    { id: 'bonnet', name: 'bonnet', rows: 3, price: 12 },
-    { id: 'echarpe', name: 'écharpe', rows: 4, price: 18 },
-    { id: 'moufles', name: 'moufles', rows: 3, price: 10 }
+    { id: 'bonnet', name: 'bonnet', g: 'name', rows: 3, price: 12 },
+    { id: 'echarpe', name: 'écharpe', g: 'f', rows: 4, price: 18 },
+    { id: 'moufles', name: 'moufles', g: 'fp', rows: 3, price: 10 }
 ];
 
 export function paintBackground(W, H) {

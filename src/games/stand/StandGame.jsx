@@ -10,7 +10,7 @@ import { ITEMS, YARN, paintBackground, paintClients, paintCrate, paintItems, pai
 
 /* global __TEST_MODE__ */
 
-// Mission du 2 décembre · « Le stand du marché » (Le Réveillon de Mamie).
+// Mission du 3 décembre · « Le stand du marché » (Le Réveillon de Mamie).
 // Le comité des fêtes a refusé un chalet à Mamie : elle vend ses tricots sur une simple table.
 // 1) choisir une pelote (couleur), 2) choisir un modèle : Mamie tricote, rang par rang —
 // on tape quand l'aiguille passe dans la zone verte (au centre : maille parfaite) ;
@@ -93,7 +93,7 @@ function createStand(api, props) {
             return;
         }
         if (s.stock[s.color] <= 0) {
-            popup(`Plus de laine ${YARN[s.color].name}`, 170, 250, '#ff8f8f');
+            popup(`Plus de laine ${YARN[s.color].f}`, 170, 250, '#ff8f8f');
             return;
         }
         s.stock[s.color] -= 1;
@@ -325,7 +325,7 @@ function createStand(api, props) {
             roundRect(ctx, BAR.x - 8, BAR.y - 26, BAR.w + 16, BAR.h + 40, 12);
             ctx.fillStyle = 'rgba(10,14,34,0.72)';
             ctx.fill();
-            text(ctx, `${ITEMS[k.item].name} ${YARN[k.color].name} · rang ${k.rows + 1} / ${ITEMS[k.item].rows}`, BAR.x + BAR.w / 2, BAR.y - 9, { size: 12, weight: 700, align: 'center' });
+            text(ctx, `${ITEMS[k.item].name} ${YARN[k.color][ITEMS[k.item].g]} · rang ${k.rows + 1} / ${ITEMS[k.item].rows}`, BAR.x + BAR.w / 2, BAR.y - 9, { size: 12, weight: 700, align: 'center' });
             roundRect(ctx, BAR.x, BAR.y, BAR.w, BAR.h, 9);
             ctx.fillStyle = k.cool > 0 ? '#5a3a4a' : '#2a3150';
             ctx.fill();
