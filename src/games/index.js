@@ -1,7 +1,7 @@
 import { lazy } from 'react';
 import { DOORS, day, doorByGame } from '../december/calendar';
 
-// Les 16 mini-jeux d'origine des portes : depuis le calendrier « Les éclats de l'Étoile », ils vivent dans l'Historique
+// Les mini-jeux d'origine des portes : depuis le calendrier « Les éclats de l'Étoile », ils vivent dans l'Historique
 // (« Novembre et bonus »), ouverts à tout moment, hors classement de la quête.
 // Chaque jeu est chargé à la demande pour garder la page d'accueil légère.
 export const GAMES = [
@@ -127,17 +127,6 @@ export const GAMES = [
         component: lazy(() => import('./MemoryGame'))
     },
     {
-        id: 'relais',
-        title: 'Relais Express',
-        short: 'Relais',
-        always: true,
-        eyebrow: 'Mini-jeu · hors quête',
-        icon: 'parcel',
-        unit: 'pièces',
-        help: 'Touche le sac postal pour sortir un objet (1 ⚡). Glisse deux objets identiques l’un sur l’autre pour obtenir le niveau suivant, puis glisse l’objet demandé sur le client. Poubelle pour libérer une case. 3 clients partis = journée ratée. P pour la pause.',
-        component: lazy(() => import('./RelayGame'))
-    },
-    {
         id: 'slide',
         title: 'Banquise glissante',
         short: 'Glisse',
@@ -248,6 +237,21 @@ export const GOLEM = porte({
     unit: 'pts',
     help: 'ZQSD ou flèches pour bouger, clic pour lancer une boule de neige (maintenir 1 s : boule glacée), Espace pour la canne à sucre, P pour la pause. Esquive ses frappes et vise son cœur rose quand il brille : le dernier éclat est dedans.',
     component: lazy(() => import('./adventure/AdventureGame'))
+});
+
+// « Relais Express » (src/games/relais/) : l'ancien mini-jeu de fusion devenu grand jeu de décembre. Son jour n'est pas
+// encore choisi : il n'est ni dans le calendrier ni dans les bonus (FUTURS_OFFICIELS dans App.jsx) ; /relais l'ouvre pour tester.
+// Le jour venu, il suffira de l'ajouter à DOORS (calendar.js) et à DECEMBER_GAMES : porte() lui donnera sa porte.
+export const RELAIS = porte({
+    id: 'relais',
+    quest: 'relais',
+    title: 'Relais Express',
+    short: 'Relais',
+    eyebrow: 'Grand jeu · décembre',
+    icon: 'parcel',
+    unit: 'pts',
+    help: 'Sac postal : un objet pour 1 ⚡. Glisse un objet sur son jumeau pour l’objet suivant, puis sur le client qui le demande (ou touche l’objet, puis sa destination). Espace : sac, P : pause.',
+    component: lazy(() => import('./relais/RelaisGame'))
 });
 
 export const QUEST_GAMES = [MONTS, REVEILLON, CHRONO, GOLEM];
@@ -565,7 +569,7 @@ export const DECEMBER_GAMES = [COURSE, CIRCUIT_LAC, STAND, MONTS, LIVRAISONS, CI
     TRAIN_TRI, REGATE_COLIS, ENIGMES, CIRCUIT_QUAIS, CHRONO, VOL_NORD, CIRCUIT_GOLEM, LANTERNES_FORT, GOLEM];
 DECEMBER_GAMES.forEach((g) => { BY_ID[g.id] = g; });
 
-export const ALL_GAMES = [...GAMES, QUIZ, ...FREE_GAMES, CANDLES, ...DECEMBER_GAMES, ADVENTURE, CHOEUR, PAPI];
+export const ALL_GAMES = [...GAMES, QUIZ, ...FREE_GAMES, CANDLES, ...DECEMBER_GAMES, ADVENTURE, CHOEUR, PAPI, ...(DECEMBER_GAMES.includes(RELAIS) ? [] : [RELAIS])];
 
 export function getGame(id) {
     return ALL_GAMES.find((g) => g.id === id) || null;
