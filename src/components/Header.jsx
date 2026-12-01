@@ -16,7 +16,8 @@ function LogoMark() {
 }
 
 // Sur téléphone, la colonne de droite (et ses liens vers les jeux) est masquée : un bouton « Jeux » bien visible les remplace
-function GamesMenu({ games }) {
+// (aussi utilisé par l'accueil de décembre, Pellicule.jsx)
+export function GamesMenu({ games }) {
     const [open, setOpen] = useState(false);
     const box = useRef(null);
     useEffect(() => {

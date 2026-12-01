@@ -1,0 +1,403 @@
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import Icon from './Icons';
+import Penguin from './Penguin';
+import { GamesMenu } from './Header';
+import { Candle, Garland, Snow } from './NoelDecor';
+import { DOORS } from '../december/calendar';
+import { ISLANDS, decemberDays, decemberToday, lastOpenDoor, longDate } from '../december/pellicule';
+import { FINAL_EP, episodePoster } from '../december/episodes';
+import { loadQuest, officialOf, shardCount, shardTotal } from '../december/quest';
+import { formatScore, getGame } from '../games';
+import { usePodium } from '../hooks/usePodium';
+import { MONTHS, WEEKDAYS, formatDay } from '../utils/birthdayLogic';
+
+// « La Pellicule, version Noël » : l'accueil de décembre (vue « Calendrier de l'Avent »).
+// En grand, l'affiche de l'épisode du jour, le titre de la porte et son résumé ; trois étiquettes : le film (regarder,
+// revoir), le jeu (jouer, essais officiels), le classement (podium officiel de la porte et ta place, vraie API) ;
+// à droite la carte des anniversaires ; en bas la pellicule des 31 jours de décembre sous une guirlande.
+// Choisir un jour sur la pellicule montre ce jour-là (passé : revoir, rattraper ; à venir : verrouillé, sans titre ni résumé).
+// Téléphone (≤ 900 px de large) : la page défile, la pellicule reste en haut (voir noel.css).
+
+const ord = (n) => (n === 1 ? '1er' : `${n}e`);
+const names = (list) => list.join(' et ');
+const plural = (n, w) => `${n} ${w}${n > 1 ? 's' : ''}`;
+const shardsTxt = (n) => (n > 1 ? `${n} éclats` : 'un éclat');
+
+const FINAL_TEXT = 'Les 24 éclats sont réunis : l’Étoile se reconstitue au sommet du grand sapin. Le film final, puis l’archipel en fête, à visiter librement.';
+
+// l'affiche du jour choisi : son épisode, sinon (jour sans porte) celle de la dernière porte ouverte
+function posterOf(j, now) {
+    if (j.final) return episodePoster(FINAL_EP);
+    if (j.door) return episodePoster(j.ep);
+    const p = lastOpenDoor(now);
+    return episodePoster(p ? DOORS.indexOf(p) + 1 : 1);
+}
+
+export default function Pellicule({ now, sorted, play, paused = false, disco = false, shake = false, onPlay, onEpisode, onEpisodes, onQuest, onHistory, onBoards, onHome, onLogo, onAgenda, agendaNew = 0, onWish, menu = [] }) {
+    const q = loadQuest();
+    const days = decemberDays(now, q);
+    const today = decemberToday(now);
+    const [sel, setSel] = useState(() => today || 1);
+    const rail = useRef(null);
+    const center = useRef('auto');
+    const j = days[sel - 1];
+
+    // à minuit, la page suit le nouveau jour si l'on regardait la veille
+    const lastToday = useRef(today);
+    useEffect(() => {
+        if (today && lastToday.current !== today) {
+            setSel((s) => (s === lastToday.current ? today : s));
+            lastToday.current = today;
+        }
+    }, [today]);
+
+    // le jour choisi reste au milieu de la pellicule (au chargement et au clavier)
+    useLayoutEffect(() => {
+        const r = rail.current;
+        const how = center.current;
+        center.current = null;
+        if (!r || !how) return;
+        const e = r.querySelector('.is-sel');
+        if (e) r.scrollTo({ left: e.offsetLeft - r.clientWidth / 2 + e.offsetWidth / 2, behavior: how });
+    }, [sel]);
+
+    // flèches gauche / droite : le jour d'avant, le jour d'après (pas pendant un jeu ni dans un champ)
+    useEffect(() => {
+        if (paused) return undefined;
+        const onKey = (e) => {
+            if (e.altKey || e.ctrlKey || e.metaKey || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+            const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+            if (!step) return;
+            center.current = 'smooth';
+            setSel((s) => Math.min(31, Math.max(1, s + step)));
+        };
+        window.addEventListener('keydown', onKey);
+        return () => window.removeEventListener('keydown', onKey);
+    }, [paused]);
+
+    // le podium du jour choisi : le classement officiel de sa porte ; le 25, celui de la quête
+    const podiumKey = j.door && j.state !== 'ferme' ? j.door.game : j.final && j.out ? 'quete' : null;
+    const podium = usePodium(podiumKey, paused);
+
+    const poster = posterOf(j, now);
+    const screen = (j.door && j.state === 'ferme') || (j.final && !j.out) ? ' is-ferme' : !j.door && !j.final ? ' is-vide' : '';
+    const shards = shardCount(q);
+    const phoneMenu = [{ id: 'anniversaires', title: 'Anniversaires', icon: 'cake', onPlay: onHome }, ...menu];
+
+    return (
+        <div className={`noel${disco ? ' is-disco' : ''}${shake ? ' is-shaking' : ''}`}>
+            <div className={`noel-ecran${screen}`} aria-hidden="true">
+                <img key={poster} src={poster} alt="" onError={(e) => { e.currentTarget.style.visibility = 'hidden'; }} />
+            </div>
+            <Snow />
+
+            <header className="noel-haut">
+                <button type="button" className="noel-marque" onClick={onLogo} aria-label="30 ans, Les éclats de l’Étoile">
+                    <span className="noel-logo"><Penguin hat="beanie" hatColor="#d63a3a" scarf="#ffd36e" size="40px" shadow={false} /></span>
+                    <span className="noel-marque__nom">30 ans</span>
+                    <em>Les éclats de l’Étoile</em>
+                </button>
+                <span className="noel-sous">Un épisode et un jeu, chaque matin à 9 h</span>
+                <nav className="noel-nav" aria-label="Menu">
+                    <button type="button" className="noel-nav__lien" onClick={onHome}>Anniversaires</button>
+                    {onEpisodes && <button type="button" className="noel-nav__lien" onClick={onEpisodes}>Épisodes</button>}
+                    {onBoards && <button type="button" className="noel-nav__lien" onClick={() => onBoards(null)}>Classements</button>}
+                    {onHistory && <button type="button" className="noel-nav__lien" onClick={onHistory} title="Les jeux de novembre et les bonus, hors quête">Novembre</button>}
+                    <button type="button" className="noel-eclats" onClick={onQuest || undefined} disabled={!onQuest} title="La quête : la carte, tes portes, le classement général">
+                        <Icon name="shard" size={15} />
+                        {shards} / {shardTotal} éclats
+                    </button>
+                </nav>
+                <div className="noel-menu">
+                    <GamesMenu games={phoneMenu} />
+                </div>
+            </header>
+
+            <main className="noel-scene">
+                <section className="noel-une" aria-live="polite">
+                    <Une j={j} now={now} q={q} today={today} days={days} podium={podium} shards={shards}
+                        onPlay={onPlay} onEpisode={onEpisode} onQuest={onQuest} onBoards={onBoards} onPick={(d) => { center.current = 'smooth'; setSel(d); }} />
+                </section>
+                <Carton j={j} today={today} sorted={sorted} play={play} onWish={onWish} onAgenda={onAgenda} agendaNew={agendaNew} />
+            </main>
+
+            <footer className="noel-bande">
+                <div className="noel-fil"><Garland /></div>
+                <Rail days={days} sel={sel} railRef={rail} onPick={setSel} />
+                <p className="noel-legende">
+                    <span>Chiffre doré : éclat rapporté</span>
+                    <span>Pointillé rouge : porte à rattraper (jusqu’au 8 janvier)</span>
+                    <span>Petite case : pas de porte le week-end</span>
+                    <span>Paquet rouge : un anniversaire</span>
+                </p>
+            </footer>
+        </div>
+    );
+}
+
+// ------------------------------------------------------------------ la pellicule des 31 jours
+function Rail({ days, sel, railRef, onPick }) {
+    // la molette fait défiler la pellicule de côté (et ne déclenche pas les gags des pingouins)
+    const onWheel = (e) => {
+        e.stopPropagation();
+        const r = e.currentTarget;
+        if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) r.scrollLeft += e.deltaY;
+    };
+    return (
+        <div className="noel-rail" ref={railRef} onWheel={onWheel} role="group" aria-label="Les jours de décembre">
+            {days.map((j) => {
+                const cls = ['noel-img', `is-${j.time}`];
+                let img = null;
+                let tag = null;
+                let text = null;
+                if (j.final) {
+                    cls.push(j.out ? 'is-ouvert' : 'is-ferme');
+                    img = episodePoster(FINAL_EP);
+                    tag = 'Le film final';
+                    text = 'Noël';
+                } else if (j.door) {
+                    cls.push(`is-${j.state}`);
+                    if (j.done) cls.push('is-done');
+                    img = episodePoster(j.ep);
+                    tag = { fait: 'Joué', rattraper: 'À rattraper', jour: 'Aujourd’hui', ferme: j.time === 'jour' ? 'Aujourd’hui à 9 h' : `Épisode ${j.ep}` }[j.state];
+                    text = j.state === 'ferme' ? j.door.kind : j.door.title;
+                } else cls.push(j.births.length ? 'is-paquet' : 'is-vide');
+                if (j.d === sel) cls.push('is-sel');
+                const label = `${longDate(j.d)}${tag ? ` : ${tag}${j.state === 'ferme' || j.final ? '' : `, ${text}`}` : j.births.length ? '' : ', pas de porte'}${j.births.length ? `, anniversaire de ${names(j.births)}` : ''}`;
+                return (
+                    <button key={j.d} type="button" className={cls.join(' ')} aria-pressed={j.d === sel} aria-label={label} onClick={() => onPick(j.d)}>
+                        {img && <img src={img} alt="" loading="lazy" onError={(e) => { e.currentTarget.style.display = 'none'; }} />}
+                        {!img && j.births.length ? (
+                            <>
+                                <span className="noel-img__n">{j.abbr} {j.d}</span>
+                                <span className="noel-img__t"><b>Anniversaire</b>{names(j.births)}</span>
+                            </>
+                        ) : (
+                            <>
+                                <span className="noel-img__n">{j.d}</span>
+                                {!j.births.length && <span className="noel-img__j">{j.abbr}</span>}
+                                {j.births.length > 0 && <span className="noel-bougie"><Candle /><span>{names(j.births)}</span></span>}
+                                {tag && <span className="noel-img__t"><b>{tag}</b>{text}</span>}
+                            </>
+                        )}
+                    </button>
+                );
+            })}
+        </div>
+    );
+}
+
+// ------------------------------------------------------------------ le jour choisi : affiche, titre, étiquettes
+function Kicker({ children }) {
+    return <div className="noel-kicker">{children}</div>;
+}
+
+function Une({ j, now, q, today, days, podium, shards, onPlay, onEpisode, onQuest, onBoards, onPick }) {
+    const date = longDate(j.d);
+
+    // le 25 : le film final
+    if (j.final) {
+        const seen = !!q.eps[FINAL_EP];
+        return (
+            <>
+                <Kicker>{j.out && j.time === 'jour' && <span className="is-live">À l’affiche aujourd’hui</span>}<span>{date}</span><span>Épisode {FINAL_EP} · le film final</span></Kicker>
+                <h1 className="noel-titre">{j.out ? 'L’Étoile sur le sapin' : 'Le film final'}</h1>
+                <p className="noel-pitch">{FINAL_TEXT}</p>
+                {j.out ? (
+                    <div className="noel-billet">
+                        <button type="button" className="noel-talon is-principal" onClick={() => onEpisode(FINAL_EP)}>
+                            <span className="noel-talon__cap">Le film</span>
+                            <strong>Le film final</strong>
+                            <small>{seen ? 'Déjà vu : à revoir quand tu veux.' : 'Toute l’histoire se termine ici.'}</small>
+                            <span className="noel-talon__go"><Icon name="play" size={13} /> {seen ? 'Revoir' : 'Regarder'}</span>
+                        </button>
+                        <Talon onClick={onQuest} cap="La quête">
+                            <strong>{shards} / {shardTotal} éclats</strong>
+                            <small>La carte de l’archipel, tes portes et le classement général.</small>
+                            <span className="noel-talon__go"><Icon name="map" size={13} /> Voir la carte</span>
+                        </Talon>
+                        <PodiumTalon podium={podium} cap="Le classement de la quête" fmt={(s) => `${s} pts`} onOpen={onQuest} />
+                    </div>
+                ) : (
+                    <p className="noel-note">Le 25 décembre à 9 h. {shards < shardTotal ? `Il te reste ${plural(shardTotal - shards, 'éclat')} à rapporter d’ici là.` : 'Tous tes éclats sont rapportés : bravo !'}</p>
+                )}
+            </>
+        );
+    }
+
+    // pas de porte : le week-end, ou après Noël
+    if (!j.door) {
+        const missed = days.filter((x) => x.state === 'rattraper');
+        let title = j.d === today ? 'Pas de porte aujourd’hui' : 'Pas de porte ce jour-là';
+        if (j.births.length) title = `${j.d === today ? 'Aujourd’hui' : 'Ce jour-là'}, on fête ${names(j.births)}`;
+        return (
+            <>
+                <Kicker><span>{date}</span><span>Relâche</span></Kicker>
+                <h1 className="noel-titre">{title}</h1>
+                <p className="noel-pitch">
+                    {j.d > 25
+                        ? 'Les portes sont toutes ouvertes : c’est le moment de rattraper celles qui manquent, jusqu’au 8 janvier.'
+                        : 'Le week-end, l’archipel se repose. Les éclats tombés pendant ces deux jours seront à rapporter lundi.'}
+                </p>
+                {missed.length > 0 && j.time !== 'avenir' && (
+                    <p className="noel-note">
+                        {plural(missed.length, 'porte')} à rattraper, en pointillé rouge sur la pellicule.{' '}
+                        <button type="button" className="noel-lien" onClick={() => onPick(missed[0].d)}>Voir la porte du {missed[0].d === 1 ? '1er' : missed[0].d} ›</button>
+                    </p>
+                )}
+            </>
+        );
+    }
+
+    const p = j.door;
+    const island = ISLANDS[p.island] || '';
+
+    // porte pas encore ouverte : ni titre ni résumé
+    if (j.state === 'ferme') {
+        return (
+            <>
+                <Kicker><span>{date}</span><span>Épisode {j.ep}</span><span>{p.kind}</span></Kicker>
+                <h1 className="noel-titre">Prochainement</h1>
+                <p className="noel-pitch">Le titre et l’épisode se dévoilent {j.time === 'jour' ? 'aujourd’hui' : date} à 9 h, heure de Paris. {p.shards > 1 ? `${p.shards} éclats` : 'Un éclat'} à rapporter.</p>
+                <p className="noel-note">{p.kind} · {p.tries} essais officiels · {island}</p>
+            </>
+        );
+    }
+
+    // porte ouverte : aujourd'hui, déjà jouée ou à rattraper
+    const live = j.state === 'jour';
+    const game = getGame(p.game);
+    const off = officialOf(p.game, q, game?.lowerIsBetter);
+    const seen = !!q.eps[j.ep];
+    const fmt = (s) => (game ? formatScore(game, s) : String(s));
+    let gameTxt = `${p.tries} essais officiels, ${shardsTxt(p.shards)} à rapporter.`;
+    if (off.used > 0 && off.used < off.max) gameTxt = `Essais officiels : ${off.used}/${off.max} · meilleur : ${fmt(off.score)}.`;
+    else if (off.used >= off.max) gameTxt = `Score officiel : ${fmt(off.score)}. Tu peux rejouer pour le record.`;
+    else if (j.done) gameTxt = `Éclat rapporté. ${p.tries} essais officiels pour le classement.`;
+    return (
+        <>
+            <Kicker>
+                {live ? <span className="is-live">À l’affiche aujourd’hui</span> : j.state === 'rattraper' ? <span className="is-rat">À rattraper</span> : <span>Éclat rapporté</span>}
+                <span>{date}</span>
+                <span>Épisode {j.ep} sur {FINAL_EP}</span>
+                {island && <span>{island}</span>}
+            </Kicker>
+            <h1 className="noel-titre">{p.title}</h1>
+            <p className="noel-pitch">{p.pitch}</p>
+            <div className="noel-billet">
+                <button type="button" className="noel-talon is-principal" onClick={() => onEpisode(j.ep)}>
+                    <span className="noel-talon__cap">Le film</span>
+                    <strong>Épisode {j.ep}</strong>
+                    <small>{live && !seen ? 'Le feuilleton du jour, à voir avant de jouer.' : seen ? 'Déjà vu : à revoir quand tu veux.' : 'À voir avant de jouer.'}</small>
+                    <span className="noel-talon__go"><Icon name="play" size={13} /> {seen ? 'Revoir' : 'Regarder'}</span>
+                </button>
+                <Talon onClick={game ? () => onPlay(game.id) : null} cap={`${live ? 'Le jeu du jour' : 'Le jeu'} · ${p.kind}`}>
+                    <strong>{game ? game.title : p.title}</strong>
+                    <small>{gameTxt}</small>
+                    <span className="noel-talon__go"><Icon name="play" size={13} /> {off.used > 0 ? 'Rejouer' : 'Jouer'}</span>
+                </Talon>
+                <PodiumTalon podium={podium} cap={live ? 'Le classement du jour' : 'Le classement'} fmt={fmt} onOpen={onBoards ? () => onBoards(p.game) : null} />
+            </div>
+            <p className="noel-note">{live ? 'Regarde l’épisode, puis à toi de jouer : finir une partie rend l’éclat.' : 'Tout reste jouable jusqu’au 8 janvier.'}</p>
+        </>
+    );
+}
+
+function Talon({ onClick, cap, children }) {
+    const Tag = onClick ? 'button' : 'div';
+    return (
+        <Tag type={onClick ? 'button' : undefined} className={`noel-talon${onClick ? '' : ' is-inerte'}`} onClick={onClick || undefined}>
+            <span className="noel-talon__cap">{cap}</span>
+            {children}
+        </Tag>
+    );
+}
+
+// le podium officiel (les 3 premiers) et ta place ; sans API, un état vide
+function PodiumTalon({ podium, cap, fmt, onOpen }) {
+    let body;
+    if (podium.etat === 'pret' && podium.top.length) {
+        body = (
+            <ol className="noel-podium">
+                {podium.top.map((r) => (
+                    <li key={`${r.rang}-${r.pseudo}`} className={r.moi ? 'is-moi' : undefined}>
+                        <span>{r.rang}</span><span>{r.pseudo}</span><span>{fmt(r.score)}</span>
+                    </li>
+                ))}
+            </ol>
+        );
+    } else if (podium.etat === 'pret') body = <small>Personne n’a encore de score officiel : à toi l’honneur !</small>;
+    else if (podium.etat === 'chargement') body = <small>Chargement du podium…</small>;
+    else body = <small>Le classement ne répond pas pour le moment.</small>;
+    const go = podium.moi ? `Tu es ${ord(podium.moi.rang)} sur ${podium.total} · tout voir` : 'Voir le classement';
+    return (
+        <Talon onClick={onOpen} cap={cap}>
+            {body}
+            {onOpen && <span className="noel-talon__go">{go}</span>}
+        </Talon>
+    );
+}
+
+// ------------------------------------------------------------------ la carte des anniversaires
+function shortDate(p) {
+    const b = p.nextBirthday;
+    return b.getMonth() === 11 ? `${WEEKDAYS[b.getDay()]} ${b.getDate()}` : `${b.getDate() === 1 ? '1er' : b.getDate()} ${MONTHS[b.getMonth()]}`;
+}
+
+function Carton({ j, today, sorted, play, onWish, onAgenda, agendaNew }) {
+    const list = sorted.filter((p) => p.name !== 'Noël');
+    const next = list[0];
+    let cap;
+    let who;
+    let sub = null;
+    let wish = false;
+    if (j.births.length) {
+        who = j.births;
+        wish = j.d === today;
+        if (wish) cap = 'Aujourd’hui, on fête';
+        else if (j.time === 'passe') cap = `On a fêté le ${j.d === 1 ? '1er' : j.d} décembre`;
+        else cap = `On fêtera ${longDate(j.d)}`;
+    } else {
+        const group = list.filter((p) => p.days === next.days);
+        who = group.map((p) => p.name);
+        wish = next.days === 0;
+        cap = wish ? 'Aujourd’hui, on fête' : 'Prochain anniversaire';
+        if (!wish) sub = next.days === 1 ? `demain, ${formatDay(next.nextBirthday)}` : `dans ${next.days} jours, ${formatDay(next.nextBirthday)}`;
+    }
+    const suite = list.filter((p) => p.days > 0 && !who.includes(p.name)).slice(0, 4);
+    const ps = play.stateFor('noel');
+    return (
+        <aside className="noel-carton" aria-label="Anniversaires">
+            <button type="button" className="noel-carton__ping" onClick={() => play.click('noel')} aria-label="Le pingouin de Noël, cliquer pour le saluer">
+                {ps.bubble && <span className="bubble noel-carton__bulle" key={ps.bubble}>{ps.bubble}</span>}
+                <span className={ps.spinning ? 'spin' : 'pwrap'}>
+                    <Penguin hat={wish || ps.party ? 'party' : 'beanie'} hatColor="#d63a3a" scarf="#ffd36e" mood={ps.mood || 'normal'} wave={ps.waving} star={wish} size="clamp(64px, 11vh, 104px)" />
+                </span>
+            </button>
+            <div className="noel-carton__cap">{cap}</div>
+            <div className={`noel-carton__nom${who.join('').length > 14 ? ' is-long' : ''}`}>
+                {names(who)}
+                {sub && <small>{sub}</small>}
+            </div>
+            {j.births.length > 0 || wish ? (
+                <button type="button" className="noel-voeux" onClick={onWish} disabled={!wish} title={wish ? undefined : 'Le bouton s’allume le jour J'}>
+                    Souhaiter un joyeux anniversaire
+                </button>
+            ) : null}
+            <hr className="noel-carton__hr" />
+            <ul className="noel-suite">
+                {suite.map((p, i) => (
+                    <li key={p.id} className={i === 0 ? 'is-next' : undefined}>
+                        {p.name} <span>{shortDate(p)}</span>
+                        <em>{p.days === 1 ? 'Demain' : `J-${p.days}`}</em>
+                    </li>
+                ))}
+            </ul>
+            {onAgenda && (
+                <button type="button" className="noel-lien noel-carton__agenda" onClick={onAgenda}>
+                    {agendaNew ? `${agendaNew > 1 ? `${agendaNew} nouveaux anniversaires` : 'Un nouvel anniversaire'} à ajouter à ton agenda` : 'Ajouter les anniversaires à mon agenda'}
+                </button>
+            )}
+        </aside>
+    );
+}

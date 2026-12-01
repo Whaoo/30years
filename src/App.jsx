@@ -4,17 +4,15 @@ import WeatherParticles from './components/WeatherParticles';
 import Header from './components/Header';
 import Countdown from './components/Countdown';
 import UpcomingList from './components/UpcomingList';
-import Icon from './components/Icons';
 import GameTiles from './components/GameTiles';
 import GamesList from './components/GamesList';
-import GamesTile from './components/GamesTile';
 import GameModal from './components/GameModal';
 import { ADVENTURE, ALL_GAMES, CANDLES, CHOEUR, CULTURE, DECEMBER_GAMES, FREE_GAMES, GAMES, GEO, MONTS, PAPI, QUIZ, dailyGames, getGame, isUnlocked } from './games';
 import { isCleared, loadQuest, recordTry } from './december/quest';
 import { parisDay } from './december/seed';
 import { DOORS as DOORS_BY_EP, FINAL_DAY, QUEST_UNTIL, currentDoor, day, doorByGame, episodeNumber, isQuestSeason } from './december/calendar';
 import { clearBests, loadBests, saveScore } from './games/scores';
-import AdventCalendar from './components/AdventCalendar';
+import Pellicule from './components/Pellicule';
 import Gags from './components/Gags';
 import Confetti from './components/Confetti';
 import Dial from './components/Dial';
@@ -98,12 +96,13 @@ function plural(n, word) {
 function App() {
     const now = useNow();
     const { weather } = useWeather();
-    const isDial = useDialMode();
+    const advent = adventState(now);
+    // vue compacte (Speed Dial, panneau web de Vivaldi) ; en décembre, aussi les fenêtres étroites d'un ordinateur
+    const isDial = useDialMode(advent.isDecember);
 
     const weatherCode = weather?.hourlyData?.hourly?.weathercode?.[new Date().getHours()] ?? null;
     const theme = useMemo(() => resolveTheme(now, weatherCode), [now, weatherCode]);
     const sorted = useMemo(() => getSortedBirthdays(now), [now]);
-    const advent = adventState(now);
 
     const [view, setView] = useState(null);
     const [questOpen, setQuestOpen] = useState(false);
@@ -326,7 +325,7 @@ function App() {
         flash(on ? 'Mode aurore activé.' : 'Retour à la normale.');
     }, [disco, flash]);
 
-    if (isDial) return <Dial theme={theme} sorted={sorted} advent={advent} news={teaserWindow(now)} />;
+    if (isDial) return <Dial theme={theme} sorted={sorted} advent={advent} now={now} news={teaserWindow(now)} />;
 
     // En décembre, le calendrier de l'Avent est affiché par défaut
     const isAvent = advent.isDecember && (view ?? 'avent') === 'avent';
@@ -404,81 +403,96 @@ function App() {
         });
     };
 
-    // Vue Avent : pas de liste des anniversaires (elle reste dans l'onglet « Anniversaires »), sauf un rappel le jour J
+    // Vue « Anniversaires » : le prochain anniversaire en grand, puis la liste « Ensuite »
     const listItems = sorted.slice(group.length, group.length + 4);
     const shownCount = group.length + 4;
-    const todayNames = group.map((p) => p.name).join(' et ');
     const restCount = Math.max(0, sorted.length - shownCount);
     const lastMonth = sorted[sorted.length - 1].nextBirthday.getMonth();
     const horizon = lastMonth === now.getMonth() ? 'dans l’année' : `d’ici ${MONTHS[lastMonth]}`;
     const restLabel = restCount > 0
         ? `Et ${restCount} ${restCount > 1 ? 'autres' : 'autre'} ${horizon}.`
         : null;
-
+    // le menu du téléphone (bouton « Jeux » de l'en-tête, et de l'accueil de décembre)
+    const menuGames = [...(isToday ? [CANDLES] : []), ...(advent.isDecember ? [doorGame, QUIZ].filter(Boolean) : [...todays, QUIZ, ...freeGames.filter((g) => !todays.includes(g))])].map((g) => ({ id: g.id, title: g.title, icon: g.icon, onPlay: () => openGame(g.id) }))
+        .concat(openEpisodes ? [{ id: 'episodes', title: 'Les épisodes', icon: 'film', onPlay: openEpisodes }] : [])
+        .concat(historyGames.length ? [{ id: 'historique', title: advent.isDecember ? 'Novembre et bonus' : 'Historique', icon: 'history', onPlay: () => setGamesList(true) }] : [])
+        .concat([{ id: 'agenda', title: agendaCount ? `Agenda : ${agendaCount} nouveau${agendaCount > 1 ? 'x' : ''}` : 'Dans mon agenda', icon: 'calendar', badge: agendaCount > 0, onPlay: () => setAgendaOpen(true) }])
+        .concat(openBoards ? [{ id: 'classements', title: 'Classements', icon: 'trophy', onPlay: openBoards }] : []);
+    // une fenêtre par-dessus l'accueil : l'accueil de décembre ne recharge rien et ignore les flèches du clavier
+    const covered = !!gameId || !!board || !!filmOpen || episodeOpen > 0 || questOpen || gamesList || episodesOpen || agendaOpen;
 
     return (
         <div className={`app${gameId || filmOpen || episodeOpen ? ' is-gaming' : ''}`} style={themeStyle(theme)} onWheel={onWheel}>
-            <Background theme={theme} disco={disco} />
-            {!gameId && <WeatherParticles type={theme.weatherParticles} />}
-
-            <div className={`layout${shake ? ' is-shaking' : ''}`}>
-                <Header
-                    theme={theme}
-                    weather={weather}
-                    isAvent={isAvent}
-                    isDecember={advent.isDecember}
-                    daysToStart={advent.daysToStart}
-                    onHome={onHome}
-                    onAvent={onAvent}
-                    onLogo={onLogo}
+            {isAvent ? (
+                // Décembre : « La Pellicule, version Noël » (l'épisode du jour, son jeu, son classement, les anniversaires, les 31 jours)
+                <Pellicule
+                    now={now}
+                    sorted={sorted}
+                    play={play}
+                    paused={covered}
+                    disco={disco}
+                    shake={shake}
+                    menu={menuGames}
+                    onPlay={openGame}
+                    onEpisode={openEpisode}
+                    onEpisodes={openEpisodes}
                     onQuest={isQuestSeason(now) ? () => setQuestOpen(true) : null}
                     onHistory={historyGames.length ? () => setGamesList(true) : null}
-                    games={[...(isToday ? [CANDLES] : []), ...(advent.isDecember ? [doorGame, QUIZ].filter(Boolean) : [...todays, QUIZ, ...freeGames.filter((g) => !todays.includes(g))])].map((g) => ({ id: g.id, title: g.title, icon: g.icon, onPlay: () => openGame(g.id) }))
-                        .concat(openEpisodes ? [{ id: 'episodes', title: 'Les épisodes', icon: 'film', onPlay: openEpisodes }] : [])
-                        .concat(historyGames.length ? [{ id: 'historique', title: 'Historique', icon: 'history', onPlay: () => setGamesList(true) }] : [])
-                        .concat([{ id: 'agenda', title: agendaCount ? `Agenda : ${agendaCount} nouveau${agendaCount > 1 ? 'x' : ''}` : 'Dans mon agenda', icon: 'calendar', badge: agendaCount > 0, onPlay: () => setAgendaOpen(true) }])
-                        .concat(openBoards ? [{ id: 'classements', title: 'Classements', icon: 'trophy', onPlay: openBoards }] : [])}
-                    onBoards={openBoards}
+                    onBoards={openBoards ? (jeu) => { setGamesList(false); setBoard({ jeu: jeu && boardGames.some((g) => g.id === jeu) ? jeu : (doorGame || boardGames[0]).id, fin: null }); } : null}
+                    onHome={onHome}
+                    onLogo={onLogo}
+                    onAgenda={() => setAgendaOpen(true)}
+                    agendaNew={agendaCount}
+                    onWish={() => {
+                        onWish();
+                        wave('noel');
+                        say('noel', 'Joyeux anniversaire !', 'happy', 3000);
+                    }}
                 />
+            ) : (
+                <>
+                    <Background theme={theme} disco={disco} />
+                    {!gameId && <WeatherParticles type={theme.weatherParticles} />}
 
-                <main className={`main${isAvent ? ' main--avent' : ''}`}>
-                    {isAvent
-                        ? <AdventCalendar now={now} bests={bests} onPlay={openGame} onEpisode={openEpisode} onEpisodes={openEpisodes} />
-                        : <Countdown group={group} now={now} play={play} onWish={onWish} onCandles={() => openGame(CANDLES.id)} />}
-                    {isAvent ? (
-                        <aside className={`side side--avent${isToday ? ' has-bday' : ''}`}>
-                            {isToday && (
-                                <button type="button" className="tile glass bday-strip" onClick={onHome}>
-                                    <Icon name="cake" size={22} />
-                                    <span>
-                                        <strong>Aujourd’hui : {todayNames} !</strong>
-                                        <span>Voir l’anniversaire</span>
-                                    </span>
-                                </button>
-                            )}
-                            <GamesTile now={now} bests={bests} onPlay={openGame} onHistory={() => setGamesList(true)} onQuest={isQuestSeason(now) ? () => setQuestOpen(true) : null} />
-                        </aside>
-                    ) : (
-                        <aside className="side">
-                            <UpcomingList
-                                onAgenda={() => setAgendaOpen(true)}
-                                agendaNew={agendaCount}
-                                title="Ensuite"
-                                items={listItems}
-                                restLabel={restLabel}
-                                play={play}
-                                onQuiz={() => openGame(QUIZ.id)}
-                            />
-                            <GameTiles todays={todays} games={freeGames} bests={bests} onPlay={openGame} onHistory={() => setGamesList(true)}
-                                teaser={teaserTile} />
-                        </aside>
-                    )}
-                </main>
+                    <div className={`layout${shake ? ' is-shaking' : ''}`}>
+                        <Header
+                            theme={theme}
+                            weather={weather}
+                            isAvent={isAvent}
+                            isDecember={advent.isDecember}
+                            daysToStart={advent.daysToStart}
+                            onHome={onHome}
+                            onAvent={onAvent}
+                            onLogo={onLogo}
+                            onQuest={isQuestSeason(now) ? () => setQuestOpen(true) : null}
+                            onHistory={historyGames.length ? () => setGamesList(true) : null}
+                            games={menuGames}
+                            onBoards={openBoards}
+                        />
 
-                <footer className="footer-hint hide-short">
-                    <p className="glass">Psst : les pingouins ont des secrets.</p>
-                </footer>
-            </div>
+                        <main className="main">
+                            <Countdown group={group} now={now} play={play} onWish={onWish} onCandles={() => openGame(CANDLES.id)} />
+                            <aside className="side">
+                                <UpcomingList
+                                    onAgenda={() => setAgendaOpen(true)}
+                                    agendaNew={agendaCount}
+                                    title="Ensuite"
+                                    items={listItems}
+                                    restLabel={restLabel}
+                                    play={play}
+                                    onQuiz={() => openGame(QUIZ.id)}
+                                />
+                                <GameTiles todays={todays} games={freeGames} bests={bests} onPlay={openGame} onHistory={() => setGamesList(true)}
+                                    teaser={teaserTile} />
+                            </aside>
+                        </main>
+
+                        <footer className="footer-hint hide-short">
+                            <p className="glass">Psst : les pingouins ont des secrets.</p>
+                        </footer>
+                    </div>
+                </>
+            )}
 
             {gamesList && !gameId && !board && (
                 <GamesList games={historyGames} todays={todays} bests={bests} now={now} onPlay={(id) => { setGamesList(false); openGame(id); }} onBoards={openBoards} onClose={() => setGamesList(false)} />

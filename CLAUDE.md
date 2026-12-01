@@ -30,9 +30,19 @@ Ce fichier donne le contexte du projet à Claude Code. Le reste de la doc est da
 ## Organisation du code
 
 - `src/utils/birthdayLogic.js` : la liste des anniversaires (`{ name, date: 'JJ-MM' }`, pas d'année, pas d'âge affiché).
-- `src/utils/advent.js` : les 25 portes du calendrier de l'Avent (affiché par défaut en décembre, verrouillé sinon).
-  Vue Avent allégée : à droite, seulement la tuile des mini-jeux (et un rappel cliquable le jour d'un anniversaire) ;
-  la liste des prochains anniversaires reste dans l'onglet « Anniversaires ».
+- `src/utils/advent.js` : les 25 portes du calendrier de l'Avent (vue « Avent » par défaut en décembre, verrouillée sinon).
+- Accueil de décembre (vue « Avent ») : « La Pellicule, version Noël », `src/components/Pellicule.jsx` + `src/styles/noel.css` (tout sous `.noel`),
+  données des 31 jours dans `src/december/pellicule.js` (`decemberDays` : porte, état `ferme` / `jour` / `fait` / `rattraper`, anniversaires).
+  En grand l'affiche de l'épisode du jour choisi, son titre, son résumé (italique) ; trois étiquettes : le film (regarder / revoir),
+  le jeu (jouer, essais officiels), le classement (podium officiel de la porte et ta place, `src/hooks/usePodium.js` : vraie API, cache 1 min,
+  « Le classement ne répond pas » sans API ; le 25, celui de la quête). À droite la carte des anniversaires (celui du jour choisi, sinon le prochain ;
+  bouton « Souhaiter » le jour J ; les 4 suivants, « Noël » exclu ; lien vers l'agenda). En bas la pellicule des 31 jours sous une guirlande
+  (`NoelDecor.jsx` : neige, guirlande, bougie) : chiffre doré = éclat rapporté, pointillé rouge = à rattraper, petite case = week-end,
+  paquet rouge = anniversaire un jour sans porte. Choisir un jour (clic, flèches ← →) le montre ; une porte pas encore ouverte n'a ni titre
+  ni résumé (« Prochainement », et « aujourd'hui à 9 h » pour la porte du jour avant 9 h). En haut : Anniversaires (onglet d'avant, inchangé),
+  Épisodes, Classements, Novembre (jeux de novembre et bonus), jauge d'éclats (la quête). Polices Fraunces, Lora (italique) et Inter (Google Fonts).
+  Ordinateur : rien ne défile (sauf la pellicule, de côté) ; téléphone (≤ 900 px) : la page défile, la pellicule reste en haut ; paysage : l'affiche
+  passe en fond. `AdventCalendar.jsx` et `GamesTile.jsx` (l'ancien accueil de décembre) ne sont plus utilisés.
 - `src/utils/theme.js` : saisons × moment de la journée × météo (Open-Meteo).
 - `src/december/` : décembre 2026, « Les éclats de l'Étoile », la source de vérité du calendrier et de la quête.
   - `calendar.js` : `DOORS`, une porte par jour ouvré du 1er au 24 (18 portes, rien le week-end), chacune avec UN jeu (`game`),
@@ -52,9 +62,9 @@ Ce fichier donne le contexte du projet à Claude Code. Le reste de la doc est da
   Un épisode n'est visible qu'à partir de son jour (9 h, heure de Paris ; `?date=` pour tester) et se revoit ensuite sans limite :
   depuis sa porte (« Revoir l'épisode »), la carte de la quête, ou la liste « Les épisodes » (`EpisodesList.jsx`, avec le teaser en tête :
   lien « Tous les épisodes » de la porte, menu « Jeux » du téléphone).
-- Téléphone (≤ 760 px, et paysage ≤ 500 px de haut) : colonne de droite masquée (menu « Jeux »), la porte choisie au-dessus de la grille
-  dans une carte qui défile (seule exception à « jamais de scroll »), pastilles des classements sur une ligne qui défile, lien vers le
-  classement de la quête, en-tête des jeux réduit.
+- Téléphone (≤ 760 px, et paysage ≤ 500 px de haut) : colonne de droite masquée (menu « Jeux »), pastilles des classements sur une ligne
+  qui défile, lien vers le classement de la quête, en-tête des jeux réduit. En décembre, l'accueil (La Pellicule) défile sur téléphone
+  (seule exception à « jamais de scroll »), avec le menu « Jeux » à côté de la jauge d'éclats.
   `archipel.html?quete=<24 chiffres>` montre la carte des 24 éclats (0 à venir, 1 à rapporter, 2 rapporté) dans `QuestModal.jsx`.
   Sources : `tools/archipel/src/` (page.html + scripts 1 à 6 ; `6-episodes.js` = épisodes, intérieur de l'igloo peint en 2D, carte de la quête),
   assemblées par `node tools/archipel/build.mjs` (ne jamais modifier `public/jeux/archipel.html` à la main).
@@ -66,7 +76,7 @@ Ce fichier donne le contexte du projet à Claude Code. Le reste de la doc est da
   Les films écartent les bêtes d'un plan rapproché avec `clearPeople` (→ `hideFauna`). Mamie, Flocon et le Maire restent dans `5-films.js`.
 - `FilmPromo.jsx` annonce l'épisode du jour tant qu'il n'est pas vu (« Plus tard » : jusqu'au lendemain). `TeaserPopup.jsx` + `teaserWindow.js` :
   l'annonce givrée du 30 novembre (13 h 30 → 1er décembre 9 h), vidéo `public/film/teaser.mp4` jouée par `FilmPlayer.jsx`.
-- `src/components/QuestModal.jsx` : la quête (bouton de la tuile « Les jeux de décembre ») : carte 3D, les 18 portes, classement de la quête, code de passage.
+- `src/components/QuestModal.jsx` : la quête (jauge d'éclats de l'accueil de décembre, bouton « La quête » de l'en-tête) : carte 3D, les 18 portes, classement de la quête, code de passage.
 - `src/games/index.js` : le registre des jeux.
   - `DECEMBER_GAMES` : les 18 jeux des portes, dans l'ordre (`porte()` leur ajoute `door`, `from`, `tries`, `december`).
     Pages autonomes réutilisées sous leur propre identifiant (`?id=…`, classements séparés de novembre) : `course` (porte 1,
@@ -183,7 +193,7 @@ Ce fichier donne le contexte du projet à Claude Code. Le reste de la doc est da
     Console `window.enquete` (`solve(err)`, `state()`).
   - Où on les trouve : deux tuiles sous la liste « Ensuite » (`GameTiles.jsx` : les jeux du jour ; s'il n'y en a qu'un, « Historique »),
     bouton « Historique » de l'en-tête (`GamesList.jsx` : tous les jeux de novembre, jouables après leur jour),
-    menu « Jeux » de l'en-tête sur téléphone (la colonne de droite y est masquée), tuile des mini-jeux en décembre ;
+    menu « Jeux » de l'en-tête sur téléphone (la colonne de droite y est masquée), lien « Novembre » de l'accueil de décembre ;
     bandeau du 18/11 à 9 h au 29/11 (`GamesNews.jsx` + `src/utils/gamesNews.js`) : Le Grand Quiz et Où est-ce ?,
     puis le jeu du jour ; fermé ou joué, il ne revient qu'avec le jeu suivant (`30years:jeux-news` = `vu:<id>`).
   - Les adresses `/aventure`, `/monts`, `/reveillon`, `/chrono`, `/quiz` et `/bougies` ouvrent ces jeux à tout moment pour tester ;
@@ -203,7 +213,9 @@ Ce fichier donne le contexte du projet à Claude Code. Le reste de la doc est da
 - `src/games/GameCanvas.jsx` : moteur commun des jeux canvas (boucle, mise à l'échelle, clavier, souris, tactile).
   `fixedStep` : mise à jour à pas fixe de 1/120 s (obligatoire pour les jeux de décembre, sinon la partie dépend de la fréquence de l'écran).
   Les gestionnaires `pointer*` reçoivent l'identifiant du doigt (multi-touch).
-- Vue Speed Dial de Vivaldi : `?dial`, `/dial`, ou fenêtre de 480 px de côté ou moins (`src/components/Dial.jsx`).
+- Vue compacte (Speed Dial et panneau web de Vivaldi) : `?dial`, `/dial`, fenêtre de 480 px de côté ou moins, et en décembre toute fenêtre
+  de 520 px de large ou moins sur un ordinateur (souris : `useDialMode`) ; un téléphone garde la page complète. `src/components/Dial.jsx` ;
+  en décembre `DialNoel` : affiche et titre de la porte du jour, épisode (vu / à voir), jeu (essais), anniversaire du jour ou prochain, éclats.
 - Agenda des anniversaires (gratuit, sans compte ni serveur) : des fichiers iCalendar à télécharger et ajouter une fois à l'agenda du téléphone.
   `/anniversaires.ics` (tout le monde) et `/anniversaires/<prenom>-<jjmm>.ics` (une personne) sont générés à chaque build depuis
   `birthdayLogic.js` par `src/utils/agenda.js` + le plugin Vite `tools/agenda/vite-plugin.js` (servis à la volée par `npm run dev`) ;
