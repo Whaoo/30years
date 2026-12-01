@@ -94,12 +94,12 @@ Ce fichier donne le contexte du projet à Claude Code. Le reste de la doc est da
     la porte 16 joue `ENIGMES`, voir plus bas) ; plus les grands jeux et missions du site
     (`STAND`, `MONTS`, `BOULE`, `REVEILLON`, `CHRONO`, `GOLEM` = l'aventure qui commence face au Golem, `golemOnly`).
   - Les mini-jeux d'avant et l'air de Papi sont « hors quête » (`always`), dans l'Historique « Novembre et bonus » avec les jeux de novembre.
-    Retirés des bonus et des classements (`FUTURS_OFFICIELS` dans `App.jsx`) : la tour de bonhommes (`tower`), le relais express (`relais`),
-    la banquise glissante (`slide`, devenue le grand jeu « La Grande Glissade », `BANQUISE`, voir plus bas) et l'aventure de Flocon :
+    Retirés des bonus et des classements (`FUTURS_OFFICIELS` dans `App.jsx`) : la tour de bonhommes (`tower`, devenue le grand jeu `TOWER`, plus bas),
+    le relais express (`relais`), la banquise glissante (`slide`, devenue le grand jeu « La Grande Glissade », `BANQUISE`, plus bas) et l'aventure de Flocon :
     ils deviendront des jeux officiels (jours à choisir).
     Le chœur du réveillon n'est plus proposé (doublon de l'air de Papi).
   - Aucun « clicker » (cibles qui apparaissent et qu'on clique) dans le calendrier de décembre : demande explicite du commanditaire.
-  - `GAMES` : les 15 mini-jeux d'origine de l'Avent (la banquise glissante en est sortie : `BANQUISE`), désormais hors quête (Historique, toujours ouverts).
+  - `GAMES` : les 14 mini-jeux d'origine de l'Avent (la banquise glissante et la tour en sont sorties : `BANQUISE`, `TOWER`), désormais hors quête (Historique, toujours ouverts).
     Dont `guirlande` (porte 10, `GarlandGame.jsx` : relier les ampoules, grilles du jour) et `relais` (porte 16, `RelayGame.jsx` : jeu de fusion au relais colis, 3 min).
   - `MONTS` (« Les Monts Givrés », `src/games/monts/`) : grand jeu de la porte 4. Plateforme en 3 niveaux (la vallée ; la grotte de glace, sombre ;
     le blizzard, vent et écharpe-planeur) + le Yéti grognon, 4 à 5 min pour un bon joueur. Niveaux en tronçons (`levels.js`) : départ et tutoriels fixes,
@@ -165,6 +165,28 @@ Ce fichier donne le contexte du projet à Claude Code. Le reste de la doc est da
     image en hauteur 480×800 (plateau au milieu, boutons en bas). `/banquise` ; console `window.banquise` : `level(i)`, `solve(i)`, `ascii(i)`,
     `path()`, `move('gauche')`, `hint()`, `bot({ profile: 'expert' | 'bon' | 'moyen', seed, live })` (partie entière, renvoie score et durée),
     `newDay('2026-12-07')` (une autre banquise), `gen()`, `engine`.
+  - `TOWER` (« La Tour des bonshommes », `src/games/tower/`, identifiant `tower`) : l'ancien mini-jeu de la tour devenu grand jeu de décembre,
+    jour à choisir : PAS encore dans `calendar.js` ni dans `DECEMBER_GAMES` (rien ne le liste : ni bonus, ni classements) ; pour le placer, une porte
+    `game: 'tower', tries: 2` et `TOWER` dans `DECEMBER_GAMES` (`porte()` lui donne alors date et sur-titre). `/tour` l'ouvre à tout moment.
+    Un éclat s'est accroché sous l'aurore : on empile des bonshommes de neige jusqu'à lui. Un seul geste, lâcher au bon moment (clic, Espace, doigt ;
+    pas de « clicker »), plus la réserve (Maj, ↑ ou la case en bas à gauche : garder un objet pour plus tard, une fois par objet).
+    5 étapes avec un objectif de hauteur (12 m, puis +14 m × 4) et un palier à la fin de chacune (tout ce qui est dessous devient solide, et il rend
+    un essai perdu) ; les mécaniques s'ajoutent : 1. le jardin de Mamie (balancier de la grue, parfait à 7 unités du centre, niveau à bulle) ;
+    2. les toits du village (petites, moyennes, grosses boules : largeur, hauteur et poids différents ; réserve) ; 3. le clocher (carotte et écharpe
+    sur la tête du bonhomme en cours, le chapeau le termine et le rend solide) ; 4. le vent du large (rafales annoncées : la boule dérive en tombant,
+    la tour se balance) ; 5. sous l'aurore (glaçons plats mais qui glissent s'ils ne sont pas parfaits, grue qui se déplace, puis Flocon monte sur
+    la dernière boule chercher l'éclat). Imprévus du jour sur les étapes 2 à 4 (`EVENTS` : mouette farceuse qui pousse la boule, neige collante,
+    grue capricieuse, premières rafales, grosse livraison). Équilibre : à chaque jointure au-dessus de la partie solide, le centre de gravité
+    de ce qui est au-dessus doit rester sur l'appui de la boule du dessous (`balance`), sinon tout le haut s'écroule (un essai). 3 essais ; un raté
+    (objet solide qui roule) ou un écroulement en coûte un ; 5 parfaits d'affilée en rendent un. Les accessoires ratés ne coûtent rien.
+    Score = 25/m de hauteur + paliers (150, +100 sans faute) + parfaits (10, +5 par parfait de la série, 60 au plus) + bonshommes
+    (30 par boule, 5 au plus, ×1,5 carotte, ×1,5 écharpe, +50 tout en parfaits) + éclat (500, 750 en parfait) + 250 par essai restant
+    + 2 par seconde sous 6 min (ces deux bonus seulement si l'éclat est attrapé). Mentions S 7 000, A 5 800, B 4 300 ; jeu parfait ~10 300 ;
+    `JEUX.tower` = 15 000. Durée : 2:55-3:40 pour le robot (réaction 0,3 s), 4:40-5:20 avec un temps de réaction humain (0,9 s).
+    `rules.js` = la simulation déterministe à pas fixe (scénario du jour : `makeScenario`, graine `dailyRng('tower')`), `bot.js` = le robot,
+    `art.js` = tous les dessins peints une fois hors écran, `TowerGame.jsx` = la coquille (paysage 800×480 ; portrait 480 × hauteur de l'écran sur
+    téléphone tenu droit, interface agrandie 1,25×). Console `window.tower` : `state()`, `bot({ sigma, speed })` (joue à l'écran), `sim()` (partie
+    entière sans dessin), `stage(n)`, `drop()`, `swap()`, `finish()`. Calibrage : `node tools/tower/calibrer.mjs`.
   - `ADVENTURE` (« L'aventure de Flocon », `src/games/adventure/`) : l'aventure complète, hors quête (la porte 24 joue `GOLEM`, qui commence face au Golem). 6 vagues au nombre de monstres fini,
     puis le Golem (au plus 12 mini-golems), graine du jour, bonus de temps, écran de fin commun, « Reprendre la vague » après un K.O.
   - `QUIZ` (« Qui fête quand ? », `always`) : ouvert toute l'année depuis la liste des anniversaires.
@@ -235,7 +257,7 @@ Ce fichier donne le contexte du projet à Claude Code. Le reste de la doc est da
     menu « Plus » de l'en-tête sur téléphone (la colonne de droite y est masquée), lien « Novembre » de l'accueil de décembre ;
     bandeau du 18/11 à 9 h au 29/11 (`GamesNews.jsx` + `src/utils/gamesNews.js`) : Le Grand Quiz et Où est-ce ?,
     puis le jeu du jour ; fermé ou joué, il ne revient qu'avec le jeu suivant (`30years:jeux-news` = `vu:<id>`).
-  - Les adresses `/aventure`, `/monts`, `/reveillon`, `/chrono`, `/banquise`, `/quiz` et `/bougies` ouvrent ces jeux à tout moment pour tester ;
+  - Les adresses `/aventure`, `/monts`, `/reveillon`, `/chrono`, `/banquise`, `/tour`, `/quiz` et `/bougies` ouvrent ces jeux à tout moment pour tester ;
     `/culture` et `/ou-est-ce` ouvrent les jeux libres (adresses à partager).
 - Missions de décembre (`MISSION_GAMES` dans `src/games/index.js`, histoire « Le Réveillon de Mamie », en cours) : le gros jeu du jour,
   à côté du mini-jeu de la porte. Pas encore placées dans le calendrier : `?jeu=boule`, `?jeu=stand`, `?jeu=choeur`, `?jeu=papi` en mode test.

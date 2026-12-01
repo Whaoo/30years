@@ -1,7 +1,7 @@
 import { lazy } from 'react';
 import { DOORS, day, doorByGame } from '../december/calendar';
 
-// Les mini-jeux d'origine des portes (la banquise glissante est devenue un grand jeu : BANQUISE) : depuis le calendrier « Les éclats de l'Étoile », ils vivent dans l'Historique
+// Les 14 mini-jeux d'origine des portes (la banquise glissante et la tour de bonhommes sont devenues des grands jeux : BANQUISE, TOWER) : depuis le calendrier « Les éclats de l'Étoile », ils vivent dans l'Historique
 // (« Novembre et bonus »), ouverts à tout moment, hors classement de la quête.
 // Chaque jeu est chargé à la demande pour garder la page d'accueil légère.
 export const GAMES = [
@@ -138,17 +138,6 @@ export const GAMES = [
         component: lazy(() => import('./RelayGame'))
     },
     {
-        id: 'tower',
-        title: 'Tour de bonhommes de neige',
-        short: 'Tour',
-        always: true,
-        eyebrow: 'Mini-jeu · hors quête',
-        icon: 'tower',
-        unit: 'pts',
-        help: 'Clic ou Espace pour lâcher la boule pile au-dessus de la tour. Un « parfait » rapporte un bonus. 3 essais. P pour la pause.',
-        component: lazy(() => import('./TowerGame'))
-    },
-    {
         id: 'sled',
         title: 'Descente en luge',
         short: 'Luge',
@@ -211,6 +200,22 @@ export const CHRONO = porte({
     unit: 'pts',
     help: 'Glisse d’une île à l’autre (ou clique deux îles) pour ouvrir une liaison : train sur les ponts de banquise, bateau sur les chenaux, avion entre les pistes. Clique Trains, Bateaux ou Avions en bas (touches 1, 2, 3) pour choisir le véhicule et voir où il peut aller ; recommence sur la même liaison pour y ajouter un véhicule (3 au plus), clique sur une liaison pour en retirer un. Clique sur un véhicule en panne pour le réparer, trois fois sur un iceberg pour le briser. T : traîneau joker, P : pause.',
     component: lazy(() => import('./chrono/ChronoGame'))
+});
+
+// La Tour des bonshommes (l'ancien mini-jeu de la tour, devenu un grand jeu) : future porte de décembre, jour à choisir.
+// Pas encore dans le calendrier : /tour l'ouvre à tout moment, ?jeu=tower en mode test. Hors bonus et hors classements
+// d'ici là (rien ne la liste) ; pour la placer : une porte dans src/december/calendar.js (game: 'tower', tries: 2)
+// et TOWER dans DECEMBER_GAMES (porte() lui donnera alors sa date et son sur-titre).
+export const TOWER = porte({
+    id: 'tower',
+    quest: 'tower',
+    title: 'La Tour des bonshommes',
+    short: 'Tour',
+    eyebrow: 'Grand jeu · décembre',
+    icon: 'tower',
+    unit: 'pts',
+    help: 'Clic, Espace ou un doigt : lâcher quand l’objet passe au-dessus de la tour. Maj, ↑ ou la case Réserve : le garder pour plus tard. Gare au niveau à bulle ! P : pause.',
+    component: lazy(() => import('./tower/TowerGame'))
 });
 
 // L'aventure complète (6 vagues puis le Golem) : hors calendrier, dans l'Historique. Le 24, la porte joue « La nuit du Golem » (GOLEM).
@@ -569,7 +574,7 @@ export const DECEMBER_GAMES = [COURSE, CIRCUIT_LAC, STAND, MONTS, LIVRAISONS, CI
     TRAIN_TRI, REGATE_COLIS, ENIGMES, CIRCUIT_QUAIS, CHRONO, VOL_NORD, CIRCUIT_GOLEM, LANTERNES_FORT, GOLEM];
 DECEMBER_GAMES.forEach((g) => { BY_ID[g.id] = g; });
 
-export const ALL_GAMES = [...GAMES, QUIZ, ...FREE_GAMES, CANDLES, ...DECEMBER_GAMES, BANQUISE, ADVENTURE, CHOEUR, PAPI];
+export const ALL_GAMES = [...GAMES, QUIZ, ...FREE_GAMES, CANDLES, ...DECEMBER_GAMES, BANQUISE, ADVENTURE, TOWER, CHOEUR, PAPI];
 
 export function getGame(id) {
     return ALL_GAMES.find((g) => g.id === id) || null;
