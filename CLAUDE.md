@@ -207,6 +207,8 @@ Ce fichier donne le contexte du projet à Claude Code. Le reste de la doc est da
     Le télégramme, le registre et le journal de la capitainerie se lisent sur le document lui-même (`DOCS`).
     Partie sauvegardée (`mouettes:enquete`) ; seule la première enquête finie dans le site part au classement (`mouettes:premiere`).
     Console `window.enquete` (`solve(err)`, `state()`).
+  - En décembre, la liste « Novembre et bonus » (`GamesList.jsx`, prop `groups`) range les jeux en deux rubriques repliées :
+    « Novembre » (jeux du jour de novembre, Le Grand Quiz, Où est-ce ?, la cave) et « Décembre » (mini-jeux d'avant, l'air de Papi) ; un clic déplie.
   - Où on les trouve : deux tuiles sous la liste « Ensuite » (`GameTiles.jsx` : les jeux du jour ; s'il n'y en a qu'un, « Historique »),
     bouton « Historique » de l'en-tête (`GamesList.jsx` : tous les jeux de novembre, jouables après leur jour),
     menu « Plus » de l'en-tête sur téléphone (la colonne de droite y est masquée), lien « Novembre » de l'accueil de décembre ;
