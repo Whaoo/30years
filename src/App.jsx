@@ -27,7 +27,7 @@ import { useDialMode } from './hooks/useDialMode';
 import { usePenguinPlay } from './hooks/usePenguinPlay';
 import { config as classementEnLigne, importerSiBesoin } from './utils/leaderboard';
 import GamesNews from './components/GamesNews';
-import { ENVERS_BOARD, formatTime } from './envers/config';
+import { ENVERS_BOARD, ENVERS_FROM, formatTime } from './envers/config';
 import { dismissGamesNews, gamesNewsActive } from './utils/gamesNews';
 import { TEASER, TEASER_DAY, teaserDue, teaserLater, teaserSeen, teaserWindow } from './components/teaserWindow';
 import { FINAL_EP, episodeDate, episodeFilmId, episodeOut, episodePoster, filmEpisode, hasVideo } from './december/episodes';
@@ -50,6 +50,8 @@ const EpisodesList = lazy(() => import('./components/EpisodesList'));
 const AgendaModal = lazy(() => import('./components/AgendaModal'));
 // La cave d'Halloween (« L'Envers ») : de retour dans le menu « Plus », chargée seulement quand on y descend
 const EnversGame = lazy(() => import('./envers/EnversGame'));
+// …et dans la liste « Novembre et bonus » (ordinateur comme téléphone), à sa date de sortie du 12 novembre
+const ENVERS_ENTRY = { ...ENVERS_BOARD, icon: 'lantern', from: ENVERS_FROM, pitch: 'La cave d’Halloween : éclaire-la et retrouve les 11 lettres du message.' };
 const agendaAsked = () => window.location.pathname.replace(/\/+$/, '') === '/agenda' || new URLSearchParams(window.location.search).has('agenda');
 const AGENDA_PEOPLE = agendaPeople(birthdays);
 // Le teaser du 30 novembre (annonce givrée de 13 h 30 au 1er décembre 9 h)
@@ -278,7 +280,7 @@ function App() {
     // Pas dans les bonus : la tour de bonhommes, le relais express, la banquise glissante et l'aventure de Flocon deviendront des jeux officiels
     // (leurs jours restent à choisir) ; le chœur du réveillon fait doublon avec l'air de Papi, qu'on garde.
     const bonusGames = GAMES.filter((g) => !FUTURS_OFFICIELS.has(g.id));
-    const historyGames = advent.isDecember ? [...freeGames, ...bonusGames, PAPI] : freeGames;
+    const historyGames = advent.isDecember ? [...freeGames, ...bonusGames, PAPI, ENVERS_ENTRY] : freeGames;
     // Le 30 novembre, pas de jeu du jour : la tuile annonce le teaser (13 h 30), puis permet de le (re)voir
     const teaserTile = now >= TEASER_DAY && now < TEASER.until
         ? (teaserWindow(now)
@@ -536,7 +538,7 @@ function App() {
             )}
 
             {gamesList && !gameId && !board && (
-                <GamesList games={historyGames} todays={todays} bests={bests} now={now} onPlay={(id) => { setGamesList(false); openGame(id); }} onBoards={openBoards} onClose={() => setGamesList(false)} />
+                <GamesList games={historyGames} todays={todays} bests={{ ...bests, ...loadBests([ENVERS_ENTRY.id]) }} now={now} onPlay={(id) => { setGamesList(false); if (id === ENVERS_ENTRY.id) setEnvers(true); else openGame(id); }} onBoards={openBoards} onClose={() => setGamesList(false)} />
             )}
             {episodesOpen && !gameId && !board && (
                 <Suspense fallback={null}>

@@ -243,7 +243,7 @@ Ce fichier donne le contexte du projet à Claude Code. Le reste de la doc est da
   bouton de la liste « Ensuite », menu du téléphone, adresse `/agenda` ou `?agenda` (à partager) ; onglets iPhone, Android, Ordinateur
   (QR code vers `/agenda`, fait maison dans `src/utils/qr.js`). Google Agenda n'importe un fichier que depuis un ordinateur.
 - La cave d'Halloween (« L'Envers », `src/envers/`) : plus de passage par la molette depuis le 30/11, mais elle est revenue le 1/12 dans le menu
-  « Plus » du téléphone (entrée « L’Envers, la cave » : `envers` dans `App.jsx`, `EnversGame` chargé à la demande, styles `.envers` en fin
+  « Plus » du téléphone et dans la liste « Novembre et bonus » (ordinateur et téléphone, `ENVERS_ENTRY` daté du 12/11) (entrée « L’Envers, la cave » : `envers` dans `App.jsx`, `EnversGame` chargé à la demande, styles `.envers` en fin
   d'`app.css`) ; une victoire envoie le temps au classement `envers` (`ENVERS_BOARD`, aussi dans le bouton « Classements » en décembre).
 
 ## Classements en ligne (Cloudflare Pages Functions + D1, gratuits)
