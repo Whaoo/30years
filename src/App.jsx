@@ -80,6 +80,8 @@ function episodePromo(now) {
 }
 const laterKey = (now) => `30years:episodeLater:${parisDay(now)}`;
 
+// la pastille « Général » de la fenêtre « Classements » (GeneralBoard.jsx, /api/quete)
+const GENERAL_BOARD = { id: 'general', title: 'Le classement général de décembre', short: 'Général', general: true };
 // Adresses directes, pratiques pour tester (et à partager pour les jeux libres) : /aventure, /monts, /reveillon, /chrono, /banquise, /tour, /relais, /farandole, /petards, /mings, /bougies, /quiz, /culture, /ou-est-ce
 const FUTURS_OFFICIELS = new Set(['tower', 'relais', 'slide', 'mings']);
 const PATH_GAMES = { '/aventure': ADVENTURE.id, '/monts': MONTS.id, '/reveillon': 'reveillon', '/chrono': 'chrono', '/banquise': 'slide', '/tour': 'tower', '/relais': 'relais', '/farandole': 'farandole', '/petards': 'petards', '/mings': 'mings', '/bougies': CANDLES.id, '/quiz': QUIZ.id, '/culture': CULTURE.id, '/ou-est-ce': GEO.id };
@@ -292,10 +294,12 @@ function App() {
     const today = todays[0] || null;
     // en décembre, les jeux des portes d'abord (le plus récent en tête), puis les autres
     const doorBoards = DECEMBER_GAMES.filter((g) => isUnlocked(g, advent, now)).reverse();
+    // en tête en décembre : le classement général de la quête (points de place cumulés sur les portes ouvertes)
+    const general = isQuestSeason(now) && doorBoards.length ? [GENERAL_BOARD] : [];
     const boardGames = enLigne
         ? (advent.isDecember
-            ? [...doorBoards, ...freeGames, QUIZ, CANDLES, ...bonusGames, ENVERS_BOARD]
-            : [...todays, ...freeGames.filter((g) => !todays.includes(g)), QUIZ, CANDLES, ...doorBoards])
+            ? [...general, ...doorBoards, ...freeGames, QUIZ, CANDLES, ...bonusGames, ENVERS_BOARD]
+            : [...general, ...todays, ...freeGames.filter((g) => !todays.includes(g)), QUIZ, CANDLES, ...doorBoards])
         : [];
     const openBoards = boardGames.length ? () => { setGamesList(false); setBoard({ jeu: (doorGame || today || boardGames[0]).id, fin: null }); } : null;
     // Bandeau des jeux libres (du 18 au 30 novembre)

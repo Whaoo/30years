@@ -40,7 +40,8 @@ Ce fichier donne le contexte du projet à Claude Code. Le reste de la doc est da
   (`NoelDecor.jsx` : neige, guirlande, bougie) : chiffre doré = éclat rapporté, pointillé rouge = à rattraper, petite case = week-end,
   paquet rouge = anniversaire un jour sans porte. Choisir un jour (clic, flèches ← →) le montre ; une porte pas encore ouverte n'a ni titre
   ni résumé (« Prochainement », et « aujourd'hui à 9 h » pour la porte du jour avant 9 h). En haut : la météo de Paris (icône + température, `Meteo`),
-  Épisodes, Classements, Novembre (jeux de novembre et bonus), jauge d'éclats (la quête) ; plus de lien « Anniversaires » (demande du commanditaire). Polices Fraunces, Lora (italique) et Inter (Google Fonts).
+  Épisodes, Classements, Novembre (jeux de novembre et bonus), ta place au classement général (« 5e au général », aussi sur téléphone ; avec un pseudo classé),
+  jauge d'éclats (la quête) ; sous le jour choisi, une ligne « Classement général : tu es 5e sur 12 (180 pts) » (ou qui mène) ouvre la pastille « Général » ; plus de lien « Anniversaires » (demande du commanditaire). Polices Fraunces, Lora (italique) et Inter (Google Fonts).
   Ordinateur : rien ne défile (sauf la pellicule, de côté) ; téléphone (≤ 900 px) : la page défile, la pellicule reste en haut ; paysage : l'affiche
   passe en fond. `AdventCalendar.jsx` et `GamesTile.jsx` (l'ancien accueil de décembre) ne sont plus utilisés.
 - `src/utils/theme.js` : saisons × moment de la journée × météo (Open-Meteo).
@@ -454,3 +455,5 @@ Ce fichier donne le contexte du projet à Claude Code. Le reste de la doc est da
 - Calendrier : les week-ends n'ont pas de porte (texte « Pas de porte aujourd’hui » dans `src/utils/advent.js`), le 25 = film final.
 - Ne pas committer `preview-local/`, `design demos/` ni `Claude outputs/`.
 - `GET /api/quete` : classement de la quête (points de place cumulés sur les portes ouvertes : round(100 × (N − place + 1) / N)).
+  Affiché dans la fenêtre « Classements » (pastille « Général », la première en décembre : `GENERAL_BOARD` dans `App.jsx`, `GeneralBoard.jsx`,
+  rechargé toutes les 30 s, ex aequo = mêmes points et mêmes éclats), dans la quête (`QuestModal.jsx`) et sur l'accueil de décembre (`usePodium('quete')`).
