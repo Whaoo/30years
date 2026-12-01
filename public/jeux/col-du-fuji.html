@@ -1047,8 +1047,10 @@ body { background: var(--ink); color: var(--paper); overflow: hidden; font-famil
   const prog = (c) => (c.lap - 1) * T.L + c.s;
   // la course en cours, 10 fois par seconde : de quoi refaire le fantôme si le chrono est battu
   const rec = { pr: [], d: [], psi: [] };
-  const GHOST_KEY = WIN ? `col-du-fuji:${CIRCUIT}:fantome` : C.id === 1 ? 'col-du-fuji:fantome:1' : 'col-du-fuji:fantome:c' + C.id,
-    TIME_KEY = WIN ? `col-du-fuji:${CIRCUIT}:chrono` : C.id === 1 ? 'col-du-fuji:chrono' : 'col-du-fuji:chrono:c' + C.id;
+  // le lac a changé de tracé le 30 novembre (bobsleigh, 15 virages) : fantôme et chrono gardés sous une nouvelle clé (« :v2 »)
+  const WV = WIN && CIRCUIT === 'lac' ? ':v2' : '';
+  const GHOST_KEY = WIN ? `col-du-fuji:${CIRCUIT}:fantome${WV}` : C.id === 1 ? 'col-du-fuji:fantome:1' : 'col-du-fuji:fantome:c' + C.id,
+    TIME_KEY = WIN ? `col-du-fuji:${CIRCUIT}:chrono${WV}` : C.id === 1 ? 'col-du-fuji:chrono' : 'col-du-fuji:chrono:c' + C.id;
   const timeKey = (id) => (id === 1 ? 'col-du-fuji:chrono' : 'col-du-fuji:chrono:c' + id);
   let ghost = null, teamGhost = null;
   const ghostMesh = buildCar({ color: 0xf3f0f6 });
