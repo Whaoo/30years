@@ -536,10 +536,10 @@ export const REGATE_COLIS = frame({
     frame: '/jeux/regate.html?id=regate-colis', pitch: 'Tirer des bords autour des colis à la dérive',
     help: '← → pour barrer (ou maintenir le clic à gauche, à droite). Face au vent, le bateau s’arrête : tire des bords à 45°. C : vue du dessus.'
 });
-// Porte 16 : « Le port en devinettes », enquête à énigmes illustrées sur l’Archipel du Tri (page autonome, 2 essais officiels).
+// Porte 16 : « Le village en devinettes », enquête à énigmes illustrées sur l’Archipel du Tri (page autonome, 2 essais officiels).
 // Le site lui donne le numéro d’essai (?essai=N, voir App.jsx) : l’essai 1 et l’essai 2 posent l’autre énigme de chaque habitant.
 export const ENIGMES = frame({
-    id: 'enigmes', title: 'Le port en devinettes', short: 'Énigmes', icon: 'search', unit: 'pts',
+    id: 'enigmes', title: 'Le village en devinettes', short: 'Énigmes', icon: 'search', unit: 'pts',
     frame: '/jeux/enigmes.html?id=enigmes', withEssai: true, pitch: 'Enquête : cinq énigmes illustrées, puis le bon colis à ouvrir',
     help: 'Cinq énigmes du port, puis le colis qui cache l’éclat. Chaque erreur baisse la valeur de l’énigme ; les indices coûtent des flocons. Entrée : proposer · H : indice.'
 });

@@ -105,7 +105,7 @@ Ce fichier donne le contexte du projet à Claude Code. Le reste de la doc est da
     8 vagues (nuit : mimiques révélées par le phare, blizzard, monstres pressés), boss qui se coupe en trois, 10 cadeaux, 4 tours × 3 niveaux,
     9 emplacements dont 2 près du sapin ; les chauves-souris volent en ligne droite vers le sapin, les biscuits sprintent quand on les touche.
     Score = 500/cadeau + monstres + 20/s d'avance (« Vague suivante ») + poissons restants. Réglage global : `HP_SCALE`. `/reveillon` ; console : `window.reveillon`.
-  - `ENIGMES` (« Le port en devinettes », porte 16, 2 essais) : `public/jeux/enigmes.html?id=enigmes`, enquête à énigmes illustrées sur l'Archipel
+  - `ENIGMES` (« Le village en devinettes », porte 16, 2 essais) : `public/jeux/enigmes.html?id=enigmes`, enquête à énigmes illustrées sur l'Archipel
     du Tri : la Grande Trieuse a emballé un éclat dans un colis et, au port, on ne répond plus que par devinettes ; Mamie Banquise mène l'enquête.
     Cinq habitants (`CAST` : la Cheffe Mouette, postière ; Gaspard, ours blanc, gardien du phare ; Rosalie, phoque, poissonnière ; Odette, la passeuse ;
     Lucien, l'allumeur du port), deux énigmes chacun (`pair` : une par essai officiel) : rébus ou suite des initiales, allumettes (calcul faux, carrés),
