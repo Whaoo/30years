@@ -696,12 +696,12 @@ function createRelais(api, props) {
     }
 
     function radioFresh() {
-        return ui.radio.text && (ui.radio.t < 5 || ui.radio.kind === 'tuto');
+        return !!ui.radio.text && (ui.radio.t < 5 || (ui.radio.kind === 'tuto' && sim.s.svc === 0));
     }
     function radioText() {
         const s = sim.s;
-        if (s.svc === 0 && ui.radio.kind === 'tuto') return ui.radio.text;
-        if (ui.radio.t < 9) return ui.radio.text;
+        if (s.svc === 0 && ui.radio.kind === 'tuto' && ui.radio.text) return ui.radio.text;
+        if (ui.radio.t < 9 && ui.radio.text) return ui.radio.text;
         // sinon, un conseil du service en cours (change toutes les 8 s)
         const news = SERVICES[s.svc].news;
         const k = Math.floor(ui.t / 8) % news.length;
@@ -1022,8 +1022,8 @@ function createRelais(api, props) {
         } else if (k) ctx.drawImage(SP[k], x - 16, y - 16, 32, 32);
     }
     function drawTitle(ctx) {
-        ctx.drawImage(bgFor(3), 0, 0, W, H);
-        ctx.fillStyle = 'rgba(6,12,30,0.72)';
+        ctx.drawImage(bgFor(3, 5), 0, 0, W, H);
+        ctx.fillStyle = L.portrait ? 'rgba(6,12,30,0.86)' : 'rgba(6,12,30,0.76)';
         ctx.fillRect(0, 0, W, H);
         // la file des clients du jour, en bas
         const queue = [[3, 'normal'], [12, 'normal'], [0, 'vip'], [4, 'normal'], [21, 'normal'], [30, 'normal']];
@@ -1063,7 +1063,7 @@ function createRelais(api, props) {
         return btns;
     }
     function drawBrief(ctx) {
-        ctx.drawImage(bgFor(0), 0, 0, W, H);
+        ctx.drawImage(bgFor(0, 5), 0, 0, W, H);
         ctx.fillStyle = 'rgba(6,12,30,0.6)';
         ctx.fillRect(0, 0, W, H);
         const pw = Math.min(W - 24, 600);
@@ -1320,7 +1320,7 @@ function createRelais(api, props) {
                 ui.popups = [];
                 ui.sparks = [];
                 ui.tuto = { bag: true, merge: true, serve: true };
-                say('');
+                ui.radio = { text: '', t: 99, kind: 'info' };
                 startPlay(0);
                 return `Service ${sim.s.svc + 1}`;
             },
