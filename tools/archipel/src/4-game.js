@@ -42,7 +42,7 @@
     story: 'Le Royaume du Pôle : l’igloo de Mamie au sud, les Monts Givrés, le village de Noël au centre, l’Archipel du Tri à l’est, et tout au nord le fort du Golem.' };
   const ARCH_AT = { igloo: [-122, 84], mont: [-112, -4], etoile: [-8, 14], port: [140, 38], sapins: [56, -82] }, ARCH_S = 0.46;   // comme sur la carte de la quête : Mamie au sud, les Monts à l'ouest, le village au centre, le Tri à l'est, le fort au nord
   function disposeWorld() { world.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.isInstancedMesh) o.dispose(); }); scene.remove(world); world = new THREE.Group(); scene.add(world); }
-  const freshState = (def) => ({ def, on: 1, cands: [], places: [], zones: [], chim: [], paths: [], P: {}, boats: [], mists: [], foliage: [], lanterns: [], smoke: [] });
+  const freshState = (def) => ({ def, on: 1, cands: [], places: [], zones: [], chim: [], paths: [], P: {}, boats: [], mists: [], foliage: [], lanterns: [], smoke: [], foot: [], perches: [], obst: [] });
   function buildOne(def) { glows = []; parts = {}; BASE = new THREE.Matrix4(); I = freshState(def); if (def.custom) buildMomiji(); else buildWinter(def); finishLanterns(); buildSmoke(); I.H = H; return I; }
   // une scène : une île seule, ou les quatre îles d'hiver posées sur la même mer, en plus petit
   function loadScene(id) {
@@ -220,9 +220,11 @@
   // ================================================================ boucle
   let last = 0, time = 0, perfN = 0, perfS = 0, perfChecks = 0;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches, smokeC = new THREE.Color();
-  // ce qui bouge sur une île : barques, brumes, fumées, et ce qui s'allume
+  // ce qui bouge sur une île : barques, brumes, fumées, habitants, et ce qui s'allume
   function animIsland(S, dt) {
     const pw = S.on == null ? 1 : S.on;
+    if (S.fauna) { const far = !!S.group && camera.position.distanceTo(S.group.position) > 280;   // dans l'archipel, une île lointaine : ses bêtes ne feraient qu'un pixel
+      if (S.fauna.far !== far) { S.fauna.far = far; for (const m of S.fauna.meshes) m.visible = !far; S.fauna.blob.visible = !far; } if (!far) animFauna(S.fauna, time); }
     for (const b of S.boats) { if (b.moored) { b.g.position.y = Math.sin(time * 1.1 + b.ph) * 0.08; b.g.rotation.z = Math.sin(time * 0.9 + b.ph) * 0.03; } else { b.a += b.v * dt; b.g.position.set(Math.sin(b.a) * b.r, Math.sin(time * 1.2 + b.ph) * 0.12 - 0.05, Math.cos(b.a) * b.r * 0.92 + 14); b.g.rotation.set(0, b.a + (b.v > 0 ? Math.PI / 2 : -Math.PI / 2), Math.sin(time * 0.8 + b.ph) * 0.05 + 0.08); } }
     for (const m of S.mists) { m.a += m.v * dt; m.sp.position.set(m.cx + Math.sin(m.a) * m.r, m.y, m.cz + Math.cos(m.a) * m.r * 0.8); }
     for (const s of S.smoke) { const t = (time * (s.steam ? 0.2 : 0.11) + s.ph) % 1, sc = (s.steam ? 2.4 : 1.3) + t * (s.steam ? 5 : 3.8); s.sp.position.set(s.base.x - t * (3.2 + 14 * STORM), s.base.y + t * (s.steam ? 5 : 6.5), s.base.z + t * 0.8); s.sp.scale.set(sc * 1.6, sc, 1); s.sp.material.opacity = (1 - t) * sm(0, 0.14, t) * (s.steam ? 0.5 : 0.42) * (s.steam ? 1 : 0.25 + 0.75 * pw); s.sp.material.color.copy(smokeC); }

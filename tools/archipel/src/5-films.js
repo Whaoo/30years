@@ -180,8 +180,8 @@
   function portGeo() { clearPeople(I, I.P.pier[1][0], I.P.pier[1][1], 26); const [s0, e0] = I.P.pier, L = Math.hypot(e0[0] - s0[0], e0[1] - s0[1]), d = [(e0[0] - s0[0]) / L, (e0[1] - s0[1]) / L], n = [d[1], -d[0]], li = lanternNear(I, e0[0], e0[1]), lp = I.lanterns[li].body; return { s0, e0, d, n, L, li, lp, P: (a, b) => [e0[0] + d[0] * a + n[0] * b, e0[1] + d[1] * a + n[1] * b] }; }
   // le sommet du Mont-Cloche : le cairn, la lanterne du sommet, la place du Golem
   function montGeo() { const pk = I.def.shape.peaks[0], px = pk[0], pz = pk[1], li = lanternNear(I, px, pz), lp = I.lanterns[li].body, gx = px + 7.5, gz = pz + 1.5; return { px, pz, li, lp, gx, gz, gy: H(gx, gz) - 0.15, top: H(px, pz) }; }
-  // pour un plan rapproché, on écarte les habitants qui se tiendraient dans le champ
-  function clearPeople(S, x, z, r) { const m = S.people; if (!m) return; const M = new THREE.Matrix4(), p = new THREE.Vector3(); for (let i = 0; i < m.count; i++) { m.getMatrixAt(i, M); p.setFromMatrixPosition(M); if (Math.hypot(p.x - x, p.z - z) < r) { M.makeScale(0, 0, 0); m.setMatrixAt(i, M); } } m.instanceMatrix.needsUpdate = true; }
+  // pour un plan rapproché, on écarte les habitants qui passeraient dans le champ (2b-faune.js)
+  function clearPeople(S, x, z, r) { hideFauna(S, x, z, r); }
   // dans les films, les lanternes sont ramenées à une taille plus juste à côté des personnages
   function lanternSize(S, f) { if (!S.lanMesh || S.lanF === f) return; S.lanF = f; const d = new THREE.Object3D(); S.lanterns.forEach((L, i) => { d.position.set(L.body.x, L.body.y + (1 - f) * 0.39 * LS, L.body.z); d.scale.setScalar(f); d.updateMatrix(); S.lanMesh.setMatrixAt(i, d.matrix); }); S.lanMesh.instanceMatrix.needsUpdate = true; }
   const penguinAt = (name, x, y, z, ang, pose) => { const h = act(name); h.position.set(x, y, z); h.rotation.y = ang; poseHero(h, pose || {}); return h; };

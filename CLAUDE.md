@@ -48,6 +48,12 @@ Ce fichier donne le contexte du projet à Claude Code. Le reste de la doc est da
   `archipel.html?quete=<24 chiffres>` montre la carte des 24 éclats (0 à venir, 1 à rapporter, 2 rapporté) dans `QuestModal.jsx`.
   Sources : `tools/archipel/src/` (page.html + scripts 1 à 6 ; `6-episodes.js` = épisodes, intérieur de l'igloo peint en 2D, carte de la quête),
   assemblées par `node tools/archipel/build.mjs` (ne jamais modifier `public/jeux/archipel.html` à la main).
+  Les habitants des îles (`2b-faune.js`) : manchots en bonnet et écharpe (la majorité), ours blancs, renards polaires, lièvres variables, rennes,
+  phoques, harfangs (perchés sur les faîtes ou en vol). Un maillage instancié par espèce et par île ; pattes, nageoires, ailes, tête et queue
+  articulées dans le shader (`aRig`, `aPose`) ; trajets à étapes (marche, haltes, demi-tours), patinage en rond sur le lac, files d'attente au marché.
+  Tout dépend de l'horloge du moteur (films enregistrables image par image) ; pas d'ombre dans la carte des ombres, une ombre ronde étirée à l'opposé du soleil.
+  Dans la vue de l'archipel, une île à plus de 280 unités de la caméra cache ses bêtes (elles n'y feraient qu'un pixel).
+  Les films écartent les bêtes d'un plan rapproché avec `clearPeople` (→ `hideFauna`). Mamie, Flocon et le Maire restent dans `5-films.js`.
 - `FilmPromo.jsx` annonce l'épisode du jour tant qu'il n'est pas vu (« Plus tard » : jusqu'au lendemain). `TeaserPopup.jsx` + `teaserWindow.js` :
   l'annonce givrée du 30 novembre (13 h 30 → 1er décembre 9 h), vidéo `public/film/teaser.mp4` jouée par `FilmPlayer.jsx`.
 - `src/components/QuestModal.jsx` : la quête (bouton de la tuile « Les jeux de décembre ») : carte 3D, les 18 portes, classement de la quête, code de passage.
