@@ -95,10 +95,11 @@ Ce fichier donne le contexte du projet à Claude Code. Le reste de la doc est da
     (`STAND`, `MONTS`, `BOULE`, `REVEILLON`, `CHRONO`, `GOLEM` = l'aventure qui commence face au Golem, `golemOnly`).
   - Les mini-jeux d'avant et l'air de Papi sont « hors quête » (`always`), dans l'Historique « Novembre et bonus » avec les jeux de novembre.
     Retirés des bonus et des classements (`FUTURS_OFFICIELS` dans `App.jsx`) : la tour de bonhommes (`tower`), le relais express (`relais`),
-    la banquise glissante (`slide`, future grand jeu de décembre) et l'aventure de Flocon : ils deviendront des jeux officiels (jours à choisir).
+    la banquise glissante (`slide`, devenue le grand jeu « La Grande Glissade », `BANQUISE`, voir plus bas) et l'aventure de Flocon :
+    ils deviendront des jeux officiels (jours à choisir).
     Le chœur du réveillon n'est plus proposé (doublon de l'air de Papi).
   - Aucun « clicker » (cibles qui apparaissent et qu'on clique) dans le calendrier de décembre : demande explicite du commanditaire.
-  - `GAMES` : les 16 mini-jeux d'origine de l'Avent, désormais hors quête (Historique, toujours ouverts).
+  - `GAMES` : les 15 mini-jeux d'origine de l'Avent (la banquise glissante en est sortie : `BANQUISE`), désormais hors quête (Historique, toujours ouverts).
     Dont `guirlande` (porte 10, `GarlandGame.jsx` : relier les ampoules, grilles du jour) et `relais` (porte 16, `RelayGame.jsx` : jeu de fusion au relais colis, 3 min).
   - `MONTS` (« Les Monts Givrés », `src/games/monts/`) : grand jeu de la porte 4. Plateforme en 3 niveaux (la vallée ; la grotte de glace, sombre ;
     le blizzard, vent et écharpe-planeur) + le Yéti grognon, 4 à 5 min pour un bon joueur. Niveaux en tronçons (`levels.js`) : départ et tutoriels fixes,
@@ -142,6 +143,28 @@ Ce fichier donne le contexte du projet à Claude Code. Le reste de la doc est da
     un colis livré en retard la remonte peu. À zéro : Mamie envoie un traîneau une fois, puis sursis de 8 s, puis on rejoue la tournée ;
     le Matin ne se perd pas. Express dorés, Radio Banquise (événements annoncés 8 s avant), traîneau joker. Mentions : S 8500, A 6500, B 4500.
     Score = (colis × 15 + rapidité + express × 50) × (1 + 0,4 × humeur) + 150 si le joker est gardé. `/chrono` ; console : `window.chrono`.
+  - `BANQUISE` (« La Grande Glissade », `src/games/banquise/` ; identifiant `slide` gardé : c'est l'ancienne « Banquise glissante ») : grand jeu
+    de décembre pas encore placé dans le calendrier (le jour venu : sa porte dans `calendar.js`, `BANQUISE` dans `DECEMBER_GAMES` à son rang,
+    et `slide` à retirer de `FUTURS_OFFICIELS`). Puzzle de glisse, ~4 min 30 pour un bon joueur : Flocon glisse jusqu'au prochain obstacle,
+    ramasse les paillettes d'étoile en passant, puis rejoint la balise (allumée quand toutes sont prises). 13 plaques en 5 mondes, chacun ajoute
+    une mécanique, présentée sur une carte avec une démonstration en boucle jouée par le vrai moteur (`DEMOS`) : la baie gelée (rochers,
+    neige qui arrête, eau libre = plouf et retour au départ de la plaque) ; la glace fine (casse quand Flocon la quitte : un seul passage) ;
+    les trous de pêche (reliés par paires de couleur, la glissade continue en ressortant) et les courants (flèches) ; les glaçons (foncer dedans
+    les pousse, ils glissent comme Flocon ; dans l'eau ils coulent et bouchent le trou) ; le cœur de la banquise (tout à la fois, et l'éclat
+    à rapporter au traîneau de Mamie, au départ). `engine.js` (logique pure, testable dans Node) : plaques du jour tirées par la graine
+    (jour de Paris + rang de la plaque) puis résolues (parcours en largeur de tous les états, distances à rebours jusqu'à la victoire) :
+    l'objectif affiché est le nombre de coups minimal ; une plaque n'est gardée que si son minimum est dans la fourchette du monde et si
+    elle oblige à se servir de la mécanique du monde (`need`, vérifié en la retirant ; sinon la plus proche après 2 000 essais) ;
+    `generator` rend la main après chaque grille : `render` prépare les plaques en tâche de fond (3 à 8 ms par image).
+    `art.js` peint une fois hors écran la mer, Flocon (16 poses), les sprites et la plaque (seules les cases qui changent sont repeintes : `patchBoard`).
+    Annuler (U), recommencer (R), 3 indices pour la partie (H : le prochain bon coup), impasse détectée et signalée, « Passer » après 60 s
+    sur une plaque (elle ne rapporte rien) ; mode tranquille (sans score, indices à volonté). Score = 100 par plaque + précision (100 au coup
+    près, −20 par coup en trop) + 300 pour l'éclat + 3 par seconde sous 8 min + 50 par indice gardé ; mentions S 3 800, A 3 250, B 2 500,
+    calées avec le robot sur 20 banquises (expert ≈ 4 000 en 2 min 35, bon ≈ 3 400 en 4 min 35, moyen ≈ 2 600 en 7 min 40) ; `JEUX.slide` = 5 000.
+    Clavier (flèches, ZQSD), souris (clic vers une case, flèche de survol), doigt (glisser ; toucher une case) ; téléphone en portrait :
+    image en hauteur 480×800 (plateau au milieu, boutons en bas). `/banquise` ; console `window.banquise` : `level(i)`, `solve(i)`, `ascii(i)`,
+    `path()`, `move('gauche')`, `hint()`, `bot({ profile: 'expert' | 'bon' | 'moyen', seed, live })` (partie entière, renvoie score et durée),
+    `newDay('2026-12-07')` (une autre banquise), `gen()`, `engine`.
   - `ADVENTURE` (« L'aventure de Flocon », `src/games/adventure/`) : l'aventure complète, hors quête (la porte 24 joue `GOLEM`, qui commence face au Golem). 6 vagues au nombre de monstres fini,
     puis le Golem (au plus 12 mini-golems), graine du jour, bonus de temps, écran de fin commun, « Reprendre la vague » après un K.O.
   - `QUIZ` (« Qui fête quand ? », `always`) : ouvert toute l'année depuis la liste des anniversaires.
@@ -212,7 +235,7 @@ Ce fichier donne le contexte du projet à Claude Code. Le reste de la doc est da
     menu « Jeux » de l'en-tête sur téléphone (la colonne de droite y est masquée), lien « Novembre » de l'accueil de décembre ;
     bandeau du 18/11 à 9 h au 29/11 (`GamesNews.jsx` + `src/utils/gamesNews.js`) : Le Grand Quiz et Où est-ce ?,
     puis le jeu du jour ; fermé ou joué, il ne revient qu'avec le jeu suivant (`30years:jeux-news` = `vu:<id>`).
-  - Les adresses `/aventure`, `/monts`, `/reveillon`, `/chrono`, `/quiz` et `/bougies` ouvrent ces jeux à tout moment pour tester ;
+  - Les adresses `/aventure`, `/monts`, `/reveillon`, `/chrono`, `/banquise`, `/quiz` et `/bougies` ouvrent ces jeux à tout moment pour tester ;
     `/culture` et `/ou-est-ce` ouvrent les jeux libres (adresses à partager).
 - Missions de décembre (`MISSION_GAMES` dans `src/games/index.js`, histoire « Le Réveillon de Mamie », en cours) : le gros jeu du jour,
   à côté du mini-jeu de la porte. Pas encore placées dans le calendrier : `?jeu=boule`, `?jeu=stand`, `?jeu=choeur`, `?jeu=papi` en mode test.
@@ -286,7 +309,8 @@ Ce fichier donne le contexte du projet à Claude Code. Le reste de la doc est da
 - Git depuis le PC du commanditaire (Windows, fins de ligne CRLF) : committer avec `git -c core.autocrlf=true`.
 - Le bouton « Souhaiter un joyeux anniversaire » n'est actif que le jour J.
 - Tester les jeux : en mode test, la console expose `window.flocon` (aventure, ex. `flocon.startWave(10)` pour le boss),
-  `window.fort`, `window.traineau`, `window.foule`, `window.chorale`, `window.bougies`, `window.guirlande` (`solve()`) et `window.relais`.
+  `window.fort`, `window.traineau`, `window.foule`, `window.chorale`, `window.bougies`, `window.guirlande` (`solve()`), `window.relais`
+  et `window.banquise` (La Grande Glissade : `bot()`, `solve()`).
 - Calendrier : les week-ends n'ont pas de porte (texte « Pas de porte aujourd’hui » dans `src/utils/advent.js`), le 25 = film final.
 - Ne pas committer `preview-local/`, `design demos/` ni `Claude outputs/`.
 - `GET /api/quete` : classement de la quête (points de place cumulés sur les portes ouvertes : round(100 × (N − place + 1) / N)).

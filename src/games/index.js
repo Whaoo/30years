@@ -1,7 +1,7 @@
 import { lazy } from 'react';
 import { DOORS, day, doorByGame } from '../december/calendar';
 
-// Les 16 mini-jeux d'origine des portes : depuis le calendrier « Les éclats de l'Étoile », ils vivent dans l'Historique
+// Les mini-jeux d'origine des portes (la banquise glissante est devenue un grand jeu : BANQUISE) : depuis le calendrier « Les éclats de l'Étoile », ils vivent dans l'Historique
 // (« Novembre et bonus »), ouverts à tout moment, hors classement de la quête.
 // Chaque jeu est chargé à la demande pour garder la page d'accueil légère.
 export const GAMES = [
@@ -138,17 +138,6 @@ export const GAMES = [
         component: lazy(() => import('./RelayGame'))
     },
     {
-        id: 'slide',
-        title: 'Banquise glissante',
-        short: 'Glisse',
-        always: true,
-        eyebrow: 'Mini-jeu · hors quête',
-        icon: 'slide',
-        unit: 'pts',
-        help: 'Flèches ou clic : le pingouin glisse jusqu’au prochain obstacle. La neige l’arrête, l’eau le renvoie au départ. 8 niveaux retournés au hasard à chaque partie : moins de coups et plus vite = plus de points. R pour recommencer un niveau.',
-        component: lazy(() => import('./SlidePuzzleGame'))
-    },
-    {
         id: 'tower',
         title: 'Tour de bonhommes de neige',
         short: 'Tour',
@@ -250,7 +239,22 @@ export const GOLEM = porte({
     component: lazy(() => import('./adventure/AdventureGame'))
 });
 
-export const QUEST_GAMES = [MONTS, REVEILLON, CHRONO, GOLEM];
+// « La Grande Glissade » (l'ancienne « Banquise glissante » : identifiant `slide` gardé) : grand jeu de décembre,
+// pas encore placé dans le calendrier (jour à choisir). /banquise l'ouvre à tout moment pour tester ; hors bonus et hors classements
+// en attendant (FUTURS_OFFICIELS dans App.jsx). Le jour venu : sa porte dans src/december/calendar.js et BANQUISE dans DECEMBER_GAMES.
+export const BANQUISE = porte({
+    id: 'slide',
+    quest: 'slide',
+    title: 'La Grande Glissade',
+    short: 'Glissade',
+    eyebrow: 'Grand jeu de décembre',
+    icon: 'slide',
+    unit: 'pts',
+    help: 'Flèches, ZQSD, clic ou doigt glissé : Flocon glisse jusqu’au prochain obstacle. Toutes les paillettes, puis la balise, en un minimum de coups.',
+    component: lazy(() => import('./banquise/BanquiseGame'))
+});
+
+export const QUEST_GAMES = [MONTS, REVEILLON, CHRONO, BANQUISE, GOLEM];
 
 // Les missions de décembre (histoire « Le Réveillon de Mamie ») : le gros jeu du jour, à côté du mini-jeu de la porte.
 // Pas encore placées dans le calendrier : pour les essayer, ?jeu=boule, ?jeu=stand ou ?jeu=choeur en mode test
@@ -565,7 +569,7 @@ export const DECEMBER_GAMES = [COURSE, CIRCUIT_LAC, STAND, MONTS, LIVRAISONS, CI
     TRAIN_TRI, REGATE_COLIS, ENIGMES, CIRCUIT_QUAIS, CHRONO, VOL_NORD, CIRCUIT_GOLEM, LANTERNES_FORT, GOLEM];
 DECEMBER_GAMES.forEach((g) => { BY_ID[g.id] = g; });
 
-export const ALL_GAMES = [...GAMES, QUIZ, ...FREE_GAMES, CANDLES, ...DECEMBER_GAMES, ADVENTURE, CHOEUR, PAPI];
+export const ALL_GAMES = [...GAMES, QUIZ, ...FREE_GAMES, CANDLES, ...DECEMBER_GAMES, BANQUISE, ADVENTURE, CHOEUR, PAPI];
 
 export function getGame(id) {
     return ALL_GAMES.find((g) => g.id === id) || null;
