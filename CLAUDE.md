@@ -95,12 +95,12 @@ Ce fichier donne le contexte du projet à Claude Code. Le reste de la doc est da
     (`STAND`, `MONTS`, `BOULE`, `REVEILLON`, `CHRONO`, `GOLEM` = l'aventure qui commence face au Golem, `golemOnly`).
   - Les mini-jeux d'avant et l'air de Papi sont « hors quête » (`always`), dans l'Historique « Novembre et bonus » avec les jeux de novembre.
     Retirés des bonus et des classements (`FUTURS_OFFICIELS` dans `App.jsx`) : la tour de bonhommes (`tower`, devenue le grand jeu `TOWER`, plus bas),
-    le relais express (`relais`), la banquise glissante (`slide`, devenue le grand jeu « La Grande Glissade », `BANQUISE`, plus bas) et l'aventure de Flocon :
-    ils deviendront des jeux officiels (jours à choisir).
+    le relais express (`relais`, devenu le grand jeu `RELAIS`, plus bas), la banquise glissante (`slide`, devenue le grand jeu « La Grande Glissade »,
+    `BANQUISE`, plus bas) et l'aventure de Flocon : ils deviendront des jeux officiels (jours à choisir).
     Le chœur du réveillon n'est plus proposé (doublon de l'air de Papi).
   - Aucun « clicker » (cibles qui apparaissent et qu'on clique) dans le calendrier de décembre : demande explicite du commanditaire.
-  - `GAMES` : les 14 mini-jeux d'origine de l'Avent (la banquise glissante et la tour en sont sorties : `BANQUISE`, `TOWER`), désormais hors quête (Historique, toujours ouverts).
-    Dont `guirlande` (porte 10, `GarlandGame.jsx` : relier les ampoules, grilles du jour) et `relais` (porte 16, `RelayGame.jsx` : jeu de fusion au relais colis, 3 min).
+  - `GAMES` : les 13 mini-jeux d'origine de l'Avent (la banquise glissante, la tour et le relais en sont sortis : `BANQUISE`, `TOWER`, `RELAIS`),
+    désormais hors quête (Historique, toujours ouverts). Dont `guirlande` (porte 10, `GarlandGame.jsx` : relier les ampoules, grilles du jour).
   - `MONTS` (« Les Monts Givrés », `src/games/monts/`) : grand jeu de la porte 4. Plateforme en 3 niveaux (la vallée ; la grotte de glace, sombre ;
     le blizzard, vent et écharpe-planeur) + le Yéti grognon, 4 à 5 min pour un bon joueur. Niveaux en tronçons (`levels.js`) : départ et tutoriels fixes,
     puis 11 tronçons tirés par la graine du jour dans trois paliers (facile, moyen, dur, toujours dans cet ordre) ; trous, plateformes mobiles (`m`)
@@ -187,6 +187,29 @@ Ce fichier donne le contexte du projet à Claude Code. Le reste de la doc est da
     `art.js` = tous les dessins peints une fois hors écran, `TowerGame.jsx` = la coquille (paysage 800×480 ; portrait 480 × hauteur de l'écran sur
     téléphone tenu droit, interface agrandie 1,25×). Console `window.tower` : `state()`, `bot({ sigma, speed })` (joue à l'écran), `sim()` (partie
     entière sans dessin), `stage(n)`, `drop()`, `swap()`, `finish()`. Calibrage : `node tools/tower/calibrer.mjs`.
+  - `RELAIS` (« Relais Express », `src/games/relais/`) : grand jeu de décembre, jour pas encore choisi (ni dans `calendar.js`, ni dans les bonus :
+    `FUTURS_OFFICIELS` ; le jour venu, l'ajouter à `DOORS` et à `DECEMBER_GAMES`, `porte()` fait le reste ; `quest: 'relais'` lui donne déjà `now` et `onExit`).
+    Jeu de fusion au relais colis du port, la veille du Réveillon : le sac postal donne un objet de niveau 1 pour 1 ⚡ (1 ⚡ revient toutes les 2,3 s,
+    +1 par objet servi, la poubelle rend la moitié), deux objets identiques donnent le niveau suivant (4 chaînes × 5 niveaux, `NAMES`), on glisse l'objet
+    demandé sur le client (ou on touche l'objet, puis sa destination). Établi 7 × 4 (+ 1 rangée avec la « Rallonge »). Quatre services (`SERVICES`,
+    ~4 min 45 de jeu, ~5 min 15 avec les écrans) : 9 h l'ouverture (3 chaînes, tutoriel fléché) ; 12 h le courrier de midi (électro, colis de 2 objets
+    payés + 25 %, clients pressés × 1,5) ; 15 h la tempête (5 cases gelées, cassées par deux fusions voisines ; Monsieur le Maire, VIP × 2, laisse
+    un ruban doré ; objets spéciaux dans le sac : ruban (+ 1 niveau), ciseaux (deux objets du niveau d'en dessous), thermos (+ 8 ⚡), sablier
+    (10 s sans impatience) ; la liste de Mamie : deux gros objets sans attente, × 1,5, + 150 tous les 4) ; 18 h le rush (colis de 3, arrivées plus
+    serrées, dernière levée × 1,5 les 20 dernières secondes). Un imprévu par service dès midi, annoncé 5 s avant par la radio du port (`EVENTS` :
+    colis égarés ouverts par une fusion voisine, chocolat chaud, heure de pointe, inspection × 1,5, sac percé, coup de froid) ; un renfort à choisir
+    entre deux services (`BOOSTS`, deux au choix parmi huit). Le scénario du jour (`makePlan`, graine `relais`, `SEED_VERSION`) fixe l'heure d'arrivée,
+    la commande et la patience de chaque client, les imprévus, les renforts proposés, les cases gelées et la liste de Mamie ; le sac a sa propre graine
+    et favorise ce que les clients demandent. Comptoir de 3 places ; les autres attendent dehors (patience deux fois moins vite). Avis sur 5 ★ :
+    − 1 par client fâché (− 2 pour le Maire), − ½ par client encore là à la fermeture, + ¼ par client servi. Score = commandes + pourboires (+ 30 %
+    servi avant la moitié de sa patience, + 10 % avant le quart) + série (4 × clients d'affilée, jusqu'à 40 par client) + liste de Mamie,
+    × (1 + 0,06 × avis). Mentions S 9 500, A 7 000, B 4 500 (`GRADES` ; robots sur 31 jours : expert ~11 000, bon ~7 400, moyen ~4 400,
+    débutant ~2 400) ; `JEUX.relais` = 25 000. Deux mises en page (`layout.js`) : paysage 800 × 450, portrait 450 × 800 pour un téléphone tenu droit
+    (choisie à l'ouverture). Règles et scénario : `rules.js` ; la partie sans dessin : `sim.js` (mêmes gestes pour la souris, le doigt et le robot) ;
+    robot : `bot.js` ; dessins hors écran : `art.js` (décor et cases de l'établi peints à la taille exacte du canvas : une copie d'image par trame).
+    `/relais` l'ouvre ; console `window.relais` : `bot('expert'|'bon'|'moyen'|'debutant', vitesse)` (partie entière, résultat et durée dans
+    `relais.last`), `simulate(n, niveau)` (parties sans affichage), `jump(k)` (service k), `skip()`, `start()`, `state()`.
+    Calibrage hors navigateur : `simulate(createSim, jour, niveau)` de `bot.js` tourne aussi sous Node.
   - `ADVENTURE` (« L'aventure de Flocon », `src/games/adventure/`) : l'aventure complète, hors quête (la porte 24 joue `GOLEM`, qui commence face au Golem). 6 vagues au nombre de monstres fini,
     puis le Golem (au plus 12 mini-golems), graine du jour, bonus de temps, écran de fin commun, « Reprendre la vague » après un K.O.
   - `QUIZ` (« Qui fête quand ? », `always`) : ouvert toute l'année depuis la liste des anniversaires.
@@ -257,7 +280,7 @@ Ce fichier donne le contexte du projet à Claude Code. Le reste de la doc est da
     menu « Plus » de l'en-tête sur téléphone (la colonne de droite y est masquée), lien « Novembre » de l'accueil de décembre ;
     bandeau du 18/11 à 9 h au 29/11 (`GamesNews.jsx` + `src/utils/gamesNews.js`) : Le Grand Quiz et Où est-ce ?,
     puis le jeu du jour ; fermé ou joué, il ne revient qu'avec le jeu suivant (`30years:jeux-news` = `vu:<id>`).
-  - Les adresses `/aventure`, `/monts`, `/reveillon`, `/chrono`, `/banquise`, `/tour`, `/quiz` et `/bougies` ouvrent ces jeux à tout moment pour tester ;
+  - Les adresses `/aventure`, `/monts`, `/reveillon`, `/chrono`, `/banquise`, `/tour`, `/relais`, `/quiz` et `/bougies` ouvrent ces jeux à tout moment pour tester ;
     `/culture` et `/ou-est-ce` ouvrent les jeux libres (adresses à partager).
 - Missions de décembre (`MISSION_GAMES` dans `src/games/index.js`, histoire « Le Réveillon de Mamie », en cours) : le gros jeu du jour,
   à côté du mini-jeu de la porte. Pas encore placées dans le calendrier : `?jeu=boule`, `?jeu=stand`, `?jeu=choeur`, `?jeu=papi` en mode test.

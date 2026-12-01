@@ -21,7 +21,7 @@ import { DOORS, YEAR, day } from '../src/december/calendar.js';
 // Les jeux du site (src/games/index.js) et un score maximal plausible pour chacun (garde-fou contre les envois trafiqués)
 const JEUX = {
     snowball: 20000, chorale: 500, fishing: 20000, fort: 50000, flappy: 5000, traineau: 50000, curling: 20000,
-    guirlande: 50000, runner: 100000, collegue: 20000, memory: 20000, relais: 100000,
+    guirlande: 50000, runner: 100000, collegue: 20000, memory: 20000,
     sled: 100000, ice: 100000, reveillon: 100000, chrono: 60000, aventure: 200000,
     // Les Monts Givrés : au plus 256 poissons, 3 dorés, 3 cadeaux, 38 monstres et 4 800 de temps (même en 0 s) = 11 060
     monts: 15000,
@@ -43,7 +43,10 @@ const JEUX = {
     // livraisons (porte 7) : 18 commandes × (100 + 3 pts par seconde d'avance + série jusqu'à +100) ; personne ne dépasse ~4 000
     livraisons: 8000, blindtest: 5000, 'train-tri': 8000, 'regate-colis': 90000, 'vol-nord': 20000, 'lanternes-fort': 3000, golem: 200000,
     // porte 16, « Le village en devinettes » : 1 000 (énigmes) + 125 (flocons gardés) + 360 (chrono) au plus
-    enigmes: 1600
+    enigmes: 1600,
+    // « Relais Express », grand jeu de décembre (jour à choisir) : le robot expert fait ~10 000 à 12 000 (tous les clients,
+    // avis plein × 1,30) ; même en servant tout le monde avec pourboire et en vidant la liste de Mamie, on reste sous 20 000
+    relais: 25000
 };
 // Jeux où le plus petit score gagne (un temps, en secondes), avec le temps minimal plausible
 // La cave (L'Envers) : record = temps total pour éclairer la cave et retrouver le message.
