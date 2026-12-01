@@ -9,7 +9,7 @@
     });
   }
   function toro(x, y, z, s) {
-    at(x, y, z, 0, () => { bx('stone', 0, -0.6, 0, 0.62 * s, 0.85, 0.62 * s); cyl('stone', 0, 0.25, 0, 0.13 * s, 0.17 * s, 1.0 * s, 6); bx('stone', 0, 0.25 + s, 0, 0.66 * s, 0.12 * s, 0.66 * s); bx('win', 0, 0.37 + s, 0, 0.4 * s, 0.38 * s, 0.4 * s);
+    at(x, y, z, 0, () => { const v = world3(0, 0, 0); I.obst.push([v.x, v.z, 0.45 * s + 0.2]); bx('stone', 0, -0.6, 0, 0.62 * s, 0.85, 0.62 * s); cyl('stone', 0, 0.25, 0, 0.13 * s, 0.17 * s, 1.0 * s, 6); bx('stone', 0, 0.25 + s, 0, 0.66 * s, 0.12 * s, 0.66 * s); bx('win', 0, 0.37 + s, 0, 0.4 * s, 0.38 * s, 0.4 * s);
       add('stone', new THREE.ConeGeometry(0.62 * s, 0.36 * s, 4), T(0, 0.93 + s * 1.0, 0, Math.PI / 4)); ball('stone', 0, 1.14 + s, 0, 0.09 * s); glow(0, 0.55 + s, 0); });
   }
   function windows(hx, hz, y, n, w, h) {
@@ -45,10 +45,7 @@
     for (let k = 0; k < 4; k++) { const b = makeBoat(false, CC[k]), t = 0.45 + k * 0.17, sd = k % 2 ? 1 : -1; b.position.set(lerp(pierEnds[0][0], pierEnds[1][0], t) + pd[1] / pl * 3.2 * sd, 0, lerp(pierEnds[0][1], pierEnds[1][1], t) - pd[0] / pl * 3.2 * sd); b.rotation.y = Math.atan2(pd[0], pd[1]) + (k % 2 ? 0.1 : -0.08); b.scale.setScalar(0.8); world.add(b); I.boats.push({ g: b, moored: true, ph: k * 1.7 }); }
   }
   function addMists(cx, cz, n, y0) { for (let k = 0; k < n; k++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: TX.cloud, transparent: true, opacity: 0.5, depthWrite: false, fog: false })); sp.scale.set(52 + (k % 3) * 22, 26 + (k % 2) * 10, 1); world.add(sp); I.mists.push({ sp, a: k * 0.83, r: 26 + (k % 4) * 9, y: y0 + (k % 5) * 6.5, v: 0.012 + (k % 3) * 0.006, cx, cz }); } }
-  // les habitants : de petites silhouettes, une couleur de manteau chacune
-  const personGeo = (() => { const out = { p: [], n: [], c: [] }; const pushG = (g, c) => { g = g.toNonIndexed(); const p = g.attributes.position, n = g.attributes.normal; for (let i = 0; i < p.count; i++) { out.p.push(p.getX(i), p.getY(i), p.getZ(i)); out.n.push(n.getX(i), n.getY(i), n.getZ(i)); out.c.push(c[0], c[1], c[2]); } };
-    pushG(new THREE.CylinderGeometry(0.2, 0.3, 1.25, 7).translate(0, 0.62, 0), [1, 1, 1]); pushG(new THREE.SphereGeometry(0.19, 8, 6).translate(0, 1.44, 0), [0.75, 0.55, 0.42]); return geoFrom(out); })();
-  function addPeople(list) { if (list.length) I.people = inst(personGeo, list, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8 })); I.P.people = list.length; }
+  // les habitants (manchots, ours, renards, phoques…) sont dans 2b-faune.js
 
   // ================================================================ kit japonais (l'île d'automne)
   function pagoda() {
@@ -111,6 +108,7 @@
   }
   function turret(x, y, z, ry) { at(x, y, z, ry, () => { talus(0, -3, 0, 3.4, 3.4, 4.6, 4.6, 4.6); bx('plaster', 0, 1.6, 0, 6, 2.8, 6); bx('wood', 0, 1.6, 0, 6.1, 1.2, 6.1); windows(3, 3, 3.1, 2, 0.8, 0.7); roof('tile', 0, 4.4, 0, 1.9, 1.9, 4.6, 4.6, 1.5, 0.6); bx('plaster', 0, 5.2, 0, 3.6, 2.2, 3.6); windows(1.8, 1.8, 6.1, 1, 0.8, 0.6); roof('tile', 0, 7.4, 0, 0.9, 0.06, 3.3, 3.3, 2.1, 0.7); glow(0, 4.2, 4.4); }); }
   function minka(x, z, ry, w, d, thatch, r) {
+    I.foot.push([x, z, ry, w / 2 + 0.35, d / 2 + 0.35]);
     at(x, H(x, z), z, ry, () => {
       bx('stone', 0, -1.6, 0, w + 0.7, 1.9, d + 0.7);
       bx('plaster', 0, 0.3, 0, w, 2.7, d); bx('wood', 0, 0.3, 0, w + 0.06, 0.9, d + 0.06);
@@ -130,7 +128,9 @@
   // une maison de bois : planches peintes, encadrements blancs, toit à deux pans enneigé, cheminée
   function nhouse(x, z, ry, w, d, wh, colName, o) {
     o = o || {}; const col = NC[colName] || NC.red, key = o.log ? 'log' : 'plank', rh = d * 0.42 + 0.5;
+    I.foot.push([x, z, ry, w / 2, d / 2]);
     at(x, o.y == null ? H(x, z) : o.y, z, ry, () => {
+      { const v = world3(-w * 0.28, 0.63 + wh + rh, 0); I.perches.push([v.x, v.y, v.z, ry + (h2(Math.round(x * 7), Math.round(z * 7), 5) > 0.5 ? Math.PI : 0)]); }   // un perchoir pour les harfangs
       bx('stone', 0, -1.8, 0, w + 0.5, 2.1, d + 0.5);
       bx(key, 0, 0.3, 0, w, wh, d, 0, o.log ? null : col);
       if (!o.log) for (const a of [-1, 1]) for (const b of [-1, 1]) bx('plank', a * w / 2, 0.3, b * d / 2, 0.24, wh, 0.24);
@@ -222,12 +222,12 @@
   }
   function cairn(x, z, clue) { at(x, H(x, z), z, 0, () => { for (let k = 0; k < 5; k++) ball('stone', (k % 2) * 0.12, 0.3 + k * 0.5, 0, 0.75 - k * 0.12, null, 0.34); ball('snow', 0, 2.72, 0, 0.26, null, 0.14); cyl('wood', 0.9, 0, 0, 0.06, 0.06, 4.2, 5); seg('paint', [0.9, 4.0, 0], [2.3, 3.75, 0.1], 0.04, 0.7, 0, 0, lin('#c8352a')); cand(clue || 'Tout en haut, près du cairn', -1.6, 0.2, 1.2); }); zone(x, z, 3); }
   function bench(x, z, ry, clue) { at(x, H(x, z), z, ry, () => { bx('woodl', 0, 0.5, 0, 2.4, 0.12, 0.7); bx('woodl', 0, 0.9, -0.32, 2.4, 0.6, 0.1); for (const s of [-1, 1]) bx('black', s * 1.0, 0, 0, 0.12, 0.5, 0.6); bx('snow', 0, 0.62, 0, 2.3, 0.08, 0.6); cand(clue, 1.9, 0.2, 0.2); }); zone(x, z, 2.5); }
-  function signpost(x, z, clue) { at(x, H(x, z), z, 0.5, () => { cyl('wood', 0, 0, 0, 0.1, 0.12, 3.2, 6); for (let k = 0; k < 3; k++) at(0, 2.2 + k * 0.4, 0, k * 1.9, () => bx('woodl', 0.7, 0, 0, 1.4, 0.3, 0.06)); ball('snow', 0, 3.25, 0, 0.18, null, 0.1); cand(clue || 'Au poteau indicateur', 1.4, 0.2, 0.9); }); zone(x, z, 2.5); }
+  function signpost(x, z, clue) { at(x, H(x, z), z, 0.5, () => { const v = world3(0, 3.33, 0); I.perches.push([v.x, v.y, v.z, 0.5]); cyl('wood', 0, 0, 0, 0.1, 0.12, 3.2, 6); for (let k = 0; k < 3; k++) at(0, 2.2 + k * 0.4, 0, k * 1.9, () => bx('woodl', 0.7, 0, 0, 1.4, 0.3, 0.06)); ball('snow', 0, 3.25, 0, 0.18, null, 0.1); cand(clue || 'Au poteau indicateur', 1.4, 0.2, 0.9); }); zone(x, z, 2.5); }
   function campfire(x, z, clue) { at(x, H(x, z), z, 0, () => { for (let k = 0; k < 8; k++) { const a = k / 8 * 6.283; ball('stone', Math.sin(a) * 1.1, 0.15, Math.cos(a) * 1.1, 0.3, null, 0.22); } for (let k = 0; k < 3; k++) seg('log', [Math.sin(k * 2.1) * 0.8, 0.1, Math.cos(k * 2.1) * 0.8], [-Math.sin(k * 2.1) * 0.3, 0.9, -Math.cos(k * 2.1) * 0.3], 0.22, 0.22); cone('paint', 0, 0.2, 0, 0.42, 1.1, 6, lin('#ff9a3a')); for (const a of [0.8, 2.9, 5]) seg('log', [Math.sin(a) * 2.6, 0.3, Math.cos(a) * 2.6 - 0.9], [Math.sin(a) * 2.6, 0.3, Math.cos(a) * 2.6 + 0.9], 0.5, 0.5); glow(0, 0.9, 0); glow(0, 1.4, 0); chimney(0, 1.6, 0); cand(clue || 'Près du feu de camp', 2.6, 0.2, -1.6); }); I.P.fire = world3(x, H(x, z) + 1.2, z); zone(x, z, 4.5); }
   function racks(x, z, ry) { at(x, H(x, z), z, ry, () => { for (let k = 0; k < 3; k++) { for (const s of [-1, 1]) { seg('wood', [k * 2.6 - 2.6, 0, s * 1.3], [k * 2.6 - 2.6, 3.4, 0], 0.14, 0.14); } } seg('wood', [-3, 3.4, 0], [3, 3.4, 0], 0.12, 0.12); seg('wood', [-3, 2.2, 0.47], [3, 2.2, 0.47], 0.1, 0.1); seg('wood', [-3, 2.2, -0.47], [3, 2.2, -0.47], 0.1, 0.1); for (let k = 0; k < 14; k++) bx('paint', -2.7 + k * 0.42, 2.5, (k % 2 ? 0.02 : -0.02), 0.12, 0.8, 0.3, 0, lin(k % 3 ? '#c9b68a' : '#b09868')); bx('snow', 0, 3.46, 0, 6.2, 0.1, 0.24); cand('Sous les séchoirs à poisson', 0, 0.2, 2.2); }); zone(x, z, 4.5); }
   function logpile(x, z, ry, clue) { at(x, H(x, z), z, ry, () => { for (let row = 0; row < 3; row++) for (let k = 0; k < 5 - row; k++) add('log', new THREE.CylinderGeometry(0.34, 0.34, 4.2, 8).rotateX(Math.PI / 2), T((k - (4 - row) / 2) * 0.72, 0.34 + row * 0.6, 0)); bx('snow', 0, 1.82, 0, 2.6, 0.14, 4.0); if (clue) cand(clue, 2.6, 0.2, 1.0); }); zone(x, z, 3.5); }
   function sled(x, z, ry) { at(x, H(x, z), z, ry, () => { for (const s of [-1, 1]) { seg('wood', [s * 0.6, 0.12, -1.5], [s * 0.6, 0.12, 1.3], 0.1, 0.12); seg('wood', [s * 0.6, 0.12, 1.3], [s * 0.6, 0.7, 1.9], 0.1, 0.12); } bx('paint', 0, 0.35, -0.1, 1.5, 0.5, 2.5, 0, lin('#b8322a')); bx('gold', 0, 0.85, -0.1, 1.56, 0.08, 2.56); bx('paint', 0, 0.85, -1.2, 1.5, 0.8, 0.14, 0, lin('#b8322a')); for (let k = 0; k < 3; k++) bx('paint', -0.4 + k * 0.4, 0.9, 0.2 - k * 0.3, 0.5, 0.45, 0.5, k, lin(['#3f8a5a', '#e8b23a', '#2f6a8a'][k])); cand('Près du traîneau chargé de cadeaux', 1.9, 0.2, 0.6); }); zone(x, z, 3.5); }
-  function mailbox(x, z) { at(x, H(x, z), z, 0.2, () => { cyl('black', 0, 0, 0, 0.14, 0.18, 1.6, 6); bx('paint', 0, 1.5, 0, 1.3, 1.5, 1.0, 0, lin('#c8352a')); add('paint', new THREE.CylinderGeometry(0.65, 0.65, 1.0, 12, 1, false, 0, Math.PI).rotateX(Math.PI / 2).rotateZ(Math.PI / 2), T(0, 3.0, 0), lin('#c8352a')); bx('gold', 0, 2.3, 0.51, 0.9, 0.12, 0.04); bx('snow', 0, 3.6, 0, 1.1, 0.12, 0.9); cand('À la boîte aux lettres rouge', 1.5, 0.2, 0.9); }); zone(x, z, 2.5); }
+  function mailbox(x, z) { at(x, H(x, z), z, 0.2, () => { const v = world3(0, 3.66, 0); I.perches.push([v.x, v.y, v.z, 0.2]); cyl('black', 0, 0, 0, 0.14, 0.18, 1.6, 6); bx('paint', 0, 1.5, 0, 1.3, 1.5, 1.0, 0, lin('#c8352a')); add('paint', new THREE.CylinderGeometry(0.65, 0.65, 1.0, 12, 1, false, 0, Math.PI).rotateX(Math.PI / 2).rotateZ(Math.PI / 2), T(0, 3.0, 0), lin('#c8352a')); bx('gold', 0, 2.3, 0.51, 0.9, 0.12, 0.04); bx('snow', 0, 3.6, 0, 1.1, 0.12, 0.9); cand('À la boîte aux lettres rouge', 1.5, 0.2, 0.9); }); zone(x, z, 2.5); }
   function igloo(x, z) {   // l'igloo de Mamie : un dôme de neige, un tunnel, une fenêtre éclairée, une cheminée
     at(x, H(x, z), z, 0.25, () => { ball('snow', 0, -0.2, 0, 4.6, null, 4.3); for (let k = 0; k < 16; k++) { const a = k / 16 * 6.283; if (Math.abs(Math.sin(a)) < 0.34 && Math.cos(a) > 0) continue; bx('snow', Math.sin(a) * 4.55, -0.1, Math.cos(a) * 4.55, 1.5, 0.9, 0.7, a, lin('#cfdbe8')); }
       add('snow', new THREE.SphereGeometry(1, 12, 8), T(0, -0.1, 4.6, 0, 1.75, 1.9, 2.3)); add('black', new THREE.SphereGeometry(1, 12, 8), T(0, 0.1, 6.75, 0, 1.05, 1.3, 0.18)); add('win', new THREE.SphereGeometry(1, 10, 8), T(0, 0.15, 6.84, 0, 0.8, 1.05, 0.12));
@@ -283,7 +283,7 @@
   function iceFloes(n, seed) {
     const r = rng(seed), list = [], g = new THREE.CylinderGeometry(1, 0.9, 0.3, 6);
     for (let tries = 0; tries < 6000 && list.length < n; tries++) { const x = (r() - 0.5) * 390, z = (r() - 0.5) * 390, h = H(x, z); if (h > -1.2 || h < -9 || fbm(x * 0.03, z * 0.03, 2, 91) < 0.5) continue; const s = 1 + r() * r() * 5; list.push([x, 0.02, z, s, 1, r() * 6.28]); }
-    const m = inst(g, list, new THREE.MeshStandardMaterial({ color: lin('#e4eef4'), roughness: 0.6 })); m.castShadow = false;
+    const m = inst(g, list, new THREE.MeshStandardMaterial({ color: lin('#e4eef4'), roughness: 0.6 })); m.castShadow = false; return list;
   }
 
   // ================================================================ la lanterne à allumer, et Flocon

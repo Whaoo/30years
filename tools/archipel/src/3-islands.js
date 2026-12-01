@@ -49,6 +49,7 @@
     }
     bakeSea();
     // la terrasse de la pagode, son pavillon, ses lanternes de pierre
+    I.foot.push([PAG[0] + 3, PAG[1] + 1, 0.12, 6.9, 6.9], [PAG[0] - 9, PAG[1] - 6, 0.75, 5.6, 4.5], [CASTLE[0] + 2, CASTLE[1] - 1, 0.3, 12.8, 11.6]);   // pour les promeneurs : la pagode, le pavillon, le donjon
     at(PAG[0] + 3, PAG[2], PAG[1] + 1, 0.12, () => { P.pagTop = PAG[2] + pagoda(); cand('Au pied de la pagode', 8.6, 0.2, 6.0); });
     at(PAG[0] - 9, PAG[2], PAG[1] - 6, 0.75, () => { hall(3.6, 2.5, 3.2, 3.0); cand('Devant le pavillon du sanctuaire', 3.0, 0.2, 6.2); });
     for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2 + 0.3; toro(PAG[0] + Math.sin(a) * 11.4, PAG[2], PAG[1] + Math.cos(a) * 11.4, 1.0); }
@@ -68,8 +69,9 @@
       let da = Math.abs(mid - gate) % (Math.PI * 2); if (da > Math.PI) da = Math.PI * 2 - da; if (da < 0.2) continue;
       const A = [CASTLE[0] + Math.sin(a0) * RW, CASTLE[2], CASTLE[1] + Math.cos(a0) * RW], B = [CASTLE[0] + Math.sin(a1) * RW, CASTLE[2], CASTLE[1] + Math.cos(a1) * RW];
       seg('stone', A, B, 1.3, 4.4, 0, -1.4); seg('plaster', A, B, 0.5, 1.9, 0, 1.75); seg('tile', A, B, 1.15, 0.22, 0, 2.8); seg('tile', A, B, 0.5, 0.2, 0, 3.0);
-      if (k % 6 === 1) turret(A[0], CASTLE[2], A[2], a0);
+      if (k % 6 === 1) { turret(A[0], CASTLE[2], A[2], a0); I.foot.push([A[0], A[2], a0, 4.8, 4.8]); }
     }
+    I.foot.push([CASTLE[0] + Math.sin(gate) * RW, CASTLE[1] + Math.cos(gate) * RW, gate, 5.6, 2.4]);
     at(CASTLE[0] + Math.sin(gate) * RW, CASTLE[2], CASTLE[1] + Math.cos(gate) * RW, gate, () => {
       for (const a of [-1, 1]) talus(a * 3.4, -3, 0, 1.3, 1.5, 1.9, 2.1, 6.2);
       bx('wood', 0, 0, 0, 4.2, 3.0, 0.4); bx('black', 0, 0, 0.22, 0.14, 3.0, 0.06); bx('plaster', 0, 3.2, 0, 9.4, 2.2, 3.2); bx('wood', 0, 3.2, 0, 9.5, 0.9, 3.3); windows(4.7, 1.6, 4.3, 3, 0.8, 0.6);
@@ -129,17 +131,9 @@
     for (let tries = 0; tries < 9000 && rocks.length < 420; tries++) { const x = (r2() - 0.5) * 340, z = (r2() - 0.5) * 340, h = H(x, z); if (!((h > -0.9 && h < 1.0 && fbm(x * 0.05, z * 0.05, 2, 71) > 0.56) || (h > 48 && r2() < 0.5))) continue; if (Math.hypot(x - VILLAGE[0], z - VILLAGE[1]) < 30) continue; const s = 0.5 + r2() * r2() * 2.4; rocks.push([x, h - s * 0.2, z, s, s * (0.5 + r2() * 0.5), r2() * 6.28, RC[(r2() * 3) | 0]]); }
     const rg = new THREE.IcosahedronGeometry(1, 0); { const p = rg.attributes.position; for (let i = 0; i < p.count; i++) { const k = 0.72 + 0.5 * h2(Math.round(p.getX(i) * 40), Math.round(p.getY(i) * 40) * 7 + Math.round(p.getZ(i) * 40) * 91, 5); p.setXYZ(i, p.getX(i) * k, p.getY(i) * k, p.getZ(i) * k); } rg.computeVertexNormals(); }
     inst(rg, rocks, new THREE.MeshStandardMaterial({ roughness: 0.95, flatShading: true }));
-    const KIM = ['#d94a3a', '#2f5fa8', '#e8b23a', '#f2ede2', '#3f8a5a', '#7a4a9a', '#e07a9a', '#2a2a36', '#d97a2a'].map(lin), ppl = [];
-    const person = (x, z, y) => { const yy = y == null ? H(x, z) : y; if (yy < 0.6) return; ppl.push([x, yy, z, 0.92 + r2() * 0.2, 0.9 + r2() * 0.22, 0, KIM[(r2() * KIM.length) | 0]]); };
-    for (let k = 0; k < 34; k++) { const a = r2() * 6.28, d = 6.5 + r2() * 5.5; person(PAG[0] + Math.sin(a) * d, PAG[1] + Math.cos(a) * d); }
-    for (let k = 0; k < 26; k++) { const a = r2() * 6.28, d = 13 + r2() * 4; person(CASTLE[0] + Math.sin(a) * d, CASTLE[1] + Math.cos(a) * d); }
-    for (let k = 0; k < 16; k++) { const t = r2(), x = lerp(STAIR[0][0], STAIR[2][0], t) + (r2() - 0.5), z = lerp(STAIR[0][1], STAIR[2][1], t); person(x, z, lerp(STAIR_Y[0], STAIR_Y[1], polyDist(STAIR, x, z)[1] / STAIR_LEN)); }
-    for (let k = 0; k < 40; k++) { const t = r2(); person(lerp(22, 20, t) + (r2() - 0.5) * 4, lerp(100, 74, t)); }
-    for (let k = 0; k < 22; k++) { const a = r2() * 6.28, d = r2() * 17; const x = VILLAGE[0] + Math.sin(a) * d, z = VILLAGE[1] + Math.cos(a) * d; if (!placed.some((q) => Math.hypot(q[0] - x, q[1] - z) < 5)) person(x, z); }
-    for (let k = 0; k < 9; k++) { const t = r2(); person(lerp(P.pier[0][0], P.pier[1][0], t) + (r2() - 0.5), lerp(P.pier[0][1], P.pier[1][1], t), 1.1); }
-    for (let k = 0; k < 7; k++) { const t = 0.1 + r2() * 0.8; person(lerp(a1[0], b1[0], t), lerp(a1[1], b1[1], t), 1.4 + Math.sin(Math.PI * t) * 2.6); }
-    for (let k = 0; k < 16; k++) { const t = r2(); person(lerp(7, 46, t) + (r2() - 0.5) * 2, lerp(37, 1, t) + (r2() - 0.5) * 2 + Math.sin(t * 3.14) * 4); }
-    addPeople(ppl); addBoats(P.pier, 5); addMists(PEAK[0], PEAK[1], 11, 34);
+    // les habitants : des manchots en couleurs de kimono autour de la pagode, du château, dans l'escalier et au village
+    populateMomiji(leaf.map((t) => [t[0], t[2], 0.6 + t[3] * 0.25]).concat(pin.map((t) => [t[0], t[2], t[3] * 0.9])), { pag: [PAG[0] + 3, PAG[1] + 1], castle: [CASTLE[0], CASTLE[1]], stair: STAIR, paths: JPATHS, village: VILLAGE });
+    addBoats(P.pier, 5); addMists(PEAK[0], PEAK[1], 11, 34);
     I.places = [
       { name: 'Toute l’île', view: { tx: 0, ty: 12, tz: 12, yaw: 0.32, pitch: 0.46, dist: 345 } },
       { name: 'La pagode', text: 'Cinq toits aux angles relevés sur des corps de bois vermillon.', view: { tx: PAG[0] + 3, ty: PAG[2] + 14, tz: PAG[1], yaw: 0.55, pitch: 0.2, dist: 66 } },
@@ -222,15 +216,10 @@
     for (let tries = 0; tries < 12000 && rocks.length < 460; tries++) { const x = (r() - 0.5) * 350, z = (r() - 0.5) * 350, h = H(x, z); if (!((h > -0.9 && h < 1.4 && fbm(x * 0.05, z * 0.05, 2, 71) > 0.5) || (h > (def.treeline || 60) - 6 && r() < 0.5) || (slopeAt(x, z) > 1.3 && h > 3 && r() < 0.4))) continue; if (inZone(x, z, 2)) continue; const s = 0.6 + r() * r() * 2.6; rocks.push([x, h - s * 0.2, z, s, s * (0.5 + r() * 0.5), r() * 6.28]); }
     const rg = new THREE.IcosahedronGeometry(1, 0).toNonIndexed(); { const p = rg.attributes.position; for (let i = 0; i < p.count; i++) { const k = 0.72 + 0.5 * h2(Math.round(p.getX(i) * 40), Math.round(p.getY(i) * 40) * 7 + Math.round(p.getZ(i) * 40) * 91, 5); p.setXYZ(i, p.getX(i) * k, p.getY(i) * k, p.getZ(i) * k); } rg.computeVertexNormals(); const nn = rg.attributes.normal, cc = []; for (let i = 0; i < p.count; i++) { const up = nn.getY(i) > 0.35; cc.push(up ? 0.9 : 0.42, up ? 0.93 : 0.43, up ? 0.97 : 0.46); } rg.setAttribute('color', new THREE.Float32BufferAttribute(cc, 3)); }
     inst(rg, rocks, new THREE.MeshStandardMaterial({ roughness: 0.9, vertexColors: true }));
-    // les habitants, en manteau
-    const COAT = ['#b8322a', '#2f5a8a', '#d9a441', '#ece7dc', '#3f6b4a', '#6a4a8a', '#c8707a', '#2a2a36', '#3c7c7c'].map(lin), ppl = [];
-    const person = (x, z, y) => { const yy = y == null ? H(x, z) : y; if (yy < 0.6 || (y == null && inZone(x, z, -2.5))) return; ppl.push([x, yy, z, 0.92 + r() * 0.2, 0.9 + r() * 0.22, 0, COAT[(r() * COAT.length) | 0]]); };
-    for (const Hm of def.sites.filter((s) => s.t === 'hamlet')) for (let k = 0; k < Hm.n * 3; k++) { const a = r() * 6.28, d = (Hm.ring || 0) + r() * (Hm.r - (Hm.ring || 0)); person(Hm.x + Math.sin(a) * d, Hm.z + Math.cos(a) * d); }
-    for (const L of def.lakes || []) for (let k = 0; k < 26; k++) { const a = r() * 6.28, d = r() * (L[2] - 4); ppl.push([L[0] + Math.sin(a) * d, H(L[0], L[1]), L[1] + Math.cos(a) * d, 0.95, 0.95, 0, COAT[(r() * COAT.length) | 0]]); }
-    for (const F of def.plazas || []) for (let k = 0; k < 44; k++) { const a = r() * 6.28, d = 6 + r() * (F[2] - 8); person(F[0] + Math.sin(a) * d, F[1] + Math.cos(a) * d); }
-    for (const L of I.paths) for (let k = 0; k < 8; k++) { const i = Math.floor(r() * (L.length - 1)), t = r(); person(lerp(L[i][0], L[i + 1][0], t) + (r() - 0.5) * 2, lerp(L[i][1], L[i + 1][1], t) + (r() - 0.5) * 2); }
-    if (P.pier) for (let k = 0; k < 7; k++) { const t = r(); person(lerp(P.pier[0][0], P.pier[1][0], t) + (r() - 0.5), lerp(P.pier[0][1], P.pier[1][1], t), 1.1); }
-    addPeople(ppl); addBoats(P.pier, def.sails == null ? 3 : def.sails, ['#f5f0e4', '#c8452a', '#e8b23a']); iceFloes(TOUCH ? 90 : 170, def.seed);
+    // les habitants : manchots, ours, renards, lièvres, rennes, phoques et harfangs (2b-faune.js)
+    const floes = iceFloes(TOUCH ? 90 : 170, def.seed);
+    populateWinter(def, lists[0].concat(lists[1], lists[2]).map((t) => [t[0], t[2], t[3] * 0.85]), floes);
+    addBoats(P.pier, def.sails == null ? 3 : def.sails, ['#f5f0e4', '#c8452a', '#e8b23a']);
     if (def.mist) addMists(def.mist[0], def.mist[1], 10, def.mist[2]);
     // ce qui s'allume à la fin de la tournée : la lampe du phare et son faisceau, les guirlandes et l'étoile du sapin, la cloche
     if (P.beaconAt) {
