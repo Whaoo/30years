@@ -180,7 +180,7 @@
     9: { isle: 'etoile', d: 11, text: 'Les bonshommes grognons encerclent le grand sapin ; à sa cime brille un éclat.', say: [['r', 'Tenez le sapin jusqu’au bout de la nuit, et l’éclat est à vous !']] },
     10: { isle: 'port', d: 14, text: 'Trois éclats sont tombés sur l’Archipel du Tri : la Grande Trieuse s’emballe et envoie les wagons n’importe où.', say: [['f', 'Chaque wagon à la gare de sa couleur… Ça va aller vite !']] },
     11: { isle: 'port', d: 15, text: 'Des colis tombés à l’eau dérivent entre les îles. L’un d’eux renferme un éclat.', say: [['m', 'Le vent tourne, Flocon. Tire des bords, et ne perds pas la bouée de vue.']] },
-    12: { isle: 'port', d: 16, text: 'Un éclat s’est coincé tout en haut du phare. Seule la montgolfière peut l’atteindre.', say: [['f', 'Chaque étage du ciel a son vent… Il suffit de choisir le bon.']] },
+    12: { isle: 'port', d: 16, text: 'Un éclat est tombé dans la Grande Trieuse, qui l’a emballé dans un colis. Depuis, au port, plus personne ne répond sans poser une devinette.', say: [['m', 'Cinq habitants, cinq devinettes… Je sors mon carnet, Flocon : on va retrouver ce colis.']] },
     13: { isle: 'port', d: 17, text: 'Un chariot de tri devenu fou file le long des quais, un éclat dans sa benne.', say: [['f', 'Il est rapide, mais pas autant que moi !']] },
     14: { isle: 'port', d: 18, text: 'Avant Noël, tout le réseau de l’archipel doit tourner. Trains, bateaux, avions : à toi de jouer.', say: [['m', 'Dernière grande tournée avant les vacances. On compte sur toi.']] },
     15: { isle: 'sapins', d: 21, text: 'La plus longue nuit de l’année. Au nord, trois éclats brillent sous l’aurore.', say: [['f', 'J’emprunte le jet de Noël. Je reviens avant l’aube !']] },
@@ -206,7 +206,7 @@
   }
   // titres des 18 épisodes (même ordre que les portes du site)
   const DOORS_T = ['La nuit où l’Étoile s’est brisée', 'L’éclat du lac gelé', 'L’écharpe de Mamie', 'Les Monts Givrés', 'Le village grognon', 'La course du Maire', 'La chorale sans voix', 'La grande boule', 'Le siège du sapin',
-    'La Trieuse s’emballe', 'La régate des colis', 'Le vent d’en haut', 'La poursuite des quais', 'La grande tournée', 'Vol de nuit vers le nord', 'La descente du fort', 'Les lanternes du fort', 'La nuit de Noël'];
+    'La Trieuse s’emballe', 'La régate des colis', 'Le village en devinettes', 'La poursuite des quais', 'La grande tournée', 'Vol de nuit vers le nord', 'La descente du fort', 'Les lanternes du fort', 'La nuit de Noël'];
   // le film final du 25 : les 24 éclats remontent vers le village, et l'Étoile se reconstitue au sommet du grand sapin
   function episodeFinal() {
     return [
