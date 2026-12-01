@@ -33,7 +33,7 @@ export default function AdventCalendar({ now, bests = {}, onPlay, onEpisode, onE
     const current = selected || todayDoor || 25;
     const teaser = teaserFor(current);
     const unlocked = current <= openCount;
-    const wait = current - Math.max(openCount, todayDoor - 1);
+    const wait = current - (todayDoor || openCount); // 0 : c'est la porte d'aujourd'hui, pas encore 9 h
     const game = teaser.game ? getGame(teaser.game) : null;
     const p = teaser.door || null;
     const state = p ? doorState(p, now, q) : null;
@@ -138,7 +138,7 @@ export default function AdventCalendar({ now, bests = {}, onPlay, onEpisode, onE
                     </button>
                 </div>
                 {!unlocked && (
-                    <p className="advent__wait">{wait <= 0 ? 'Ouverture à 9 h' : wait === 1 ? 'Ouverture demain à 9 h' : `Ouverture dans ${wait} jours`}</p>
+                    <p className="advent__wait">{wait <= 0 ? 'Ouverture aujourd’hui à 9 h' : wait === 1 ? 'Ouverture demain à 9 h' : `Ouverture dans ${wait} jours`}</p>
                 )}
                 <div className="advent__nav">
                     <button type="button" className="btn btn--ghost" disabled={current <= 1} onClick={() => pick(current - 1)}>
