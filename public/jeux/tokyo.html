@@ -908,7 +908,6 @@
       }
     }
     // les six boutiques : vitrine chaude, auvent rayé à leur couleur, enseigne peinte, deux lanternes
-    const SIGNS = [];
     for (const r of restos) {
       const nx = -r.fx, nz = -r.fz, wx = r.x + r.fx * 1.88, wz = r.z + r.fz * 1.88, ry = Math.atan2(nx, nz), tx = nz, tz = -nx;
       const at = (t, y, o) => [wx + tx * t + nx * o, y, wz + tz * t + nz * o];
@@ -923,10 +922,10 @@
       });
       const smat = new THREE.MeshBasicMaterial({ map: tex, color: lin(0xd8d8d8), toneMapped: false });
       const sign = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 0.69), smat);
-      p = at(0, 3.75, 0.16); sign.position.set(p[0], p[1], p[2]); sign.rotation.y = ry; scene.add(sign); SIGNS.push(sign);
+      p = at(0, 3.75, 0.16); sign.position.set(p[0], p[1], p[2]); sign.rotation.y = ry; scene.add(sign);
       // et une enseigne en drapeau, perpendiculaire au mur : lisible dans l'axe de la rue, des deux côtés
       p = at(2.6, 4.45, 0.75); lit(GEO.BOX, M4(p[0], p[1], p[2], 0, ry, 0, 0.06, 0.06, 1.5), IRON);
-      for (const k of [0, Math.PI]) { const f = new THREE.Mesh(new THREE.PlaneGeometry(2.3, 0.47), smat); p = at(2.6, 4.12, 0.95); f.position.set(p[0] + tx * (k ? -0.02 : 0.02), p[1], p[2] + tz * (k ? -0.02 : 0.02)); f.rotation.y = Math.atan2(tx, tz) + k; scene.add(f); SIGNS.push(f); }
+      for (const k of [0, Math.PI]) { const f = new THREE.Mesh(new THREE.PlaneGeometry(2.3, 0.47), smat); p = at(2.6, 4.12, 0.95); f.position.set(p[0] + tx * (k ? -0.02 : 0.02), p[1], p[2] + tz * (k ? -0.02 : 0.02)); f.rotation.y = Math.atan2(tx, tz) + k; scene.add(f); }
     }
     // les bonshommes grognons : trois en travers de chaque rue barrée, sourcils froncés, yeux rouges
     for (const b of BARRIERS) {
@@ -1096,9 +1095,9 @@
     const beamGeo = new THREE.CylinderGeometry(1.05, 1.05, 34, 20, 1, true).translate(0, 17, 0);
     const beamMat = (hex) => new THREE.ShaderMaterial({
       uniforms: { col: { value: lin(hex) }, time: SKYU.time }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
-      vertexShader: 'varying vec2 vU; varying float vF; void main(){ vU = uv; vec4 mv = modelViewMatrix * vec4(position, 1.0); vec3 n = normalize(normalMatrix * normal); vF = abs(dot(n, normalize(-mv.xyz))); gl_Position = projectionMatrix * mv; }',
-      fragmentShader: `uniform vec3 col; uniform float time; varying vec2 vU; varying float vF;
-        void main(){ float a = pow(1.0 - vU.y, 1.6) * (0.35 + 0.65 * vF * vF) * (0.8 + 0.2 * sin(time * 4.0 - vU.y * 30.0)); gl_FragColor = vec4(col * a * 0.75, 1.0);
+      vertexShader: 'varying vec2 vU; varying float vF; varying float vD; void main(){ vU = uv; vec4 mv = modelViewMatrix * vec4(position, 1.0); vec3 n = normalize(normalMatrix * normal); vF = abs(dot(n, normalize(-mv.xyz))); vD = -mv.z; gl_Position = projectionMatrix * mv; }',
+      fragmentShader: `uniform vec3 col; uniform float time; varying vec2 vU; varying float vF; varying float vD;
+        void main(){ float a = pow(1.0 - vU.y, 1.6) * (0.35 + 0.65 * vF * vF) * (0.8 + 0.2 * sin(time * 4.0 - vU.y * 30.0)) * (0.25 + 0.75 * smoothstep(6.0, 22.0, vD)); gl_FragColor = vec4(col * a * 0.75, 1.0);
           #include <tonemapping_fragment>
           #include <encodings_fragment>
         }`
@@ -1747,29 +1746,30 @@
         if (RQ.ema > 24) { if (++RQ.slow > 90) { RQ.slow = 0; RQ.ema = 16; if (RQ.pr > 1) { RQ.pr = 1; resize(); } else if (moon.castShadow) moon.castShadow = false; else if (RQ.pr > 0.75) { RQ.pr = 0.75; resize(); } } } else RQ.slow = Math.max(0, RQ.slow - 1); }
       RQ.last = now;
       drawHud();
-      updateDom(dt);
+      updateDom();
       // grelots : plus vite quand ça galope
       if (mode === 'play' && Math.abs(W.v) > 2) { bellT -= dt; if (bellT <= 0) { bellT = 0.42 - clamp(Math.abs(W.v) / 15, 0, 1) * 0.22; snd.tone(2637 + (bellT * 1000 % 2 < 1 ? 0 : 499), 0, 0.07, 0.22, 'triangle'); } }
     }
-    function updateDom(dt) {
+    const setT = (id, t) => { const e = $(id); if (e.textContent !== t) e.textContent = t; };
+    function updateDom() {
       const W = LW;
       $('vCount').hidden = mode !== 'count' && !(mode === 'play' && W.T < 0.8);
-      if (mode === 'count') { const c = Math.ceil(count / 0.8); $('vCount').textContent = String(c); $('vCount').className = ''; }
-      else if (mode === 'play' && W.T < 0.8) { $('vCount').textContent = 'Partez !'; $('vCount').className = 'go'; }
+      if (mode === 'count') { setT('vCount', String(Math.ceil(count / 0.8))); $('vCount').className = ''; }
+      else if (mode === 'play' && W.T < 0.8) { setT('vCount', 'Partez !'); $('vCount').className = 'go'; }
       if (mode !== 'play' && mode !== 'count') return;
       const left = Math.max(0, GAME_T - W.T), tot = totalOf(W);
-      $('vClock').textContent = Math.floor(left / 60) + ':' + String(Math.floor(left % 60)).padStart(2, '0');
+      setT('vClock', Math.floor(left / 60) + ':' + String(Math.floor(left % 60)).padStart(2, '0'));
       $('vClock').classList.toggle('low', left < 20);
-      $('vScore').textContent = fmtInt(tot) + ' PTS';
-      const n = W.onTime + W.late; $('vDone').textContent = n + (n > 1 ? ' LIVRÉES' : ' LIVRÉE');
-      const se = W.series > 1 ? 'SÉRIE ×' + W.series : '';
-      if ($('vSeries').textContent !== se) { $('vSeries').textContent = se; }
+      setT('vScore', fmtInt(tot) + ' PTS');
+      const n = W.onTime + W.late; setT('vDone', n + (n > 1 ? ' LIVRÉES' : ' LIVRÉE'));
+      setT('vSeries', W.series > 1 ? 'SÉRIE ×' + W.series : '');
       if (pop) { $('vSeries').classList.remove('pop'); void $('vSeries').offsetWidth; $('vSeries').classList.add('pop'); pop = 0; }
       const next = MEDALS.slice().reverse().find((m) => tot < m.pts), got = medalOf(tot), mEl = $('vMedal');
-      if (next) { const base = got ? got.pts : 0; mEl.style.color = next.col; $('vMedalTxt').textContent = next.name + ' à ' + fmtInt(next.pts); $('vMedalBar').style.width = clamp((tot - base) / (next.pts - base), 0, 1) * 100 + '%'; }
-      else { mEl.style.color = MEDALS[0].col; $('vMedalTxt').textContent = 'Médaille d’or !'; $('vMedalBar').style.width = '100%'; }
+      const bw = next ? Math.round(clamp((tot - (got ? got.pts : 0)) / (next.pts - (got ? got.pts : 0)), 0, 1) * 100) + '%' : '100%';
+      mEl.style.color = next ? next.col : MEDALS[0].col; setT('vMedalTxt', next ? next.name + ' à ' + fmtInt(next.pts) : 'Médaille d’or !');
+      if ($('vMedalBar').style.width !== bw) $('vMedalBar').style.width = bw;
       const mm = MAMIE.done ? mamieAt(W.T) : null;
-      if (mm) { $('vRivalPts').textContent = fmtInt(mm.score); const g = tot - mm.score, e = $('vRivalGap'); e.textContent = g > 0 ? '+' + fmtInt(g) : g < 0 ? '−' + fmtInt(-g) : '='; e.className = g > 0 ? 'up' : g < 0 ? 'down' : ''; }
+      if (mm) { setT('vRivalPts', fmtInt(mm.score)); const g = tot - mm.score; setT('vRivalGap', g > 0 ? '+' + fmtInt(g) : g < 0 ? '−' + fmtInt(-g) : '='); $('vRivalGap').className = g > 0 ? 'up' : g < 0 ? 'down' : ''; }
       // la liste des commandes (à gauche)
       const act = W.orders.filter((o) => o.state === 'wait' || o.state === 'carry').sort((a, b) => (a.state === 'carry' ? 0 : 1) - (b.state === 'carry' ? 0 : 1) || a.at - b.at).slice(0, 5);
       const carried = W.orders.filter((o) => o.state === 'carry').length;
@@ -1793,9 +1793,10 @@
       const W = LW;
       hud.textBaseline = 'middle';
       // repères : boutique qui attend (or), adresse à livrer (bleu) ; les étiquettes ne se chevauchent pas
-      const placed = [];
+      const placed = [], shown = new Set();
       for (const o of W.orders) {
         if (o.state !== 'wait' && o.state !== 'carry') continue;
+        if (o.state === 'wait') { if (shown.has(o.r)) continue; shown.add(o.r); }   // deux commandes à la même boutique : un seul repère
         const p = o.state === 'wait' ? restos[o.r] : o.dest, col = o.state === 'wait' ? '#ffc23d' : '#3de0ff', d = Math.hypot(p.x - W.x, p.z - W.z);
         Va.set(p.x, 3.4, p.z).project(camera);
         if (Va.z < 1 && Math.abs(Va.x) < 0.96 && Math.abs(Va.y) < 0.92) {
@@ -1809,7 +1810,7 @@
           tri(sx, sy, Math.PI / 2, 4); hud.fill();
         } else {
           Vb.set(p.x, 1, p.z).applyMatrix4(camera.matrixWorldInverse);
-          const ang = Math.atan2(Vb.x, -Vb.z), ex = CW / 2 + Math.sin(ang) * CW * 0.44, ey = CH / 2 - Math.cos(ang) * CH * 0.4;
+          const ang = clamp(Math.atan2(Vb.x, -Vb.z), -2.3, 2.3), ex = CW / 2 + Math.sin(ang) * CW * 0.44, ey = CH / 2 - Math.cos(ang) * CH * 0.4;   // derrière : sur les côtés, pas sur le traîneau
           hud.fillStyle = col; tri(ex, ey, ang - Math.PI / 2, 9); hud.fill();
           hud.font = FONT(9); hud.textAlign = 'center'; hud.fillText(Math.round(d) + ' M', ex - Math.sin(ang) * 18, ey + Math.cos(ang) * 16);
         }
@@ -1846,8 +1847,9 @@
       let hd = 1e9; const fx = Math.sin(W.h), fz = -Math.cos(W.h);
       for (let i = 0; i < NR; i++) { const rx = W.hp[i * 4] - W.x, rz = W.hp[i * 4 + 1] - W.z, al = rx * fx + rz * fz, la = Math.abs(rx * fz - rz * fx); if (al > 0 && al < 30 && la < 4.8) hd = Math.min(hd, al); }
       hud.textAlign = 'center';
-      if (W.wrongT > 0 && Math.floor(time * 6) % 2) { hud.font = FONT(20); hud.fillStyle = '#ff4a4a'; hud.fillText('SENS INTERDIT', CW / 2, CH * 0.66); }
-      else if (hd < 30 && W.v > 2) { hud.font = FONT(16); hud.fillStyle = Math.floor(time * 4) % 2 ? '#ffb46a' : '#ffe2b0'; hud.fillText('RENNES DEVANT · ' + Math.round(hd) + ' M', CW / 2, CH * 0.66); }
+      const alert = (txt, col, px) => { hud.font = FONT(px); const w = hud.measureText(txt).width + 22, y = CH - (isTouch ? 82 : 40); hud.fillStyle = 'rgba(9,11,26,0.82)'; rrect(CW / 2 - w / 2, y - px * 0.85, w, px * 1.7, 4); hud.fill(); hud.fillStyle = col; hud.fillText(txt, CW / 2, y); };
+      if (W.wrongT > 0) alert('SENS INTERDIT', Math.floor(time * 6) % 2 ? '#ff4a4a' : '#ffb0a8', 18);
+      else if (hd < 30 && W.v > 2) alert('RENNES DEVANT · ' + Math.round(hd) + ' M', Math.floor(time * 4) % 2 ? '#ffb46a' : '#ffe2b0', 15);
     }
 
     // ================================================================ commandes
