@@ -947,7 +947,8 @@ mat3 fRig() { float k = aRig.w;
   const HAT_W = ['#c8352a', '#2f5fa8', '#e8b23a', '#3f8a5a', '#7a4a9a', '#e07a9a', '#2f8f8a', '#e0702a', '#ece7dc', '#b8322a', '#3f6a8a'];
   const HAT_A = ['#d94a3a', '#2f5fa8', '#e8b23a', '#f2ede2', '#3f8a5a', '#7a4a9a', '#e07a9a', '#2a2a36', '#d97a2a'];
   const COAT = { winter: { fox: '#f4f3ef', hare: '#f6f5f2', bear: '#f2efe4' }, autumn: { fox: '#8c6c52', hare: '#9a8066', bear: '#f2efe4' } };
-  // le terrain libre : sur la terre, pas trop pentu, hors des maisons, des lieux, des arbres, des lanternes et des lacs
+  // le terrain libre : sur la terre, pas trop pentu, hors des maisons, des lieux, des arbres, des lacs, et de tous les emplacements
+  // possibles des lanternes (pas seulement celles du jour : les bêtes sont aux mêmes places chaque jour, pour les films)
   function faunaStart(trees) {
     const cell = 6, G = new Map(), key = (i, j) => i * 4096 + j;
     for (const t of trees) { const k = key(Math.floor(t[0] / cell), Math.floor(t[1] / cell)); if (!G.has(k)) G.set(k, []); G.get(k).push(t); }
@@ -957,7 +958,7 @@ mat3 fRig() { float k = aRig.w;
       o = o || {}; const h = H(x, z), pad = o.pad || 0;
       if (h < (o.minH == null ? 0.9 : o.minH) || h > (o.maxH || 999) || slopeAt(x, z) > (o.slope || 0.55)) return false;
       if (inFoot(x, z, 0.75 + pad) || (!o.zonesOk && I.zones.some((q) => Math.hypot(q[0] - x, q[1] - z) < q[2] - 2.3 + pad))) return false;
-      if (I.lanterns.some((L) => Math.hypot(L.pos.x - x, L.pos.z - z) < 1.1 + pad) || (I.obst || []).some((q) => Math.hypot(q[0] - x, q[1] - z) < q[2] + pad)) return false;
+      if (I.cands.some((c) => Math.hypot(c.pos.x - x, c.pos.z - z) < 1.1 + pad) || (I.obst || []).some((q) => Math.hypot(q[0] - x, q[1] - z) < q[2] + pad)) return false;
       if (!o.ice && (I.def.lakes || []).some((L) => Math.hypot(L[0] - x, L[1] - z) < L[2] + 1.6)) return false;
       if (o.test && !o.test(x, z)) return false;
       return !nearTree(x, z, 0.5 + pad);
@@ -1007,7 +1008,7 @@ mat3 fRig() { float k = aRig.w;
   function pierFolk(pal, n) {
     const P = I.P; if (!P.pier) return; const [s0, e0] = P.pier, L = Math.hypot(e0[0] - s0[0], e0[1] - s0[1]), d = [(e0[0] - s0[0]) / L, (e0[1] - s0[1]) / L], nn = [d[1], -d[0]], rr = I.fauna.rnd, at2 = (a, b) => [e0[0] - d[0] * a + nn[0] * b, e0[1] - d[1] * a + nn[1] * b], yaw = Math.atan2(d[0], d[1]), y = () => 1.1;
     route('penguin', [at2(L - 1.5, 0.55), at2(2.5, 0.55)], Object.assign({ y, pause: () => 1 + rr() * 2.5 }, hatOf(pal)));
-    const clear = (p) => !I.lanterns.some((L) => Math.hypot(L.pos.x - p[0], L.pos.z - p[1]) < 1.2) && !(I.obst || []).some((q) => Math.hypot(q[0] - p[0], q[1] - p[1]) < q[2] + 0.5);
+    const clear = (p) => !I.cands.some((c) => Math.hypot(c.pos.x - p[0], c.pos.z - p[1]) < 1.2) && !(I.obst || []).some((q) => Math.hypot(q[0] - p[0], q[1] - p[1]) < q[2] + 0.5);
     const back = [0.9, 2.0, 3.1].find((b) => clear(at2(b, -0.62)) && clear(at2(b, 0.62)));
     if (n > 1 && back != null) for (const sd of [-1, 1]) { const p = at2(back, sd * 0.62); beast('penguin', 'idle', Object.assign({ x: p[0], y: 1.1, z: p[1], yaw: yaw + sd * 0.25, turn: 0.5, per: 5 + rr() * 3 }, hatOf(pal))); }
     if (n > 2) { const p = at2(5.5, -0.6); if (clear(p)) beast('seal', 'idle', { x: p[0], y: 1.09, z: p[1], yaw: yaw + Math.PI + 0.1, turn: 0.1, per: 9, s: 0.9 }); }
@@ -1075,7 +1076,7 @@ mat3 fRig() { float k = aRig.w;
       for (let k = 0; k < 3; k++) { const c = pickFree(L[0], L[1], L[2] + 2, L[2] + 5, (x, z) => F.free(x, z)); if (c) wanderer('penguin', c[0], c[1], 5, 3, hatOf(pal)); }
     }
     // le grand escalier et les chapelles : des pèlerins qui montent, descendent, et font le tour
-    for (const st of def.sites.filter((q) => q.t === 'stairs')) for (let k = 0; k < 5; k++) alongPath('penguin', st.pts, 8 + rr() * 12, Object.assign({ lat: 0.7, ok: (x, z) => polyDist(st.pts, x, z)[0] < 1.0 && !I.lanterns.some((L) => Math.hypot(L.pos.x - x, L.pos.z - z) < 1.1) && !I.obst.some((q) => Math.hypot(q[0] - x, q[1] - z) < q[2]) }, hatOf(pal)));
+    for (const st of def.sites.filter((q) => q.t === 'stairs')) for (let k = 0; k < 5; k++) alongPath('penguin', st.pts, 8 + rr() * 12, Object.assign({ lat: 0.7, ok: (x, z) => polyDist(st.pts, x, z)[0] < 1.0 && !I.cands.some((c) => Math.hypot(c.pos.x - x, c.pos.z - z) < 1.1) && !I.obst.some((q) => Math.hypot(q[0] - x, q[1] - z) < q[2]) }, hatOf(pal)));
     for (const ch of def.sites.filter((q) => q.t === 'chapel')) for (let k = 0; k < 4; k++) { const c = pickFree(ch.x, ch.z, 10, 16, (x, z) => F.free(x, z)); if (c) wanderer('penguin', c[0], c[1], 6, 3, hatOf(pal)); }
     for (const Lp of I.paths) for (let k = 0; k < (home ? 3 : 4); k++) alongPath(k === 3 ? (rr() < 0.5 ? 'deer' : 'fox') : 'penguin', Lp, 10 + rr() * 14, Object.assign(k === 3 ? { colA: COAT.winter.fox } : hatOf(pal)));
     pierFolk(pal, home ? 2 : 4); bridgeFolk(2.4, pal);
