@@ -210,6 +210,33 @@ Ce fichier donne le contexte du projet à Claude Code. Le reste de la doc est da
     `/relais` l'ouvre ; console `window.relais` : `bot('expert'|'bon'|'moyen'|'debutant', vitesse)` (partie entière, résultat et durée dans
     `relais.last`), `simulate(n, niveau)` (parties sans affichage), `jump(k)` (service k), `skip()`, `start()`, `state()`.
     Calibrage hors navigateur : `simulate(createSim, jour, niveau)` de `bot.js` tourne aussi sous Node.
+  - `PETARDS` (« Pétards de neige », `src/games/petards/`, identifiant `petards`) : mini-jeu de décembre en attente d'un jour (comme `TOWER` :
+    ni dans `calendar.js`, ni dans `DECEMBER_GAMES`, ni dans les bonus ou les classements ; le jour venu, une porte `game: 'petards'` et `PETARDS`
+    dans `DECEMBER_GAMES`). Reprend seulement le principe du jeu de labyrinthe à bombes (aucun nom, personnage, sprite, niveau ni son repris) :
+    vue de dessus, Flocon pose des pétards de neige (boules tassées, ruban rouge, mèche de givre) qui éclatent en croix au bout de 1,8 s en gerbes
+    de poudreuse : elles s'arrêtent aux piliers, cassent la première congère de chaque branche, déclenchent les autres pétards (réaction en chaîne)
+    et endorment (« givrent ») les grincheux, jamais de violence. Sa propre gerbe givre Flocon : une vie de moins, il se secoue sur place
+    (3 s en clignotant, les grincheux s'écartent). 4 jardins de 11 × 9 (`STAGES` : le jardin de Mamie, sapins ; le port gelé, bittes et murets ;
+    la grotte bleue, cristaux décalés ; sous l'aurore, colonnes et phare en croix), un chrono de 4 min pour la partie, 3 vies (4 au plus).
+    Grincheux inventés (`FOES`) : bonhomme grognon (flâne, vient renifler un pétard qu'il voit et reste planté à côté), crabe des glaces
+    (tout droit ; s'il voit Flocon, il lève les pinces 0,5 s puis fonce), chauve-souris de givre (vole au-dessus des congères et des pétards,
+    suit Flocon une fois sur deux), le Bougon (dernier jardin, deux gerbes : la première lui fait perdre son chapeau, puis il fonce comme un crabe).
+    Un grincheux à pied ne passe jamais un pétard (il revient d'une case et boude 1,2 s). L'arche de givre est sous une congère (elle scintille
+    au bout de 10 s) et s'ouvre quand tout le monde dort ; au dernier jardin c'est l'éclat de l'Étoile. Bonus cachés : Pétard + (4 au plus),
+    Gerbe + (portée 2 à 6), Patins (plus vite), Chocolat chaud (+1 vie, au jardin 2 ou 3 selon le jour). Jardins du jour (`makeLevels`, graine
+    `jour|petards|v1|jardinN`) générés puis vérifiés (`verifyLevel`) : toutes les cases sans pilier se rejoignent (arche, bonus et grincheux
+    atteignables), anneau de congères à 3 pas du départ (aucun grincheux à pied dans la poche du départ), grincheux à 7 pas au moins
+    (9 en vol), premier pétard toujours possible avec une cachette hors de sa gerbe (`openingMove`). Score = grincheux (100, 150, 200, 400)
+    + 100, 200… par grincheux de plus endormi par la même gerbe + 10 par congère + 50 par bonus + 300 par jardin + 500 l'éclat
+    + 10 par seconde gardée et 300 par vie gardée (si l'éclat est rapporté). Mentions S 6 600, A 5 800, B 4 000 (`GRADES` dans `rules.js`,
+    robot sur 40 jours : 75 à 80 % de parties gagnées, médiane 2:46 à 3:13, score gagnant 5 600 à 7 100) ; `JEUX.petards` = 12 000.
+    Clavier (flèches ou ZQSD, Espace/Entrée/X : pétard, P : pause ; Flocon contourne seul les coins de piliers), téléphone : croix et bouton
+    dessinés dans le canvas (portrait 480 × hauteur de l'écran, jardin en haut ; paysage tactile : dans le panneau de gauche).
+    `rules.js` = la simulation déterministe à pas fixe (génération, vérification, partie, score), `bot.js` = le robot (carte du danger avec les
+    réactions en chaîne, cachettes, lignes de vue des crabes ; il ne sait pas ce que cachent les congères), `art.js` = tout peint une fois hors
+    écran, `PetardsGame.jsx` = la coquille. `/petards` l'ouvre ; console `window.petards` : `state()`, `ascii(i)`, `verify()`, `start()`,
+    `stage(i)`, `bot({ profile: 'expert' | 'bon' | 'moyen', seed, live })` (partie entière, résultat détaillé), `stop()`, `finish()`, `step(n)`,
+    `newDay('2026-12-07')`. Calibrage : `node tools/petards/calibrer.mjs` (`DAYS`, `PROFILES`, `DETAIL=1`, `VERIFY=365` : jardins d'une année).
   - `ADVENTURE` (« L'aventure de Flocon », `src/games/adventure/`) : l'aventure complète, hors quête (la porte 24 joue `GOLEM`, qui commence face au Golem). 6 vagues au nombre de monstres fini,
     puis le Golem (au plus 12 mini-golems), graine du jour, bonus de temps, écran de fin commun, « Reprendre la vague » après un K.O.
   - `QUIZ` (« Qui fête quand ? », `always`) : ouvert toute l'année depuis la liste des anniversaires.
@@ -280,7 +307,7 @@ Ce fichier donne le contexte du projet à Claude Code. Le reste de la doc est da
     menu « Plus » de l'en-tête sur téléphone (la colonne de droite y est masquée), lien « Novembre » de l'accueil de décembre ;
     bandeau du 18/11 à 9 h au 29/11 (`GamesNews.jsx` + `src/utils/gamesNews.js`) : Le Grand Quiz et Où est-ce ?,
     puis le jeu du jour ; fermé ou joué, il ne revient qu'avec le jeu suivant (`30years:jeux-news` = `vu:<id>`).
-  - Les adresses `/aventure`, `/monts`, `/reveillon`, `/chrono`, `/banquise`, `/tour`, `/relais`, `/quiz` et `/bougies` ouvrent ces jeux à tout moment pour tester ;
+  - Les adresses `/aventure`, `/monts`, `/reveillon`, `/chrono`, `/banquise`, `/tour`, `/relais`, `/petards`, `/quiz` et `/bougies` ouvrent ces jeux à tout moment pour tester ;
     `/culture` et `/ou-est-ce` ouvrent les jeux libres (adresses à partager).
 - Missions de décembre (`MISSION_GAMES` dans `src/games/index.js`, histoire « Le Réveillon de Mamie », en cours) : le gros jeu du jour,
   à côté du mini-jeu de la porte. Pas encore placées dans le calendrier : `?jeu=boule`, `?jeu=stand`, `?jeu=choeur`, `?jeu=papi` en mode test.
@@ -355,8 +382,8 @@ Ce fichier donne le contexte du projet à Claude Code. Le reste de la doc est da
 - Git depuis le PC du commanditaire (Windows, fins de ligne CRLF) : committer avec `git -c core.autocrlf=true`.
 - Le bouton « Souhaiter un joyeux anniversaire » n'est actif que le jour J.
 - Tester les jeux : en mode test, la console expose `window.flocon` (aventure, ex. `flocon.startWave(10)` pour le boss),
-  `window.fort`, `window.traineau`, `window.foule`, `window.chorale`, `window.bougies`, `window.guirlande` (`solve()`), `window.relais`
-  et `window.banquise` (La Grande Glissade : `bot()`, `solve()`).
+  `window.fort`, `window.traineau`, `window.foule`, `window.chorale`, `window.bougies`, `window.guirlande` (`solve()`), `window.relais`,
+  `window.banquise` (La Grande Glissade : `bot()`, `solve()`) et `window.petards` (Pétards de neige : `bot()`, `verify()`).
 - Calendrier : les week-ends n'ont pas de porte (texte « Pas de porte aujourd’hui » dans `src/utils/advent.js`), le 25 = film final.
 - Ne pas committer `preview-local/`, `design demos/` ni `Claude outputs/`.
 - `GET /api/quete` : classement de la quête (points de place cumulés sur les portes ouvertes : round(100 × (N − place + 1) / N)).

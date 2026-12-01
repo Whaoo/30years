@@ -263,6 +263,22 @@ export const RELAIS = porte({
     component: lazy(() => import('./relais/RelaisGame'))
 });
 
+// « Pétards de neige » (src/games/petards/, identifiant `petards`) : mini-jeu de décembre en attente d'un jour.
+// Pas dans le calendrier, ni dans les bonus, ni dans les classements (rien ne le liste) tant que le commanditaire
+// n'a pas décidé ; /petards l'ouvre à tout moment, ?jeu=petards en mode test. Le jour venu : une porte dans
+// src/december/calendar.js (game: 'petards', tries: 2 ou 4) et PETARDS dans DECEMBER_GAMES (porte() fera le reste).
+export const PETARDS = porte({
+    id: 'petards',
+    quest: 'petards',
+    title: 'Pétards de neige',
+    short: 'Pétards',
+    eyebrow: 'Mini-jeu · décembre',
+    icon: 'snowball',
+    unit: 'pts',
+    help: 'Flèches ou ZQSD (la croix sur téléphone) : marcher. Espace (le bouton rouge) : poser un pétard de neige. Il éclate en croix : la gerbe casse les congères et endort les grincheux… et Flocon s’il reste dedans. Tous endormis : l’arche de givre s’ouvre. P : pause.',
+    component: lazy(() => import('./petards/PetardsGame'))
+});
+
 
 export const QUEST_GAMES = [MONTS, REVEILLON, CHRONO, BANQUISE, GOLEM];
 
@@ -579,7 +595,7 @@ export const DECEMBER_GAMES = [COURSE, CIRCUIT_LAC, STAND, MONTS, LIVRAISONS, CI
     TRAIN_TRI, REGATE_COLIS, ENIGMES, CIRCUIT_QUAIS, CHRONO, VOL_NORD, CIRCUIT_GOLEM, LANTERNES_FORT, GOLEM];
 DECEMBER_GAMES.forEach((g) => { BY_ID[g.id] = g; });
 
-export const ALL_GAMES = [...GAMES, QUIZ, ...FREE_GAMES, CANDLES, ...DECEMBER_GAMES, BANQUISE, ADVENTURE, TOWER, CHOEUR, PAPI, ...(DECEMBER_GAMES.includes(RELAIS) ? [] : [RELAIS])];
+export const ALL_GAMES = [...GAMES, QUIZ, ...FREE_GAMES, CANDLES, ...DECEMBER_GAMES, BANQUISE, ADVENTURE, TOWER, CHOEUR, PAPI, ...(DECEMBER_GAMES.includes(RELAIS) ? [] : [RELAIS]), ...(DECEMBER_GAMES.includes(PETARDS) ? [] : [PETARDS])];
 
 export function getGame(id) {
     return ALL_GAMES.find((g) => g.id === id) || null;

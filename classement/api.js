@@ -46,7 +46,11 @@ const JEUX = {
     enigmes: 1600,
     // « Relais Express », grand jeu de décembre (jour à choisir) : le robot expert fait ~10 000 à 12 000 (tous les clients,
     // avis plein × 1,30) ; même en servant tout le monde avec pourboire et en vidant la liste de Mamie, on reste sous 20 000
-    relais: 25000
+    relais: 25000,
+    // « Pétards de neige » (mini-jeu de décembre, jour à choisir) : 12 grincheux (1 950) + séries, congères (10 chacune),
+    // bonus (50), 4 jardins (1 200) + l'éclat (500), 10 par seconde gardée et 300 par vie gardée (partie gagnée) ;
+    // le robot fait 7 100 au mieux, le plafond théorique (impossible à atteindre) est sous 11 000
+    petards: 12000
 };
 // Jeux où le plus petit score gagne (un temps, en secondes), avec le temps minimal plausible
 // La cave (L'Envers) : record = temps total pour éclairer la cave et retrouver le message.
