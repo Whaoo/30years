@@ -17,7 +17,8 @@ async function load(key) {
             if (!d || !Array.isArray(d.joueurs)) return { etat: 'hors' };
             const me = moi()?.pseudo;
             const i = me ? d.joueurs.findIndex((j) => j.pseudo === me) : -1;
-            const rows = d.joueurs.map((j, k) => ({ rang: k + 1, pseudo: j.pseudo, score: j.points, moi: k === i }));
+            // ex aequo (mêmes points, mêmes éclats) : même place, comme dans GeneralBoard.jsx
+            const rows = d.joueurs.map((j, k) => ({ rang: 1 + d.joueurs.findIndex((x) => x.points === j.points && x.eclats === j.eclats), pseudo: j.pseudo, score: j.points, moi: k === i }));
             return { etat: 'pret', top: rows.slice(0, 3), total: rows.length, moi: i >= 0 ? rows[i] : null };
         }
         const b = await classement(key, 'officiel');
