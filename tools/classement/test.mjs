@@ -41,6 +41,10 @@ r = await appel('GET', 'classement?jeu=culture&score=1050', null, zoe.data.jeton
 assert.deepEqual(r.data.top.map((t) => [t.pseudo, t.score, t.moi]), [['Max', 1100, false], ['Lou', 1000, false], ['Zoé', 900, true]]);
 assert.equal(r.data.moi.rang, 3); assert.equal(r.data.potentiel, 2);
 
+// La Farandole de Flocon (jour à choisir) : un score plausible passe, un score impossible est refusé
+assert.equal((await appel('POST', 'score', { jeu: 'farandole', score: 3500 }, lou.jeton)).status, 200);
+assert.equal((await appel('POST', 'score', { jeu: 'farandole', score: 9000 }, lou.jeton)).status, 400, 'farandole : score impossible');
+
 // jeux de la quête : le classement du jour retient le premier essai
 await appel('POST', 'score', { jeu: 'chrono', score: 3000 }, zoe.data.jeton);
 await appel('POST', 'score', { jeu: 'chrono', score: 9000 }, zoe.data.jeton);

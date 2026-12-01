@@ -46,7 +46,10 @@ const JEUX = {
     enigmes: 1600,
     // « Relais Express », grand jeu de décembre (jour à choisir) : le robot expert fait ~10 000 à 12 000 (tous les clients,
     // avis plein × 1,30) ; même en servant tout le monde avec pourboire et en vidant la liste de Mamie, on reste sous 20 000
-    relais: 25000
+    relais: 25000,
+    // « La Farandole de Flocon », mini-jeu façon Snake (jour à choisir) : le robot expert fait ~3 500 ; même en pêchant
+    // jusqu'au bout de chaque chrono (poissons, longueur, dorés, manches), on reste sous 6 000
+    farandole: 8000
 };
 // Jeux où le plus petit score gagne (un temps, en secondes), avec le temps minimal plausible
 // La cave (L'Envers) : record = temps total pour éclairer la cave et retrouver le message.

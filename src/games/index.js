@@ -263,6 +263,21 @@ export const RELAIS = porte({
     component: lazy(() => import('./relais/RelaisGame'))
 });
 
+// « La Farandole de Flocon » (src/games/farandole/) : mini-jeu de décembre façon « Snake », en attente de décision :
+// ni dans le calendrier, ni dans les bonus, ni dans les classements (rien ne le liste) ; /farandole l'ouvre pour tester,
+// ?jeu=farandole en mode test. Le jour venu : une porte dans src/december/calendar.js (game: 'farandole', tries: 4)
+// et FARANDOLE dans DECEMBER_GAMES (porte() lui donnera sa date et son sur-titre).
+export const FARANDOLE = porte({
+    id: 'farandole',
+    quest: 'farandole',
+    title: 'La Farandole de Flocon',
+    short: 'Farandole',
+    eyebrow: 'Mini-jeu · décembre',
+    icon: 'fish',
+    unit: 'pts',
+    help: 'Flèches ou ZQSD (sur téléphone : glisse le doigt ou la croix) : la farandole avance toute seule, tu choisis où elle tourne. Ramasse les poissons, puis entre dans l’arche. Gare aux rochers, à l’eau et à ta propre file ! P : pause.',
+    component: lazy(() => import('./farandole/FarandoleGame'))
+});
 
 export const QUEST_GAMES = [MONTS, REVEILLON, CHRONO, BANQUISE, GOLEM];
 
@@ -579,7 +594,7 @@ export const DECEMBER_GAMES = [COURSE, CIRCUIT_LAC, STAND, MONTS, LIVRAISONS, CI
     TRAIN_TRI, REGATE_COLIS, ENIGMES, CIRCUIT_QUAIS, CHRONO, VOL_NORD, CIRCUIT_GOLEM, LANTERNES_FORT, GOLEM];
 DECEMBER_GAMES.forEach((g) => { BY_ID[g.id] = g; });
 
-export const ALL_GAMES = [...GAMES, QUIZ, ...FREE_GAMES, CANDLES, ...DECEMBER_GAMES, BANQUISE, ADVENTURE, TOWER, CHOEUR, PAPI, ...(DECEMBER_GAMES.includes(RELAIS) ? [] : [RELAIS])];
+export const ALL_GAMES = [...GAMES, QUIZ, ...FREE_GAMES, CANDLES, ...DECEMBER_GAMES, BANQUISE, ADVENTURE, TOWER, CHOEUR, PAPI, ...(DECEMBER_GAMES.includes(RELAIS) ? [] : [RELAIS]), ...(DECEMBER_GAMES.includes(FARANDOLE) ? [] : [FARANDOLE])];
 
 export function getGame(id) {
     return ALL_GAMES.find((g) => g.id === id) || null;
