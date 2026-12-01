@@ -40,6 +40,8 @@
 
 /* ---------- en haut : la marque, le menu, la jauge d'éclats ---------- */
 .noel .noel-haut, .noel .noel-scene, .noel .noel-bande { position: relative; z-index: 2; }
+/* l'en-tête passe au-dessus de la pellicule (collante sur téléphone, z-index 5) : sinon le menu « Jeux » s'ouvre derrière elle */
+.noel .noel-haut { z-index: 6; }
 .noel .noel-haut { flex: none; display: flex; align-items: center; gap: 14px; padding: clamp(12px, 2.2vh, 20px) var(--pad) 0; }
 .noel .noel-marque {
   display: flex; align-items: center; gap: 10px; padding: 6px 20px 6px 8px; border-radius: 99px;
