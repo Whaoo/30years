@@ -538,7 +538,7 @@ function App() {
             )}
 
             {gamesList && !gameId && !board && (
-                <GamesList games={historyGames} todays={todays} bests={{ ...bests, ...loadBests([ENVERS_ENTRY.id]) }} now={now} onPlay={(id) => { setGamesList(false); if (id === ENVERS_ENTRY.id) setEnvers(true); else openGame(id); }} onBoards={openBoards} onClose={() => setGamesList(false)} />
+                <GamesList games={historyGames} groups={advent.isDecember ? [{ id: 'novembre', title: 'Novembre', games: [...freeGames, ENVERS_ENTRY] }, { id: 'decembre', title: 'Décembre', games: [...bonusGames, PAPI] }] : null} todays={todays} bests={{ ...bests, ...loadBests([ENVERS_ENTRY.id]) }} now={now} onPlay={(id) => { setGamesList(false); if (id === ENVERS_ENTRY.id) setEnvers(true); else openGame(id); }} onBoards={openBoards} onClose={() => setGamesList(false)} />
             )}
             {episodesOpen && !gameId && !board && (
                 <Suspense fallback={null}>
