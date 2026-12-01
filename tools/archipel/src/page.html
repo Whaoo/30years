@@ -139,6 +139,8 @@ button:focus-visible, #time:focus-visible { outline: 2px solid #fff; outline-off
 .is-episode .layer, .is-episode #toast, .is-episode #start, .is-episode #end { display: none !important; }
 .is-episode #film .cap { padding-bottom: max(22px, env(safe-area-inset-bottom, 0px)); }
 .is-quete #start, .is-quete #end, .is-quete #bar .main, .is-quete #helpBtn { display: none !important; }
+/* la carte de la quête : pas de titre d'île ni de légende par-dessus la vue (le bouton d'île choisi le dit déjà, et la fenêtre du site a son propre titre) */
+.is-quete .brand, .is-quete #card { display: none !important; }
 @media (prefers-reduced-motion: reduce) { #loading, .layer, #toast { transition: none; } }
 </style>
 
