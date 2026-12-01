@@ -54,7 +54,7 @@ export function officialOf(id, q = loadQuest(), lowerIsBetter = false) {
     return { used: Math.min(list.length, n), max: n, score: best, left: Math.max(0, n - list.length) };
 }
 // jeux de porte où le plus petit score gagne (chronos en centièmes)
-const LOWER = { 'circuit-lac': 1, 'circuit-village': 1, 'circuit-quais': 1, 'circuit-golem': 1, 'regate-colis': 1 };
+const LOWER = { 'circuit-lac': 1, 'circuit-golem': 1 };
 
 // Compatibilité avec les grands jeux (Monts, Réveillon, Chrono, Aventure) qui notent eux-mêmes leur victoire
 export function markWon(id, score) {

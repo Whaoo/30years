@@ -82,7 +82,7 @@ Ce fichier donne le contexte du projet à Claude Code. Le reste de la doc est da
   - `DECEMBER_GAMES` : les 18 jeux des portes, dans l'ordre (`porte()` leur ajoute `door`, `from`, `tries`, `december`).
     Pages autonomes réutilisées sous leur propre identifiant (`?id=…`, classements séparés de novembre) : `course` (porte 1,
     `public/jeux/course-des-eclats.html`, course sans fin en 3D (rendu réaliste : ombres portées, glace brillante qui reflète le ciel, neige mate en relief ; la route se courbe dans le vertex shader (`bend`), donc toute grande surface a des sommets tous les 2 m (`groundGeo`, `ROAD`), sinon la neige repasse sur la glace ; qualité qui baisse toute seule si l'ordinateur peine, `RQ`) : parcours du jour, défis du jour, tenues débloquées par les éclats ramassés (cumul de toutes les courses dans ce navigateur, `course:total`, ajouté en fin de course ; seuils 250, 800, 2 000, 4 000 affichés sur les tenues fermées) ; textes courts ;
-    console `window.course` : `bot()`, `sim(s)`), quatre circuits d'hiver de `col-du-fuji.html?circuit=lac|village|quais|golem` (image HD sans palette ni tramage : `HD` ; le lac (porte 2) se court en bobsleigh (`vehicle: 'bob'`, `buildBob`) sur un tracé serré de 15 virages (épingle, chicanes, rayon mini 21 m) avec des plaques de verglas (`ice: true`, `ICE`, `onIce` : adhérence à 30 %)),
+    console `window.course` : `bot()`, `sim(s)`), deux circuits d'hiver de `col-du-fuji.html?circuit=lac|golem` (portes 2 et 22 ; `village` et `quais` existent encore dans la page mais ne servent plus) (image HD sans palette ni tramage : `HD` ; le lac (porte 2) se court en bobsleigh (`vehicle: 'bob'`, `buildBob`) sur un tracé serré de 15 virages (épingle, chicanes, rayon mini 21 m) avec des plaques de verglas (`ice: true`, `ICE`, `onIce` : adhérence à 30 %)),
     `tokyo.html?theme=village` (porte 7, livraisons au village : même quartier et mêmes commandes du jour que Tokyo, tout le reste dans
     `village()` en bas de la page ; image HD (ACES, ombres de la lune, lanternes au sodium calculées dans les matériaux : `lampLight`), traîneau de Flocon
     tiré par 4 rennes (instances), paquets portés visibles ; 5 troupeaux de rennes du jour (`HERDS`, graine `livraisons-rennes`) qui suivent les rues,
@@ -91,16 +91,21 @@ Ce fichier donne le contexte du projet à Claude Code. Le reste de la doc est da
     rivale du jour Mamie Banquise = le livreur d'essai à 12,5 m/s rejoué au chargement (`MAMIE` : traîneau fantôme et score en direct), podium du jour
     (API) sur l'écran de fin ; tout vit dans un « monde » (`newWorld`, `stepWorld`) ; console `window.tokyo` : `start()`, `bot(n)`, `state()`, `world()`,
     `quality('max')`), `blind-test.html` (10 airs de Noël du domaine public, boîte à musique synthétisée),
-    `train-de-noel`, `regate`, `lanternes`, `vol-du-soir` habillés par `Pixel.porte()` (la variante `ballon-phare` de `montgolfiere.html` ne sert plus :
-    la porte 16 joue `ENIGMES`, voir plus bas) ; plus les grands jeux et missions du site
-    (`STAND`, `MONTS`, `BOULE`, `REVEILLON`, `CHRONO`, `GOLEM` = l'aventure qui commence face au Golem, `golemOnly`).
+    `enigmes.html` (porte 16) ; plus les grands jeux, mini-jeux et missions du site : `STAND` (3), `MONTS` (4), `TOWER` (8), `BOULE` (10),
+    `REVEILLON` (11), `PETARDS` (14), `RELAIS` (15), `FARANDOLE` (17), `CHRONO` (18), `BANQUISE` (21), `MINGS` (23), `GOLEM` (24 :
+    l'aventure qui commence face au Golem, `golemOnly`). Le 1er décembre au soir, les portes 8, 14, 15, 17, 21 et 23 (circuits du village et des
+    quais, train de la Trieuse, régate des colis, vol de nuit, lanternes du fort) ont été remplacées par ces six jeux (demande du commanditaire :
+    pas trop de jeux de novembre) ; les variantes de `train-de-noel`, `regate`, `lanternes`, `vol-du-soir` et `ballon-phare` restent dans leurs
+    pages (`Pixel.porte()`) mais ne servent plus.
   - Les mini-jeux d'avant et l'air de Papi sont « hors quête » (`always`), dans l'Historique « Novembre et bonus » avec les jeux de novembre.
-    Retirés des bonus et des classements (`FUTURS_OFFICIELS` dans `App.jsx`) : la tour de bonhommes (`tower`), le relais express (`relais`),
-    la banquise glissante (`slide`, future grand jeu de décembre) et l'aventure de Flocon : ils deviendront des jeux officiels (jours à choisir).
+    Jamais dans les bonus (`FUTURS_OFFICIELS` dans `App.jsx`) : les anciens mini-jeux devenus des portes, la tour de bonhommes (`TOWER`, porte 8),
+    le relais express (`RELAIS`, porte 15), la banquise glissante (« La Grande Glissade », `BANQUISE`, porte 21), et « À la queue leu leu » (`MINGS`, porte 23).
+    L'aventure de Flocon reste hors quête. Leurs anciens scores de mini-jeux (`tower`, `relais`, `slide`, même identifiant) restent dans l'onglet
+    « Toujours » ; l'onglet « Officiel » ne compte que les parties jouées depuis l'ouverture de la porte.
     Le chœur du réveillon n'est plus proposé (doublon de l'air de Papi).
   - Aucun « clicker » (cibles qui apparaissent et qu'on clique) dans le calendrier de décembre : demande explicite du commanditaire.
-  - `GAMES` : les 16 mini-jeux d'origine de l'Avent, désormais hors quête (Historique, toujours ouverts).
-    Dont `guirlande` (porte 10, `GarlandGame.jsx` : relier les ampoules, grilles du jour) et `relais` (porte 16, `RelayGame.jsx` : jeu de fusion au relais colis, 3 min).
+  - `GAMES` : les 13 mini-jeux d'origine de l'Avent (la banquise glissante, la tour et le relais en sont sortis : `BANQUISE`, `TOWER`, `RELAIS`),
+    désormais hors quête (Historique, toujours ouverts). Dont `guirlande` (porte 10, `GarlandGame.jsx` : relier les ampoules, grilles du jour).
   - `MONTS` (« Les Monts Givrés », `src/games/monts/`) : grand jeu de la porte 4. Plateforme en 3 niveaux (la vallée ; la grotte de glace, sombre ;
     le blizzard, vent et écharpe-planeur) + le Yéti grognon, 4 à 5 min pour un bon joueur. Niveaux en tronçons (`levels.js`) : départ et tutoriels fixes,
     puis 11 tronçons tirés par la graine du jour dans trois paliers (facile, moyen, dur, toujours dans cet ordre) ; trous, plateformes mobiles (`m`)
@@ -143,6 +148,157 @@ Ce fichier donne le contexte du projet à Claude Code. Le reste de la doc est da
     un colis livré en retard la remonte peu. À zéro : Mamie envoie un traîneau une fois, puis sursis de 8 s, puis on rejoue la tournée ;
     le Matin ne se perd pas. Express dorés, Radio Banquise (événements annoncés 8 s avant), traîneau joker. Mentions : S 8500, A 6500, B 4500.
     Score = (colis × 15 + rapidité + express × 50) × (1 + 0,4 × humeur) + 150 si le joker est gardé. `/chrono` ; console : `window.chrono`.
+  - `BANQUISE` (« La Grande Glissade », `src/games/banquise/` ; identifiant `slide` gardé : c'est l'ancienne « Banquise glissante ») : grand jeu
+    de la porte 21 (« La Grande Glissade », 2 essais, 3 éclats). Puzzle de glisse, ~4 min 30 pour un bon joueur : Flocon glisse jusqu'au prochain obstacle,
+    ramasse les paillettes d'étoile en passant, puis rejoint la balise (allumée quand toutes sont prises). 13 plaques en 5 mondes, chacun ajoute
+    une mécanique, présentée sur une carte avec une démonstration en boucle jouée par le vrai moteur (`DEMOS`) : la baie gelée (rochers,
+    neige qui arrête, eau libre = plouf et retour au départ de la plaque) ; la glace fine (casse quand Flocon la quitte : un seul passage) ;
+    les trous de pêche (reliés par paires de couleur, la glissade continue en ressortant) et les courants (flèches) ; les glaçons (foncer dedans
+    les pousse, ils glissent comme Flocon ; dans l'eau ils coulent et bouchent le trou) ; le cœur de la banquise (tout à la fois, et l'éclat
+    à rapporter au traîneau de Mamie, au départ). `engine.js` (logique pure, testable dans Node) : plaques du jour tirées par la graine
+    (jour de Paris + rang de la plaque) puis résolues (parcours en largeur de tous les états, distances à rebours jusqu'à la victoire) :
+    l'objectif affiché est le nombre de coups minimal ; une plaque n'est gardée que si son minimum est dans la fourchette du monde et si
+    elle oblige à se servir de la mécanique du monde (`need`, vérifié en la retirant ; sinon la plus proche après 2 000 essais) ;
+    `generator` rend la main après chaque grille : `render` prépare les plaques en tâche de fond (3 à 8 ms par image).
+    `art.js` peint une fois hors écran la mer, Flocon (16 poses), les sprites et la plaque (seules les cases qui changent sont repeintes : `patchBoard`).
+    Annuler (U), recommencer (R), 3 indices pour la partie (H : le prochain bon coup), impasse détectée et signalée, « Passer » après 60 s
+    sur une plaque (elle ne rapporte rien) ; mode tranquille (sans score, indices à volonté). Score = 100 par plaque + précision (100 au coup
+    près, −20 par coup en trop) + 300 pour l'éclat + 3 par seconde sous 8 min + 50 par indice gardé ; mentions S 3 800, A 3 250, B 2 500,
+    calées avec le robot sur 20 banquises (expert ≈ 4 000 en 2 min 35, bon ≈ 3 400 en 4 min 35, moyen ≈ 2 600 en 7 min 40) ; `JEUX.slide` = 5 000.
+    Clavier (flèches, ZQSD), souris (clic vers une case, flèche de survol), doigt (glisser ; toucher une case) ; téléphone en portrait :
+    image en hauteur 480×800 (plateau au milieu, boutons en bas). `/banquise` ; console `window.banquise` : `level(i)`, `solve(i)`, `ascii(i)`,
+    `path()`, `move('gauche')`, `hint()`, `bot({ profile: 'expert' | 'bon' | 'moyen', seed, live })` (partie entière, renvoie score et durée),
+    `newDay('2026-12-07')` (une autre banquise), `gen()`, `engine`.
+  - `TOWER` (« La Tour des bonshommes », `src/games/tower/`, identifiant `tower`) : l'ancien mini-jeu de la tour devenu grand jeu de la porte 8
+    (« La Tour des bonshommes », 2 essais). `/tour` l'ouvre à tout moment.
+    Un éclat s'est accroché sous l'aurore : on empile des bonshommes de neige jusqu'à lui. Un seul geste, lâcher au bon moment (clic, Espace, doigt ;
+    pas de « clicker »), plus la réserve (Maj, ↑ ou la case en bas à gauche : garder un objet pour plus tard, une fois par objet).
+    5 étapes avec un objectif de hauteur (12 m, puis +14 m × 4) et un palier à la fin de chacune (tout ce qui est dessous devient solide, et il rend
+    un essai perdu) ; les mécaniques s'ajoutent : 1. le jardin de Mamie (balancier de la grue, parfait à 7 unités du centre, niveau à bulle) ;
+    2. les toits du village (petites, moyennes, grosses boules : largeur, hauteur et poids différents ; réserve) ; 3. le clocher (carotte et écharpe
+    sur la tête du bonhomme en cours, le chapeau le termine et le rend solide) ; 4. le vent du large (rafales annoncées : la boule dérive en tombant,
+    la tour se balance) ; 5. sous l'aurore (glaçons plats mais qui glissent s'ils ne sont pas parfaits, grue qui se déplace, puis Flocon monte sur
+    la dernière boule chercher l'éclat). Imprévus du jour sur les étapes 2 à 4 (`EVENTS` : mouette farceuse qui pousse la boule, neige collante,
+    grue capricieuse, premières rafales, grosse livraison). Équilibre : à chaque jointure au-dessus de la partie solide, le centre de gravité
+    de ce qui est au-dessus doit rester sur l'appui de la boule du dessous (`balance`), sinon tout le haut s'écroule (un essai). 3 essais ; un raté
+    (objet solide qui roule) ou un écroulement en coûte un ; 5 parfaits d'affilée en rendent un. Les accessoires ratés ne coûtent rien.
+    Score = 25/m de hauteur + paliers (150, +100 sans faute) + parfaits (10, +5 par parfait de la série, 60 au plus) + bonshommes
+    (30 par boule, 5 au plus, ×1,5 carotte, ×1,5 écharpe, +50 tout en parfaits) + éclat (500, 750 en parfait) + 250 par essai restant
+    + 2 par seconde sous 6 min (ces deux bonus seulement si l'éclat est attrapé). Mentions S 7 000, A 5 800, B 4 300 ; jeu parfait ~10 300 ;
+    `JEUX.tower` = 15 000. Durée : 2:55-3:40 pour le robot (réaction 0,3 s), 4:40-5:20 avec un temps de réaction humain (0,9 s).
+    `rules.js` = la simulation déterministe à pas fixe (scénario du jour : `makeScenario`, graine `dailyRng('tower')`), `bot.js` = le robot,
+    `art.js` = tous les dessins peints une fois hors écran, `TowerGame.jsx` = la coquille (paysage 800×480 ; portrait 480 × hauteur de l'écran sur
+    téléphone tenu droit, interface agrandie 1,25×). Console `window.tower` : `state()`, `bot({ sigma, speed })` (joue à l'écran), `sim()` (partie
+    entière sans dessin), `stage(n)`, `drop()`, `swap()`, `finish()`. Calibrage : `node tools/tower/calibrer.mjs`.
+  - `RELAIS` (« Relais Express », `src/games/relais/`) : grand jeu de la porte 15 (« Le relais du port », 2 essais ; `quest: 'relais'` lui donne `now` et `onExit`).
+    Jeu de fusion au relais colis du port, avant le Réveillon : le sac postal donne un objet de niveau 1 pour 1 ⚡ (1 ⚡ revient toutes les 2,3 s,
+    +1 par objet servi, la poubelle rend la moitié), deux objets identiques donnent le niveau suivant (4 chaînes × 5 niveaux, `NAMES`), on glisse l'objet
+    demandé sur le client (ou on touche l'objet, puis sa destination). Établi 7 × 4 (+ 1 rangée avec la « Rallonge »). Quatre services (`SERVICES`,
+    ~4 min 45 de jeu, ~5 min 15 avec les écrans) : 9 h l'ouverture (3 chaînes, tutoriel fléché) ; 12 h le courrier de midi (électro, colis de 2 objets
+    payés + 25 %, clients pressés × 1,5) ; 15 h la tempête (5 cases gelées, cassées par deux fusions voisines ; Monsieur le Maire, VIP × 2, laisse
+    un ruban doré ; objets spéciaux dans le sac : ruban (+ 1 niveau), ciseaux (deux objets du niveau d'en dessous), thermos (+ 8 ⚡), sablier
+    (10 s sans impatience) ; la liste de Mamie : deux gros objets sans attente, × 1,5, + 150 tous les 4) ; 18 h le rush (colis de 3, arrivées plus
+    serrées, dernière levée × 1,5 les 20 dernières secondes). Un imprévu par service dès midi, annoncé 5 s avant par la radio du port (`EVENTS` :
+    colis égarés ouverts par une fusion voisine, chocolat chaud, heure de pointe, inspection × 1,5, sac percé, coup de froid) ; un renfort à choisir
+    entre deux services (`BOOSTS`, deux au choix parmi huit). Le scénario du jour (`makePlan`, graine `relais`, `SEED_VERSION`) fixe l'heure d'arrivée,
+    la commande et la patience de chaque client, les imprévus, les renforts proposés, les cases gelées et la liste de Mamie ; le sac a sa propre graine
+    et favorise ce que les clients demandent. Comptoir de 3 places ; les autres attendent dehors (patience deux fois moins vite). Avis sur 5 ★ :
+    − 1 par client fâché (− 2 pour le Maire), − ½ par client encore là à la fermeture, + ¼ par client servi. Score = commandes + pourboires (+ 30 %
+    servi avant la moitié de sa patience, + 10 % avant le quart) + série (4 × clients d'affilée, jusqu'à 40 par client) + liste de Mamie,
+    × (1 + 0,06 × avis). Mentions S 9 500, A 7 000, B 4 500 (`GRADES` ; robots sur 31 jours : expert ~11 000, bon ~7 400, moyen ~4 400,
+    débutant ~2 400) ; `JEUX.relais` = 25 000. Deux mises en page (`layout.js`) : paysage 800 × 450, portrait 450 × 800 pour un téléphone tenu droit
+    (choisie à l'ouverture). Règles et scénario : `rules.js` ; la partie sans dessin : `sim.js` (mêmes gestes pour la souris, le doigt et le robot) ;
+    robot : `bot.js` ; dessins hors écran : `art.js` (décor et cases de l'établi peints à la taille exacte du canvas : une copie d'image par trame).
+    `/relais` l'ouvre ; console `window.relais` : `bot('expert'|'bon'|'moyen'|'debutant', vitesse)` (partie entière, résultat et durée dans
+    `relais.last`), `simulate(n, niveau)` (parties sans affichage), `jump(k)` (service k), `skip()`, `start()`, `state()`.
+    Calibrage hors navigateur : `simulate(createSim, jour, niveau)` de `bot.js` tourne aussi sous Node.
+  - `FARANDOLE` (« La Farandole de Flocon », `src/games/farandole/`, identifiant `farandole`) : mini-jeu façon « Snake » de la porte 17
+    (« La farandole des quais », 4 essais). `/farandole` l'ouvre à tout moment. Une partie jouée par le robot n'est jamais envoyée (`botPlayed`).
+    Flocon mène une farandole de manchots sur une banquise de 15 × 15 cases (la même grille sur ordinateur et téléphone) : la file avance
+    toute seule, on choisit où elle tourne (flèches, ZQSD ; téléphone : glisser le doigt, virages enchaînés sans le lever, ou la croix ;
+    2 virages en attente au plus). Chaque chose ramassée ajoute un manchot au bout ; au moindre choc (obstacle, bord, eau, sa propre file)
+    la partie s'arrête. 4 manches (`MANCHES` dans `engine.js`) de plus en plus serrées : objectif de longueur 15 / 18 / 21 / 24, chrono
+    45 / 50 / 55 / 55 s, vitesse 5,5 → 8 cases/s ; longueur atteinte : l'arche de glace s'ouvre, y entrer finit la manche (on peut encore pêcher) ;
+    chrono écoulé : manche perdue, on passe à la suivante. 1. la baie (rochers, sapins, congères, igloos, éclats dorés : + 50, s'éteignent
+    en 5,5 à 7 s) ; 2. la glace fine (casse quand le dernier manchot la quitte, regèle en 9 s : `REFREEZE`) ; 3. les trous de pêche (paires de
+    couleur : on ressort du jumeau dans le même sens) et le chocolat chaud (tout ralentit 6 s, le chrono aussi : `SLOW`) ; 4. la banquise
+    rétrécit (bordure de mer, plus d'obstacles). Scénario du jour (graine `farandole`, `SEED_VERSION`) : arènes, poissons (k-ième poisson :
+    cases candidates tirées de la graine, la première valable), éclats et chocolats (heures et cases). Arènes vérifiées (`verify`, chaque
+    obstacle posé est revérifié) : tout est relié, aucune case libre hors d'un carré 2 × 2 libre (pas de couloir d'une case : demi-tour
+    toujours possible), départ dégagé sur 6 cases, devant de l'arche libre ; un objet n'apparaît que sur une case atteignable sans toucher
+    la file (`reachMap` : parcours en largeur « dans le temps », une case de la file se libère quand la queue y est passée).
+    Score = poissons × 10 + dorés × 50 + chocolats × 20 + 200 par manche réussie + 10 par seconde d'avance (manches réussies)
+    + 10 × la plus longue farandole + 300 si les 4 manches sont réussies (`PTS`, `scoreOf`). Mentions S 3 200, A 2 700, B 1 900 (`GRADES`) ;
+    robots sur 40 jours (`tools/farandole/calibrer.mjs`) : expert ~3 260 (4 manches 37 fois sur 40), bon ~3 180 (32/40), moyen ~2 300 (16/40) ;
+    `JEUX.farandole` = 8 000. Durée de jeu d'une partie entière : expert 1:50 (1:39-2:10), bon 2:10, moyen 2:40 ; avec les écrans (carte de la
+    manche, compte à rebours, sortie), ~2 min en direct pour le robot expert, 2 min 30 à 3 min 30 pour un joueur ; au pire (4 chronos écoulés) ~4 min.
+    `engine.js` = la logique pure (Node), `bot.js` = le robot (`simulate(jour, { profile })`), `art.js` = tous les dessins peints une fois
+    hors écran (ciel, banquise de chaque manche, manchots en 4 vues × 6 couleurs, objets, arche, eau), `FarandoleGame.jsx` = la coquille
+    (paysage 800 × 450 avec panneaux à gauche et à droite, bulles d'aide dans le panneau de gauche ; portrait 480 × hauteur de l'écran sur
+    téléphone tenu droit : plateau en haut, bulles dessous, grosse croix en bas). Console `window.farandole` : `state()`, `ascii()`,
+    `manche(n)`, `turn('haut')`, `bot({ profile, seed })` (partie entière d'un coup : score, mention, durée, détail), `bot({ live: true,
+    manche, speed })` (le regarder jouer), `stop()`, `newDay('2026-12-09')`, `pad()`. Calibrage : `node tools/farandole/calibrer.mjs`
+    (`ARENES=1` : vérifie aussi 200 jours d'arènes).
+  - `PETARDS` (« Pétards de neige », `src/games/petards/`, identifiant `petards`) : mini-jeu de la porte 14 (« Les grincheux du port »,
+    4 essais, 3 éclats). Reprend seulement le principe du jeu de labyrinthe à bombes (aucun nom, personnage, sprite, niveau ni son repris) :
+    vue de dessus, Flocon pose des pétards de neige (boules tassées, ruban rouge, mèche de givre) qui éclatent en croix au bout de 1,8 s en gerbes
+    de poudreuse : elles s'arrêtent aux piliers, cassent la première congère de chaque branche, déclenchent les autres pétards (réaction en chaîne)
+    et endorment (« givrent ») les grincheux, jamais de violence. Sa propre gerbe givre Flocon : une vie de moins, il se secoue sur place
+    (3 s en clignotant, les grincheux s'écartent). 4 jardins de 11 × 9 (`STAGES` : le jardin de Mamie, sapins ; le port gelé, bittes et murets ;
+    la grotte bleue, cristaux décalés ; sous l'aurore, colonnes et phare en croix), un chrono de 4 min pour la partie, 3 vies (4 au plus).
+    Grincheux inventés (`FOES`) : bonhomme grognon (flâne, vient renifler un pétard qu'il voit et reste planté à côté), crabe des glaces
+    (tout droit ; s'il voit Flocon, il lève les pinces 0,5 s puis fonce), chauve-souris de givre (vole au-dessus des congères et des pétards,
+    suit Flocon une fois sur deux), le Bougon (dernier jardin, deux gerbes : la première lui fait perdre son chapeau, puis il fonce comme un crabe).
+    Un grincheux à pied ne passe jamais un pétard (il revient d'une case et boude 1,2 s). L'arche de givre est sous une congère (elle scintille
+    au bout de 10 s) et s'ouvre quand tout le monde dort ; au dernier jardin c'est l'éclat de l'Étoile. Bonus cachés : Pétard + (4 au plus),
+    Gerbe + (portée 2 à 6), Patins (plus vite), Chocolat chaud (+1 vie, au jardin 2 ou 3 selon le jour). Jardins du jour (`makeLevels`, graine
+    `jour|petards|v1|jardinN`) générés puis vérifiés (`verifyLevel`) : toutes les cases sans pilier se rejoignent (arche, bonus et grincheux
+    atteignables), anneau de congères à 3 pas du départ (aucun grincheux à pied dans la poche du départ), grincheux à 7 pas au moins
+    (9 en vol), premier pétard toujours possible avec une cachette hors de sa gerbe (`openingMove`). Score = grincheux (100, 150, 200, 400)
+    + 100, 200… par grincheux de plus endormi par la même gerbe + 10 par congère + 50 par bonus + 300 par jardin + 500 l'éclat
+    + 10 par seconde gardée et 300 par vie gardée (si l'éclat est rapporté). Mentions S 6 800, A 6 000, B 4 200 (`GRADES` dans `rules.js`,
+    robot sur 40 jours : 83 à 93 % de parties gagnées, médiane 2:42 à 3:11, score gagnant 5 500 à 7 300) ; `JEUX.petards` = 12 000.
+    Clavier (flèches ou ZQSD, Espace/Entrée/X : pétard, P : pause ; Flocon contourne seul les coins de piliers), téléphone : croix et bouton
+    dessinés dans le canvas (portrait 480 × hauteur de l'écran, jardin en haut ; paysage tactile : dans le panneau de gauche).
+    `rules.js` = la simulation déterministe à pas fixe (génération, vérification, partie, score), `bot.js` = le robot (carte du danger avec les
+    réactions en chaîne, cachettes, lignes de vue des crabes ; il ne sait pas ce que cachent les congères), `art.js` = tout peint une fois hors
+    écran, `PetardsGame.jsx` = la coquille. `/petards` l'ouvre ; console `window.petards` : `state()`, `ascii(i)`, `verify()`, `start()`,
+    `stage(i)`, `bot({ profile: 'expert' | 'bon' | 'moyen', seed, live })` (partie entière, résultat détaillé), `stop()`, `finish()`, `step(n)`,
+    `newDay('2026-12-07')`. Calibrage : `node tools/petards/calibrer.mjs` (`DAYS`, `PROFILES`, `DETAIL=1`, `VERIFY=365` : jardins d'une année).
+  - `MINGS` (« À la queue leu leu », `src/games/mings/`, identifiant `mings`) : grand jeu de la porte 23 (« À la queue leu leu », 2 essais).
+    Le PRINCIPE d'un jeu de file de personnages à guider, rien d'autre
+    (demande du commanditaire, droits d'auteur) : ni le nom, ni les créatures, ni les niveaux, sons ou textes d'un jeu existant.
+    Les petits de l'école du village sortent de la trappe et marchent tout droit vers le fond des grottes de glace : demi-tour contre un mur,
+    chute dans le vide ; plus de 48 px de chute (cinq fois leur taille) ou l'eau glacée : ils « rentrent au chaud » (perdus pour la grotte,
+    jamais de mort). On leur donne des rôles en nombre limité pour qu'assez d'entre eux (objectif 75-80 %) atteignent l'arche de l'éclat :
+    Halte ! (les autres font demi-tour ; recliquer dessus avec Halte ! le laisse repartir, gratuit ; un autre rôle d'action le remet au travail),
+    Escalier (12 marches de glace qui montent), Pelle (vers le bas), Pioche (tunnel droit devant ; cherche jusqu'à 24 px de quoi creuser),
+    Toboggan (tunnel en pente à 45°), Crampons (grimpe aux murs, pour toute la grotte ; un plafond le fait retomber), Planeur (l'écharpe
+    s'ouvre après 12 px de chute : plus de chute trop haute). Six grottes (`SLOTS` dans `levels.js`), une mécanique de plus chacune :
+    1 la Pelle, murs et chutes ; 2 l'eau, Escalier et Halte ! ; 3 la roche (rien ne l'entame), Pioche et Toboggan ; 4 la glace fine (casse
+    derrière le premier qui la traverse), Planeur ; 5 la glace striée (ne se creuse que dans le sens des flèches, ni à la Pelle), Crampons ;
+    6 les tapis roulants de neige (emportent les marcheurs ; à contresens, sur-place) et tout le reste, l'éclat au-dessus de l'arche.
+    Deux niveaux dessinés à la main par grotte (`DESIGNS`, 12 en tout) ; la partie du jour (`makePlan`, graine `mings`, `SEED_VERSION`) tire
+    le niveau, le miroir, le nombre de manchots (`ns`) et les rôles dans leur fourchette `[min, max]` (le minimum suffit à la solution).
+    `engine.js` = moteur pur au pixel et au tic (20 tics/s, entiers : `step`, `assign`, `check`, `ring`, `play(L, ordres)`), testable sous Node ;
+    `solutions.js` = une suite d'ordres datés `[tic, manchot, rôle]` par niveau, valable en miroir et pour tous les nombres de manchots :
+    `node tools/mings/verifier.mjs` les rejoue sur toutes les variantes et les parties de 31 jours (`JOURS=60`), sortie non nulle en cas d'échec.
+    Contrôles : rôle en bas (touches 1-7), puis clic sur un manchot (le visé est encadré, étiquette du rôle ou de la raison du refus) ;
+    P ou Espace pause (rôles donnés en pause), F ×1/×2/×4, R recommencer la grotte et C la cloche du goûter (finir : ceux qui restent rentrent
+    au chaud), tous deux à confirmer ; flèches ou glisser pour défiler, + / − pour zoomer. Doigt : poser sur un manchot vise, relâcher donne
+    le rôle ; glisser ailleurs défile, pincer zoome, carte en bande (toucher pour s'y rendre). Fin quand il ne reste que des manchots en Halte !
+    (ils rentrent au chaud), sinon limite de temps par grotte (`limit`). Après chaque grotte : réessayer, continuer (sans le bonus) ou rejouer.
+    Paysage 800 × 480 (tout le niveau tient à l'écran) ; portrait 480 × hauteur de l'écran (720-920) sur un téléphone tenu droit.
+    Terrain : un canvas au pixel peint dans une ImageData (`makeTerrain`), seules les zones creusées ou bâties sont repeintes (`patch`) ;
+    manchots (5 tenues × 21 poses), trappe, arche, stalactites, icônes peints une fois hors écran (`art.js`).
+    Barème (`score.js`) : 40 par manchot arrivé + 150 par objectif atteint (+ 100 à 100 %) + 20 par rôle économisé (grottes réussies)
+    + 150 par grotte réussie du premier coup + 4 par seconde de « temps de marche » sous 6 min (temps des manchots, essais ratés compris ;
+    pause et accéléré n'y changent rien) ; écran de fin commun (manchots, % par grotte, objectifs, rôles, premier coup, temps).
+    Mentions S 5 700, A 5 000, B 4 100, calées par `node tools/mings/calibrer.mjs` (le robot sur 31 ou 60 jours, profils de `PROFILES` :
+    expert ≈ 5 800 en 3 min 15, bon ≈ 5 200 en 5 min 20, moyen ≈ 4 650 en 7 min 20, débutant ≈ 3 900) ; `JEUX.mings` = 10 000.
+    `/mings` l'ouvre ; console `window.mings` : `bot({ profile: 'expert'|'bon'|'moyen'|'debutant', live })` (partie entière, score, durée,
+    détail), `level(n)` (grotte 1 à 6), `solve()` (la solution de la grotte, jouée à l'écran), `state()`, `give(i, rôle)`, `pause()`,
+    `speed(k)`, `ring()`, `screenOf(i)`, `newDay('2026-12-07')`, `plan`, `stop()`.
   - `ADVENTURE` (« L'aventure de Flocon », `src/games/adventure/`) : l'aventure complète, hors quête (la porte 24 joue `GOLEM`, qui commence face au Golem). 6 vagues au nombre de monstres fini,
     puis le Golem (au plus 12 mini-golems), graine du jour, bonus de temps, écran de fin commun, « Reprendre la vague » après un K.O.
   - `QUIZ` (« Qui fête quand ? », `always`) : ouvert toute l'année depuis la liste des anniversaires.
@@ -189,7 +345,7 @@ Ce fichier donne le contexte du projet à Claude Code. Le reste de la doc est da
     Ne pas changer Tokyo en touchant au village (porte 7) : la page sans paramètre doit rester identique.
     Le lundi 30, pas de jeu du jour (`DAILY_UNTIL`) ni de bandeau des jeux : seulement le teaser de décembre (annonce givrée dès 13 h 30,
     `TeaserPopup.jsx` + `teaserWindow.js`, vidéo `public/film/teaser.mp4` dans `FilmPlayer.jsx` ; tuile « Le teaser » dans `GameTiles.jsx`).
-    Le Train de Noël prévu ce jour-là (`public/jeux/train-de-noel.html`) est gardé pour la porte 14 (« La Trieuse s’emballe », `?id=train-tri`).
+    Le Train de Noël prévu ce jour-là (`public/jeux/train-de-noel.html`) reste dans le dépôt (sa variante `?id=train-tri` ne sert plus).
   - `LANTERNES` (« Les Lanternes », 20/11) : `public/jeux/lanternes.html`, logique façon « lumières » : toucher une lanterne inverse
     elle et ses voisines en croix ; 5 jardins du jour (3×3 à 5×5), objectif = solution la plus courte (algèbre dans le corps à deux éléments).
   - `SAPIN` (« Le Grand Sapin », 26/11) : `public/jeux/grand-sapin.html`, saut vertical façon Doodle Jump autour d'un sapin géant
@@ -215,7 +371,7 @@ Ce fichier donne le contexte du projet à Claude Code. Le reste de la doc est da
     menu « Plus » de l'en-tête sur téléphone (la colonne de droite y est masquée), lien « Novembre » de l'accueil de décembre ;
     bandeau du 18/11 à 9 h au 29/11 (`GamesNews.jsx` + `src/utils/gamesNews.js`) : Le Grand Quiz et Où est-ce ?,
     puis le jeu du jour ; fermé ou joué, il ne revient qu'avec le jeu suivant (`30years:jeux-news` = `vu:<id>`).
-  - Les adresses `/aventure`, `/monts`, `/reveillon`, `/chrono`, `/quiz` et `/bougies` ouvrent ces jeux à tout moment pour tester ;
+  - Les adresses `/aventure`, `/monts`, `/reveillon`, `/chrono`, `/banquise`, `/tour`, `/relais`, `/farandole`, `/petards`, `/mings`, `/quiz` et `/bougies` ouvrent ces jeux à tout moment pour tester ;
     `/culture` et `/ou-est-ce` ouvrent les jeux libres (adresses à partager).
 - Missions de décembre (`MISSION_GAMES` dans `src/games/index.js`, histoire « Le Réveillon de Mamie », en cours) : le gros jeu du jour,
   à côté du mini-jeu de la porte. Pas encore placées dans le calendrier : `?jeu=boule`, `?jeu=stand`, `?jeu=choeur`, `?jeu=papi` en mode test.
@@ -290,7 +446,9 @@ Ce fichier donne le contexte du projet à Claude Code. Le reste de la doc est da
 - Git depuis le PC du commanditaire (Windows, fins de ligne CRLF) : committer avec `git -c core.autocrlf=true`.
 - Le bouton « Souhaiter un joyeux anniversaire » n'est actif que le jour J.
 - Tester les jeux : en mode test, la console expose `window.flocon` (aventure, ex. `flocon.startWave(10)` pour le boss),
-  `window.fort`, `window.traineau`, `window.foule`, `window.chorale`, `window.bougies`, `window.guirlande` (`solve()`) et `window.relais`.
+  `window.fort`, `window.traineau`, `window.foule`, `window.chorale`, `window.bougies`, `window.guirlande` (`solve()`), `window.relais`,
+  `window.banquise` (La Grande Glissade : `bot()`, `solve()`), `window.farandole` (La Farandole de Flocon : `bot()`, `state()`),
+  `window.petards` (Pétards de neige : `bot()`, `verify()`) et `window.mings` (À la queue leu leu : `bot()`, `level(n)`, `solve()`).
 - Calendrier : les week-ends n'ont pas de porte (texte « Pas de porte aujourd’hui » dans `src/utils/advent.js`), le 25 = film final.
 - Ne pas committer `preview-local/`, `design demos/` ni `Claude outputs/`.
 - `GET /api/quete` : classement de la quête (points de place cumulés sur les portes ouvertes : round(100 × (N − place + 1) / N)).
