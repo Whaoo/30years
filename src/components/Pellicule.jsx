@@ -10,6 +10,7 @@ import { loadQuest, officialOf, shardCount, shardTotal } from '../december/quest
 import { formatScore, getGame } from '../games';
 import { usePodium } from '../hooks/usePodium';
 import { MONTHS, WEEKDAYS, formatDay } from '../utils/birthdayLogic';
+import { getWeatherDescription, getWeatherIcon } from '../utils/weather';
 
 // « La Pellicule, version Noël » : l'accueil de décembre (vue « Calendrier de l'Avent »).
 // En grand, l'affiche de l'épisode du jour, le titre de la porte et son résumé ; trois étiquettes : le film (regarder,
@@ -33,7 +34,7 @@ function posterOf(j, now) {
     return episodePoster(p ? DOORS.indexOf(p) + 1 : 1);
 }
 
-export default function Pellicule({ now, sorted, play, paused = false, disco = false, shake = false, onPlay, onEpisode, onEpisodes, onQuest, onHistory, onBoards, onHome, onLogo, onAgenda, agendaNew = 0, onWish, menu = [] }) {
+export default function Pellicule({ now, sorted, weather = null, night = false, play, paused = false, disco = false, shake = false, onPlay, onEpisode, onEpisodes, onQuest, onHistory, onBoards, onLogo, onAgenda, agendaNew = 0, onWish, menu = [] }) {
     const q = loadQuest();
     const days = decemberDays(now, q);
     const today = decemberToday(now);
@@ -82,7 +83,7 @@ export default function Pellicule({ now, sorted, play, paused = false, disco = f
     const poster = posterOf(j, now);
     const screen = (j.door && j.state === 'ferme') || (j.final && !j.out) ? ' is-ferme' : !j.door && !j.final ? ' is-vide' : '';
     const shards = shardCount(q);
-    const phoneMenu = [{ id: 'anniversaires', title: 'Anniversaires', icon: 'cake', onPlay: onHome }, ...menu];
+    const phoneMenu = menu;
 
     return (
         <div className={`noel${disco ? ' is-disco' : ''}${shake ? ' is-shaking' : ''}`}>
@@ -97,9 +98,9 @@ export default function Pellicule({ now, sorted, play, paused = false, disco = f
                     <span className="noel-marque__nom">30 ans</span>
                     <em>Les éclats de l’Étoile</em>
                 </button>
+                <Meteo weather={weather} night={night} />
                 <span className="noel-sous">Un épisode et un jeu, chaque matin à 9 h</span>
                 <nav className="noel-nav" aria-label="Menu">
-                    <button type="button" className="noel-nav__lien" onClick={onHome}>Anniversaires</button>
                     {onEpisodes && <button type="button" className="noel-nav__lien" onClick={onEpisodes}>Épisodes</button>}
                     {onBoards && <button type="button" className="noel-nav__lien" onClick={() => onBoards(null)}>Classements</button>}
                     {onHistory && <button type="button" className="noel-nav__lien" onClick={onHistory} title="Les jeux de novembre et les bonus, hors quête">Novembre</button>}
@@ -399,5 +400,21 @@ function Carton({ j, today, sorted, play, onWish, onAgenda, agendaNew }) {
                 </button>
             )}
         </aside>
+    );
+}
+
+// la météo de Paris en direct (Open-Meteo, même source que l'en-tête des autres pages) : une icône et la température
+function Meteo({ weather, night }) {
+    const hourly = weather?.hourlyData?.hourly;
+    if (!hourly) return null;
+    const h = new Date().getHours();
+    const temp = Math.round(hourly.temperature_2m[h]);
+    const code = hourly.weathercode[h];
+    const desc = getWeatherDescription(code);
+    return (
+        <span className="noel-meteo" title={`Paris · ${temp} °C · ${desc}`} aria-label={`Météo à Paris : ${temp} °C, ${desc}`}>
+            <Icon name={getWeatherIcon(code, night)} size={18} />
+            <span>{temp} °C</span>
+        </span>
     );
 }

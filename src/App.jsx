@@ -7,7 +7,7 @@ import UpcomingList from './components/UpcomingList';
 import GameTiles from './components/GameTiles';
 import GamesList from './components/GamesList';
 import GameModal from './components/GameModal';
-import { ADVENTURE, ALL_GAMES, CANDLES, CHOEUR, CULTURE, DECEMBER_GAMES, FREE_GAMES, GAMES, GEO, MONTS, PAPI, QUIZ, dailyGames, getGame, isUnlocked } from './games';
+import { ADVENTURE, ALL_GAMES, CANDLES, CULTURE, DECEMBER_GAMES, FREE_GAMES, GAMES, GEO, MONTS, PAPI, QUIZ, dailyGames, getGame, isUnlocked } from './games';
 import { isCleared, loadQuest, recordTry } from './december/quest';
 import { parisDay } from './december/seed';
 import { DOORS as DOORS_BY_EP, FINAL_DAY, QUEST_UNTIL, currentDoor, day, doorByGame, episodeNumber, isQuestSeason } from './december/calendar';
@@ -76,6 +76,7 @@ function episodePromo(now) {
 const laterKey = (now) => `30years:episodeLater:${parisDay(now)}`;
 
 // Adresses directes, pratiques pour tester (et à partager pour les jeux libres) : /aventure, /bougies, /quiz, /culture, /ou-est-ce
+const FUTURS_OFFICIELS = new Set(['tower', 'relais', 'slide']);
 const PATH_GAMES = { '/aventure': ADVENTURE.id, '/monts': MONTS.id, '/reveillon': 'reveillon', '/chrono': 'chrono', '/bougies': CANDLES.id, '/quiz': QUIZ.id, '/culture': CULTURE.id, '/ou-est-ce': GEO.id };
 function pathGame() {
     return PATH_GAMES[window.location.pathname.replace(/\/+$/, '')] || null;
@@ -269,7 +270,10 @@ function App() {
     // en décembre, le « jeu du jour » est celui de la porte : plus de jeux du jour de novembre
     const todays = advent.isDecember ? [] : dailyGames(now);
     // Historique : les jeux de novembre, les anciens mini-jeux de l'Avent et les bonus, hors quête
-    const historyGames = advent.isDecember ? [...freeGames, ...GAMES, ADVENTURE, CHOEUR, PAPI] : freeGames;
+    // Pas dans les bonus : la tour de bonhommes, le relais express, la banquise glissante et l'aventure de Flocon deviendront des jeux officiels
+    // (leurs jours restent à choisir) ; le chœur du réveillon fait doublon avec l'air de Papi, qu'on garde.
+    const bonusGames = GAMES.filter((g) => !FUTURS_OFFICIELS.has(g.id));
+    const historyGames = advent.isDecember ? [...freeGames, ...bonusGames, PAPI] : freeGames;
     // Le 30 novembre, pas de jeu du jour : la tuile annonce le teaser (13 h 30), puis permet de le (re)voir
     const teaserTile = now >= TEASER_DAY && now < TEASER.until
         ? (teaserWindow(now)
@@ -283,7 +287,7 @@ function App() {
     const doorBoards = DECEMBER_GAMES.filter((g) => isUnlocked(g, advent, now)).reverse();
     const boardGames = enLigne
         ? (advent.isDecember
-            ? [...doorBoards, ...freeGames, QUIZ, CANDLES, ...GAMES, ADVENTURE]
+            ? [...doorBoards, ...freeGames, QUIZ, CANDLES, ...bonusGames]
             : [...todays, ...freeGames.filter((g) => !todays.includes(g)), QUIZ, CANDLES, ...doorBoards])
         : [];
     const openBoards = boardGames.length ? () => { setGamesList(false); setBoard({ jeu: (doorGame || today || boardGames[0]).id, fin: null }); } : null;
@@ -435,6 +439,8 @@ function App() {
                 <Pellicule
                     now={now}
                     sorted={sorted}
+                    weather={weather}
+                    night={theme.timeOfDay === 'night'}
                     play={play}
                     paused={covered}
                     disco={disco}

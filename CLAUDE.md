@@ -39,8 +39,8 @@ Ce fichier donne le contexte du projet à Claude Code. Le reste de la doc est da
   bouton « Souhaiter » le jour J ; les 4 suivants, « Noël » exclu ; lien vers l'agenda). En bas la pellicule des 31 jours sous une guirlande
   (`NoelDecor.jsx` : neige, guirlande, bougie) : chiffre doré = éclat rapporté, pointillé rouge = à rattraper, petite case = week-end,
   paquet rouge = anniversaire un jour sans porte. Choisir un jour (clic, flèches ← →) le montre ; une porte pas encore ouverte n'a ni titre
-  ni résumé (« Prochainement », et « aujourd'hui à 9 h » pour la porte du jour avant 9 h). En haut : Anniversaires (onglet d'avant, inchangé),
-  Épisodes, Classements, Novembre (jeux de novembre et bonus), jauge d'éclats (la quête). Polices Fraunces, Lora (italique) et Inter (Google Fonts).
+  ni résumé (« Prochainement », et « aujourd'hui à 9 h » pour la porte du jour avant 9 h). En haut : la météo de Paris (icône + température, `Meteo`),
+  Épisodes, Classements, Novembre (jeux de novembre et bonus), jauge d'éclats (la quête) ; plus de lien « Anniversaires » (demande du commanditaire). Polices Fraunces, Lora (italique) et Inter (Google Fonts).
   Ordinateur : rien ne défile (sauf la pellicule, de côté) ; téléphone (≤ 900 px) : la page défile, la pellicule reste en haut ; paysage : l'affiche
   passe en fond. `AdventCalendar.jsx` et `GamesTile.jsx` (l'ancien accueil de décembre) ne sont plus utilisés.
 - `src/utils/theme.js` : saisons × moment de la journée × météo (Open-Meteo).
@@ -93,7 +93,10 @@ Ce fichier donne le contexte du projet à Claude Code. Le reste de la doc est da
     `train-de-noel`, `regate`, `lanternes`, `vol-du-soir` habillés par `Pixel.porte()` (la variante `ballon-phare` de `montgolfiere.html` ne sert plus :
     la porte 16 joue `ENIGMES`, voir plus bas) ; plus les grands jeux et missions du site
     (`STAND`, `MONTS`, `BOULE`, `REVEILLON`, `CHRONO`, `GOLEM` = l'aventure qui commence face au Golem, `golemOnly`).
-  - Les 16 mini-jeux d'avant, l'aventure complète, le chœur et l'air de Papi sont « hors quête » (`always`), dans l'Historique avec les jeux de novembre.
+  - Les mini-jeux d'avant et l'air de Papi sont « hors quête » (`always`), dans l'Historique « Novembre et bonus » avec les jeux de novembre.
+    Retirés des bonus et des classements (`FUTURS_OFFICIELS` dans `App.jsx`) : la tour de bonhommes (`tower`), le relais express (`relais`),
+    la banquise glissante (`slide`, future grand jeu de décembre) et l'aventure de Flocon : ils deviendront des jeux officiels (jours à choisir).
+    Le chœur du réveillon n'est plus proposé (doublon de l'air de Papi).
   - Aucun « clicker » (cibles qui apparaissent et qu'on clique) dans le calendrier de décembre : demande explicite du commanditaire.
   - `GAMES` : les 16 mini-jeux d'origine de l'Avent, désormais hors quête (Historique, toujours ouverts).
     Dont `guirlande` (porte 10, `GarlandGame.jsx` : relier les ampoules, grilles du jour) et `relais` (porte 16, `RelayGame.jsx` : jeu de fusion au relais colis, 3 min).
