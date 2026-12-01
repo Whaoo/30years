@@ -5,11 +5,11 @@ import { getBest } from '../scores';
 import { scoreCode } from '../../december/seed';
 import { drawButton, drawResults, gradeFor, hitButton } from '../../december/results';
 import { firstTryOfDay, loadQuest, markWon, passCode } from '../../december/quest';
-import { BELT_L, BELT_R, K, ROLES, STEPS_PER_TICK, TPS, WATER, assign, buildLevel, check, createWorld, ring, step } from './engine';
+import { BELT_L, BELT_R, K, ONE_L, ONE_R, ROLES, STEPS_PER_TICK, TPS, WATER, assign, buildLevel, check, createWorld, ring, step } from './engine';
 import { DESIGNS, SLOTS, makePlan } from './levels';
 import { SOLUTIONS } from './solutions';
 import { GRADES, PROFILES, botPlan, levelPts as ptsOf, scoreParts as partsOf } from './score';
-import { ARCH, HATCH, SPR, makeArch, makeCave, makeCounterIcon, makeHalo, makeHatch, makePenguins, makeRoleIcon, makeShard, makeTerrain } from './art';
+import { ARCH, HATCH, SPR, makeArch, makeCave, makeCounterIcon, makeHalo, makeHatch, makeIcicles, makePenguins, makeRoleIcon, makeShard, makeTerrain } from './art';
 
 /* global __TEST_MODE__ */
 
@@ -373,6 +373,7 @@ function createMings(api, props) {
         s.w = createWorld(s.L);
         s.terrain = makeTerrain(s.w);
         s.deco = decoFor(s.w);
+        s.icicles = makeIcicles(s.w);
         s.attempts[s.li] = (s.attempts[s.li] || 0) + 1;
         Object.assign(s, { speed: 1, paused: false, acc: 0, overT: 0, fx: [], pops: [], toast: null, confirm: null, hover: null, aim: null, drag: null, pinch: null, end: null });
         const firstNew = SLOTS[s.li].roles.find((r) => s.w.roles[r] > 0);
@@ -386,6 +387,13 @@ function createMings(api, props) {
     function decoFor(w) {
         const belts = [];
         const waters = [];
+        const arrows = [];
+        for (let k = 0, y = 4; y < w.H; y += 9, k++) {
+            for (let x = 3 + (k % 2) * 4; x < w.W; x += 9) {
+                const t = w.m[y * w.W + x];
+                if (t === ONE_L || t === ONE_R) arrows.push({ x, y, d: t === ONE_R ? 1 : -1, t });
+            }
+        }
         for (let y = 0; y < w.H; y++) {
             let x = 0;
             while (x < w.W) {
@@ -404,7 +412,7 @@ function createMings(api, props) {
                 } else x++;
             }
         }
-        return { belts, waters };
+        return { belts, waters, arrows };
     }
 
     function attemptResult() {
@@ -490,6 +498,7 @@ function createMings(api, props) {
             return false;
         }
         s.fx.push({ k: 'ring', x: p.x, y: p.y - 5, t: 0, max: 0.45, color: r.release ? '#7be0a3' : '#ffd36e' });
+        s.given = { i, t: s.t };
         pop(p.x, p.y - 12, r.release ? 'Il repart !' : ROLE_INFO[role].short, r.release ? '#7be0a3' : '#ffd36e');
         if (role === 'halte' && !r.release && !s.told.halte) {
             s.told.halte = true;
@@ -666,6 +675,7 @@ function createMings(api, props) {
         ctx.imageSmoothingEnabled = false;
         ctx.drawImage(s.terrain.c, sx(0), sy(0), w.W * z, w.H * z);
         ctx.imageSmoothingEnabled = true;
+        ctx.drawImage(s.icicles, sx(0), sy(0), w.W * z, w.H * z);
         // l'eau qui ondule, les tapis qui défilent
         ctx.fillStyle = 'rgba(255,255,255,0.55)';
         for (const wa of s.deco.waters) {
@@ -685,6 +695,19 @@ function createMings(api, props) {
                 ctx.fill();
             }
         }
+        // glace striée : une flèche blanche sur chaque bloc qui reste
+        ctx.strokeStyle = 'rgba(255,255,255,0.75)';
+        ctx.lineWidth = Math.max(1.2, z * 0.6);
+        ctx.beginPath();
+        for (const a of s.deco.arrows) {
+            if (w.m[a.y * w.W + a.x] !== a.t) continue;
+            const X = sx(a.x + 0.5);
+            const Y = sy(a.y + 0.5);
+            ctx.moveTo(X - a.d * z * 1.4, Y - z * 2);
+            ctx.lineTo(X + a.d * z * 1.4, Y);
+            ctx.lineTo(X - a.d * z * 1.4, Y + z * 2);
+        }
+        ctx.stroke();
         // glace fine : les fissures, et le tremblement avant la casse
         for (const pl of w.plates) {
             if (pl.state === 2) continue;
@@ -881,6 +904,7 @@ function createMings(api, props) {
         ctx.lineWidth = 2;
         corners();
         ctx.restore();
+        if (s.given && s.given.i === hov.i && s.t - s.given.t < 1) return;
         let label;
         if (hov.ok) label = p.st === 'halte' && s.role === 'halte' ? 'Repars !' : ROLE_INFO[s.role].short;
         else label = SHORT_WHY[hov.why] ? SHORT_WHY[hov.why](s.role) : hov.why;
@@ -903,25 +927,30 @@ function createMings(api, props) {
         const { def } = levelSpec();
         const sec = w.tick / TPS;
         const title = `Grotte ${s.li + 1}/${NL} · ${def.name}`;
-        const counters = (x0, y, sz) => {
+        const counters = (x0, y, sz, withLabel) => {
             const items = [
-                ['trappe', `${w.released}/${w.n}`, '#ffffff'],
-                ['arche', `${w.saved} / ${w.L.need}`, w.saved >= w.L.need ? '#7be0a3' : '#ffd36e'],
-                ['igloo', `${w.lost}`, '#ffc7a8']
+                ['trappe', `${w.released}/${w.n}`, '#ffffff', ''],
+                ['arche', `${w.saved} / ${w.L.need}`, w.saved >= w.L.need ? '#7be0a3' : '#ffd36e', withLabel ? 'objectif' : ''],
+                ['igloo', `${w.lost}`, '#ffc7a8', withLabel ? 'au chaud' : '']
             ];
             let x = x0;
-            items.forEach(([ic, val, col]) => {
+            items.forEach(([ic, val, col, lab]) => {
                 ctx.drawImage(cicons[ic], x, y - sz + 2, sz, sz);
                 text(ctx, val, x + sz + 4, y, { size: sz * 0.72, weight: 800, color: col, font: DISPLAY });
                 ctx.font = `800 ${sz * 0.72}px ${DISPLAY}`;
-                x += sz + 14 + ctx.measureText(val).width;
+                x += sz + 8 + ctx.measureText(val).width;
+                if (lab) {
+                    text(ctx, lab, x, y - 1, { size: 11, weight: 600, color: 'rgba(255,255,255,0.5)' });
+                    ctx.font = `600 11px "DM Sans", system-ui, sans-serif`;
+                    x += ctx.measureText(lab).width + 4;
+                }
+                x += 10;
             });
             return x;
         };
         if (!portrait) {
             text(ctx, title, 12, 25, { size: 16, weight: 800, font: DISPLAY });
-            const x = counters(372, 27, 24);
-            text(ctx, 'objectif', x - 6, 25, { size: 11, weight: 600, color: 'rgba(255,255,255,0.5)' });
+            counters(344, 27, 24, true);
             text(ctx, clock(sec), W - 12, 26, { size: 17, weight: 800, align: 'right', font: DISPLAY, color: w.tick > w.limit - 20 * TPS ? '#ff9b8a' : '#ffffff' });
             if (s.speed > 1) text(ctx, `×${s.speed}`, W - 62, 26, { size: 15, weight: 800, align: 'right', color: '#ffd36e' });
         } else {
@@ -1053,7 +1082,7 @@ function createMings(api, props) {
         ctx.fillRect(0, 0, W, H);
         ctx.globalAlpha = k;
         const pw = portrait ? W - 30 : 440;
-        const ph = 250;
+        const ph = r.ok ? 250 : 274;
         const px = (W - pw) / 2;
         const py = portrait ? lay.view.y + Math.max(10, (lay.view.h - ph) / 2) : (H - ph) / 2 - 20;
         panel(ctx, px, py, pw, ph, 22, 'rgba(14,22,50,0.96)');
@@ -1081,7 +1110,7 @@ function createMings(api, props) {
         const bw = portrait ? (pw - 60) / 2 : 170;
         const btns = defs.map((d, i) => ({ ...d, x: W / 2 - bw - 8 + i * (bw + 16), y: py + ph - 56, w: bw, h: 40 }));
         btns.forEach((b) => drawButton(ctx, b, s.hoverBtn === b.id));
-        if (!r.ok) text(ctx, '« Continuer » garde ces manchots, sans le bonus de la grotte.', W / 2, py + ph - 64, { size: 11.5, weight: 600, align: 'center', color: 'rgba(255,255,255,0.5)' });
+        if (!r.ok) text(ctx, '« Continuer » garde ces manchots, sans le bonus de la grotte.', W / 2, py + ph - 68, { size: 11.5, weight: 600, align: 'center', color: 'rgba(255,255,255,0.5)' });
         ctx.globalAlpha = 1;
         return btns;
     }

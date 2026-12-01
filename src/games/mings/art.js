@@ -300,6 +300,36 @@ export function makeTerrain(w) {
     return { c, paint, patch };
 }
 
+// stalactites de glace sous la roche (la roche ne change jamais) : un calque peint une fois par niveau, 4 px par pixel du monde
+export function makeIcicles(w) {
+    const R = 4;
+    const { c, ctx } = mk(w.W, w.H, R);
+    const m = w.m;
+    const at = (x, y) => (x < 0 || x >= w.W || y < 0 || y >= w.H ? -1 : m[y * w.W + x]);
+    for (let y = 1; y < w.H - 6; y++) {
+        for (let x = 1; x < w.W - 1; x++) {
+            if (at(x, y) !== ROCK || at(x, y + 1) !== AIR) continue;
+            const n = noise(x * 3, y * 5);
+            if (n > 0.1) continue;
+            let room = 0;
+            while (room < 12 && at(x, y + 1 + room) === AIR) room++;
+            if (room < 6) continue;
+            const len = Math.min(room - 3, 2 + noise(x, y) * 5);
+            const half = 0.7 + noise(y, x) * 0.6;
+            ctx.fillStyle = 'rgba(205,236,255,0.85)';
+            ctx.beginPath();
+            ctx.moveTo(x + 0.5 - half, y + 1);
+            ctx.lineTo(x + 0.5 + half, y + 1);
+            ctx.lineTo(x + 0.5, y + 1 + len);
+            ctx.closePath();
+            ctx.fill();
+            ctx.fillStyle = 'rgba(255,255,255,0.9)';
+            ctx.fillRect(x + 0.5 - half * 0.5, y + 1, half * 0.45, len * 0.55);
+        }
+    }
+    return c;
+}
+
 // ------------------------------------------------------------------ décors
 // la grotte (fond), à la taille de l'écran
 export function makeCave(W, H) {

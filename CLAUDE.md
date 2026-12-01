@@ -96,7 +96,8 @@ Ce fichier donne le contexte du projet à Claude Code. Le reste de la doc est da
   - Les mini-jeux d'avant et l'air de Papi sont « hors quête » (`always`), dans l'Historique « Novembre et bonus » avec les jeux de novembre.
     Retirés des bonus et des classements (`FUTURS_OFFICIELS` dans `App.jsx`) : la tour de bonhommes (`tower`, devenue le grand jeu `TOWER`, plus bas),
     le relais express (`relais`, devenu le grand jeu `RELAIS`, plus bas), la banquise glissante (`slide`, devenue le grand jeu « La Grande Glissade »,
-    `BANQUISE`, plus bas) et l'aventure de Flocon : ils deviendront des jeux officiels (jours à choisir).
+    `BANQUISE`, plus bas) et l'aventure de Flocon : ils deviendront des jeux officiels (jours à choisir). « À la queue leu leu » (`mings`,
+    grand jeu `MINGS`, plus bas) y est aussi en attendant son jour.
     Le chœur du réveillon n'est plus proposé (doublon de l'air de Papi).
   - Aucun « clicker » (cibles qui apparaissent et qu'on clique) dans le calendrier de décembre : demande explicite du commanditaire.
   - `GAMES` : les 13 mini-jeux d'origine de l'Avent (la banquise glissante, la tour et le relais en sont sortis : `BANQUISE`, `TOWER`, `RELAIS`),
@@ -210,6 +211,41 @@ Ce fichier donne le contexte du projet à Claude Code. Le reste de la doc est da
     `/relais` l'ouvre ; console `window.relais` : `bot('expert'|'bon'|'moyen'|'debutant', vitesse)` (partie entière, résultat et durée dans
     `relais.last`), `simulate(n, niveau)` (parties sans affichage), `jump(k)` (service k), `skip()`, `start()`, `state()`.
     Calibrage hors navigateur : `simulate(createSim, jour, niveau)` de `bot.js` tourne aussi sous Node.
+  - `MINGS` (« À la queue leu leu », `src/games/mings/`, identifiant `mings`) : grand jeu de décembre, jour pas encore choisi (ni dans
+    `calendar.js`, ni dans `DECEMBER_GAMES`, ni dans les bonus ni les classements : `FUTURS_OFFICIELS` ; le jour venu, une porte `game: 'mings',
+    tries: 2` et `MINGS` dans `DECEMBER_GAMES`, `porte()` fait le reste). Le PRINCIPE d'un jeu de file de personnages à guider, rien d'autre
+    (demande du commanditaire, droits d'auteur) : ni le nom, ni les créatures, ni les niveaux, sons ou textes d'un jeu existant.
+    Les petits de l'école du village sortent de la trappe et marchent tout droit vers le fond des grottes de glace : demi-tour contre un mur,
+    chute dans le vide ; plus de 48 px de chute (cinq fois leur taille) ou l'eau glacée : ils « rentrent au chaud » (perdus pour la grotte,
+    jamais de mort). On leur donne des rôles en nombre limité pour qu'assez d'entre eux (objectif 75-80 %) atteignent l'arche de l'éclat :
+    Halte ! (les autres font demi-tour ; recliquer dessus avec Halte ! le laisse repartir, gratuit ; un autre rôle d'action le remet au travail),
+    Escalier (12 marches de glace qui montent), Pelle (vers le bas), Pioche (tunnel droit devant ; cherche jusqu'à 24 px de quoi creuser),
+    Toboggan (tunnel en pente à 45°), Crampons (grimpe aux murs, pour toute la grotte ; un plafond le fait retomber), Planeur (l'écharpe
+    s'ouvre après 12 px de chute : plus de chute trop haute). Six grottes (`SLOTS` dans `levels.js`), une mécanique de plus chacune :
+    1 la Pelle, murs et chutes ; 2 l'eau, Escalier et Halte ! ; 3 la roche (rien ne l'entame), Pioche et Toboggan ; 4 la glace fine (casse
+    derrière le premier qui la traverse), Planeur ; 5 la glace striée (ne se creuse que dans le sens des flèches, ni à la Pelle), Crampons ;
+    6 les tapis roulants de neige (emportent les marcheurs ; à contresens, sur-place) et tout le reste, l'éclat au-dessus de l'arche.
+    Deux niveaux dessinés à la main par grotte (`DESIGNS`, 12 en tout) ; la partie du jour (`makePlan`, graine `mings`, `SEED_VERSION`) tire
+    le niveau, le miroir, le nombre de manchots (`ns`) et les rôles dans leur fourchette `[min, max]` (le minimum suffit à la solution).
+    `engine.js` = moteur pur au pixel et au tic (20 tics/s, entiers : `step`, `assign`, `check`, `ring`, `play(L, ordres)`), testable sous Node ;
+    `solutions.js` = une suite d'ordres datés `[tic, manchot, rôle]` par niveau, valable en miroir et pour tous les nombres de manchots :
+    `node tools/mings/verifier.mjs` les rejoue sur toutes les variantes et les parties de 31 jours (`JOURS=60`), sortie non nulle en cas d'échec.
+    Contrôles : rôle en bas (touches 1-7), puis clic sur un manchot (le visé est encadré, étiquette du rôle ou de la raison du refus) ;
+    P ou Espace pause (rôles donnés en pause), F ×1/×2/×4, R recommencer la grotte et C la cloche du goûter (finir : ceux qui restent rentrent
+    au chaud), tous deux à confirmer ; flèches ou glisser pour défiler, + / − pour zoomer. Doigt : poser sur un manchot vise, relâcher donne
+    le rôle ; glisser ailleurs défile, pincer zoome, carte en bande (toucher pour s'y rendre). Fin quand il ne reste que des manchots en Halte !
+    (ils rentrent au chaud), sinon limite de temps par grotte (`limit`). Après chaque grotte : réessayer, continuer (sans le bonus) ou rejouer.
+    Paysage 800 × 480 (tout le niveau tient à l'écran) ; portrait 480 × hauteur de l'écran (720-920) sur un téléphone tenu droit.
+    Terrain : un canvas au pixel peint dans une ImageData (`makeTerrain`), seules les zones creusées ou bâties sont repeintes (`patch`) ;
+    manchots (5 tenues × 21 poses), trappe, arche, stalactites, icônes peints une fois hors écran (`art.js`).
+    Barème (`score.js`) : 40 par manchot arrivé + 150 par objectif atteint (+ 100 à 100 %) + 20 par rôle économisé (grottes réussies)
+    + 150 par grotte réussie du premier coup + 4 par seconde de « temps de marche » sous 6 min (temps des manchots, essais ratés compris ;
+    pause et accéléré n'y changent rien) ; écran de fin commun (manchots, % par grotte, objectifs, rôles, premier coup, temps).
+    Mentions S 5 700, A 5 000, B 4 100, calées par `node tools/mings/calibrer.mjs` (le robot sur 31 ou 60 jours, profils de `PROFILES` :
+    expert ≈ 5 800 en 3 min 15, bon ≈ 5 200 en 5 min 20, moyen ≈ 4 650 en 7 min 20, débutant ≈ 3 900) ; `JEUX.mings` = 10 000.
+    `/mings` l'ouvre ; console `window.mings` : `bot({ profile: 'expert'|'bon'|'moyen'|'debutant', live })` (partie entière, score, durée,
+    détail), `level(n)` (grotte 1 à 6), `solve()` (la solution de la grotte, jouée à l'écran), `state()`, `give(i, rôle)`, `pause()`,
+    `speed(k)`, `ring()`, `screenOf(i)`, `newDay('2026-12-07')`, `plan`, `stop()`.
   - `ADVENTURE` (« L'aventure de Flocon », `src/games/adventure/`) : l'aventure complète, hors quête (la porte 24 joue `GOLEM`, qui commence face au Golem). 6 vagues au nombre de monstres fini,
     puis le Golem (au plus 12 mini-golems), graine du jour, bonus de temps, écran de fin commun, « Reprendre la vague » après un K.O.
   - `QUIZ` (« Qui fête quand ? », `always`) : ouvert toute l'année depuis la liste des anniversaires.
@@ -280,7 +316,7 @@ Ce fichier donne le contexte du projet à Claude Code. Le reste de la doc est da
     menu « Plus » de l'en-tête sur téléphone (la colonne de droite y est masquée), lien « Novembre » de l'accueil de décembre ;
     bandeau du 18/11 à 9 h au 29/11 (`GamesNews.jsx` + `src/utils/gamesNews.js`) : Le Grand Quiz et Où est-ce ?,
     puis le jeu du jour ; fermé ou joué, il ne revient qu'avec le jeu suivant (`30years:jeux-news` = `vu:<id>`).
-  - Les adresses `/aventure`, `/monts`, `/reveillon`, `/chrono`, `/banquise`, `/tour`, `/relais`, `/quiz` et `/bougies` ouvrent ces jeux à tout moment pour tester ;
+  - Les adresses `/aventure`, `/monts`, `/reveillon`, `/chrono`, `/banquise`, `/tour`, `/relais`, `/mings`, `/quiz` et `/bougies` ouvrent ces jeux à tout moment pour tester ;
     `/culture` et `/ou-est-ce` ouvrent les jeux libres (adresses à partager).
 - Missions de décembre (`MISSION_GAMES` dans `src/games/index.js`, histoire « Le Réveillon de Mamie », en cours) : le gros jeu du jour,
   à côté du mini-jeu de la porte. Pas encore placées dans le calendrier : `?jeu=boule`, `?jeu=stand`, `?jeu=choeur`, `?jeu=papi` en mode test.
@@ -356,7 +392,7 @@ Ce fichier donne le contexte du projet à Claude Code. Le reste de la doc est da
 - Le bouton « Souhaiter un joyeux anniversaire » n'est actif que le jour J.
 - Tester les jeux : en mode test, la console expose `window.flocon` (aventure, ex. `flocon.startWave(10)` pour le boss),
   `window.fort`, `window.traineau`, `window.foule`, `window.chorale`, `window.bougies`, `window.guirlande` (`solve()`), `window.relais`
-  et `window.banquise` (La Grande Glissade : `bot()`, `solve()`).
+  `window.banquise` (La Grande Glissade : `bot()`, `solve()`) et `window.mings` (À la queue leu leu : `bot()`, `level(n)`, `solve()`).
 - Calendrier : les week-ends n'ont pas de porte (texte « Pas de porte aujourd’hui » dans `src/utils/advent.js`), le 25 = film final.
 - Ne pas committer `preview-local/`, `design demos/` ni `Claude outputs/`.
 - `GET /api/quete` : classement de la quête (points de place cumulés sur les portes ouvertes : round(100 × (N − place + 1) / N)).
