@@ -3,15 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Le village en devinettes</title>
+<title>Le port en devinettes</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=IBM+Plex+Mono:wght@500;700&display=swap">
 <style>
-/* Porte de décembre (proposition) : « Le village en devinettes ». Mamie Banquise mène l’enquête : six habitants posent
-   chacun une énigme illustrée (rébus, allumettes, pesées, traversées, chemins, ombres, horloge, déduction), chaque énigme
-   résolue donne un témoignage, puis il faut démasquer le bonhomme grognon qui cache l’éclat.
+/* Porte 16 (mercredi 16 décembre) : « Le port en devinettes ». Un éclat est tombé dans la Grande Trieuse de l’Archipel du Tri :
+   au port, plus personne ne répond sans poser une devinette, et la Trieuse a emballé l’éclat dans un colis. Mamie Banquise
+   mène l’enquête : cinq habitants posent chacun une énigme illustrée (rébus, suite, allumettes, pesées, traversées, chemin,
+   ombres), chaque énigme donne un témoignage, puis il faut ouvrir le bon colis parmi six (un témoin a mal vu).
    Valeur d’une énigme : −25 % par erreur (plancher 25 %) ; indices payés en flocons (1, 1, puis 2) ; flocons gardés et
-   chrono donnent un bonus. Partie du jour (graine) : l’essai 1 et l’essai 2 posent l’autre énigme de chaque habitant.
+   chrono (sous 6 min) en bonus. Graine du jour ; l’essai 1 et l’essai 2 posent l’autre énigme de chaque habitant (?essai=N).
    Styles communs (cadre, cartes, barre) : lib/pixel.js. */
 :root { --accent: #ffd36e; --accent-ink: #14141c; --pap: #f4eedf; --pap2: #fbf8ef; --ink2: #1d2542; --ink3: #4a5070; --seyes: #c9daee; --seyes2: #9fbde0; --marge: #e3a3ab;
   --ok: #2f7a45; --ko: #b8323f; --gold: #e8a93a; }
@@ -77,7 +78,8 @@ svg.pz .lift { filter: drop-shadow(0 0 4px #e8a93a); }
 svg.pz .drag { transition: none !important; pointer-events: none; }
 /* ---------------------------------------------------------------- dialogues */
 .talk { width: min(560px, 100%); grid-template-columns: 96px 1fr; column-gap: 16px; align-items: start; }
-.talk .pp { width: 96px; height: 106px; grid-row: span 4; }
+.talk .pp { width: 96px; height: 106px; grid-row: span 5; }
+#tkPre { display: grid; gap: 8px; }
 .talk .line { margin: 0; font: 500 14px/1.55 var(--mono); color: var(--paper); }
 .talk .tem { margin: 0; padding: 8px 10px; border-left: 3px solid var(--accent); background: rgba(255, 255, 255, 0.06); font: 500 13px/1.5 var(--mono); color: var(--paper); }
 .talk .tem b { display: block; margin-bottom: 4px; font: 400 8px/1 var(--pixel); text-transform: uppercase; color: var(--accent); }
@@ -115,7 +117,7 @@ svg.pz .drag { transition: none !important; pointer-events: none; }
     <div id="feed" aria-live="polite"></div>
     <div id="play" hidden>
       <section class="sheet" aria-live="polite">
-        <header class="sh-head"><span class="pp" id="shPP"></span><div class="who"><p id="shWho">Énigme n° 1 · Le Maire</p><h2 id="shTitle">La pancarte</h2></div><div class="val"><small>Valeur</small><b id="shVal">100</b></div></header>
+        <header class="sh-head"><span class="pp" id="shPP"></span><div class="who"><p id="shWho">Énigme n° 1</p><h2 id="shTitle">La pancarte de la poste</h2></div><div class="val"><small>Valeur</small><b id="shVal">100</b></div></header>
         <div class="sh-text" id="shText"></div>
         <div class="sh-art" id="shArt"></div>
         <footer class="sh-foot">
@@ -131,18 +133,18 @@ svg.pz .drag { transition: none !important; pointer-events: none; }
     <div class="over" id="talk" hidden>
       <div class="card talk" id="talkCard">
         <span class="pp" id="tkPP"></span>
-        <p class="eyebrow" id="tkWho">Le Maire</p>
+        <div id="tkPre" hidden></div>
+        <p class="eyebrow" id="tkWho">La Cheffe Mouette</p>
         <p class="line" id="tkLine"></p>
-        <div id="tkMore"></div>
         <div class="actions"><button class="go" id="tkGo" type="button">Continuer</button></div>
       </div>
     </div>
     <div class="over" id="intro">
       <div class="card card--wide">
         <div class="col">
-          <p class="eyebrow">Porte 8 · énigmes</p>
-          <h1>Le village <span>en devinettes</span></h1>
-          <p>Un éclat est tombé sur le village et tout s’est détraqué : plus personne ne répond à une question sans en poser une autre. Pire, un bonhomme grognon a ramassé l’éclat. Mamie Banquise ouvre son carnet : six habitants, six énigmes, six témoignages… et un coupable à démasquer.</p>
+          <p class="eyebrow">Porte 16 · énigmes</p>
+          <h1>Le port <span>en devinettes</span></h1>
+          <p>Un éclat est tombé dans la Grande Trieuse, sur l’Archipel du Tri. Depuis, au port, plus personne ne répond sans poser une devinette… et la Trieuse a emballé l’éclat dans un colis ! Mamie Banquise ouvre son carnet : cinq habitants, cinq énigmes, cinq témoignages, et un colis à retrouver.</p>
           <div class="cast" id="cast"></div>
           <div class="actions"><button class="go" id="goPlay" type="button">Mener l’enquête</button></div>
           <p class="rec" id="rec"></p>
@@ -158,7 +160,7 @@ svg.pz .drag { transition: none !important; pointer-events: none; }
     <div class="over" id="results" hidden>
       <div class="card">
         <p class="eyebrow" id="resEyebrow">Affaire classée</p>
-        <h2 id="resTitle">L’éclat est retrouvé</h2>
+        <h2 id="resTitle">Le colis est retrouvé</h2>
         <dl class="score" id="resRows"></dl>
         <div class="total"><div><p class="rec" id="resSub">Total</p><strong id="resTotal">0</strong></div><div class="mention" id="resMention">B</div></div>
         <p class="rec" id="resRec"></p>
@@ -167,7 +169,7 @@ svg.pz .drag { transition: none !important; pointer-events: none; }
     </div>
   </div>
   <div class="bar">
-    <span class="logo"><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path fill="#e9e4ee" d="M1 1h6v6H1z"/><path fill="#14141c" d="M2 2h4v4H2z"/><path fill="#ffd36e" d="M6 6h2v1H6zM7 7h2v2H7z"/></svg>Le village en devinettes</span>
+    <span class="logo"><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path fill="#e9e4ee" d="M1 1h6v6H1z"/><path fill="#14141c" d="M2 2h4v4H2z"/><path fill="#ffd36e" d="M6 6h2v1H6zM7 7h2v2H7z"/></svg>Le port en devinettes</span>
     <span class="hints"><span><b>Entrée</b>Proposer</span><span><b>H</b>Indice</span><span><b>R</b>Recommencer</span><span><b>Tab</b>Choisir un objet</span></span>
     <span class="grow"></span>
     <button type="button" id="sndBtn"><svg width="9" height="8" viewBox="0 0 9 8" aria-hidden="true"><path fill="currentColor" d="M0 2h2l3-2v8L2 6H0z"/></svg><span id="sndLabel">Son coupé</span></button>
@@ -186,7 +188,7 @@ svg.pz .drag { transition: none !important; pointer-events: none; }
   const snd = Pixel.sound();
   Pixel.bar({ sound: snd, feed });
   // la page est faite pour la porte (?id=enigmes) ; sans identifiant, même jeu sous le nom « enigmes »
-  const PORTE = Pixel.porte({ enigmes: { title: 'Le village en devinettes', h1: 'Le village <span>en devinettes</span>', eyebrow: 'Porte 8 · énigmes', accent: '#ffd36e' } });
+  const PORTE = Pixel.porte({ enigmes: { title: 'Le port en devinettes', h1: 'Le port <span>en devinettes</span>', eyebrow: 'Porte 16 · énigmes', accent: '#ffd36e' } });
   const ID = PORTE ? PORTE.id : 'enigmes';
 
   // ================================================================ outils
@@ -231,9 +233,15 @@ svg.pz .drag { transition: none !important; pointer-events: none; }
     svg.addEventListener('keydown', (e) => { if (e.key !== 'Enter' && e.key !== ' ') return; const t = e.target.closest('[data-k]'); if (!t) return; e.preventDefault(); e.stopPropagation(); fn(t); });
   }
 
-  // ================================================================ personnages (manchots originaux du projet, dessinés en SVG)
+  // ================================================================ personnages (originaux du projet, dessinés en SVG)
+  // Mamie, Flocon, Odette et Lucien sont des manchots ; la Cheffe Mouette (postière du port), Gaspard (ours blanc, gardien
+  // du phare) et Rosalie (phoque, poissonnière) sont les autres habitants de l’Archipel du Tri.
+  const SVG0 = '<svg viewBox="0 0 100 110" aria-hidden="true"><ellipse cx="50" cy="105" rx="30" ry="4" fill="rgba(0,0,0,.18)"/>';
   function peng(who) {
-    const body = { mamie: '#4a5384', firmin: '#5a5f75', odette: '#2b3360' }[who] || '#2b3360';
+    if (who === 'mouette') return gullSVG();
+    if (who === 'gaspard') return bearSVG();
+    if (who === 'rosalie') return sealSVG();
+    const body = who === 'mamie' ? '#4a5384' : '#2b3360';
     let back = '', front = '', head = '';
     const eyes = '<circle cx="51" cy="33" r="2.7" fill="#14141c"/><circle cx="63" cy="33" r="2.7" fill="#14141c"/><circle cx="52" cy="32" r=".9" fill="#fff"/><circle cx="64" cy="32" r=".9" fill="#fff"/>';
     if (who === 'mamie') {
@@ -242,66 +250,97 @@ svg.pz .drag { transition: none !important; pointer-events: none; }
         + '<path d="M29 22 Q32 3 53 3 Q72 4 76 22Z" fill="#7d3cc8" stroke="#1d2542" stroke-width="2"/><rect x="27" y="18" width="51" height="7" fill="#6d2fa8" stroke="#1d2542" stroke-width="2"/><circle cx="53" cy="3" r="6" fill="#ffd36e" stroke="#1d2542" stroke-width="2"/>';
     } else if (who === 'flocon') {
       front = '<path d="M27 52 Q52 64 79 52 L79 61 Q52 72 27 61Z" fill="#ffd36e" stroke="#1d2542" stroke-width="2"/><path d="M36 56 l0 9 M48 59 l0 9 M60 58 l0 9 M71 55 l0 8" stroke="#7d3cc8" stroke-width="3"/><path d="M70 60 l4 20 l8 -2 l-4 -20Z" fill="#ffd36e" stroke="#1d2542" stroke-width="2"/>';
-    } else if (who === 'maire') {
-      front = '<path d="M30 50 L40 46 L78 92 L68 98Z" fill="#3d6688" stroke="#1d2542" stroke-width="2"/><path d="M36 48 L74 95" stroke="#fff" stroke-width="4"/><path d="M38 46 L77 93" stroke="#d2384a" stroke-width="3" transform="translate(3 -1)"/>'
-        + '<path d="M44 55 L54 59 L44 63Z M64 55 L54 59 L64 63Z" fill="#d2384a" stroke="#1d2542" stroke-width="1.5"/><circle cx="54" cy="59" r="2.5" fill="#d2384a" stroke="#1d2542" stroke-width="1.5"/>';
-      head = '<path d="M60 43 q6 4 12 0" stroke="#e9e4ee" stroke-width="3" fill="none" stroke-linecap="round"/>';
-    } else if (who === 'basile') {
-      head = '<path d="M28 26 Q30 6 52 6 Q74 6 76 26Z" fill="#c0392b" stroke="#1d2542" stroke-width="2"/><path d="M28 26 l-2 16 l9 0 l1 -14 M76 26 l2 16 l-9 0 l-1 -14" fill="#c0392b" stroke="#1d2542" stroke-width="2"/>'
-        + '<path d="M38 8 L38 26 M52 6 L52 26 M66 8 L66 26 M30 14 L74 14 M28 21 L76 21" stroke="#14141c" stroke-width="2" opacity=".6"/>';
-      front = '<path d="M40 52 l10 6 l-10 6Z" fill="#8a5a33"/><rect x="28" y="50" width="50" height="6" fill="#c0392b" stroke="#1d2542" stroke-width="2"/>';
-    } else if (who === 'gisele') {
-      front = '<path d="M38 60 L72 60 L74 98 L36 98Z" fill="#fff" stroke="#1d2542" stroke-width="2"/><rect x="47" y="74" width="16" height="10" fill="#f4eedf" stroke="#1d2542" stroke-width="1.5"/>';
-      head = '<path d="M27 32 Q28 6 52 6 Q76 6 78 32 L70 30 Q66 14 52 14 Q38 14 34 30Z" fill="#d2384a" stroke="#1d2542" stroke-width="2"/><circle cx="40" cy="16" r="1.6" fill="#fff"/><circle cx="52" cy="11" r="1.6" fill="#fff"/><circle cx="64" cy="15" r="1.6" fill="#fff"/><circle cx="72" cy="24" r="1.6" fill="#fff"/><circle cx="33" cy="25" r="1.6" fill="#fff"/>';
     } else if (who === 'odette') {
       back = '<path d="M24 60 Q22 98 32 102 L72 102 Q82 98 80 60 Q52 44 24 60Z" fill="#ffd36e" stroke="#1d2542" stroke-width="2"/>';
       head = '<path d="M20 26 Q52 14 86 26 Q86 32 76 30 Q72 6 52 6 Q32 6 28 30 Q18 32 20 26Z" fill="#ffd36e" stroke="#1d2542" stroke-width="2"/>';
     } else if (who === 'lucien') {
       head = '<ellipse cx="50" cy="15" rx="24" ry="7" fill="#22304f" stroke="#1d2542" stroke-width="2"/><path d="M49 8 l2 -5" stroke="#1d2542" stroke-width="3"/>';
       front = '<path d="M27 52 Q52 63 79 52 L79 60 Q52 70 27 60Z" fill="#3f8a4a" stroke="#1d2542" stroke-width="2"/><path d="M33 58 L30 96 L39 96 L41 60Z" fill="#3f8a4a" stroke="#1d2542" stroke-width="2"/>';
-    } else if (who === 'firmin') {
-      head = '<path d="M43 26 q6 -6 13 -1 M58 25 q7 -5 13 1" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M30 20 Q52 10 76 20" stroke="#1d2542" stroke-width="3" fill="none"/><circle cx="54" cy="15" r="6" fill="#bfe6f5" stroke="#6b4b2a" stroke-width="2.5"/>'
-        + '<path d="M66 42 q4 6 -1 10 M60 43 q-3 7 2 10" stroke="#fff" stroke-width="3" fill="none"/>';
     }
-    return `<svg viewBox="0 0 100 110" aria-hidden="true"><ellipse cx="50" cy="105" rx="30" ry="4" fill="rgba(0,0,0,.18)"/>${back}`
+    return `${SVG0}${back}`
       + `<ellipse cx="40" cy="101" rx="9" ry="4" fill="${ORA}" stroke="${INK}" stroke-width="1.5"/><ellipse cx="61" cy="101" rx="9" ry="4" fill="${ORA}" stroke="${INK}" stroke-width="1.5"/>`
       + `<path d="M26 56 Q12 76 20 92 Q28 82 30 62Z" fill="${body}" stroke="${INK}" stroke-width="2"/><path d="M78 56 Q92 76 84 92 Q76 82 74 62Z" fill="${body}" stroke="${INK}" stroke-width="2"/>`
       + `<ellipse cx="51" cy="70" rx="29" ry="33" fill="${body}" stroke="${INK}" stroke-width="2.5"/><ellipse cx="54" cy="75" rx="19" ry="25" fill="#f6eedd"/>${front}`
       + `<circle cx="53" cy="34" r="22" fill="${body}" stroke="${INK}" stroke-width="2.5"/><ellipse cx="57" cy="37" rx="14" ry="13" fill="#f6eedd"/>${eyes}`
       + `<path d="M64 39 l13 3 l-13 4z" fill="${ORA}" stroke="${INK}" stroke-width="1.5"/><circle cx="47" cy="42" r="3.5" fill="#ff9aa2" opacity=".45"/>${head}</svg>`;
   }
-  // les bonshommes grognons (suspects) : couvre-chef, nez, écharpe, balai, boutons
-  function snowman(s) {
-    let out = '';
-    if (s.balai) out += '<path d="M80 52 L88 128" stroke="#8a5a33" stroke-width="4"/><path d="M80 124 L96 124 L100 146 L76 146Z" fill="#e0b45c" stroke="#1d2542" stroke-width="2"/><path d="M82 128 l-1 16 M88 128 l0 16 M94 128 l1 16" stroke="#9a6510" stroke-width="1.5"/>';
-    else out += '<path d="M70 72 L92 56 M86 60 l6 -8 M86 60 l8 2" stroke="#8a5a33" stroke-width="3" fill="none" stroke-linecap="round"/>';
-    out += '<path d="M30 72 L8 58 M14 62 l-6 -8 M14 62 l-8 2" stroke="#8a5a33" stroke-width="3" fill="none" stroke-linecap="round"/>';
-    out += '<circle cx="50" cy="118" r="28" fill="#f7fbff" stroke="#1d2542" stroke-width="2.5"/><circle cx="50" cy="76" r="21" fill="#f7fbff" stroke="#1d2542" stroke-width="2.5"/>';
-    for (const y of s.boutons === 3 ? [68, 78, 88] : [70, 84]) out += `<circle cx="50" cy="${y}" r="2.8" fill="#14141c"/>`;
-    out += '<circle cx="50" cy="42" r="16" fill="#f7fbff" stroke="#1d2542" stroke-width="2.5"/>';
-    if (s.echarpe !== 'aucune') { const c = s.echarpe === 'rouge' ? RED : GRN; out += `<path d="M34 54 Q50 62 66 54 L66 60 Q50 68 34 60Z" fill="${c}" stroke="#1d2542" stroke-width="2"/><path d="M56 60 L60 80 L67 78 L62 59Z" fill="${c}" stroke="#1d2542" stroke-width="2"/>`; }
-    out += '<circle cx="44" cy="38" r="2.4" fill="#14141c"/><circle cx="56" cy="38" r="2.4" fill="#14141c"/><path d="M39 32 L47 35 M61 32 L53 35" stroke="#14141c" stroke-width="2.2" stroke-linecap="round"/><path d="M43 51 Q50 46 57 51" stroke="#14141c" stroke-width="2" fill="none"/>';
-    out += s.nez === 'carotte' ? `<path d="M50 41 L68 45 L50 47Z" fill="${ORA}" stroke="#1d2542" stroke-width="1.5"/>` : '<circle cx="51" cy="44" r="3.6" fill="#2a2a33"/>';
-    if (s.tete === 'seau') out += '<path d="M35 28 L65 28 L60 8 L40 8Z" fill="#8f9bb0" stroke="#1d2542" stroke-width="2"/><path d="M38 20 Q50 30 62 20" stroke="#1d2542" stroke-width="1.5" fill="none"/>';
-    else if (s.tete === 'casserole') out += '<path d="M35 29 L65 29 L63 13 L37 13Z" fill="#c9ced9" stroke="#1d2542" stroke-width="2"/><path d="M64 17 L86 10" stroke="#1d2542" stroke-width="4" stroke-linecap="round"/>';
-    else if (s.tete === 'bonnet') out += `<path d="M35 30 Q38 8 50 6 Q62 8 65 30Z" fill="${BLU}" stroke="#1d2542" stroke-width="2"/><circle cx="50" cy="6" r="5" fill="#fff" stroke="#1d2542" stroke-width="2"/>`;
-    return out;
+  // la Cheffe Mouette : la postière du port, casquette bleu nuit à insigne doré et sacoche de cuir
+  function gullSVG() {
+    return SVG0 + '<path d="M42 90 L40 101 M60 90 L62 101" stroke="#ff9f43" stroke-width="4" stroke-linecap="round"/><path d="M34 102 L46 102 M56 102 L68 102" stroke="#ff9f43" stroke-width="4" stroke-linecap="round"/>'
+      + '<path d="M26 60 Q14 80 30 96 Q34 80 38 64Z" fill="#c9ced9" stroke="#1d2542" stroke-width="2"/>'
+      + '<ellipse cx="51" cy="72" rx="27" ry="26" fill="#fff" stroke="#1d2542" stroke-width="2.5"/>'
+      + '<path d="M70 62 Q88 74 80 94 Q72 86 66 70Z" fill="#c9ced9" stroke="#1d2542" stroke-width="2"/><path d="M78 88 L82 96 L74 92Z" fill="#1d2542"/>'
+      + '<path d="M33 52 L72 94" stroke="#8a5a33" stroke-width="5"/><rect x="60" y="86" width="22" height="16" rx="3" fill="#c99a5b" stroke="#1d2542" stroke-width="2"/><path d="M60 92 L82 92" stroke="#1d2542" stroke-width="1.5"/>'
+      + '<circle cx="52" cy="36" r="20" fill="#fff" stroke="#1d2542" stroke-width="2.5"/><circle cx="59" cy="34" r="2.7" fill="#14141c"/><circle cx="60" cy="33" r=".9" fill="#fff"/>'
+      + '<path d="M68 39 L88 42 L68 47Z" fill="#ffc93c" stroke="#1d2542" stroke-width="1.5"/><circle cx="80" cy="44" r="1.6" fill="#d2384a"/>'
+      + '<path d="M32 26 Q35 9 54 9 Q71 10 73 25Z" fill="#26345e" stroke="#1d2542" stroke-width="2"/><path d="M60 24 L84 25 Q84 30 78 30 L60 29Z" fill="#1d2542"/><rect x="49" y="13" width="9" height="6" rx="1" fill="#ffd36e" stroke="#1d2542" stroke-width="1"/>'
+      + '<circle cx="46" cy="44" r="3.5" fill="#ff9aa2" opacity=".4"/></svg>';
+  }
+  // Gaspard : ours blanc, gardien du phare, en pull marin et bonnet de laine
+  function bearSVG() {
+    return SVG0 + '<ellipse cx="37" cy="101" rx="11" ry="5" fill="#e8e2d4" stroke="#1d2542" stroke-width="1.5"/><ellipse cx="65" cy="101" rx="11" ry="5" fill="#e8e2d4" stroke="#1d2542" stroke-width="1.5"/>'
+      + '<path d="M20 99 Q15 62 34 52 L68 52 Q87 62 82 99Z" fill="#2b3a6b" stroke="#1d2542" stroke-width="2.5"/><path d="M20 72 L82 72 M19 84 L83 84 M20 95 L82 95" stroke="#e9e4ee" stroke-width="4"/>'
+      + '<ellipse cx="21" cy="86" rx="8" ry="10" fill="#f4f1ea" stroke="#1d2542" stroke-width="2"/><ellipse cx="81" cy="86" rx="8" ry="10" fill="#f4f1ea" stroke="#1d2542" stroke-width="2"/>'
+      + '<circle cx="29" cy="22" r="7.5" fill="#f4f1ea" stroke="#1d2542" stroke-width="2"/><circle cx="75" cy="22" r="7.5" fill="#f4f1ea" stroke="#1d2542" stroke-width="2"/><circle cx="29" cy="22" r="3.2" fill="#e3b8b8"/><circle cx="75" cy="22" r="3.2" fill="#e3b8b8"/>'
+      + '<ellipse cx="52" cy="37" rx="24" ry="21" fill="#f4f1ea" stroke="#1d2542" stroke-width="2.5"/>'
+      + '<path d="M33 24 Q37 6 52 6 Q67 6 71 24Z" fill="#1d2542"/><rect x="32" y="19" width="40" height="8" rx="2" fill="#3a4a7a" stroke="#1d2542" stroke-width="2"/>'
+      + '<circle cx="44" cy="35" r="2.6" fill="#14141c"/><circle cx="60" cy="35" r="2.6" fill="#14141c"/>'
+      + '<ellipse cx="52" cy="46" rx="11" ry="8" fill="#fff" stroke="#1d2542" stroke-width="1.5"/><ellipse cx="52" cy="42" rx="4.5" ry="3" fill="#14141c"/><path d="M52 45 L52 48 M47 49 Q52 52 57 49" stroke="#14141c" stroke-width="1.6" fill="none"/>'
+      + '<circle cx="37" cy="44" r="3.5" fill="#ff9aa2" opacity=".4"/><circle cx="67" cy="44" r="3.5" fill="#ff9aa2" opacity=".4"/></svg>';
+  }
+  // Rosalie : phoque, poissonnière du port, fichu rouge à pois et tablier brodé d’un poisson
+  function sealSVG() {
+    return SVG0 + '<path d="M28 96 L12 104 L30 106 L40 100Z" fill="#8f9bb0" stroke="#1d2542" stroke-width="2"/>'
+      + '<path d="M28 102 Q20 66 34 48 Q52 30 68 48 Q82 68 74 102Z" fill="#8f9bb0" stroke="#1d2542" stroke-width="2.5"/>'
+      + '<path d="M38 62 L66 62 L68 100 L36 100Z" fill="#fff" stroke="#1d2542" stroke-width="2"/><path d="M44 81 Q52 75 60 81 Q52 87 44 81Z M60 81 L65 77 L65 85Z" fill="#9fb6cc" stroke="#1d2542" stroke-width="1.2"/>'
+      + '<path d="M32 64 Q18 74 22 88 Q30 80 36 70Z" fill="#8f9bb0" stroke="#1d2542" stroke-width="2"/><path d="M70 64 Q84 74 80 88 Q72 80 66 70Z" fill="#8f9bb0" stroke="#1d2542" stroke-width="2"/>'
+      + '<ellipse cx="52" cy="35" rx="21" ry="19" fill="#8f9bb0" stroke="#1d2542" stroke-width="2.5"/>'
+      + '<path d="M31 33 Q32 12 52 12 Q72 12 73 31 Q66 21 52 21 Q38 21 31 33Z" fill="#d2384a" stroke="#1d2542" stroke-width="2"/><circle cx="42" cy="17" r="1.6" fill="#fff"/><circle cx="52" cy="14.5" r="1.6" fill="#fff"/><circle cx="62" cy="16" r="1.6" fill="#fff"/><path d="M70 27 L81 23 L79 33Z" fill="#d2384a" stroke="#1d2542" stroke-width="1.5"/>'
+      + '<circle cx="45" cy="33" r="3.4" fill="#14141c"/><circle cx="59" cy="32" r="3.2" fill="#14141c"/><circle cx="46" cy="32" r="1" fill="#fff"/><circle cx="60" cy="31" r="1" fill="#fff"/>'
+      + '<ellipse cx="53" cy="43" rx="9" ry="6" fill="#b9c2d2"/><ellipse cx="53" cy="40" rx="3" ry="2.2" fill="#14141c"/><path d="M45 44 L35 42 M45 46 L35 47 M61 44 L71 42 M61 46 L71 47" stroke="#1d2542" stroke-width="1"/>'
+      + '<circle cx="40" cy="44" r="3" fill="#ff9aa2" opacity=".35"/></svg>';
+  }
+  // les colis du quai (le dénouement) : papier, ficelle, forme, étiquette « Fragile », timbres ; open = ouvert, avec ce qu’il contenait
+  const PAPER = { kraft: '#c99a5b', vert: '#3f8a4a', bleu: '#3d6688', blanc: '#f1ede4' };
+  function parcel(s, open) {
+    const long = s.forme === 'long', w = long ? 82 : 60, h = long ? 48 : 70, x = 44 - w / 2, y = 134 - h, d = 12, P0 = PAPER[s.papier];
+    let o = `<ellipse cx="${50}" cy="137" rx="${w / 2 + 10}" ry="5" fill="rgba(0,0,0,.18)"/>`;
+    o += `<path d="M${x + w} ${y} L${x + w + d} ${y - d} L${x + w + d} ${y + h - d} L${x + w} ${y + h}Z" fill="${P0}" stroke="${INK}" stroke-width="2.5"/><path d="M${x + w} ${y} L${x + w + d} ${y - d} L${x + w + d} ${y + h - d} L${x + w} ${y + h}Z" fill="rgba(0,0,0,.2)"/>`;
+    o += open ? `<path d="M${x} ${y} L${x - 8} ${y - 22} L${x + w / 2} ${y - 14} Z M${x + w} ${y} L${x + w + 14} ${y - 26} L${x + w / 2} ${y - 14}Z" fill="${P0}" stroke="${INK}" stroke-width="2"/>`
+      : `<path d="M${x} ${y} L${x + d} ${y - d} L${x + w + d} ${y - d} L${x + w} ${y}Z" fill="${P0}" stroke="${INK}" stroke-width="2.5"/><path d="M${x} ${y} L${x + d} ${y - d} L${x + w + d} ${y - d} L${x + w} ${y}Z" fill="rgba(255,255,255,.22)"/>`;
+    o += `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2" fill="${P0}" stroke="${INK}" stroke-width="2.5"/>`;
+    if (s.ficelle !== 'aucune' && !open) {
+      const c = s.ficelle === 'rouge' ? RED : GOLD, cx = x + w / 2, cy = y + h / 2;
+      o += `<rect x="${cx - 3}" y="${y}" width="6" height="${h}" fill="${c}" stroke="${INK}" stroke-width="1"/><rect x="${x}" y="${cy - 3}" width="${w}" height="6" fill="${c}" stroke="${INK}" stroke-width="1"/>`
+        + `<path d="M${cx + d / 2 - 3} ${y - d / 2} L${cx + 3} ${y}" stroke="${c}" stroke-width="5"/><ellipse cx="${cx - 2}" cy="${y - 9}" rx="9" ry="5" fill="none" stroke="${c}" stroke-width="4"/><ellipse cx="${cx + 14}" cy="${y - 9}" rx="9" ry="5" fill="none" stroke="${c}" stroke-width="4"/>`;
+    }
+    o += `<rect x="${x + 5}" y="${y + 6}" width="${long ? 24 : 20}" height="13" fill="#fff" stroke="${INK}" stroke-width="1.2"/><path d="M${x + 8} ${y + 10} h${long ? 17 : 13} M${x + 8} ${y + 14} h${long ? 12 : 9}" stroke="${INK}" stroke-width="1"/>`;
+    for (let k = 0; k < s.timbres; k++) o += `<rect x="${x + w - 15 - k * 13}" y="${y + 5}" width="11" height="13" fill="${k ? '#ffd36e' : '#ff9aa2'}" stroke="${INK}" stroke-width="1.2" stroke-dasharray="2 1.2"/>`;
+    if (s.fragile) o += `<rect x="${x + 4}" y="${y + h - 17}" width="${long ? 40 : 38}" height="12" fill="#fff" stroke="${RED}" stroke-width="1.5"/><text x="${x + 6}" y="${y + h - 8}" font-size="8.5" font-weight="700" fill="${RED}">FRAGILE</text>`;
+    return o;
   }
 
   // ================================================================ la partie du jour : graine, essai, habitants
+  // Le site donne le numéro d’essai (?essai=N : essais finis à cette porte + 1) et, en mode test, la date simulée (?date=) ;
+  // seule, la page compte ses parties du jour dans le navigateur. « Rejouer » dans la page passe à l’essai suivant.
   const qs = new URLSearchParams(location.search);
-  const essaiKey = `enigmes:essai:${ID}:${parisDay()}`;
-  function nextEssai() { const forced = Number(qs.get('essai')); if (forced >= 1) return forced; return (Number(store.get(essaiKey)) || 0) + 1; }
-  // les six habitants, dans l’ordre de la rue ; chacun a deux énigmes (une par essai officiel)
+  const DATE = (() => { const d = qs.get('date'), t = d ? new Date(d) : null; return t && !isNaN(t) ? t : null; })();
+  const today = () => parisDay(DATE || new Date());
+  // même graine que Pixel.daySeed, mais à la date simulée si le site en donne une
+  function daySeedAt(salt) { const s = today() + ':' + salt; let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return h >>> 0; }
+  const essaiKey = `enigmes:essai:${ID}:${today()}`;
+  const forcedEssai = Number(qs.get('essai')) >= 1 ? Math.floor(Number(qs.get('essai'))) : 0;
+  let played = 0;
+  function nextEssai() { if (forcedEssai) return forcedEssai + played; return (Number(store.get(essaiKey)) || 0) + 1; }
+  // les cinq habitants du port, dans l’ordre de la tournée ; chacun a deux énigmes (une par essai officiel)
   const CAST = [
-    { who: 'maire', name: 'Le Maire', role: 'devant la mairie', base: 100, pair: ['rebus', 'suite'] },
-    { who: 'basile', name: 'Basile', role: 'le bûcheron', base: 120, pair: ['allumettes', 'carres'] },
-    { who: 'gisele', name: 'Gisèle', role: 'l’épicière', base: 140, pair: ['harengs', 'poids'] },
-    { who: 'odette', name: 'Odette', role: 'la passeuse', base: 160, pair: ['pont', 'bac'] },
-    { who: 'lucien', name: 'Lucien', role: 'l’allumeur de réverbères', base: 180, pair: ['chemin', 'ombres'] },
-    { who: 'firmin', name: 'Firmin', role: 'l’horloger du clocher', base: 200, pair: ['aiguilles', 'portes'] }
+    { who: 'mouette', name: 'La Cheffe Mouette', role: 'postière', base: 100, pair: ['rebus', 'suite'] },
+    { who: 'gaspard', name: 'Gaspard', role: 'le gardien du phare', base: 125, pair: ['allumettes', 'carres'] },
+    { who: 'rosalie', name: 'Rosalie', role: 'la poissonnière', base: 150, pair: ['harengs', 'poids'] },
+    { who: 'odette', name: 'Odette', role: 'la passeuse', base: 175, pair: ['pont', 'bac'] },
+    { who: 'lucien', name: 'Lucien', role: 'l’allumeur du port', base: 200, pair: ['chemin', 'ombres'] }
   ];
-  const FINAL_BASE = 250, START_FLAKES = 6, HINT_COST = [1, 1, 2];
+  const FINAL_BASE = 250, START_FLAKES = 5, HINT_COST = [1, 1, 2], TIME_CAP = 360;
 
   // ================================================================ les énigmes
   // Chaque fabrique reçoit le générateur du jour et rend : kind, title, say (réplique d’avant), text (énoncé), hints (3),
@@ -313,7 +352,8 @@ svg.pz .drag { transition: none !important; pointer-events: none; }
     { w: 'Étoile', ok: ['etoile', 'etoiles'], parts: ['E', 'web'], cap: ['É', 'une toile'], h2: 'Le dessin de droite, ce n’est pas l’araignée : c’est ce qu’elle tisse.', h3: '« É » + « toile »…' },
     { w: 'Traîneau', ok: ['traineau', 'traineaux'], parts: ['train', 'O'], cap: ['un train', 'O'], h2: 'La lettre se prononce comme un liquide qui coule.', h3: '« Train » + « O »…' },
     { w: 'Glaçon', ok: ['glacon', 'glacons'], parts: ['mirror', 'sound'], cap: ['une glace', 'un son'], h2: 'Un miroir, on l’appelle aussi une… glace. Et ce qui sort du haut-parleur ?', h3: '« Glace » + « son »…' },
-    { w: 'Chapeau', ok: ['chapeau', 'chapeaux'], parts: ['cat', 'pot'], cap: ['un chat', 'un pot'], h2: 'L’animal ronronne, l’objet sert à faire pousser une fleur.', h3: '« Chat » + « pot »…' }
+    { w: 'Chapeau', ok: ['chapeau', 'chapeaux'], parts: ['cat', 'pot'], cap: ['un chat', 'un pot'], h2: 'L’animal ronronne, l’objet sert à faire pousser une fleur.', h3: '« Chat » + « pot »…' },
+    { w: 'Colis', ok: ['colis'], parts: ['col', 'lit'], cap: ['un col', 'un lit'], h2: 'Le premier dessin n’est pas une montagne : c’est le passage entre deux sommets. Et le second, on y dort.', h3: '« Col » + « lit »…' }
   ];
   const PICS = {
     E: '<text x="110" y="150" text-anchor="middle" font-size="150" font-weight="700" fill="#1d2542">É</text>',
@@ -328,13 +368,19 @@ svg.pz .drag { transition: none !important; pointer-events: none; }
     sound: '<path d="M40 76 L70 76 L110 40 L110 160 L70 124 L40 124Z" fill="#2b3360" stroke="#1d2542" stroke-width="3"/><path d="M130 74 Q144 100 130 126 M148 58 Q172 100 148 142 M166 42 Q200 100 166 158" stroke="#1d2542" stroke-width="5" fill="none" stroke-linecap="round"/>',
     cat: '<path d="M70 190 Q50 120 80 92 L72 48 L96 72 Q110 66 124 72 L148 48 L140 92 Q170 120 150 190Z" fill="#f08a3c" stroke="#1d2542" stroke-width="3"/><circle cx="96" cy="96" r="5" fill="#1d2542"/><circle cx="124" cy="96" r="5" fill="#1d2542"/><path d="M104 108 L116 108 L110 116Z" fill="#d2384a"/>'
       + '<path d="M96 114 L66 108 M96 118 L66 122 M124 114 L154 108 M124 118 L154 122" stroke="#1d2542" stroke-width="1.5"/><path d="M150 180 Q196 170 184 120" stroke="#f08a3c" stroke-width="12" fill="none" stroke-linecap="round"/><path d="M150 180 Q196 170 184 120" stroke="#1d2542" stroke-width="2" fill="none" opacity=".5"/>',
-    pot: '<path d="M52 70 L168 70 L150 186 L70 186Z" fill="#c8673a" stroke="#1d2542" stroke-width="3"/><rect x="44" y="56" width="132" height="26" fill="#d8784a" stroke="#1d2542" stroke-width="3"/><path d="M70 110 L150 110" stroke="#1d2542" stroke-width="1.5" opacity=".4"/>'
+    pot: '<path d="M52 70 L168 70 L150 186 L70 186Z" fill="#c8673a" stroke="#1d2542" stroke-width="3"/><rect x="44" y="56" width="132" height="26" fill="#d8784a" stroke="#1d2542" stroke-width="3"/><path d="M70 110 L150 110" stroke="#1d2542" stroke-width="1.5" opacity=".4"/>',
+    col: '<path d="M6 190 L62 62 L110 128 L160 48 L214 190Z" fill="#8f9bb0" stroke="#1d2542" stroke-width="3"/><path d="M62 62 L46 98 L58 92 L70 104 L80 88Z M160 48 L142 88 L156 80 L168 94 L180 78Z" fill="#fff" stroke="#1d2542" stroke-width="1.5"/>'
+      + '<path d="M104 192 Q132 168 100 156 Q78 146 110 130" fill="none" stroke="#e9dcbf" stroke-width="9" stroke-linecap="round"/><path d="M104 192 Q132 168 100 156 Q78 146 110 130" fill="none" stroke="#1d2542" stroke-width="1.2" stroke-dasharray="5 5"/>'
+      + '<path d="M118 132 L118 104" stroke="#1d2542" stroke-width="3"/><rect x="104" y="92" width="30" height="16" fill="#ffd36e" stroke="#1d2542" stroke-width="2"/>',
+    lit: '<rect x="24" y="70" width="16" height="110" rx="3" fill="#8a5a33" stroke="#1d2542" stroke-width="3"/><rect x="184" y="110" width="14" height="70" rx="3" fill="#8a5a33" stroke="#1d2542" stroke-width="3"/>'
+      + '<rect x="36" y="126" width="152" height="26" fill="#f4f1ea" stroke="#1d2542" stroke-width="3"/><rect x="44" y="104" width="46" height="24" rx="10" fill="#fff" stroke="#1d2542" stroke-width="3"/>'
+      + '<path d="M86 118 L188 118 L188 154 L86 154Z" fill="#d2384a" stroke="#1d2542" stroke-width="3"/><path d="M100 118 L100 154 M120 118 L120 154 M140 118 L140 154 M160 118 L160 154" stroke="#fff" stroke-width="2" opacity=".6"/>'
   };
   P.rebus = (r) => {
     const v = pick(r, REBUS);
     return {
-      kind: 'Jeu de mots · rébus', title: 'La pancarte du Maire', say: 'Un éclat ? Je veux bien t’aider… Mais d’abord, lis ma pancarte. Je l’ai repeinte en devinette.',
-      text: `<p class="q">Sur la pancarte de la mairie, le Maire a peint un mot en <b>rébus</b> : deux dessins qui, lus à voix haute l’un après l’autre, font un seul mot.</p><p class="q">Quel mot a-t-il écrit ?</p>`,
+      kind: 'Jeu de mots · rébus', title: 'La pancarte de la poste', say: 'Un éclat ? Moi, je trie le courrier, pas les devinettes… Bon, d’accord : lis d’abord ma pancarte.',
+      text: `<p class="q">Sur la porte de la poste, la Cheffe Mouette a peint un mot en <b>rébus</b> : deux dessins qui, lus à voix haute l’un après l’autre, font un seul mot.</p><p class="q">Quel mot a-t-elle écrit ?</p>`,
       hints: ['Ne décris pas les dessins : prononce-les. Un rébus se lit avec les oreilles.', v.h2, v.h3],
       sol: `${v.w} (${v.cap[0]} + ${v.cap[1]}).`,
       mount(art, api) {
@@ -351,8 +397,8 @@ svg.pz .drag { transition: none !important; pointer-events: none; }
   P.suite = (r) => {
     const s = Math.floor(r() * 9), seq = INIT.slice(s, s + 6).split(''), ans = INIT[s + 6], word = WORDS[s + 6];
     return {
-      kind: 'Suite logique', title: 'Le calendrier effacé', say: 'Mon calendrier a perdu ses chiffres, il ne reste que des lettres. Trouve la suivante, et je te dis ce que j’ai vu.',
-      text: `<p class="q">Sur le calendrier du Maire, il ne reste que ces lettres, dans cet ordre :</p><p class="q"><b>${seq.join(' · ')} · ?</b></p><p class="q">Quelle lettre vient ensuite ?</p>`,
+      kind: 'Suite logique', title: 'Le registre effacé', say: 'Le givre a effacé mon registre : il ne reste que des lettres. Trouve la suivante, et je te dis ce que j’ai vu.',
+      text: `<p class="q">Sur le registre de la poste, il ne reste que ces lettres, dans cet ordre :</p><p class="q"><b>${seq.join(' · ')} · ?</b></p><p class="q">Quelle lettre vient ensuite ?</p>`,
       hints: ['Ces lettres ne sont pas tirées au hasard : ce sont des initiales.', 'Compte à voix haute : un, deux, trois…', `La lettre cherchée est l’initiale de « ${word} ».`],
       sol: `${ans} : ce sont les initiales des nombres (${WORDS.slice(s, s + 7).join(', ')}).`,
       mount(art, api) {
@@ -377,7 +423,7 @@ svg.pz .drag { transition: none !important; pointer-events: none; }
     return pz;
   }
 
-  // ---------------------------------------------------------------- 3. allumettes : un calcul faux, une bûchette à déplacer
+  // ---------------------------------------------------------------- 3. allumettes : un calcul faux, une allumette à déplacer
   const DIG = ['abcdef', 'bc', 'abdeg', 'abcdg', 'bcfg', 'acdfg', 'acdefg', 'abc', 'abcdefg', 'abcdfg'];
   const SLOTS = ['abcdefg', 'hv', 'abcdefg', 'abcdefg'];
   const opOf = (s) => (s === 'h' ? '−' : s === 'hv' ? '+' : null);
@@ -402,9 +448,9 @@ svg.pz .drag { transition: none !important; pointer-events: none; }
   P.allumettes = (r) => {
     const v = pick(r, EQS), eq = evalEq(v.broken);
     return {
-      kind: 'Allumettes', title: 'Les bûchettes de travers', say: 'J’ai rangé mes bûchettes en calcul, et il est faux. Ça m’agace ! Arrange ça, et je te raconte.',
-      text: `<p class="q">Sur l’établi de Basile, les bûchettes écrivent un calcul faux : <b>${eq.s}</b>.</p><p class="q">Déplace <b>une seule</b> bûchette pour que le calcul devienne juste. Le signe = ne bouge pas.</p>`,
-      hints: ['Une bûchette peut changer un chiffre en un autre… ou un + en −, et l’inverse.', 'Regarde les chiffres qui deviennent un autre chiffre avec une bûchette de plus ou de moins : 6 ↔ 5, 9 ↔ 3, 0 ↔ 8…', `Un calcul juste possible : ${v.sols[0].s}.`],
+      kind: 'Allumettes', title: 'Les allumettes du phare', say: 'Mes allumettes ont roulé en un calcul faux. Ça me chiffonne ! Remets-le d’aplomb, et je te dis tout.',
+      text: `<p class="q">Sur la table du phare, les allumettes de Gaspard écrivent un calcul faux : <b>${eq.s}</b>.</p><p class="q">Déplace <b>une seule</b> allumette pour que le calcul devienne juste. Le signe = ne bouge pas.</p>`,
+      hints: ['Une allumette peut changer un chiffre en un autre… ou un + en −, et l’inverse.', 'Regarde les chiffres qui deviennent un autre chiffre avec une allumette de plus ou de moins : 6 ↔ 5, 9 ↔ 3, 0 ↔ 8…', `Un calcul juste possible : ${v.sols[0].s}.`],
       sol: v.sols.map((x) => x.s).join(' ou ') + '.',
       mount(art, api) { return matchUI(art, api, v.broken); },
       auto: (pz) => pz.cheat(v.sols[0])
@@ -423,7 +469,7 @@ svg.pz .drag { transition: none !important; pointer-events: none; }
     const hit = hz ? `<rect class="hl" x="${x - 4}" y="${y - 10}" width="${w + 8}" height="${h + 20}"/>` : `<rect class="hl" x="${x - 10}" y="${y - 4}" width="${w + 20}" height="${h + 8}"/>`;
     const body = ghost ? `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="rgba(232,169,58,.12)" stroke="${GOLD}" stroke-width="2" stroke-dasharray="5 4"/>`
       : `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="#e9c38a" stroke="${INK}" stroke-width="2"/><circle cx="${hz ? x + 5 : x + 5}" cy="${hz ? y + 5 : y + 5}" r="6" fill="${RED}" stroke="${INK}" stroke-width="2"/>`;
-    return `<g class="${cls}" ${k ? `data-k="${k}" tabindex="${ghost && !focusGhost ? -1 : 0}" role="button" aria-label="${ghost ? (focusGhost ? 'Bûchette retirée' : 'Emplacement libre') : 'Bûchette'}"` : ''}>${hit}${body}</g>`;
+    return `<g class="${cls}" ${k ? `data-k="${k}" tabindex="${ghost && !focusGhost ? -1 : 0}" role="button" aria-label="${ghost ? (focusGhost ? 'Allumette retirée' : 'Emplacement libre') : 'Allumette'}"` : ''}>${hit}${body}</g>`;
   }
   function matchUI(art, api, start) {
     const orig = start.slice(); let cur = start.slice(), held = null, wasHeld = false;
@@ -440,7 +486,7 @@ svg.pz .drag { transition: none !important; pointer-events: none; }
     const diff = () => { const a = keys(orig), b = keys(cur); return { rem: [...a].filter((k) => !b.has(k)), add: [...b].filter((k) => !a.has(k)) }; };
     function take(k) {
       const d = diff();
-      if (d.add.length && !d.add.includes(k)) { cur = orig.slice(); feed('Une seule bûchette : la première revient à sa place'); }
+      if (d.add.length && !d.add.includes(k)) { cur = orig.slice(); feed('Une seule allumette : la première revient à sa place'); }
       held = k; render();
     }
     function put(k) {
@@ -468,15 +514,15 @@ svg.pz .drag { transition: none !important; pointer-events: none; }
     keyTap(svg, tap);
     svg.addEventListener('keydown', (e) => { if (e.key === 'Escape' && held) { held = null; render(); } });
     render();
-    api.log('Touche une bûchette, puis un emplacement libre (ou fais-la glisser).');
+    api.log('Touche une allumette, puis un emplacement libre (ou fais-la glisser).');
     return {
-      propose() { const d = diff(); if (!d.rem.length) { api.say('Déplace une bûchette d’abord'); return; } const e = evalEq(cur); if (e && e.ok) api.ok(); else api.ko(e ? `${e.s} : toujours faux.` : 'Ce n’est même plus un calcul.'); },
+      propose() { const d = diff(); if (!d.rem.length) { api.say('Déplace une allumette d’abord'); return; } const e = evalEq(cur); if (e && e.ok) api.ok(); else api.ko(e ? `${e.s} : toujours faux.` : 'Ce n’est même plus un calcul.'); },
       reset() { cur = orig.slice(); held = null; render(); api.log(''); },
       cheat(sol) { const want = [DIG[sol.a], sol.o === '+' ? 'hv' : 'h', DIG[sol.b], DIG[sol.c]]; cur = want; render(); }
     };
   }
 
-  // ---------------------------------------------------------------- 4. allumettes : les carrés (retirer des bûchettes)
+  // ---------------------------------------------------------------- 4. allumettes : les carrés (retirer des allumettes)
   const HS = (r, c) => r * 2 + c, VS = (r, c) => 6 + r * 3 + c;
   const SQS = [[HS(0, 0), HS(1, 0), VS(0, 0), VS(0, 1)], [HS(0, 1), HS(1, 1), VS(0, 1), VS(0, 2)], [HS(1, 0), HS(2, 0), VS(1, 0), VS(1, 1)], [HS(1, 1), HS(2, 1), VS(1, 1), VS(1, 2)],
     [HS(0, 0), HS(0, 1), HS(2, 0), HS(2, 1), VS(0, 0), VS(1, 0), VS(0, 2), VS(1, 2)]];
@@ -484,27 +530,27 @@ svg.pz .drag { transition: none !important; pointer-events: none; }
   const CARRES = [
     { rm: 2, n: 2, h2: 'Pour garder le grand carré, ne touche pas au bord : tout se joue sur la croix du milieu.', h3: 'Retire deux bras de la croix du milieu qui se touchent en faisant un angle.',
       sol: 'Retire deux bras de la croix du milieu qui forment un angle (le haut de la barre verticale et la gauche de la barre horizontale, par exemple) : il reste le grand carré et le petit carré d’en face.', ex: [VS(0, 1), HS(1, 0)] },
-    { rm: 1, n: 3, h2: 'Une seule bûchette de la croix du milieu casse deux petits carrés d’un coup.', h3: 'Retire n’importe quel bras de la croix du milieu.',
+    { rm: 1, n: 3, h2: 'Une seule allumette de la croix du milieu casse deux petits carrés d’un coup.', h3: 'Retire n’importe quel bras de la croix du milieu.',
       sol: 'Retire un bras de la croix du milieu (le haut de la barre verticale, par exemple) : les deux petits carrés qu’il séparait disparaissent, il reste deux petits carrés et le grand.', ex: [VS(0, 1)] },
-    { rm: 4, n: 2, h2: 'Deux petits carrés peuvent se toucher par un seul coin, sans partager de bûchette.', h3: 'Retire les deux bûchettes du coin en haut à droite et les deux du coin en bas à gauche.',
-      sol: 'Retire les deux bûchettes du coin en haut à droite et les deux du coin en bas à gauche : il reste deux petits carrés en diagonale.', ex: [HS(0, 1), VS(0, 2), HS(2, 0), VS(1, 0)] }];
+    { rm: 4, n: 2, h2: 'Deux petits carrés peuvent se toucher par un seul coin, sans partager de allumette.', h3: 'Retire les deux allumettes du coin en haut à droite et les deux du coin en bas à gauche.',
+      sol: 'Retire les deux allumettes du coin en haut à droite et les deux du coin en bas à gauche : il reste deux petits carrés en diagonale.', ex: [HS(0, 1), VS(0, 2), HS(2, 0), VS(1, 0)] }];
   P.carres = (r) => {
     const v = pick(r, CARRES);
     return {
-      kind: 'Allumettes', title: 'Les carrés de Basile', say: 'Douze bûchettes, cinq carrés. C’est trop ! Enlève-m’en juste assez, et je te dis tout.',
-      text: `<p class="q">Ces 12 bûchettes forment <b>5 carrés</b> : 4 petits et le grand qui les entoure.</p><p class="q">Retire exactement <b>${v.rm} bûchette${v.rm > 1 ? 's' : ''}</b> pour qu’il ne reste que <b>${v.n} carrés</b>.</p><p class="q">Aucune bûchette ne doit rester seule : chacune doit encore faire partie d’un carré.</p>`,
-      hints: ['Le grand carré compte aussi. Une bûchette du milieu sert à deux petits carrés à la fois.', v.h2, v.h3],
+      kind: 'Allumettes', title: 'Les carrés de Gaspard', say: 'Douze allumettes, cinq carrés : c’est trop pour ma petite table. Enlève-m’en juste assez, et je te raconte.',
+      text: `<p class="q">Ces 12 allumettes forment <b>5 carrés</b> : 4 petits et le grand qui les entoure.</p><p class="q">Retire exactement <b>${v.rm} allumette${v.rm > 1 ? 's' : ''}</b> pour qu’il ne reste que <b>${v.n} carrés</b>.</p><p class="q">Aucune allumette ne doit rester seule : chacune doit encore faire partie d’un carré.</p>`,
+      hints: ['Le grand carré compte aussi. Une allumette du milieu sert à deux petits carrés à la fois.', v.h2, v.h3],
       sol: v.sol,
       mount(art, api) {
         const on = Array(12).fill(true), svg = svgEl(art, 360, 330), X0 = 60, Y0 = 40, S = 120;
         const seg = (i) => i < 6 ? (() => { const r2 = Math.floor(i / 2), c = i % 2; return [X0 + c * S, Y0 + r2 * S, X0 + (c + 1) * S, Y0 + r2 * S]; })() : (() => { const j = i - 6, r2 = Math.floor(j / 3), c = j % 3; return [X0 + c * S, Y0 + r2 * S, X0 + c * S, Y0 + (r2 + 1) * S]; })();
-        const render = () => { let h = ''; for (let i = 0; i < 12; i++) h += stick(seg(i), on[i] ? 'mt' : 'gone', String(i), !on[i], true); paint(svg, h); const n = on.filter((x) => !x).length; api.log(`Bûchettes retirées : ${n} / ${v.rm}`); };
-        const tap = (t) => { const i = +t.dataset.k; const n = on.filter((x) => !x).length; if (on[i] && n >= v.rm) { api.say(`${v.rm} bûchette${v.rm > 1 ? 's' : ''} au plus : remets-en une d’abord`); return; } on[i] = !on[i]; snd.tone(on[i] ? 600 : 420, 0, 0.06, 0.5, 'triangle'); render(); };
+        const render = () => { let h = ''; for (let i = 0; i < 12; i++) h += stick(seg(i), on[i] ? 'mt' : 'gone', String(i), !on[i], true); paint(svg, h); const n = on.filter((x) => !x).length; api.log(`Allumettes retirées : ${n} / ${v.rm}`); };
+        const tap = (t) => { const i = +t.dataset.k; const n = on.filter((x) => !x).length; if (on[i] && n >= v.rm) { api.say(`${v.rm} allumette${v.rm > 1 ? 's' : ''} au plus : remets-en une d’abord`); return; } on[i] = !on[i]; snd.tone(on[i] ? 600 : 420, 0, 0.06, 0.5, 'triangle'); render(); };
         svg.addEventListener('click', (e) => { const t = e.target.closest('[data-k]'); if (t) tap(t); });
         keyTap(svg, tap);
         render();
         return {
-          propose() { const n = on.filter((x) => !x).length; if (n !== v.rm) { api.say(`Retire exactement ${v.rm} bûchette${v.rm > 1 ? 's' : ''}`); return; } const s = squaresInfo(on); if (s.n === v.n && !s.loose) api.ok(); else api.ko(s.loose ? `${s.loose} bûchette${s.loose > 1 ? 's' : ''} reste${s.loose > 1 ? 'nt' : ''} seule${s.loose > 1 ? 's' : ''}.` : `Il reste ${s.n} carré${s.n > 1 ? 's' : ''}.`); },
+          propose() { const n = on.filter((x) => !x).length; if (n !== v.rm) { api.say(`Retire exactement ${v.rm} allumette${v.rm > 1 ? 's' : ''}`); return; } const s = squaresInfo(on); if (s.n === v.n && !s.loose) api.ok(); else api.ko(s.loose ? `${s.loose} allumette${s.loose > 1 ? 's' : ''} reste${s.loose > 1 ? 'nt' : ''} seule${s.loose > 1 ? 's' : ''}.` : `Il reste ${s.n} carré${s.n > 1 ? 's' : ''}.`); },
           reset() { on.fill(true); render(); },
           cheat() { on.fill(true); v.ex.forEach((i) => { on[i] = false; }); render(); }
         };
@@ -517,9 +563,9 @@ svg.pz .drag { transition: none !important; pointer-events: none; }
   P.harengs = (r) => {
     const N = r() < 0.5 ? 9 : 8, rr = rng(Math.floor(r() * 1e9));
     return {
-      kind: 'Pesée', title: 'Le hareng trop lourd', say: 'Un de mes harengs est plus lourd que les autres, je le sens bien ! Trouve-le avec ma balance, en deux pesées, pas une de plus.',
-      text: `<p class="q">Gisèle a <b>${N} harengs</b> identiques, sauf un, un tout petit peu plus lourd.</p><p class="q">Avec sa balance à deux plateaux, trouve-le <b>à coup sûr</b> en <b>deux pesées</b>, puis désigne-le.</p><p class="q">Touche un hareng pour le poser à gauche, à droite ou le remettre sur le comptoir (ou fais-le glisser).</p>`,
-      hints: ['Une pesée a trois issues : à gauche, à droite… ou l’équilibre. L’équilibre aussi t’apprend quelque chose.', `Deux pesées, c’est 3 × 3 = 9 issues : chaque pesée doit couper les suspects en trois tas presque égaux.`, N === 9 ? 'Mets 3 harengs de chaque côté et garde-en 3 sur le comptoir. Puis, dans le tas suspect : 1 contre 1, et 1 de côté.' : 'Mets 3 harengs de chaque côté et garde-en 2. Puis 1 contre 1 dans le tas suspect.'],
+      kind: 'Pesée', title: 'Le hareng trop lourd', say: 'Un de mes harengs pèse plus lourd que les autres. Non, je n’en ai pas mangé ! Trouve-le en deux pesées.',
+      text: `<p class="q">Rosalie a <b>${N} harengs</b> identiques, sauf un, un tout petit peu plus lourd.</p><p class="q">Avec sa balance à deux plateaux, trouve-le <b>à coup sûr</b> en <b>deux pesées</b>, puis désigne-le.</p><p class="q">Touche un hareng pour le poser à gauche, à droite ou le remettre sur l’étal (ou fais-le glisser).</p>`,
+      hints: ['Une pesée a trois issues : à gauche, à droite… ou l’équilibre. L’équilibre aussi t’apprend quelque chose.', `Deux pesées, c’est 3 × 3 = 9 issues : chaque pesée doit couper les suspects en trois tas presque égaux.`, N === 9 ? 'Mets 3 harengs de chaque côté et garde-en 3 sur l’étal. Puis, dans le tas suspect : 1 contre 1, et 1 de côté.' : 'Mets 3 harengs de chaque côté et garde-en 2. Puis 1 contre 1 dans le tas suspect.'],
       sol: N === 9 ? '3 contre 3 (3 de côté), puis 1 contre 1 dans le tas qui reste suspect.' : '3 contre 3 (2 de côté), puis 1 contre 1 dans le tas suspect (ou 1 contre 1 parmi les 2 de côté).',
       mount(art, api) {
         const place = Array(N).fill('c'); let C = new Set(Array.from({ length: N }, (_, i) => i)), weighs = 0, tilt = 0, point = false;
@@ -602,12 +648,12 @@ svg.pz .drag { transition: none !important; pointer-events: none; }
     };
   };
 
-  // ---------------------------------------------------------------- 6. pesée : les poids de Gisèle (poids sur les deux plateaux)
+  // ---------------------------------------------------------------- 6. pesée : les poids de la poissonnière (poids sur les deux plateaux)
   P.poids = (r) => {
     const v = r() < 0.5 ? { k: 4, max: 40, sol: [1, 3, 9, 27] } : { k: 3, max: 13, sol: [1, 3, 9] };
     return {
-      kind: 'Pesée', title: 'Les poids de l’épicière', say: 'Ma balance n’a plus de poids ! Je n’ai la place que pour quelques-uns. Lesquels commander ?',
-      text: `<p class="q">Gisèle veut pouvoir peser <b>n’importe quel sac de 1 à ${v.max} kg</b>, kilo par kilo, avec seulement <b>${v.k} poids</b>.</p><p class="q">Elle peut poser des poids <b>sur les deux plateaux</b> (à côté du sac, ou en face).</p><p class="q">Quels poids doit-elle commander ?</p>`,
+      kind: 'Pesée', title: 'Les poids de la poissonnière', say: 'Je sale mes harengs, et ma balance n’a plus de poids. Lesquels dois-je commander ?',
+      text: `<p class="q">Rosalie veut pouvoir peser <b>n’importe quel sac de sel de 1 à ${v.max} kg</b>, kilo par kilo, avec seulement <b>${v.k} poids</b>.</p><p class="q">Elle peut poser des poids <b>sur les deux plateaux</b> (à côté du sac, ou en face).</p><p class="q">Quels poids doit-elle commander ?</p>`,
       hints: ['Un poids posé à côté du sac compte « en moins » : avec 1 kg et 3 kg, on pèse aussi 2 kg (3 en face, 1 à côté du sac).', 'Avec 1 et 3, on pèse tout de 1 à 4. Le poids suivant doit permettre d’aller jusqu’à 4 + suivant… sans trou.', `Chaque poids vaut le triple du précédent : ${v.sol.join(', ')}.`],
       sol: `${v.sol.join(' kg, ')} kg. Chaque poids est le triple du précédent, et ${v.sol.join(' + ')} = ${v.max}.`,
       mount(art, api) {
@@ -627,7 +673,7 @@ svg.pz .drag { transition: none !important; pointer-events: none; }
         function render() {
           let h = `<rect x="0" y="210" width="600" height="40" fill="#a8774a" stroke="${INK}" stroke-width="2"/><rect x="290" y="70" width="20" height="140" fill="#8a5a33" stroke="${INK}" stroke-width="2"/><line x1="120" y1="70" x2="480" y2="70" stroke="${INK}" stroke-width="8" stroke-linecap="round"/><line x1="120" y1="70" x2="480" y2="70" stroke="${GOLD}" stroke-width="4"/><circle cx="300" cy="70" r="9" fill="${GOLD}" stroke="${INK}" stroke-width="2"/>`;
           for (const x of [150, 450]) h += `<line x1="${x}" y1="70" x2="${x - 60}" y2="150" stroke="${INK}" stroke-width="1.5"/><line x1="${x}" y1="70" x2="${x + 60}" y2="150" stroke="${INK}" stroke-width="1.5"/><path d="M${x - 70} 150 Q${x} 176 ${x + 70} 150Z" fill="#c9ced9" stroke="${INK}" stroke-width="2.5"/>`;
-          h += `<path d="M118 150 Q112 104 136 96 L164 96 Q188 104 182 150Z" fill="#efe3c4" stroke="${INK}" stroke-width="2.5"/><text x="150" y="132" text-anchor="middle" font-size="16" font-weight="700" fill="${INK}">? kg</text><text x="150" y="112" text-anchor="middle" font-size="10" fill="${INK}">FARINE</text>`;
+          h += `<path d="M118 150 Q112 104 136 96 L164 96 Q188 104 182 150Z" fill="#efe3c4" stroke="${INK}" stroke-width="2.5"/><text x="150" y="132" text-anchor="middle" font-size="16" font-weight="700" fill="${INK}">? kg</text><text x="150" y="112" text-anchor="middle" font-size="10" fill="${INK}">SEL</text>`;
           vals.forEach((w, i) => { const x = 380 + i * 48 - (v.k - 3) * 24, s = 14 + Math.min(10, Math.log2(w + 1) * 2.4); h += `<g transform="translate(${x} ${148})"><path d="M${-s} 0 L${s} 0 L${s * 0.7} ${-s * 1.6} L${-s * 0.7} ${-s * 1.6}Z" fill="#5a5f75" stroke="${INK}" stroke-width="2"/><rect x="-4" y="${-s * 1.6 - 6}" width="8" height="6" fill="#5a5f75" stroke="${INK}" stroke-width="1.5"/><text x="0" y="${-s * 0.55}" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">${w}</text></g>`; });
           svg.innerHTML = h;
         }
@@ -708,12 +754,12 @@ svg.pz .drag { transition: none !important; pointer-events: none; }
   }
   const mini = (who) => `<svg x="-30" y="-38" width="60" height="66" viewBox="0 0 100 110">${peng(who).replace(/^<svg[^>]*>|<\/svg>$/g, '')}</svg>`;
   P.pont = (r) => {
-    const t = pick(r, PONTS), best = bridgeBest(t), who = ['flocon', 'mamie', 'maire', 'firmin'], names = ['Flocon', 'Mamie', 'Le Maire', 'Firmin'];
+    const t = pick(r, PONTS), best = bridgeBest(t), who = ['flocon', 'mamie', 'lucien', 'gaspard'], names = ['Flocon', 'Mamie', 'Lucien', 'Gaspard'];
     return {
-      kind: 'Traversée', title: 'Le pont de glace', say: 'Il fait nuit noire, et mon pont de glace est bien fragile. Fais passer tout le monde avant que ma lanterne s’éteigne.',
-      text: `<p class="q">Il faut traverser le pont de glace, de nuit : <b>Flocon</b> (${t[0]} min), <b>Mamie</b> (${t[1]} min), <b>le Maire</b> (${t[2]} min) et <b>Firmin</b> (${t[3]} min).</p><p class="q">Le pont ne porte que <b>deux</b> personnes à la fois, et on ne traverse qu’avec <b>la lanterne</b>. À deux, on va au pas du plus lent.</p><p class="q">La lanterne s’éteint dans <b>${best} minutes</b>.</p>`,
+      kind: 'Traversée', title: 'La passerelle de glace', say: 'Il fait nuit noire et ma passerelle de glace est fragile. Fais passer tout le monde sur le ponton avant que ma lanterne s’éteigne.',
+      text: `<p class="q">De nuit, <b>Flocon</b> (${t[0]} min), <b>Mamie</b> (${t[1]} min), <b>Lucien</b> (${t[2]} min) et <b>Gaspard</b> (${t[3]} min) doivent rejoindre le ponton par la passerelle de glace.</p><p class="q">Elle ne porte que <b>deux</b> personnes à la fois, et on ne traverse qu’avec <b>la lanterne</b>. À deux, on va au pas du plus lent.</p><p class="q">La lanterne s’éteint dans <b>${best} minutes</b>.</p>`,
       hints: ['Quelqu’un doit toujours rapporter la lanterne. Mais ce n’est pas forcément toujours le même.', `Les deux plus lents (${t[2]} et ${t[3]} min) ont intérêt à traverser ensemble.`, 'Pour ça, un rapide doit déjà attendre de l’autre côté pour rapporter la lanterne : les deux rapides passent d’abord.'],
-      sol: `Flocon et Mamie passent (${t[1]}), Flocon revient (${t[0]}), le Maire et Firmin passent (${t[3]}), Mamie revient (${t[1]}), Flocon et Mamie repassent (${t[1]}) : ${best} minutes.`,
+      sol: `Flocon et Mamie passent (${t[1]}), Flocon revient (${t[0]}), Lucien et Gaspard passent (${t[3]}), Mamie revient (${t[1]}), Flocon et Mamie repassent (${t[1]}) : ${best} minutes.`,
       mount(art, api) {
         return crossingUI(art, api, {
           items: who.map((w, i) => ({ name: `${names[i]}, ${t[i]} minutes`, label: names[i].replace('Le ', ''), badge: `${t[i]}′`, draw: mini(w) })), cap: 2, limit: best, allowEmpty: false, goLabel: '🏮 Traverser',
@@ -742,8 +788,8 @@ svg.pz .drag { transition: none !important; pointer-events: none; }
     brasero: '<path d="M-18 4 L18 4 L12 22 L-12 22Z" fill="#4a4a58" stroke="#1d2542" stroke-width="2"/><path d="M-12 22 l-4 8 M12 22 l4 8" stroke="#1d2542" stroke-width="2.5"/><path d="M-12 4 Q-14 -14 -4 -20 Q-6 -8 2 -10 Q0 -24 10 -28 Q8 -12 14 4Z" fill="#ff9f43" stroke="#d2384a" stroke-width="2"/>'
   };
   P.bac = () => ({
-    kind: 'Traversée', title: 'Le bac d’Odette', say: 'Ma barque est petite et mes passagers se chamaillent. Aide-moi à tous les faire passer, sans casse.',
-    text: '<p class="q">Odette doit faire traverser le chenal à un <b>phoque</b>, une <b>mouette</b>, un <b>seau de harengs</b>, un <b>bonhomme de neige</b> et un <b>brasero</b>.</p><p class="q">Sa barque porte Odette et <b>deux passagers</b> au plus. Odette rame à chaque traversée.</p><p class="q">Sans Odette pour surveiller : le phoque ou la mouette mangent les harengs, et le bonhomme fond près du brasero.</p><p class="q">Réussis en <b>5 traversées</b> (allers et retours compris).</p>',
+    kind: 'Traversée', title: 'Le bac d’Odette', say: 'Ma barque est petite et mes passagers se chamaillent. Fais-les tous passer sur l’autre quai, sans casse.',
+    text: '<p class="q">Odette doit faire traverser le bassin à un <b>phoque</b>, une <b>mouette</b>, un <b>seau de harengs</b>, un <b>bonhomme de neige</b> et un <b>brasero</b>.</p><p class="q">Sa barque porte Odette et <b>deux passagers</b> au plus. Sans Odette : le phoque ou la mouette mangent les harengs, et le bonhomme fond près du brasero.</p><p class="q">Réussis en <b>5 traversées</b> (allers et retours compris).</p>',
     hints: ['Les harengs sont le gros problème : ils ne peuvent rester ni avec le phoque, ni avec la mouette.', 'Rien n’interdit de ramener un passager… ni de revenir la barque vide.', 'Harengs et brasero passent d’abord ; on ramène les harengs ; le phoque et la mouette passent ; retour à vide ; harengs et bonhomme passent.'],
     sol: 'Harengs + brasero passent, Odette ramène les harengs, phoque + mouette passent, retour à vide, harengs + bonhomme passent : 5 traversées.',
     mount(art, api) {
@@ -763,7 +809,7 @@ svg.pz .drag { transition: none !important; pointer-events: none; }
     auto: (pz) => { for (const l of [[2, 4], [2], [0, 1], [], [2, 3]]) { pz.pick(l); pz.cross(); } }
   });
 
-  // ---------------------------------------------------------------- 9. chemin : la tournée de l’allumeur (passer une fois par chaque réverbère)
+  // ---------------------------------------------------------------- 9. chemin : la tournée de l’allumeur (passer une fois devant chaque lanterne du quai)
   function hamGrid(r, cols, rows) {
     for (let tries = 0; tries < 400; tries++) {
       const block = new Set(); const nb = 3 + Math.floor(r() * 2);
@@ -788,15 +834,15 @@ svg.pz .drag { transition: none !important; pointer-events: none; }
   P.chemin = (r) => {
     const G = hamGrid(r, 6, 5);
     return {
-      kind: 'Chemin', title: 'La tournée de l’allumeur', say: 'Chaque soir, j’allume tous les réverbères de la place. Mais mes vieilles jambes ne veulent passer qu’une fois devant chacun !',
-      text: `<p class="q">Lucien part du <b>dépôt</b> (drapeau vert) et finit au <b>clocher</b>. Il doit allumer <b>tous les réverbères</b> en passant <b>une seule fois</b> devant chacun.</p><p class="q">Il va de case en case, sans diagonale. Les sapins et la fontaine bloquent le passage.</p><p class="q">Trace sa tournée du doigt, de la souris ou avec les flèches.</p>`,
-      hints: ['Commence par les cases qui n’ont que deux voisins libres : on y entre par l’un, on en sort par l’autre.', 'Les coins et les cases coincées contre un sapin se prennent en longeant le bord : évite de les laisser pour plus tard.', 'Les cinq premiers pas de la tournée : ' + G.sol.slice(0, 6).map((i) => `${'ABCDEF'[i % G.cols]}${Math.floor(i / G.cols) + 1}`).join(' → ') + '.'],
+      kind: 'Chemin', title: 'La tournée de l’allumeur', say: 'Le givre a soufflé les lanternes du quai. Je les rallume toutes, mais mes vieilles pattes ne passent qu’une fois devant chacune !',
+      text: `<p class="q">Lucien part de sa <b>cabane</b> (drapeau vert) et finit au <b>phare</b>. Il doit rallumer <b>toutes les lanternes du quai</b> en passant <b>une seule fois</b> devant chacune.</p><p class="q">Il va de case en case, sans diagonale. Les piles de colis et les ancres bloquent le passage.</p><p class="q">Trace sa tournée du doigt, de la souris ou avec les flèches.</p>`,
+      hints: ['Commence par les cases qui n’ont que deux voisins libres : on y entre par l’un, on en sort par l’autre.', 'Les coins et les cases coincées contre une pile de colis se prennent en longeant le bord : évite de les laisser pour plus tard.', 'Les cinq premiers pas de la tournée : ' + G.sol.slice(0, 6).map((i) => `${'ABCDEF'[i % G.cols]}${Math.floor(i / G.cols) + 1}`).join(' → ') + '.'],
       sol: 'Une tournée possible : ' + G.sol.map((i) => `${'ABCDEF'[i % G.cols]}${Math.floor(i / G.cols) + 1}`).join(' → ') + '.',
       mount(art, api) {
         const CS = 90, svg = svgEl(art, G.cols * CS + 40, G.rows * CS + 40); let path = [], down = false;
         const cx = (i) => 20 + (i % G.cols) * CS + CS / 2, cy = (i) => 20 + Math.floor(i / G.cols) * CS + CS / 2;
-        const deco = (i) => { const x = cx(i), y = cy(i); return (i * 7) % 3 === 0 ? `<circle cx="${x}" cy="${y}" r="30" fill="#bfe6f5" stroke="${INK}" stroke-width="2.5"/><circle cx="${x}" cy="${y}" r="14" fill="${BLU}" stroke="${INK}" stroke-width="2"/><path d="M${x} ${y - 14} q-6 -14 0 -22 q6 8 0 22" fill="#bfe6f5" stroke="${INK}" stroke-width="1.5"/>`
-          : `<path d="M${x} ${y - 36} L${x + 26} ${y + 20} L${x - 26} ${y + 20}Z" fill="${GRN}" stroke="${INK}" stroke-width="2.5"/><path d="M${x} ${y - 36} L${x + 14} ${y - 6} L${x - 14} ${y - 6}Z" fill="#fff" opacity=".8"/><rect x="${x - 5}" y="${y + 20}" width="10" height="12" fill="#8a5a33" stroke="${INK}" stroke-width="2"/>`; };
+        const deco = (i) => { const x = cx(i), y = cy(i); return (i * 7) % 3 === 0 ? `<circle cx="${x}" cy="${y - 26}" r="6" fill="none" stroke="#4a4a58" stroke-width="4"/><rect x="${x - 3}" y="${y - 20}" width="6" height="44" fill="#4a4a58" stroke="${INK}" stroke-width="1.5"/><rect x="${x - 15}" y="${y - 14}" width="30" height="5" fill="#4a4a58" stroke="${INK}" stroke-width="1.5"/><path d="M${x - 24} ${y + 6} Q${x - 20} ${y + 30} ${x} ${y + 26} Q${x + 20} ${y + 30} ${x + 24} ${y + 6}" fill="none" stroke="#4a4a58" stroke-width="6" stroke-linecap="round"/><path d="M${x - 29} ${y + 2} l11 0 l-4 10Z M${x + 29} ${y + 2} l-11 0 l4 10Z" fill="#4a4a58" stroke="${INK}" stroke-width="1.2"/><path d="M${x + 6} ${y - 27} q18 12 6 34 q-8 12 4 20" stroke="#c99a5b" stroke-width="3" fill="none"/>`
+          : `<rect x="${x - 28}" y="${y - 4}" width="27" height="27" fill="#c99a5b" stroke="${INK}" stroke-width="2"/><rect x="${x + 1}" y="${y - 4}" width="27" height="27" fill="#b5844c" stroke="${INK}" stroke-width="2"/><rect x="${x - 14}" y="${y - 31}" width="27" height="27" fill="#d6aa6a" stroke="${INK}" stroke-width="2"/><path d="M${x - 15} ${y - 4} l0 27 M${x + 14} ${y - 4} l0 27 M${x - 1} ${y - 31} l0 27" stroke="#d2384a" stroke-width="3"/>`; };
         function render() {
           let h = `<rect x="14" y="14" width="${G.cols * CS + 12}" height="${G.rows * CS + 12}" fill="#e9eef7" stroke="${INK}" stroke-width="3"/>`;
           for (let i = 0; i < G.cols * G.rows; i++) { const x = 20 + (i % G.cols) * CS, y = 20 + Math.floor(i / G.cols) * CS; h += `<rect x="${x + 3}" y="${y + 3}" width="${CS - 6}" height="${CS - 6}" fill="${G.block.has(i) ? '#cfd8e6' : '#f7f9fd'}" stroke="#b9c4d8" stroke-width="1.5"/>`; }
@@ -809,29 +855,29 @@ svg.pz .drag { transition: none !important; pointer-events: none; }
             if (lit) h += `<circle cx="${x}" cy="${y - 16}" r="22" fill="${YEL}" opacity=".45"/>`;
             h += `<rect x="${x - 2.5}" y="${y - 12}" width="5" height="34" fill="${INK}"/><rect x="${x - 10}" y="${y + 20}" width="20" height="5" fill="${INK}"/><path d="M${x - 9} ${y - 12} L${x + 9} ${y - 12} L${x + 6} ${y - 28} L${x - 6} ${y - 28}Z" fill="${lit ? YEL : '#8f9bb0'}" stroke="${INK}" stroke-width="2"/><path d="M${x - 8} ${y - 28} L${x} ${y - 35} L${x + 8} ${y - 28}Z" fill="${INK}"/>`;
             if (i === G.start) h += `<path d="M${x + 18} ${y + 26} l0 -30 l18 7 l-18 7" fill="#2f7a45" stroke="${INK}" stroke-width="2"/>`;
-            if (i === G.end) h += `<g transform="translate(${x + 26} ${y + 4})"><rect x="-9" y="-6" width="18" height="30" fill="#c9a37a" stroke="${INK}" stroke-width="2"/><path d="M-11 -6 L0 -22 L11 -6Z" fill="${RED}" stroke="${INK}" stroke-width="2"/><circle cx="0" cy="4" r="5" fill="#fff" stroke="${INK}" stroke-width="1.5"/></g>`;
+            if (i === G.end) h += `<g transform="translate(${x + 27} ${y + 2})"><path d="M-8 26 L8 26 L6 -12 L-6 -12Z" fill="#fff" stroke="${INK}" stroke-width="2"/><path d="M-7.5 16 L7.5 16 L7 8 L-7 8Z M-6.6 0 L6.6 0 L6.2 -8 L-6.2 -8Z" fill="${RED}"/><rect x="-7" y="-21" width="14" height="9" fill="${YEL}" stroke="${INK}" stroke-width="2"/><path d="M-9 -21 L0 -29 L9 -21Z" fill="${RED}" stroke="${INK}" stroke-width="2"/></g>`;
           }
           for (const i of G.block) h += deco(i);
           if (path.length) { const l = path[path.length - 1]; h += `<circle cx="${cx(l)}" cy="${cy(l)}" r="34" fill="none" stroke="${GOLD}" stroke-width="4" stroke-dasharray="6 5"/>`; }
-          paint(svg, h); api.log(`Réverbères allumés : ${path.length} / ${G.free.length}`);
+          paint(svg, h); api.log(`Lanternes allumées : ${path.length} / ${G.free.length}`);
         }
         const cellAt = (p) => { const x = Math.floor((p.x - 20) / CS), y = Math.floor((p.y - 20) / CS); return x >= 0 && y >= 0 && x < G.cols && y < G.rows ? y * G.cols + x : -1; };
         const adj = (a, b) => G.nbr(a).includes(b);
         function enter(c, fromDown) {
           if (c < 0 || G.block.has(c)) return;
-          if (!path.length) { if (c === G.start) { path = [c]; render(); } else if (fromDown) api.say('Pars du dépôt, au drapeau vert'); return; }
+          if (!path.length) { if (c === G.start) { path = [c]; render(); } else if (fromDown) api.say('Pars de la cabane, au drapeau vert'); return; }
           const last = path[path.length - 1]; if (c === last) return;
           const at = path.indexOf(c);
           if (at >= 0) { if (fromDown || at === path.length - 2) { path = path.slice(0, at + 1); render(); } return; }
           if (!adj(last, c)) return;
-          if (c === G.end && path.length !== G.free.length - 1) { api.say(`Le clocher en dernier : encore ${G.free.length - 1 - path.length} réverbère${G.free.length - 2 - path.length ? 's' : ''}`); return; }
+          if (c === G.end && path.length !== G.free.length - 1) { api.say(`Le phare en dernier : encore ${G.free.length - 1 - path.length} lanterne${G.free.length - 2 - path.length ? 's' : ''}`); return; }
           path.push(c); snd.tone(500 + path.length * 12, 0, 0.05, 0.35, 'triangle'); render();
-          if (c === G.end) { down = false; api.ok('Tous les réverbères brillent !'); }
+          if (c === G.end) { down = false; api.ok('Toutes les lanternes brillent !'); }
         }
         svg.addEventListener('pointerdown', (e) => { if (e.button > 0) return; e.preventDefault(); down = true; try { svg.setPointerCapture(e.pointerId); } catch { /* rien */ } enter(cellAt(svgPt(svg, e)), true); });
         svg.addEventListener('pointermove', (e) => { if (down) enter(cellAt(svgPt(svg, e)), false); });
         const stop = () => { down = false; }; svg.addEventListener('pointerup', stop); svg.addEventListener('pointercancel', stop);
-        svg.setAttribute('tabindex', '0'); svg.setAttribute('aria-label', 'Plan de la place : flèches pour tracer la tournée');
+        svg.setAttribute('tabindex', '0'); svg.setAttribute('aria-label', 'Plan du quai : flèches pour tracer la tournée');
         const step = (dx, dy) => { if (!path.length) { enter(G.start, true); return; } const l = path[path.length - 1], x = l % G.cols + dx, y = Math.floor(l / G.cols) + dy; if (x < 0 || y < 0 || x >= G.cols || y >= G.rows) return; enter(y * G.cols + x, false); };
         svg.addEventListener('keydown', (e) => { const m = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]; if (m) { e.preventDefault(); step(...m); } else if (e.key === 'Backspace') { e.preventDefault(); if (path.length) { path.pop(); render(); } } });
         render();
@@ -841,15 +887,15 @@ svg.pz .drag { transition: none !important; pointer-events: none; }
     };
   };
 
-  // ---------------------------------------------------------------- 10. ombres : sous le réverbère
+  // ---------------------------------------------------------------- 10. ombres : sous la lanterne du quai
   const OMBRES = [{ H: 3, h1: 1, d1: 4, h2: 0.5 }, { H: 4, h1: 1, d1: 3, h2: 0.5 }, { H: 5, h1: 1, d1: 4, h2: 0.5 }, { H: 4, h1: 1, d1: 6, h2: 0.5 }];
   P.ombres = (r) => {
     const v = pick(r, OMBRES), T = v.d1 * v.H / (v.H - v.h1), d2 = T * (v.H - v.h2) / v.H;
     return {
-      kind: 'Ombres', title: 'Les deux ombres', say: 'Sous mon réverbère, les ombres font des choses étranges. Place Flocon, je te dirai ce que j’ai vu.',
-      text: `<p class="q">Le réverbère mesure <b>${fmtN(v.H)} m</b>. Mamie (<b>${fmtN(v.h1)} m</b>) se tient à <b>${fmtN(v.d1)} m</b> de son pied.</p><p class="q">Où placer Flocon (<b>${fmtN(v.h2)} m</b>), sur la même ligne, pour que <b>son ombre finisse exactement au même point</b> que celle de Mamie ?</p><p class="q">Fais glisser Flocon (ou flèches ← →), puis « Proposer ».</p>`,
-      hints: ['Commence par trouver où finit l’ombre de Mamie : la lampe, le haut de sa tête et le bout de son ombre sont alignés.', `Triangles semblables : l’ombre de Mamie finit à ${fmtN(T)} m du réverbère.`, `Pour Flocon : depuis le bout des ombres, la lampe est ${fmtN(v.H / v.h2)} fois plus haute que lui, donc il est à ${fmtN(T / (v.H / v.h2))} m de ce point.`],
-      sol: `L’ombre de Mamie finit à ${fmtN(T)} m. Flocon doit se placer à ${fmtN(d2)} m du réverbère.`,
+      kind: 'Ombres', title: 'Les deux ombres', say: 'Sous ma grande lanterne, les ombres font des choses étranges. Place Flocon, je te dirai ce que j’ai vu.',
+      text: `<p class="q">La lanterne du quai est à <b>${fmtN(v.H)} m</b> du sol. Mamie (<b>${fmtN(v.h1)} m</b>) se tient à <b>${fmtN(v.d1)} m</b> de son pied.</p><p class="q">Où placer Flocon (<b>${fmtN(v.h2)} m</b>), sur la même ligne, pour que <b>son ombre finisse exactement au même point</b> que celle de Mamie ?</p><p class="q">Fais glisser Flocon (ou flèches ← →), puis « Proposer ».</p>`,
+      hints: ['Commence par trouver où finit l’ombre de Mamie : la lampe, le haut de sa tête et le bout de son ombre sont alignés.', `Triangles semblables : l’ombre de Mamie finit à ${fmtN(T)} m du pied de la lanterne.`, `Pour Flocon : depuis le bout des ombres, la lampe est ${fmtN(v.H / v.h2)} fois plus haute que lui, donc il est à ${fmtN(T / (v.H / v.h2))} m de ce point.`],
+      sol: `L’ombre de Mamie finit à ${fmtN(T)} m. Flocon doit se placer à ${fmtN(d2)} m du pied de la lanterne.`,
       mount(art, api) {
         const RG = Math.min(9, Math.ceil(T) + 1), M = 56, X0 = 40, GY = 290, svg = svgEl(art, Math.round(X0 + (RG + 0.75) * M), 340); let d = RG - 0.5, show = false;
         const X = (m) => X0 + m * M, Y = (m) => GY - m * M;
@@ -880,131 +926,25 @@ svg.pz .drag { transition: none !important; pointer-events: none; }
     };
   };
 
-  // ---------------------------------------------------------------- 11. horloge : les aiguilles superposées
-  P.aiguilles = (r) => {
-    const k = pick(r, [2, 3, 4, 5, 7, 8]), ex = 60 * k / 11, mn = Math.floor(ex), sc = Math.round((ex - mn) * 60);
-    return {
-      kind: 'Logique · horloge', title: 'Les aiguilles du clocher', say: 'Mon clocher a une manie : il ne sonne que quand ses deux aiguilles se croisent. Dis-moi quand, à la seconde près si tu peux.',
-      text: `<p class="q">Il est <b>${k} h pile</b> au clocher de Firmin.</p><p class="q">Dans combien de temps, au plus tôt, la grande aiguille sera-t-elle <b>exactement</b> sur la petite ?</p><p class="q">Donne les minutes (et les secondes, si tu les as).</p>`,
-      hints: [`Ce n’est pas ${k * 5} minutes : pendant que la grande aiguille avance, la petite avance aussi.`, 'La grande aiguille fait 6° par minute, la petite 0,5° : la grande rattrape 5,5° par minute.', `À ${k} h, la petite a ${k * 30}° d’avance : ${k * 30} ÷ 5,5 = ${fmtN(ex)} minutes.`],
-      sol: `${mn} min ${sc} s (${k * 30}° à rattraper à 5,5° par minute, soit 60 × ${k} ÷ 11 minutes).`,
-      mount(art, api) {
-        let face = `<rect x="200" y="62" width="240" height="278" fill="#c9a37a" stroke="${INK}" stroke-width="3"/><path d="M182 66 L320 6 L458 66Z" fill="${RED}" stroke="${INK}" stroke-width="3"/><circle cx="320" cy="168" r="92" fill="#fff" stroke="${INK}" stroke-width="4"/>`;
-        for (let i = 1; i <= 12; i++) { const a = i * Math.PI / 6; face += `<text x="${320 + Math.sin(a) * 74}" y="${174 + -Math.cos(a) * 74}" text-anchor="middle" font-size="15" font-weight="700" fill="${INK}">${i}</text>`; }
-        for (let i = 0; i < 60; i++) { const a = i * Math.PI / 30, r1 = i % 5 ? 86 : 82; face += `<line x1="${320 + Math.sin(a) * r1}" y1="${168 - Math.cos(a) * r1}" x2="${320 + Math.sin(a) * 90}" y2="${168 - Math.cos(a) * 90}" stroke="${INK}" stroke-width="${i % 5 ? 1 : 2.5}"/>`; }
-        const ha = k * 30;
-        face += `<line x1="320" y1="168" x2="${320 + Math.sin(ha * Math.PI / 180) * 48}" y2="${168 - Math.cos(ha * Math.PI / 180) * 48}" stroke="${INK}" stroke-width="8" stroke-linecap="round"/><line x1="320" y1="168" x2="320" y2="96" stroke="${INK}" stroke-width="4" stroke-linecap="round"/><circle cx="320" cy="168" r="6" fill="${GOLD}" stroke="${INK}" stroke-width="2"/>`;
-        face += `<rect x="294" y="282" width="52" height="58" fill="#6b4b2a" stroke="${INK}" stroke-width="3"/>`;
-        svgEl(art, 640, 340, face);
-        const row = el('div', 'answer');
-        row.innerHTML = '<input class="short" inputmode="numeric" aria-label="Minutes" placeholder="?"><label>min</label><input class="short" inputmode="numeric" aria-label="Secondes (facultatif)" placeholder="?"><label>s</label>';
-        art.appendChild(row);
-        const [im, , is] = row.children;
-        const pz = {
-          propose() {
-            const m = num(im.value), s = is.value.trim() ? num(is.value) : null;
-            if (!Number.isFinite(m)) { api.say('Écris au moins les minutes'); im.focus(); return; }
-            const good = s == null ? (m === Math.floor(ex) || m === Math.round(ex)) : Math.abs(m + s / 60 - ex) <= 0.25;
-            if (good) api.ok(`${mn} min ${sc} s, exactement !`); else api.ko(m === k * 5 ? `${k * 5} minutes ? La petite aiguille a bougé entre-temps…` : null);
-          },
-          reset() { im.value = ''; is.value = ''; }, focus() { if (!isTouch) im.focus(); }, cheat() { im.value = mn; is.value = sc; }
-        };
-        for (const inp of [im, is]) inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); pz.propose(); } });
-        return pz;
-      },
-      auto: (pz) => pz.cheat()
-    };
-  };
-
-  // ---------------------------------------------------------------- 12. déduction : les quatre portes (grille logique générée)
-  const PEOPLE4 = ['Le Maire', 'Gisèle', 'Odette', 'Basile'], WHO4 = ['maire', 'gisele', 'odette', 'basile'];
-  const COLS = [['rouge', RED], ['verte', GRN], ['bleue', BLU], ['jaune', YEL]];
-  function perms(a) { if (a.length <= 1) return [a]; const o = []; a.forEach((x, i) => perms([...a.slice(0, i), ...a.slice(i + 1)]).forEach((p) => o.push([x, ...p]))); return o; }
-  function genPortes(r) {
-    const colors = shuffle(r, [0, 1, 2, 3]), PER = perms([0, 1, 2, 3]); // perm[p] = maison de la personne p
-    for (let t = 0; t < 200; t++) {
-      const sol = pick(r, PER), cpos = (c) => colors.indexOf(c), n = (p) => PEOPLE4[p], lo = (p) => (p ? PEOPLE4[p] : 'le Maire'), de = (p) => (p ? 'de ' + PEOPLE4[p] : 'du Maire');
-      const vois = (a, b) => (a === 1 || a === 2) && (b === 1 || b === 2) ? 'voisines' : 'voisins';
-      const all = [];
-      for (let a = 0; a < 4; a++) for (let b = 0; b < 4; b++) if (a !== b) {
-        all.push({ f: (s) => s[a] < s[b], t: `${n(a)} habite quelque part à gauche ${de(b)}.` });
-        if (a < b) { all.push({ f: (s) => Math.abs(s[a] - s[b]) === 1, t: `${n(a)} et ${lo(b)} sont ${vois(a, b)}.` }); all.push({ f: (s) => Math.abs(s[a] - s[b]) > 1, t: `${n(a)} et ${lo(b)} ne sont pas ${vois(a, b)}.` }); }
-      }
-      for (let a = 0; a < 4; a++) {
-        for (let c = 0; c < 4; c++) { all.push({ f: (s) => Math.abs(s[a] - cpos(c)) === 1, t: `${n(a)} habite juste à côté de la porte ${COLS[c][0]}.` }); all.push({ f: (s) => s[a] !== cpos(c), t: `La porte ${de(a)} n’est pas ${COLS[c][0]}.` }); }
-        all.push({ f: (s) => s[a] === 0 || s[a] === 3, t: `${n(a)} habite au bout de la rue.` }); all.push({ f: (s) => s[a] !== 0 && s[a] !== 3, t: `${n(a)} n’habite pas au bout de la rue.` });
-      }
-      const truth = shuffle(r, all.filter((c) => c.f(sol)));
-      const clues = []; let cand = PER;
-      for (const c of truth) { const nc = cand.filter(c.f); if (nc.length < cand.length) { clues.push(c); cand = nc; } if (cand.length === 1) break; }
-      if (cand.length !== 1) continue;
-      for (let i = clues.length - 1; i >= 0; i--) { const rest = clues.filter((_, j) => j !== i); if (PER.filter((p) => rest.every((c) => c.f(p))).length === 1) clues.splice(i, 1); }
-      if (clues.length >= 4 && clues.length <= 6) return { colors, sol, clues };
-    }
-    return null;
-  }
-  P.portes = (r) => {
-    const G = genPortes(r);
-    return {
-      kind: 'Déduction', title: 'Les quatre portes', say: 'Quatre voisins, quatre portes, et ils m’ont donné des indices tordus pour que je ne les dérange pas. Qui habite où ?',
-      text: `<p class="q">Dans la rue du clocher, quatre maisons côte à côte, de gauche à droite. Qui habite derrière chaque porte ?</p><ul class="q">${G.clues.map((c) => `<li>${c.t}</li>`).join('')}</ul><p class="q">Touche un habitant, puis sa maison (ou fais-le glisser).</p>`,
-      hints: ['Commence par l’indice le plus fort : celui qui place quelqu’un au bout de la rue, ou à côté d’une porte précise.', 'Essaie chaque place pour la personne la plus contrainte, et élimine celles qui contredisent un indice.', `${PEOPLE4[G.sol.indexOf(0)]} habite la première maison à gauche.`],
-      sol: [0, 1, 2, 3].map((h) => `porte ${COLS[G.colors[h]][0]} : ${PEOPLE4[G.sol.indexOf(h)]}`).join(', ') + '.',
-      mount(art, api) {
-        const at = [-1, -1, -1, -1]; let held = -1; const tall = tallArt(art), svg = svgEl(art, tall ? 400 : 640, tall ? 340 : 360);
-        const HX = (h) => (tall ? 52 + h * 99 : 90 + h * 153), HS = tall ? 0.72 : 1, TXY = (p) => (tall ? [52 + p * 99, 288] : [110 + p * 140, 300]);
-        function render() {
-          let h = `<rect x="0" y="236" width="${tall ? 400 : 640}" height="${tall ? 104 : 124}" fill="#dfe9f5"/><rect x="0" y="226" width="${tall ? 400 : 640}" height="12" fill="#b9c4d8"/>`;
-          for (let k = 0; k < 4; k++) {
-            const x = HX(k), c = COLS[G.colors[k]][1], who = at.indexOf(k);
-            h += `<g class="hs" data-k="h${k}" tabindex="0" role="button" aria-label="Maison à la porte ${COLS[G.colors[k]][0]}" transform="translate(${x} 226) scale(${HS}) translate(${-x} -226)"><rect class="hl" x="${x - 66}" y="30" width="132" height="200" rx="6"/>`
-              + `<rect x="${x - 56}" y="96" width="112" height="130" fill="#e9dcbf" stroke="${INK}" stroke-width="3"/><path d="M${x - 66} 98 L${x} 40 L${x + 66} 98Z" fill="#7a4a3a" stroke="${INK}" stroke-width="3"/><path d="M${x - 62} 94 L${x} 44 L${x + 62} 94" stroke="#fff" stroke-width="6" fill="none" opacity=".9"/>`
-              + `<rect x="${x - 18}" y="156" width="36" height="70" fill="${c}" stroke="${INK}" stroke-width="3"/><circle cx="${x + 10}" cy="194" r="3" fill="${INK}"/><rect x="${x - 46}" y="112" width="24" height="24" fill="${YEL}" stroke="${INK}" stroke-width="2"/><rect x="${x + 22}" y="112" width="24" height="24" fill="${YEL}" stroke="${INK}" stroke-width="2"/>`
-              + (who >= 0 ? '' : `<text x="${x}" y="150" text-anchor="middle" font-size="11" fill="${INK}" opacity=".5">?</text>`) + '</g>';
-          }
-          for (let p = 0; p < 4; p++) {
-            const placed = at[p] >= 0, [x, y] = placed ? [HX(at[p]), tall ? 196 : 186] : TXY(p);
-            h += `<g class="mv tk${held === p ? ' sel' : ''}" data-k="p${p}" tabindex="0" role="button" aria-label="${PEOPLE4[p]}" style="transform:translate(${x}px,${y}px)"><rect class="hl" x="-34" y="-40" width="68" height="82" rx="8"/>${mini(WHO4[p])}<text x="0" y="38" text-anchor="middle" font-size="${tall ? 15 : 12}" font-weight="700" fill="${INK}" paint-order="stroke" stroke="${PAP}" stroke-width="4">${PEOPLE4[p]}</text></g>`;
-          }
-          paint(svg, h);
-        }
-        function place(p, k) { const other = at.indexOf(k); if (other >= 0 && other !== p) at[other] = at[p]; at[p] = k; held = -1; snd.tone(560, 0, 0.05, 0.4, 'triangle'); render(); }
-        function tap(t) {
-          const id = t.dataset.k;
-          if (id[0] === 'p') { const p = +id[1]; held = held === p ? -1 : p; render(); return; }
-          const k = +id[1]; if (held >= 0) place(held, k); else { const p = at.indexOf(k); if (p >= 0) { held = p; render(); } else api.say('Touche d’abord un habitant'); }
-        }
-        dragTap(svg, '[data-k]', {
-          start(t) { },
-          move(t, p) { if (t.dataset.k[0] !== 'p') return; t.classList.add('drag'); t.style.transform = `translate(${p.x}px,${p.y}px)`; },
-          end(t, p, moved) { if (!moved) return tap(t); if (t.dataset.k[0] !== 'p') return; const k = p.y < 240 ? clamp(Math.round(tall ? (p.x - 52) / 99 : (p.x - 90) / 153), 0, 3) : -1; const pp = +t.dataset.k[1]; if (k >= 0) place(pp, k); else { at[pp] = -1; held = -1; render(); } }
-        });
-        keyTap(svg, tap);
-        render();
-        return {
-          propose() { if (at.includes(-1)) { api.say('Place les quatre habitants'); return; } if (at.every((h, p) => h === G.sol[p])) api.ok(); else api.ko('Au moins un indice n’est pas respecté.'); },
-          reset() { at.fill(-1); held = -1; render(); }, cheat() { G.sol.forEach((h, p) => { at[p] = h; }); render(); }
-        };
-      },
-      auto: (pz) => pz.cheat()
-    };
-  };
-
-  // ---------------------------------------------------------------- le dénouement : qui a l’éclat ? (un témoin s’est trompé)
-  const ATTR = { tete: ['seau', 'casserole', 'bonnet', 'rien'], nez: ['carotte', 'charbon'], echarpe: ['rouge', 'verte', 'aucune'], balai: [true, false], boutons: [2, 3] };
+  // ---------------------------------------------------------------- le dénouement : quel colis cache l’éclat ? (un témoin s’est trompé)
+  // La Grande Trieuse a emballé l’éclat. Six colis sur le quai, cinq témoignages (un par habitant), un seul faux :
+  // le bon colis en vérifie exactement quatre, tous les autres trois au plus (et au moins un autre en vérifie trois).
+  const ATTR = { papier: ['kraft', 'vert', 'bleu', 'blanc'], ficelle: ['rouge', 'doree', 'aucune'], forme: ['cube', 'long'], fragile: [true, false], timbres: [1, 2] };
   const SAYS = [
-    ['tete', 'seau', 'Il avait un seau sur la tête.', 'Il n’avait pas de seau sur la tête.'], ['tete', 'casserole', 'Il avait une casserole sur la tête.', 'Il n’avait pas de casserole sur la tête.'],
-    ['tete', 'bonnet', 'Il portait un bonnet.', 'Il ne portait pas de bonnet.'], ['tete', 'rien', 'Il n’avait rien sur la tête.', 'Il avait quelque chose sur la tête.'],
-    ['nez', 'carotte', 'Son nez était une carotte.', 'Son nez n’était pas une carotte.'], ['echarpe', 'rouge', 'Son écharpe était rouge.', 'Il n’avait pas d’écharpe rouge.'],
-    ['echarpe', 'verte', 'Son écharpe était verte.', 'Il n’avait pas d’écharpe verte.'], ['echarpe', 'aucune', 'Il n’avait pas d’écharpe.', 'Il portait une écharpe.'],
-    ['balai', true, 'Il tenait un balai.', 'Il n’avait pas de balai.'], ['boutons', 3, 'Il avait trois boutons.', 'Il avait deux boutons.']
+    ['papier', 'kraft', 'Il était emballé dans du papier kraft.', 'Il n’était pas dans du papier kraft.'], ['papier', 'vert', 'Son papier était vert.', 'Son papier n’était pas vert.'],
+    ['papier', 'bleu', 'Son papier était bleu.', 'Son papier n’était pas bleu.'], ['papier', 'blanc', 'Son papier était blanc.', 'Son papier n’était pas blanc.'],
+    ['ficelle', 'rouge', 'Il était noué d’une ficelle rouge.', 'Il n’avait pas de ficelle rouge.'], ['ficelle', 'doree', 'Sa ficelle était dorée.', 'Il n’avait pas de ficelle dorée.'],
+    ['ficelle', 'aucune', 'Il n’avait pas de ficelle.', 'Il était ficelé.'], ['forme', 'long', 'Il était tout en longueur.', 'Il était carré, comme un cube.'],
+    ['fragile', true, 'Il portait une étiquette « Fragile ».', 'Il n’avait pas d’étiquette « Fragile ».'], ['timbres', 2, 'Il avait deux timbres.', 'Il n’avait qu’un timbre.']
   ];
-  function genSuspects(r) {
-    for (let t = 0; t < 2000; t++) {
+  const CONTENTS = [['des chaussettes de laine', 'chaussettes'], ['un pot de confiture de myrtilles', 'confiture'], ['des mitaines pour le Yéti', 'mitaines'],
+    ['un livre de recettes de harengs', 'recettes'], ['une boule à neige', 'boule à neige'], ['un bonnet tricoté par Mamie', 'bonnet']];
+  function genColis(r, n) {
+    for (let t = 0; t < 3000; t++) {
       const sus = [], seen = new Set();
       while (sus.length < 6) { const s = {}; for (const k in ATTR) s[k] = pick(r, ATTR[k]); const key = JSON.stringify(s); if (!seen.has(key)) { seen.add(key); sus.push(s); } }
-      const cul = Math.floor(r() * 6), liar = Math.floor(r() * 6), stm = [], used = new Set(), per = {};
-      for (let i = 0; i < 6; i++) {
+      const cul = Math.floor(r() * 6), liar = Math.floor(r() * n), stm = [], used = new Set(), per = {};
+      for (let i = 0; i < n; i++) {
         const want = i !== liar; let ok = false;
         for (let k = 0; k < 30 && !ok; k++) {
           const [a, v, yes, no] = pick(r, SAYS), pos = r() < 0.6, f = (s) => (pos ? s[a] === v : s[a] !== v);
@@ -1013,36 +953,36 @@ svg.pz .drag { transition: none !important; pointer-events: none; }
         }
         if (!ok) break;
       }
-      if (stm.length < 6) continue;
+      if (stm.length < n) continue;
       const score = sus.map((s) => stm.filter((x) => x.f(s)).length);
-      if (score[cul] === 5 && score.every((v, i) => i === cul || v <= 4) && score.some((v, i) => i !== cul && v === 4)) return { sus, cul, liar, stm };
+      if (score[cul] === n - 1 && score.every((v, i) => i === cul || v <= n - 2) && score.some((v, i) => i !== cul && v === n - 2)) return { sus, cul, liar, stm, inside: shuffle(r, CONTENTS.slice()) };
     }
     return null;
   }
   function finalPuzzle(D, cast) {
     return {
-      kind: 'Le dénouement', title: 'Qui a l’éclat ?', say: 'Six témoignages… et six bonshommes grognons sur la place. L’un d’eux cache l’éclat. Mais attention : un des témoins s’est trompé.',
-      text: `<p class="q">Un seul des six témoignages est faux. Le coupable correspond <b>exactement</b> aux cinq autres.</p><ul class="q">${D.stm.map((s, i) => `<li><b>${cast[i].name} :</b> « ${s.t} »</li>`).join('')}</ul><p class="q">Touche le coupable, puis « Accuser ».</p>`,
-      hints: ['Compte, pour chaque bonhomme, combien de témoignages lui correspondent.', 'Deux témoignages qui se contredisent ? L’un des deux est le faux.', `Le témoin qui s’est trompé, c’est ${cast[D.liar].name}.`],
-      sol: `Le n° ${D.cul + 1}. ${cast[D.liar].name} s’était trompé.`,
+      kind: 'Le dénouement', title: 'Quel colis cache l’éclat ?', say: 'La Trieuse a emballé l’éclat dans un colis ! Six colis attendent sur le quai. Relis tes témoignages : un des témoins s’est trompé.',
+      text: `<p class="q">Un seul des cinq témoignages est faux : le bon colis correspond <b>exactement</b> aux quatre autres.</p><ul class="q">${D.stm.map((s, i) => `<li><b>${cast[i].name} :</b> « ${s.t} »</li>`).join('')}</ul><p class="q">Touche le colis, puis « Ouvrir ».</p>`,
+      hints: ['Compte, pour chaque colis, combien de témoignages lui correspondent.', 'Deux témoignages qui se contredisent ? L’un des deux est le faux.', `Le témoin qui a mal vu, c’est ${cast[D.liar].name.replace(/^La /, 'la ')}.`],
+      sol: `Le colis n° ${D.cul + 1}. ${cast[D.liar].name} avait mal vu.`,
       mount(art, api) {
         let sel = -1; const out = new Set(), svg = svgEl(art, 600, 400);
         function render() {
-          let h = `<rect x="0" y="0" width="600" height="400" fill="#e9eef7"/><path d="M0 200 L600 200 M0 392 L600 392" stroke="#b9c4d8" stroke-width="3"/>`;
+          let h = `<rect x="0" y="0" width="600" height="400" fill="#e3e8f0"/><path d="M0 190 L600 190 M0 388 L600 388" stroke="#9aa6bb" stroke-width="5"/><path d="M0 196 L600 196 M0 394 L600 394" stroke="#c9d1de" stroke-width="3"/>`;
           D.sus.forEach((s, i) => {
-            const x = 20 + (i % 3) * 195, y = i < 3 ? 6 : 198;
-            h += `<g class="it${sel === i ? ' sel' : ''}" data-k="${i}" tabindex="0" role="button" aria-label="Bonhomme ${i + 1}" ${out.has(i) ? 'opacity=".35"' : ''}><rect class="hl" x="${x}" y="${y}" width="170" height="188" rx="8"/><svg x="${x + 25}" y="${y}" width="120" height="180" viewBox="0 0 100 150">${snowman(s)}</svg>`
+            const x = 20 + (i % 3) * 195, y = i < 3 ? 6 : 202, o = out.has(i);
+            h += `<g class="it${sel === i ? ' sel' : ''}" data-k="${i}" tabindex="0" role="button" aria-label="Colis ${i + 1}${o ? ', ouvert' : ''}"><rect class="hl" x="${x}" y="${y}" width="170" height="186" rx="8"/><g ${o ? 'opacity=".5"' : ''}><svg x="${x + 25}" y="${y + 10}" width="120" height="180" viewBox="0 0 100 150">${parcel(s, o)}</svg></g>`
               + `<circle cx="${x + 20}" cy="${y + 20}" r="13" fill="${INK}"/><text x="${x + 20}" y="${y + 25}" text-anchor="middle" font-size="14" font-weight="700" fill="${YEL}">${i + 1}</text>`
-              + (out.has(i) ? `<path d="M${x + 30} ${y + 20} L${x + 140} ${y + 170} M${x + 140} ${y + 20} L${x + 30} ${y + 170}" stroke="${RED}" stroke-width="6"/>` : '') + '</g>';
+              + (o ? `<rect x="${x + 30}" y="${y + 70}" width="110" height="24" rx="4" fill="#fff" stroke="${INK}" stroke-width="2"/><text x="${x + 85}" y="${y + 87}" text-anchor="middle" font-size="12" font-weight="700" fill="${INK}">${D.inside[i][1]}</text>` : '') + '</g>';
           });
           paint(svg, h);
         }
-        const tap = (t) => { const i = +t.dataset.k; if (out.has(i)) { api.say('Celui-là est innocent'); return; } sel = sel === i ? -1 : i; render(); };
+        const tap = (t) => { const i = +t.dataset.k; if (out.has(i)) { api.say(`Déjà ouvert : ${D.inside[i][0]}`); return; } sel = sel === i ? -1 : i; render(); };
         svg.addEventListener('click', (e) => { const t = e.target.closest('[data-k]'); if (t) tap(t); });
         keyTap(svg, tap);
         render();
         return {
-          propose() { if (sel < 0) { api.say('Touche d’abord un bonhomme'); return; } if (sel === D.cul) api.ok('C’est lui ! L’éclat brillait sous son écharpe de neige.'); else { out.add(sel); sel = -1; render(); api.ko('Celui-là est innocent.'); } },
+          propose() { if (sel < 0) { api.say('Touche d’abord un colis'); return; } if (sel === D.cul) api.ok('C’est lui ! L’éclat brille à travers le papier.'); else { const i = sel; out.add(i); sel = -1; render(); api.ko(`Il contient ${D.inside[i][0]}. Pas d’éclat !`); } },
           reset() { sel = -1; render(); }, cheat() { sel = D.cul; render(); }, keys: Object.fromEntries([1, 2, 3, 4, 5, 6].map((k) => [String(k), () => tap({ dataset: { k: k - 1 } })]))
         };
       },
@@ -1052,11 +992,12 @@ svg.pz .drag { transition: none !important; pointer-events: none; }
 
   // ================================================================ la partie
   let G = null;
+  const N = CAST.length;
   function buildGame(essai) {
-    const day = rng(daySeed(ID)), flips = CAST.map(() => (day() < 0.5 ? 1 : 0));
-    const r = rng(daySeed(ID + ':' + essai));
+    const day = rng(daySeedAt(ID)), flips = CAST.map(() => (day() < 0.5 ? 1 : 0));
+    const r = rng(daySeedAt(ID + ':' + essai));
     const steps = CAST.map((c, i) => { const id = c.pair[(essai - 1 + flips[i]) % 2]; const pz = P[id](r); return { ...pz, id, who: c.who, name: c.name, role: c.role, base: c.base }; });
-    const D = genSuspects(r);
+    const D = genColis(r, N);
     steps.forEach((s, i) => { s.tem = D.stm[i].t; });
     steps.push({ ...finalPuzzle(D, CAST), id: 'final', who: 'mamie', name: 'Mamie Banquise', role: 'enquêtrice', base: FINAL_BASE, D });
     return { essai, steps, i: 0, flakes: START_FLAKES, t: 0, total: 0, res: [], mode: 'talk', cur: null, hints: 0, errors: 0, done: false };
@@ -1080,10 +1021,10 @@ svg.pz .drag { transition: none !important; pointer-events: none; }
     $('stamp').className = 'stamp';
     $('talk').hidden = true; $('play').hidden = false;
     $('shPP').innerHTML = peng(s.who);
-    $('shWho').textContent = `${G.i < 6 ? 'Énigme n° ' + (G.i + 1) : 'Le dénouement'} · ${s.name}, ${s.role}`;
+    $('shWho').textContent = `${G.i < N ? 'Énigme n° ' + (G.i + 1) : 'Le dénouement'} · ${s.name}, ${s.role}`;
     $('shTitle').textContent = s.title; $('shVal').textContent = s.base; $('shVal').classList.remove('down');
     $('shText').innerHTML = `<p class="kind">${s.kind}</p>${fr(s.text)}`; $('shText').scrollTop = 0;
-    document.querySelector('.sheet').classList.toggle('long', s.id === 'final' || s.id === 'portes');
+    document.querySelector('.sheet').classList.toggle('long', s.id === 'final');
     const art = $('shArt'); art.innerHTML = '';
     const log = el('p', 'pzlog'); art.appendChild(log);
     G.cur = s.mount(art, api) || {};
@@ -1091,7 +1032,7 @@ svg.pz .drag { transition: none !important; pointer-events: none; }
     // la ligne d’aide va sous l’illustration, avant les commandes propres à l’énigme
     const ctl = art.querySelector('.pzctl, .answer'); if (ctl) art.insertBefore(log, ctl);
     const noPropose = !G.cur.propose;
-    $('bGo').hidden = noPropose; $('bGoL').textContent = s.id === 'final' ? 'Accuser' : 'Proposer';
+    $('bGo').hidden = noPropose; $('bGoL').textContent = s.id === 'final' ? 'Ouvrir' : 'Proposer';
     $('bReset').disabled = !G.cur.reset; $('bSkipL').textContent = 'Passer'; skipArm = false;
     refreshHint(); hud();
     if (G.cur.focus) setTimeout(() => G.cur.focus(), 60);
@@ -1120,11 +1061,12 @@ svg.pz .drag { transition: none !important; pointer-events: none; }
     G.mode = 'wait'; refreshHint();
     if (!skipped) { stamp('Résolu'); [523, 659, 784, 1047].forEach((f, i) => snd.tone(f, i * 0.08, 0.16)); if (msg) feed(msg, 'good'); }
     hud();
-    setTimeout(() => afterStep(skipped, pts), skipped ? 200 : 1300);
+    setTimeout(() => afterStep(skipped, pts), skipped ? 200 : 1200);
   }
-  function talk(who, name, line, more, btn, next) {
+  // une seule carte entre deux énigmes : le témoignage de l’habitant qu’on quitte, puis la demande du suivant
+  function talk(who, name, line, pre, btn, next) {
     G.mode = 'talk'; $('play').hidden = true; $('talk').hidden = false;
-    $('tkPP').innerHTML = peng(who); $('tkWho').textContent = name; $('tkLine').textContent = fr(line); $('tkMore').innerHTML = fr(more || ''); $('tkGo').textContent = btn;
+    $('tkPP').innerHTML = peng(who); $('tkWho').textContent = name; $('tkLine').textContent = fr(line); $('tkPre').innerHTML = fr(pre || ''); $('tkPre').hidden = !pre; $('tkGo').textContent = btn;
     talkNext = next; setTimeout(() => $('tkGo').focus(), 50);
   }
   let talkNext = null;
@@ -1132,38 +1074,36 @@ svg.pz .drag { transition: none !important; pointer-events: none; }
   function afterStep(skipped, pts) {
     const s = G.steps[G.i];
     if (s.id === 'final') return finish(skipped);
-    const nxt = G.steps[G.i + 1];
-    const more = (skipped ? `<p class="sol">La solution : ${s.sol}</p>` : `<p class="pts">Énigme résolue · <strong>+${pts}</strong>${G.res[G.res.length - 1].errors ? ` · ${G.res[G.res.length - 1].errors} erreur${G.res[G.res.length - 1].errors > 1 ? 's' : ''}` : ''}</p>`)
-      + `<p class="tem"><b>Témoignage · noté dans le carnet</b>« ${s.tem} »</p>`;
-    talk(s.who, `${s.name}, ${s.role}`, skipped ? 'Bon, je te le dis quand même. Ce soir-là, j’ai vu le bonhomme qui a ramassé l’éclat :' : 'Bien joué ! Alors voilà : ce soir-là, j’ai vu le bonhomme qui a ramassé l’éclat.', more, G.i + 1 < 6 ? `Chez ${nxt.name}` : 'Sur la place', () => { G.i++; before(); });
-  }
-  function before() {
-    const s = G.steps[G.i];
-    talk(s.who, `${s.name}, ${s.role}`, s.say, '', G.i < 6 ? 'Écouter l’énigme' : 'Démasquer le coupable', showPlay);
+    const last = G.res[G.res.length - 1], nxt = G.steps[G.i + 1];
+    const pre = (skipped ? `<p class="sol">La solution : ${s.sol}</p>` : `<p class="pts">${s.name} · énigme résolue · <strong>+${pts}</strong>${last.errors ? ` · ${last.errors} erreur${last.errors > 1 ? 's' : ''}` : ''}</p>`)
+      + `<p class="tem"><b>Témoignage de ${s.name.replace(/^La /, 'la ')} · noté dans le carnet</b>« ${s.tem} »</p>`;
+    talk(nxt.who, `${nxt.name}, ${nxt.role}`, nxt.say, pre, nxt.id === 'final' ? 'Retrouver le colis' : 'Écouter l’énigme', () => { G.i++; showPlay(); });
   }
   function hud() {
     if (!G) return;
-    $('tStepL').textContent = G.i < 6 ? `Énigme ${G.i + 1}/7` : 'Dénouement';
+    $('tStepL').textContent = G.i < N ? `Énigme ${G.i + 1}/${N}` : 'Le colis';
     $('tFlo').textContent = `❄ ${G.flakes}`; $('tScore').textContent = `${fmtInt(G.total)} PTS`;
   }
   function startGame() {
-    const essai = nextEssai(); if (!qs.get('essai')) store.set(essaiKey, String(essai));
+    const essai = nextEssai(); if (!forcedEssai) store.set(essaiKey, String(essai));
     G = buildGame(essai);
     $('intro').hidden = true; $('results').hidden = true; $('app').classList.remove('menu');
     for (const id of ['tStep', 'tMid', 'tScore']) $(id).hidden = false;
-    hud(); before();
+    hud();
+    const s = G.steps[0];
+    talk(s.who, `${s.name}, ${s.role}`, s.say, '', 'Écouter l’énigme', showPlay);
   }
   const REC = `enigmes:record:${ID}`;
   function finish(skipped) {
-    G.mode = 'done'; G.done = true;
-    const flakeBonus = G.flakes * 25, timeBonus = Math.max(0, Math.round(420 - G.t)), grand = G.total + flakeBonus + timeBonus;
-    $('resRows').innerHTML = G.res.map((x, i) => `<dt>${i < 6 ? i + 1 + '. ' : ''}${x.title}</dt><dd class="n">${x.skipped ? 'passée' : [x.errors ? x.errors + ' err.' : 'sans faute', x.hints ? x.flakes + ' ❄' : ''].filter(Boolean).join(' · ')}</dd><dd class="${x.pts && !x.errors && !x.hints ? 'pos' : ''}">${x.pts}</dd>`).join('')
-      + `<dt>Flocons gardés</dt><dd class="n">${G.flakes} × 25</dd><dd>${flakeBonus}</dd><dt>Chrono</dt><dd class="n">${mmss(G.t)} · bonus sous 7 min</dd><dd>${timeBonus}</dd>`;
+    G.mode = 'done'; G.done = true; played++;
+    const flakeBonus = G.flakes * 25, timeBonus = Math.max(0, Math.round(TIME_CAP - G.t)), grand = G.total + flakeBonus + timeBonus;
+    $('resRows').innerHTML = G.res.map((x, i) => `<dt>${i < N ? i + 1 + '. ' : ''}${x.title}</dt><dd class="n">${x.skipped ? 'passée' : [x.errors ? x.errors + ' err.' : 'sans faute', x.hints ? x.flakes + ' ❄' : ''].filter(Boolean).join(' · ')}</dd><dd class="${x.pts && !x.errors && !x.hints ? 'pos' : ''}">${x.pts}</dd>`).join('')
+      + `<dt>Flocons gardés</dt><dd class="n">${G.flakes} × 25</dd><dd>${flakeBonus}</dd><dt>Chrono</dt><dd class="n">${mmss(G.t)} · bonus sous 6 min</dd><dd>${timeBonus}</dd>`;
     $('resTotal').textContent = fmtInt(grand) + ' pts';
     const clean = G.res.filter((x) => x.pts && !x.errors && !x.hints).length;
-    $('resSub').textContent = `${clean} énigme${clean > 1 ? 's' : ''} sur 7 sans faute ni indice · essai n° ${G.essai}`;
-    $('resMention').textContent = grand >= 1350 ? 'S' : grand >= 1100 ? 'A' : grand >= 800 ? 'B' : 'C';
-    $('resTitle').textContent = skipped ? 'Le coupable court toujours' : clean === 7 ? 'Enquête parfaite !' : 'L’éclat est retrouvé';
+    $('resSub').textContent = `${clean} énigme${clean > 1 ? 's' : ''} sur ${G.steps.length} sans faute ni indice · essai n° ${G.essai}`;
+    $('resMention').textContent = grand >= 1150 ? 'S' : grand >= 950 ? 'A' : grand >= 700 ? 'B' : 'C';
+    $('resTitle').textContent = skipped ? 'L’éclat reste emballé' : clean === G.steps.length ? 'Enquête parfaite !' : 'Le colis est retrouvé';
     const prev = Number(store.get(REC)) || 0; if (grand > prev) store.set(REC, String(grand));
     $('resRec').textContent = (Pixel.EMBED ? 'Score envoyé au classement · ' : '') + (grand > prev ? (prev ? `Nouveau record ! L’ancien : ${fmtInt(prev)} pts` : 'Premier record') : `Record : ${fmtInt(prev)} pts`);
     report('enigmes', grand);
@@ -1191,56 +1131,76 @@ svg.pz .drag { transition: none !important; pointer-events: none; }
   // ================================================================ accueil
   function refreshIntro() {
     const R = [
-      ['Les énigmes', 'valeur 100 à 250', 'Six habitants, six énigmes de plus en plus dures, puis le dénouement. Chaque erreur retire 25 % de la valeur de l’énigme (jamais moins d’un quart).'],
+      ['Les énigmes', 'valeur 100 à 250', 'Cinq habitants, cinq énigmes de plus en plus dures, puis le colis à retrouver. Chaque erreur retire 25 % de la valeur de l’énigme (jamais moins d’un quart).'],
       ['Les indices', '❄ 1, 1, puis 2', `Trois indices par énigme, payés en flocons. Tu en as ${START_FLAKES} pour toute l’enquête ; chaque flocon gardé vaut 25 points à la fin.`],
-      ['Le chrono', '1 point / s', 'Bonus d’un point par seconde sous 7 minutes, pour départager.'],
-      ['L’enquête', 'six témoignages', 'Chaque énigme résolue (ou passée) donne un témoignage. Un seul témoin s’est trompé…']
+      ['Le chrono', '1 point / s', 'Bonus d’un point par seconde sous 6 minutes, pour départager.'],
+      ['L’enquête', 'cinq témoignages', 'Chaque énigme résolue (ou passée) donne un témoignage sur le colis. Un seul témoin a mal vu…']
     ];
-    $('goals').innerHTML = R.map(([a, b, c]) => `<li><i></i><span>${a}</span><b>${b}</b><small>${c}</small></li>`).join('');
+    $('goals').innerHTML = R.map(([a, b, c]) => `<li><i></i><span>${a}</span><b>${b}</b><small>${fr(c)}</small></li>`).join('');
     $('keys').innerHTML = isTouch
       ? '<b>Toucher</b><span>choisir, poser, tracer (on peut aussi glisser)</span><b>✓</b><span>proposer une réponse</span><b>❄</b><span>acheter un indice</span><b>»</b><span>passer (0 point, deux touches)</span>'
       : '<b>Souris</b><span>cliquer ou glisser</span><b>Tab · Entrée</b><span>choisir un objet au clavier, puis le poser</span><b>Entrée</b><span>proposer</span><b>H · R</b><span>indice · recommencer</span>';
     const rec = Number(store.get(REC)) || 0, e = nextEssai();
     $('rec').textContent = rec ? `Ton record : ${fmtInt(rec)} pts` : 'Pas encore d’enquête : à toi de jouer';
-    $('essaiNote').textContent = e === 1 ? 'Essai n° 1 : la même enquête que tout le monde aujourd’hui. Ton 2ᵉ essai posera l’autre énigme de chaque habitant.'
-      : e === 2 ? 'Essai n° 2 : l’autre énigme de chaque habitant (la même pour tout le monde). Les énigmes changent chaque jour.' : `Partie n° ${e} du jour : pour le plaisir, avec d’autres chiffres.`;
+    $('essaiNote').textContent = fr(e === 1 ? 'Essai n° 1 : la même enquête que tout le monde aujourd’hui. Ton 2ᵉ essai posera l’autre énigme de chaque habitant.'
+      : e === 2 ? 'Essai n° 2 : l’autre énigme de chaque habitant (la même pour tout le monde). Les énigmes changent chaque jour.' : `Partie n° ${e} : pour le plaisir, avec d’autres chiffres.`);
     $('cast').innerHTML = ['mamie', 'flocon', ...CAST.map((c) => c.who)].map(peng).join('');
   }
   refreshIntro();
 
-  // ================================================================ décor : le village au crépuscule (peint une fois, neige par-dessus)
-  const bg = $('bg'), bx = bg.getContext('2d'), village = document.createElement('canvas');
+  // ================================================================ décor : le port de l’Archipel du Tri au crépuscule (peint une fois, neige par-dessus)
+  // la mer et les glaçons, le phare et son faisceau, la Grande Trieuse (l’éclat luit dans sa cheminée de tri), les maisons
+  // rouges, ocre et bleues, une grue, puis le quai au premier plan : piles de colis, bittes d’amarrage, lanternes éteintes.
+  const bg = $('bg'), bx = bg.getContext('2d'), port = document.createElement('canvas');
   let BW = 320, BH = 180;
-  function paintVillage() {
+  function paintPort() {
     const r = $('stage').getBoundingClientRect(), px = clamp(Math.round(r.width / 320), 1, 6);
-    BW = Math.max(160, Math.ceil(r.width / px)); BH = Math.max(120, Math.ceil(r.height / px)); bg.width = village.width = BW; bg.height = village.height = BH;
-    const c = village.getContext('2d'), rr = rng(7), gy = Math.round(BH * 0.74);
-    const g = c.createLinearGradient(0, 0, 0, gy); g.addColorStop(0, '#0d1126'); g.addColorStop(0.6, '#2b2f5e'); g.addColorStop(1, '#6a4a7c'); c.fillStyle = g; c.fillRect(0, 0, BW, gy);
-    c.fillStyle = '#fff'; for (let i = 0; i < BW * BH / 900; i++) c.fillRect(Math.floor(rr() * BW), Math.floor(rr() * gy * 0.6), 1, 1);
-    c.fillStyle = '#f4eedf'; c.beginPath(); c.arc(BW * 0.82, BH * 0.16, 9, 0, 7); c.fill(); c.fillStyle = '#0d1126'; c.beginPath(); c.arc(BW * 0.82 + 4, BH * 0.16 - 2, 8, 0, 7); c.fill();
-    c.fillStyle = '#232a52'; c.beginPath(); c.moveTo(0, gy); for (let x = 0; x <= BW; x += 8) c.lineTo(x, gy - 18 - 12 * Math.sin(x / 37) - 6 * Math.sin(x / 13)); c.lineTo(BW, gy); c.fill();
-    // le clocher au centre
-    const cx0 = Math.round(BW / 2);
-    c.fillStyle = '#4a3448'; c.fillRect(cx0 - 9, gy - 74, 18, 74); c.fillStyle = '#e9e4ee'; c.beginPath(); c.moveTo(cx0 - 12, gy - 74); c.lineTo(cx0, gy - 98); c.lineTo(cx0 + 12, gy - 74); c.fill();
-    c.fillStyle = '#ffd36e'; c.beginPath(); c.arc(cx0, gy - 60, 5, 0, 7); c.fill(); c.fillStyle = '#4a3448'; c.fillRect(cx0, gy - 63, 1, 4); c.fillRect(cx0, gy - 60, 3, 1);
-    // les maisons
-    for (let x = -10; x < BW; ) {
-      const w = 22 + Math.floor(rr() * 18), h = 16 + Math.floor(rr() * 16); if (Math.abs(x + w / 2 - cx0) < 22) { x += 26; continue; }
-      c.fillStyle = ['#3a3550', '#4a3448', '#34405e'][Math.floor(rr() * 3)]; c.fillRect(x, gy - h, w, h);
-      c.fillStyle = '#e9e4ee'; c.beginPath(); c.moveTo(x - 3, gy - h); c.lineTo(x + w / 2, gy - h - 12); c.lineTo(x + w + 3, gy - h); c.fill();
-      c.fillStyle = '#ffd36e'; for (let k = 0; k < 2; k++) if (rr() < 0.8) c.fillRect(x + 4 + k * (w - 12), gy - h + 5, 4, 4);
-      x += w + 6 + Math.floor(rr() * 6);
+    BW = Math.max(160, Math.ceil(r.width / px)); BH = Math.max(120, Math.ceil(r.height / px)); bg.width = port.width = BW; bg.height = port.height = BH;
+    const c = port.getContext('2d'), rr = rng(16), sea = Math.round(BH * 0.56), land = Math.round(BH * 0.68), quay = Math.round(BH * 0.8);
+    const g = c.createLinearGradient(0, 0, 0, sea); g.addColorStop(0, '#0d1126'); g.addColorStop(0.55, '#26305c'); g.addColorStop(1, '#5c4a7e'); c.fillStyle = g; c.fillRect(0, 0, BW, sea);
+    c.fillStyle = '#fff'; for (let i = 0; i < BW * BH / 900; i++) c.fillRect(Math.floor(rr() * BW), Math.floor(rr() * sea * 0.65), 1, 1);
+    c.fillStyle = '#f4eedf'; c.beginPath(); c.arc(BW * 0.18, BH * 0.15, 8, 0, 7); c.fill(); c.fillStyle = '#0d1126'; c.beginPath(); c.arc(BW * 0.18 + 4, BH * 0.15 - 2, 7, 0, 7); c.fill();
+    // îles au loin et la mer
+    c.fillStyle = '#1f2850'; c.beginPath(); c.moveTo(0, sea); for (let x = 0; x <= BW; x += 6) c.lineTo(x, sea - Math.max(0, 9 * Math.sin(x / 23) + 5 * Math.sin(x / 9) - 3)); c.lineTo(BW, sea); c.fill();
+    const g2 = c.createLinearGradient(0, sea, 0, BH); g2.addColorStop(0, '#2b3f6e'); g2.addColorStop(1, '#16223f'); c.fillStyle = g2; c.fillRect(0, sea, BW, BH - sea);
+    c.fillStyle = 'rgba(191,230,245,.55)'; for (let i = 0; i < BW / 14; i++) { const x = Math.floor(rr() * BW), y = sea + 3 + Math.floor(rr() * (land - sea)); c.fillRect(x, y, 3 + Math.floor(rr() * 6), 1); }
+    // le phare, sur sa jetée à droite, et son faisceau
+    const lx = Math.round(BW * 0.86), ly = land - 2;
+    c.fillStyle = 'rgba(255,224,140,.13)'; c.beginPath(); c.moveTo(lx, ly - 52); c.lineTo(lx - BW * 0.45, ly - 82); c.lineTo(lx - BW * 0.45, ly - 58); c.fill();
+    c.fillStyle = '#c9d3ea'; c.fillRect(lx - 20, ly, 40, 4);
+    for (let k = 0; k < 6; k++) { c.fillStyle = k % 2 ? '#e9e4ee' : '#c0392b'; c.fillRect(lx - 6 + Math.floor(k / 3), ly - 8 * (k + 1), 12 - 2 * Math.floor(k / 3), 8); }
+    c.fillStyle = '#ffd36e'; c.fillRect(lx - 4, ly - 56, 8, 6); c.fillStyle = '#1d2542'; c.fillRect(lx - 6, ly - 58, 12, 2); c.fillStyle = '#c0392b'; c.beginPath(); c.moveTo(lx - 6, ly - 58); c.lineTo(lx, ly - 64); c.lineTo(lx + 6, ly - 58); c.fill();
+    c.fillStyle = 'rgba(255,211,110,.25)'; c.fillRect(lx - 9, ly - 60, 18, 14);
+    // la terre du port : maisons, Grande Trieuse, grue
+    c.fillStyle = '#c9d3ea'; c.fillRect(0, land, BW * 0.74, quay - land);
+    const tx = Math.round(BW * 0.4);
+    for (let x = -6; x < BW * 0.72; ) {
+      const w = 16 + Math.floor(rr() * 12), h = 12 + Math.floor(rr() * 10); if (x + w > tx - 26 && x < tx + 34) { x = tx + 36; continue; }
+      c.fillStyle = ['#a8323a', '#c9873a', '#3d6688'][Math.floor(rr() * 3)]; c.fillRect(x, land - h, w, h);
+      c.fillStyle = '#e9e4ee'; c.beginPath(); c.moveTo(x - 2, land - h); c.lineTo(x + w / 2, land - h - 8); c.lineTo(x + w + 2, land - h); c.fill();
+      c.fillStyle = '#ffd36e'; if (rr() < 0.85) c.fillRect(x + 3, land - h + 4, 3, 3); if (rr() < 0.6) c.fillRect(x + w - 6, land - h + 4, 3, 3);
+      x += w + 4 + Math.floor(rr() * 5);
     }
-    const g2 = c.createLinearGradient(0, gy, 0, BH); g2.addColorStop(0, '#c9d3ea'); g2.addColorStop(1, '#8f9cc4'); c.fillStyle = g2; c.fillRect(0, gy, BW, BH - gy);
-    for (let x = 18; x < BW; x += 46) { c.fillStyle = '#1d2542'; c.fillRect(x, gy - 2, 1, 14); c.fillStyle = '#ffd36e'; c.fillRect(x - 1, gy - 4, 3, 3); c.fillStyle = 'rgba(255,211,110,.18)'; c.fillRect(x - 5, gy - 8, 11, 11); }
+    c.fillStyle = '#4a3f5c'; c.fillRect(tx - 24, land - 34, 56, 34); c.fillStyle = '#5a4f70'; c.fillRect(tx - 24, land - 38, 56, 5);
+    c.fillStyle = '#3a3150'; c.fillRect(tx + 18, land - 58, 9, 24); c.fillStyle = '#e9e4ee'; c.fillRect(tx + 17, land - 60, 11, 3);
+    c.fillStyle = '#6fe0ff'; c.fillRect(tx + 20, land - 54, 5, 4); c.fillStyle = 'rgba(111,224,255,.25)'; c.fillRect(tx + 14, land - 62, 17, 16);
+    c.fillStyle = '#ffd36e'; c.beginPath(); c.arc(tx - 6, land - 20, 6, 0, 7); c.fill(); c.fillStyle = '#4a3f5c'; c.fillRect(tx - 7, land - 26, 2, 12); c.fillRect(tx - 12, land - 21, 12, 2);
+    c.fillStyle = '#c99a5b'; for (let k = 0; k < 4; k++) c.fillRect(tx - 34 + k * 3, land - 10 - k * 4, 8, 6);
+    const cx0 = Math.round(BW * 0.66); c.fillStyle = '#2b2f4a'; c.fillRect(cx0, land - 46, 3, 46); c.fillRect(cx0 - 22, land - 46, 34, 3); c.fillRect(cx0 - 20, land - 43, 1, 16); c.fillStyle = '#c99a5b'; c.fillRect(cx0 - 24, land - 27, 9, 7);
+    // le quai au premier plan
+    c.fillStyle = '#5a5470'; c.fillRect(0, quay, BW, BH - quay); c.fillStyle = '#e9eef7'; c.fillRect(0, quay - 2, BW, 4);
+    c.fillStyle = '#4a4560'; for (let y = quay + 6; y < BH; y += 7) for (let x = ((y / 7) % 2) * 9; x < BW; x += 18) c.fillRect(x, y, 16, 1);
+    for (let x = 14; x < BW; x += 52) { c.fillStyle = '#2b2b36'; c.fillRect(x, quay - 6, 5, 6); c.fillStyle = '#4a4a58'; c.fillRect(x - 1, quay - 7, 7, 2); }
+    for (let x = 34; x < BW; x += 70) { c.fillStyle = '#c99a5b'; c.fillRect(x, quay - 9, 9, 9); c.fillRect(x + 9, quay - 7, 7, 7); c.fillRect(x + 3, quay - 15, 8, 6); c.fillStyle = '#8a5a33'; c.fillRect(x + 4, quay - 9, 1, 9); }
+    for (let x = 60; x < BW; x += 96) { c.fillStyle = '#1d2542'; c.fillRect(x, quay - 18, 1, 18); c.fillStyle = '#8f9bb0'; c.fillRect(x - 1, quay - 21, 3, 3); }
   }
-  new ResizeObserver(paintVillage).observe($('stage')); paintVillage();
+  new ResizeObserver(paintPort).observe($('stage')); paintPort();
   const flakes = Array.from({ length: 60 }, () => ({ x: Math.random(), y: Math.random(), v: 0.015 + Math.random() * 0.03, w: Math.random() * 6 }));
   let frame = 0;
   Pixel.loop((dt) => { if (G && G.mode === 'play' && !document.hidden) { G.t += dt; } }, (dt) => {
     if (G && G.mode === 'play') $('tClock').textContent = mmss(G.t);
     if ((frame++ & 1) || (G && G.mode === 'play' && frame % 6)) return; // décor : 30 i/s, presque figé pendant une énigme
-    bx.drawImage(village, 0, 0); bx.fillStyle = '#f4eedf';
+    bx.drawImage(port, 0, 0); bx.fillStyle = '#f4eedf';
     for (const f of flakes) { f.y += f.v * dt * 2; if (f.y > 1) { f.y = 0; f.x = Math.random(); } bx.fillRect(Math.floor((f.x + 0.01 * Math.sin(f.y * 9 + f.w)) * BW), Math.floor(f.y * BH), 1, 1); }
   });
 
@@ -1251,7 +1211,7 @@ svg.pz .drag { transition: none !important; pointer-events: none; }
     next() { if (talkNext) $('tkGo').click(); },
     skip() { if (G && G.mode === 'play') solved(true); },
     state: () => G && ({ i: G.i, mode: G.mode, id: G.steps[G.i] && G.steps[G.i].id, total: G.total, flakes: G.flakes, t: G.t, essai: G.essai, ids: G.steps.map((s) => s.id) }),
-    P, genSuspects, genPortes, hamGrid, EQS, bridgeBest
+    P, genColis, hamGrid, EQS, bridgeBest
   };
 })();
 </script>

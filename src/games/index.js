@@ -536,10 +536,12 @@ export const REGATE_COLIS = frame({
     frame: '/jeux/regate.html?id=regate-colis', pitch: 'Tirer des bords autour des colis à la dérive',
     help: '← → pour barrer (ou maintenir le clic à gauche, à droite). Face au vent, le bateau s’arrête : tire des bords à 45°. C : vue du dessus.'
 });
-export const BALLON_PHARE = frame({
-    id: 'ballon-phare', title: 'Le vent d’en haut', short: 'Montgolfière', icon: 'balloon', unit: 'pts',
-    frame: '/jeux/montgolfiere.html?id=ballon-phare', pitch: 'Logique : jouer avec les vents jusqu’au phare',
-    help: '↑ monter, ↓ descendre, Espace attendre : chaque étage a son vent (échelle à droite). Se poser sur les points dorés. R pour refaire un ciel.'
+// Porte 16 : « Le port en devinettes », enquête à énigmes illustrées sur l’Archipel du Tri (page autonome, 2 essais officiels).
+// Le site lui donne le numéro d’essai (?essai=N, voir App.jsx) : l’essai 1 et l’essai 2 posent l’autre énigme de chaque habitant.
+export const ENIGMES = frame({
+    id: 'enigmes', title: 'Le port en devinettes', short: 'Énigmes', icon: 'search', unit: 'pts',
+    frame: '/jeux/enigmes.html?id=enigmes', withEssai: true, pitch: 'Enquête : cinq énigmes illustrées, puis le bon colis à ouvrir',
+    help: 'Cinq habitants du port posent chacun une énigme (glisser, toucher ou taper la réponse), puis il faut ouvrir le colis qui cache l’éclat. Chaque erreur fait baisser la valeur de l’énigme ; les indices se paient en flocons. Entrée : proposer, H : indice, R : recommencer.'
 });
 export const VOL_NORD = frame({
     id: 'vol-nord', title: 'Vol de nuit vers le nord', short: 'Vol de nuit', icon: 'plane', unit: 'pts',
@@ -560,7 +562,7 @@ export function decemberGames() {
 export const FREE_GAMES = [CULTURE, GEO, ...DAILY_GAMES];
 
 export const DECEMBER_GAMES = [COURSE, CIRCUIT_LAC, STAND, MONTS, LIVRAISONS, CIRCUIT_VILLAGE, BLINDTEST, BOULE, REVEILLON,
-    TRAIN_TRI, REGATE_COLIS, BALLON_PHARE, CIRCUIT_QUAIS, CHRONO, VOL_NORD, CIRCUIT_GOLEM, LANTERNES_FORT, GOLEM];
+    TRAIN_TRI, REGATE_COLIS, ENIGMES, CIRCUIT_QUAIS, CHRONO, VOL_NORD, CIRCUIT_GOLEM, LANTERNES_FORT, GOLEM];
 DECEMBER_GAMES.forEach((g) => { BY_ID[g.id] = g; });
 
 export const ALL_GAMES = [...GAMES, QUIZ, ...FREE_GAMES, CANDLES, ...DECEMBER_GAMES, ADVENTURE, CHOEUR, PAPI];

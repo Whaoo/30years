@@ -140,6 +140,9 @@ function App() {
         if (!g) return null;
         return __TEST_MODE__ || isUnlocked(g, advent, now, { isBirthday: sorted[0].days === 0 }) ? g.id : null;
     });
+    // Numéro d'essai donné aux pages de porte qui en tiennent compte (`withEssai`, ?essai=N : parties finies à cette porte + 1).
+    // Figé à l'ouverture du jeu : sinon le cadre se rechargerait dès que le score de la partie est noté.
+    const essaiAtOpen = useMemo(() => (gameId ? (loadQuest().tries[gameId] || []).length + 1 : 1), [gameId]);
 
     const [gamesNewsHidden, setGamesNewsHidden] = useState(false);
     const [gamesList, setGamesList] = useState(false);
@@ -381,7 +384,11 @@ function App() {
         if (id === CANDLES.id) return { people: isToday ? group : [] };
         const g = getGame(id);
         // en mode test, la date simulée suit dans le cadre (le Col du Fuji ouvre ses circuits selon la date)
-        if (g?.frame) return { src: DATE_PARAM ? `${g.frame}${g.frame.includes('?') ? '&' : '?'}date=${encodeURIComponent(DATE_PARAM)}` : g.frame, title: g.title, gameId: g.id };
+        if (g?.frame) {
+            const params = [g.withEssai && `essai=${essaiAtOpen}`, DATE_PARAM && `date=${encodeURIComponent(DATE_PARAM)}`].filter(Boolean);
+            const src = params.length ? `${g.frame}${g.frame.includes('?') ? '&' : '?'}${params.join('&')}` : g.frame;
+            return { src, title: g.title, gameId: g.id };
+        }
         if (g?.quest) {
             return {
                 now,
