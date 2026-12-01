@@ -273,7 +273,7 @@ function App() {
     // Le 30 novembre, pas de jeu du jour : la tuile annonce le teaser (13 h 30), puis permet de le (re)voir
     const teaserTile = now >= TEASER_DAY && now < TEASER.until
         ? (teaserWindow(now)
-            ? { eyebrow: 'Vidéo · 20 s', title: 'Le teaser', label: 'Quelque chose arrive… demain 9 h', onClick: () => setFilmOpen(TEASER.id) }
+            ? { eyebrow: 'Vidéo', title: 'Le teaser', label: `Quelque chose arrive… ${now.getMonth() === 11 ? 'ce matin' : 'demain'} 9 h`, onClick: () => setFilmOpen(TEASER.id) }
             : { eyebrow: 'Aujourd’hui · 13 h 30', title: 'Le teaser', label: 'Pas de jeu aujourd’hui : rendez-vous à 13 h 30', onClick: () => flash('Patience : rendez-vous à 13 h 30.') })
         : null;
     const doorNow = isQuestSeason(now) ? currentDoor(now) : null;
@@ -571,6 +571,7 @@ function App() {
             {showTeaser && !gameId && !board && !gamesList && (
                 <Suspense fallback={null}>
                     <TeaserPopup
+                        now={now}
                         onWatch={() => setFilmOpen(TEASER.id)}
                         onLater={() => {
                             teaserLater();

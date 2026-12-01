@@ -44,7 +44,7 @@ export default function EpisodesList({ now, onWatch, onTeaser, onClose }) {
                                 <span className="eplist__thumb"><img src={TEASER.poster} alt="" loading="lazy" /><Icon name="play" size={18} /></span>
                                 <span className="glist__txt">
                                     <b>Le teaser<i>{jour(TEASER.from)}</i></b>
-                                    <span>Quelque chose arrive… · {TEASER.length}</span>
+                                    <span>Quelque chose arrive…</span>
                                 </span>
                             </button>
                         </li>
