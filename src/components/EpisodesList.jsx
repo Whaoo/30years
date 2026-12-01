@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import Icon from './Icons';
 import { TEASER } from './teaserWindow';
-import { allEpisodes, episodeLength, episodePoster, FINAL_EP } from '../december/episodes';
+import { allEpisodes, episodePoster, FINAL_EP } from '../december/episodes';
 import { loadQuest } from '../december/quest';
 
 // « Les épisodes » : toutes les vidéos de l'histoire, à revoir quand on veut.
@@ -76,7 +76,7 @@ export default function EpisodesList({ now, onWatch, onTeaser, onClose }) {
                                         <b>{label}<i>{jour(e.date)}</i>{e === last && !vu && <em>Nouveau</em>}</b>
                                         <span>{e.title}</span>
                                     </span>
-                                    <span className="glist__rec">{e.video ? episodeLength(e.n) : 'en 3D'}{vu && <small className="eplist__vu"><Icon name="check" size={12} /> vu</small>}</span>
+                                    <span className="glist__rec">{e.video ? 'vidéo' : 'en 3D'}{vu && <small className="eplist__vu"><Icon name="check" size={12} /> vu</small>}</span>
                                 </button>
                             </li>
                         );

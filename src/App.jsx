@@ -31,7 +31,7 @@ import { config as classementEnLigne, importerSiBesoin } from './utils/leaderboa
 import GamesNews from './components/GamesNews';
 import { dismissGamesNews, gamesNewsActive } from './utils/gamesNews';
 import { TEASER, TEASER_DAY, teaserDue, teaserLater, teaserSeen, teaserWindow } from './components/teaserWindow';
-import { FINAL_EP, episodeDate, episodeFilmId, episodeLength, episodeOut, episodePoster, filmEpisode, hasVideo } from './december/episodes';
+import { FINAL_EP, episodeDate, episodeFilmId, episodeOut, episodePoster, filmEpisode, hasVideo } from './december/episodes';
 
 const HOUR = 3600000;
 
@@ -64,13 +64,13 @@ function episodeInfo(n) {
 function episodePromo(now) {
     if (!isQuestSeason(now)) return null;
     if (now >= FINAL_DAY) {
-        return { ep: 19, eyebrow: 'Le film final · 25 décembre', title: 'L’Étoile sur le sapin', length: episodeLength(19), poster: episodePoster(19),
+        return { ep: 19, eyebrow: 'Le film final · 25 décembre', title: 'L’Étoile sur le sapin', poster: episodePoster(19),
             text: 'Les vingt-quatre éclats remontent vers le village, et l’Étoile se rallume au sommet du grand sapin. Joyeux Noël à toute l’équipe !' };
     }
     const p = currentDoor(now);
     if (!p) return null;
     const n = episodeNumber(p);
-    return { ep: n, eyebrow: episodeInfo(n).eyebrow, title: p.title, length: episodeLength(n), poster: episodePoster(n),
+    return { ep: n, eyebrow: episodeInfo(n).eyebrow, title: p.title, poster: episodePoster(n),
         text: n === 1
             ? `Cette nuit, l’Étoile de Noël s’est brisée en vingt-quatre éclats, tombés aux quatre coins de l’archipel. Le premier épisode${hasVideo(1) ? '' : ', en 3D'}, avec le son, puis la première course.`
             : `${/[.!?…]$/.test(p.pitch) ? p.pitch : `${p.pitch}.`} L’épisode, puis à toi de jouer : ${p.shards > 1 ? `${p.shards} éclats` : 'un éclat'} à rapporter.` };
