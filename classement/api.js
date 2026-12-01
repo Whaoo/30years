@@ -49,7 +49,11 @@ const JEUX = {
     relais: 25000,
     // « La Farandole de Flocon », mini-jeu façon Snake (jour à choisir) : le robot expert fait ~3 500 ; même en pêchant
     // jusqu'au bout de chaque chrono (poissons, longueur, dorés, manches), on reste sous 6 000
-    farandole: 8000
+    farandole: 8000,
+    // « Pétards de neige » (mini-jeu de décembre, jour à choisir) : 12 grincheux (1 950) + séries, congères (10 chacune),
+    // bonus (50), 4 jardins (1 200) + l'éclat (500), 10 par seconde gardée et 300 par vie gardée (partie gagnée) ;
+    // le robot fait 7 300 au mieux, le plafond théorique (impossible à atteindre) est sous 11 000
+    petards: 12000
 };
 // Jeux où le plus petit score gagne (un temps, en secondes), avec le temps minimal plausible
 // La cave (L'Envers) : record = temps total pour éclairer la cave et retrouver le message.
