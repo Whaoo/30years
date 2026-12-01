@@ -49,7 +49,7 @@ const JEUX = {
     relais: 25000,
     // « Pétards de neige » (mini-jeu de décembre, jour à choisir) : 12 grincheux (1 950) + séries, congères (10 chacune),
     // bonus (50), 4 jardins (1 200) + l'éclat (500), 10 par seconde gardée et 300 par vie gardée (partie gagnée) ;
-    // le robot fait 7 100 au mieux, le plafond théorique (impossible à atteindre) est sous 11 000
+    // le robot fait 7 300 au mieux, le plafond théorique (impossible à atteindre) est sous 11 000
     petards: 12000
 };
 // Jeux où le plus petit score gagne (un temps, en secondes), avec le temps minimal plausible

@@ -59,10 +59,10 @@ export const SEED_VERSION = 1;
 // chain : plusieurs grincheux endormis par la même gerbe (ou la même réaction en chaîne) : +100, +200, +300…
 // perSec et life ne comptent que si l'éclat est rapporté (sinon perdre vite rapporterait du temps)
 export const PTS = { block: 10, item: 50, stage: 300, eclat: 500, perSec: 10, life: 300, chain: 100 };
-// Mentions (écran de fin), calées avec le robot (tools/petards/calibrer.mjs, 40 jours) : une partie gagnée par le robot
-// fait 5 600 à 6 900 (médiane ~6 100) ; S = rapide et presque sans faute, A = partie gagnée proprement,
-// B = partie gagnée de justesse ou presque gagnée ; une partie perdue avant le dernier jardin reste sous 4 000.
-export const GRADES = { S: 6600, A: 5800, B: 4000 };
+// Mentions (écran de fin), calées avec le robot (tools/petards/calibrer.mjs, 40 jours × 3 profils) : une partie gagnée
+// fait 5 500 à 7 300 (médiane ~6 300) ; S = rapide et presque sans faute (le quart des meilleures parties du robot),
+// A = partie gagnée proprement, B = partie gagnée, même de justesse ; une partie perdue dépasse rarement 4 200.
+export const GRADES = { S: 6800, A: 6000, B: 4200 };
 
 // Les grincheux de l'hiver (inventés) : on les endort, on ne leur fait pas de mal
 export const FOES = {

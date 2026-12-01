@@ -258,13 +258,17 @@ function plan(w, bot) {
     const here = idx(Math.round(p.x), Math.round(p.y));
     const bombs = new Set(w.bombs.map((b) => idx(b.x, b.y)));
     const D = dangerMap(w);
-    const risk = riskMap(w);
+    // Flocon clignote (il vient de se relever) : les grincheux ne peuvent rien, il en profite pour sortir des culs-de-sac
+    const risk = w.p.inv > 0.6 ? new Uint8Array(N) : riskMap(w);
     // 1. en danger : on file (après avoir posé un pétard si un grincheux arrive en face)
     if (D.t[here] !== Infinity || risk[here] > 0) {
         if (D.t[here] === Infinity && tryBomb(w, bot, D, risk, here, bombs)) return;
         const esc = flee(w, bot, D, risk, here, bombs);
         bot.path = esc || [];
         bot.mode = esc ? 'fuite' : 'coincé';
+        // acculé, un grincheux tout près : un pétard quand même (il l'emportera dans son sommeil)
+        if (!esc && D.t[here] === Infinity && w.bombs.length < w.power.bombs && !bombs.has(here)
+            && awakeFoes(w).some((f) => Math.abs(f.x - cellX(here)) + Math.abs(f.y - cellY(here)) < 2.2)) w.input.place = true;
         return;
     }
     if (bot.clock < bot.idleUntil) {

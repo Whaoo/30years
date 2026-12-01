@@ -228,8 +228,8 @@ Ce fichier donne le contexte du projet à Claude Code. Le reste de la doc est da
     atteignables), anneau de congères à 3 pas du départ (aucun grincheux à pied dans la poche du départ), grincheux à 7 pas au moins
     (9 en vol), premier pétard toujours possible avec une cachette hors de sa gerbe (`openingMove`). Score = grincheux (100, 150, 200, 400)
     + 100, 200… par grincheux de plus endormi par la même gerbe + 10 par congère + 50 par bonus + 300 par jardin + 500 l'éclat
-    + 10 par seconde gardée et 300 par vie gardée (si l'éclat est rapporté). Mentions S 6 600, A 5 800, B 4 000 (`GRADES` dans `rules.js`,
-    robot sur 40 jours : 75 à 80 % de parties gagnées, médiane 2:46 à 3:13, score gagnant 5 600 à 7 100) ; `JEUX.petards` = 12 000.
+    + 10 par seconde gardée et 300 par vie gardée (si l'éclat est rapporté). Mentions S 6 800, A 6 000, B 4 200 (`GRADES` dans `rules.js`,
+    robot sur 40 jours : 83 à 93 % de parties gagnées, médiane 2:42 à 3:11, score gagnant 5 500 à 7 300) ; `JEUX.petards` = 12 000.
     Clavier (flèches ou ZQSD, Espace/Entrée/X : pétard, P : pause ; Flocon contourne seul les coins de piliers), téléphone : croix et bouton
     dessinés dans le canvas (portrait 480 × hauteur de l'écran, jardin en haut ; paysage tactile : dans le panneau de gauche).
     `rules.js` = la simulation déterministe à pas fixe (génération, vérification, partie, score), `bot.js` = le robot (carte du danger avec les
