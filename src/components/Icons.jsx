@@ -155,6 +155,11 @@ const PATHS = {
             <path d="M5 12h14" />
         </>
     ),
+    menu: (
+        <>
+            <path d="M4 7h16M4 12h16M4 17h16" />
+        </>
+    ),
     grid: (
         <>
             <rect x="3" y="3" width="7" height="7" rx="1" />

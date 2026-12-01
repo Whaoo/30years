@@ -15,7 +15,7 @@ function LogoMark() {
     );
 }
 
-// Sur téléphone, la colonne de droite (et ses liens vers les jeux) est masquée : un bouton « Jeux » bien visible les remplace
+// Sur téléphone, la colonne de droite (et ses liens vers les jeux) est masquée : un bouton « Plus » bien visible les remplace
 // (aussi utilisé par l'accueil de décembre, Pellicule.jsx)
 export function GamesMenu({ games }) {
     const [open, setOpen] = useState(false);
@@ -30,9 +30,9 @@ export function GamesMenu({ games }) {
     }, [open]);
     return (
         <div className="jeux-menu" ref={box}>
-            <button type="button" className="jeux-menu__btn glass" aria-expanded={open} aria-label="Jeux" title="Jeux" onClick={() => setOpen((o) => !o)}>
-                <Icon name="gamepad" size={20} />
-                <span className="jeux-menu__txt">Jeux</span>
+            <button type="button" className="jeux-menu__btn glass" aria-expanded={open} aria-label="Plus : jeux, épisodes, agenda, classements" title="Plus" onClick={() => setOpen((o) => !o)}>
+                <Icon name="menu" size={20} />
+                <span className="jeux-menu__txt">Plus</span>
                 {games.some((g) => g.badge) && <span className="jeux-menu__dot" aria-hidden="true" />}
             </button>
             {open && (

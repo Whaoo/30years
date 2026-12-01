@@ -61,10 +61,10 @@ Ce fichier donne le contexte du projet à Claude Code. Le reste de la doc est da
   `postMessage { type: '30years:episode', ep, state: 'start' | 'end' }`. Affiches : `public/film/episodes/epNN.jpg`.
   Un épisode n'est visible qu'à partir de son jour (9 h, heure de Paris ; `?date=` pour tester) et se revoit ensuite sans limite :
   depuis sa porte (« Revoir l'épisode »), la carte de la quête, ou la liste « Les épisodes » (`EpisodesList.jsx`, avec le teaser en tête :
-  lien « Tous les épisodes » de la porte, menu « Jeux » du téléphone).
-- Téléphone (≤ 760 px, et paysage ≤ 500 px de haut) : colonne de droite masquée (menu « Jeux »), pastilles des classements sur une ligne
+  lien « Tous les épisodes » de la porte, menu « Plus » du téléphone).
+- Téléphone (≤ 760 px, et paysage ≤ 500 px de haut) : colonne de droite masquée (menu « Plus »), pastilles des classements sur une ligne
   qui défile, lien vers le classement de la quête, en-tête des jeux réduit. En décembre, l'accueil (La Pellicule) défile sur téléphone
-  (seule exception à « jamais de scroll »), avec le menu « Jeux » à côté de la jauge d'éclats.
+  (seule exception à « jamais de scroll »), avec le menu « Plus » à côté de la jauge d'éclats.
   `archipel.html?quete=<24 chiffres>` montre la carte des 24 éclats (0 à venir, 1 à rapporter, 2 rapporté) dans `QuestModal.jsx`.
   Sources : `tools/archipel/src/` (page.html + scripts 1 à 6 ; `6-episodes.js` = épisodes, intérieur de l'igloo peint en 2D, carte de la quête),
   assemblées par `node tools/archipel/build.mjs` (ne jamais modifier `public/jeux/archipel.html` à la main).
@@ -209,7 +209,7 @@ Ce fichier donne le contexte du projet à Claude Code. Le reste de la doc est da
     Console `window.enquete` (`solve(err)`, `state()`).
   - Où on les trouve : deux tuiles sous la liste « Ensuite » (`GameTiles.jsx` : les jeux du jour ; s'il n'y en a qu'un, « Historique »),
     bouton « Historique » de l'en-tête (`GamesList.jsx` : tous les jeux de novembre, jouables après leur jour),
-    menu « Jeux » de l'en-tête sur téléphone (la colonne de droite y est masquée), lien « Novembre » de l'accueil de décembre ;
+    menu « Plus » de l'en-tête sur téléphone (la colonne de droite y est masquée), lien « Novembre » de l'accueil de décembre ;
     bandeau du 18/11 à 9 h au 29/11 (`GamesNews.jsx` + `src/utils/gamesNews.js`) : Le Grand Quiz et Où est-ce ?,
     puis le jeu du jour ; fermé ou joué, il ne revient qu'avec le jeu suivant (`30years:jeux-news` = `vu:<id>`).
   - Les adresses `/aventure`, `/monts`, `/reveillon`, `/chrono`, `/quiz` et `/bougies` ouvrent ces jeux à tout moment pour tester ;
@@ -261,7 +261,7 @@ Ce fichier donne le contexte du projet à Claude Code. Le reste de la doc est da
   première réponse ; lecture : `SELECT * FROM avis ORDER BY id DESC;` dans la console D1, ou `POST /api/admin { "action": "avis" }`.
   Podium (les 3 premiers en marches) puis la suite de la liste ; classement en direct : rechargé toutes les 20 s tant que le panneau est ouvert
   et l'onglet visible, lignes qui changent en surbrillance, arrêt après 5 min sans changement (repart au retour sur l'onglet).
-- Bouton « Classements » de l'en-tête (ordinateur ; menu « Jeux » sur téléphone ; bouton du bandeau des jeux tant qu'il est affiché, car il le recouvre) :
+- Bouton « Classements » de l'en-tête (ordinateur ; menu « Plus » sur téléphone ; bouton du bandeau des jeux tant qu'il est affiché, car il le recouvre) :
   `BoardModal.jsx` avec une pastille par jeu (`boardGames` dans `App.jsx` : le jeu du jour (ouvert par défaut), les autres jeux libres sortis, le quiz, les bougies,
   puis les jeux de décembre déjà ouverts). Sans pseudo, un record déjà fait dans ce navigateur est montré en « Toi ? » avec sa place,
   et choisir un pseudo l'envoie (import).
