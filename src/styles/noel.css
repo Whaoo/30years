@@ -59,6 +59,10 @@
 .noel .noel-eclats { display: flex; align-items: center; gap: 7px; padding: 8px 15px; border-radius: 99px; background: var(--or); color: var(--encre); font-weight: 700; white-space: nowrap; transition: background 0.2s; }
 .noel .noel-eclats:hover:not(:disabled) { background: var(--or-pale); }
 .noel .noel-eclats:disabled { cursor: default; }
+/* ta place au classement général de décembre, à côté de la jauge d'éclats (aussi sur téléphone) */
+.noel .noel-general { display: flex; align-items: center; gap: 6px; color: var(--or); font-weight: 700; }
+.noel .noel-general-lien { display: inline-flex; align-items: center; gap: 5px; text-align: left; }
+.noel .noel-general-lien svg { flex: none; }
 .noel .noel-menu { display: none; }
 .noel .noel-menu .jeux-menu { display: block; }
 
@@ -199,6 +203,7 @@
   .noel .noel-haut { padding: 12px 14px 0; gap: 8px; flex-wrap: wrap; }
   .noel .noel-sous, .noel .noel-nav__lien { display: none; }
   .noel .noel-nav { margin-left: auto; padding: 0; background: none; border: 0; }
+  .noel .noel-nav .noel-general { display: flex; padding: 8px 10px; }
   .noel .noel-marque { min-width: 0; font-size: 17px; padding-right: 14px; }
   .noel .noel-marque em { font-size: 15px; overflow: hidden; text-overflow: ellipsis; }
   .noel .noel-menu { display: block; }
