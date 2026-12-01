@@ -53,7 +53,10 @@ const JEUX = {
     // « Pétards de neige » (mini-jeu de décembre, jour à choisir) : 12 grincheux (1 950) + séries, congères (10 chacune),
     // bonus (50), 4 jardins (1 200) + l'éclat (500), 10 par seconde gardée et 300 par vie gardée (partie gagnée) ;
     // le robot fait 7 300 au mieux, le plafond théorique (impossible à atteindre) est sous 11 000
-    petards: 12000
+    petards: 12000,
+    // « À la queue leu leu », grand jeu de décembre (jour à choisir) : au plus 6 grottes × (14 manchots × 50 + 300 + 75)
+    // + les rôles en trop (une quinzaine × 10) + 990 de temps ; une partie parfaite fait ~6 500
+    mings: 10000
 };
 // Jeux où le plus petit score gagne (un temps, en secondes), avec le temps minimal plausible
 // La cave (L'Envers) : record = temps total pour éclairer la cave et retrouver le message.
