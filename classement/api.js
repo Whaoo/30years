@@ -34,7 +34,8 @@ const JEUX = {
     boule: 15000, stand: 12000, choeur: 60000, papi: 40000,
     // les jeux des portes de décembre (« Les éclats de l'Étoile », src/december/calendar.js) qui ont leur propre classement
     course: 80000, 'circuit-lac': 90000, 'circuit-village': 90000, 'circuit-quais': 90000, 'circuit-golem': 90000,
-    livraisons: 6000, blindtest: 5000, 'train-tri': 8000, 'regate-colis': 90000, 'ballon-phare': 3000, 'vol-nord': 20000, 'lanternes-fort': 3000, golem: 200000
+    // livraisons (porte 7) : 18 commandes × (100 + 3 pts par seconde d'avance + série jusqu'à +100) ; personne ne dépasse ~4 000
+    livraisons: 8000, blindtest: 5000, 'train-tri': 8000, 'regate-colis': 90000, 'ballon-phare': 3000, 'vol-nord': 20000, 'lanternes-fort': 3000, golem: 200000
 };
 // Jeux où le plus petit score gagne (un temps, en secondes), avec le temps minimal plausible
 // La cave (L'Envers) : record = temps total pour éclairer la cave et retrouver le message.

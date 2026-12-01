@@ -66,7 +66,14 @@ Ce fichier donne le contexte du projet à Claude Code. Le reste de la doc est da
     Pages autonomes réutilisées sous leur propre identifiant (`?id=…`, classements séparés de novembre) : `course` (porte 1,
     `public/jeux/course-des-eclats.html`, course sans fin en 3D (rendu réaliste : ombres portées, glace brillante qui reflète le ciel, neige mate en relief ; la route se courbe dans le vertex shader (`bend`), donc toute grande surface a des sommets tous les 2 m (`groundGeo`, `ROAD`), sinon la neige repasse sur la glace ; qualité qui baisse toute seule si l'ordinateur peine, `RQ`) : parcours du jour, défis du jour, tenues débloquées par les éclats ramassés (cumul de toutes les courses dans ce navigateur, `course:total`, ajouté en fin de course ; seuils 250, 800, 2 000, 4 000 affichés sur les tenues fermées) ; textes courts ;
     console `window.course` : `bot()`, `sim(s)`), quatre circuits d'hiver de `col-du-fuji.html?circuit=lac|village|quais|golem` (image HD sans palette ni tramage : `HD` ; le lac (porte 2) se court en bobsleigh (`vehicle: 'bob'`, `buildBob`) sur un tracé serré de 15 virages (épingle, chicanes, rayon mini 21 m) avec des plaques de verglas (`ice: true`, `ICE`, `onIce` : adhérence à 30 %)),
-    `tokyo.html?theme=village` (livraisons au village), `blind-test.html` (10 airs de Noël du domaine public, boîte à musique synthétisée),
+    `tokyo.html?theme=village` (porte 7, livraisons au village : même quartier et mêmes commandes du jour que Tokyo, tout le reste dans
+    `village()` en bas de la page ; image HD (ACES, ombres de la lune, lanternes au sodium calculées dans les matériaux : `lampLight`), traîneau de Flocon
+    tiré par 4 rennes (instances), paquets portés visibles ; 5 troupeaux de rennes du jour (`HERDS`, graine `livraisons-rennes`) qui suivent les rues,
+    broutent, barrent toute la largeur, s'arrêtent face au traîneau puis font demi-tour au bout de 6 s ; caméra basse derrière l'attelage (C : vue haute) ;
+    compte à rebours, chrono, série (+25 par livraison à l'heure d'affilée, jusqu'à +100), médailles bronze 400 · argent 800 · or 1 200 (`MEDALS`),
+    rivale du jour Mamie Banquise = le livreur d'essai à 12,5 m/s rejoué au chargement (`MAMIE` : traîneau fantôme et score en direct), podium du jour
+    (API) sur l'écran de fin ; tout vit dans un « monde » (`newWorld`, `stepWorld`) ; console `window.tokyo` : `start()`, `bot(n)`, `state()`, `world()`,
+    `quality('max')`), `blind-test.html` (10 airs de Noël du domaine public, boîte à musique synthétisée),
     `train-de-noel`, `regate`, `montgolfiere`, `lanternes`, `vol-du-soir` habillés par `Pixel.porte()` ; plus les grands jeux et missions du site
     (`STAND`, `MONTS`, `BOULE`, `REVEILLON`, `CHRONO`, `GOLEM` = l'aventure qui commence face au Golem, `golemOnly`).
   - Les 16 mini-jeux d'avant, l'aventure complète, le chœur et l'air de Papi sont « hors quête » (`always`), dans l'Historique avec les jeux de novembre.
@@ -145,7 +152,8 @@ Ce fichier donne le contexte du projet à Claude Code. Le reste de la doc est da
     Console `window.regate` (`setup('race')`, `bot(n)`).
     `TOKYO` (« Livraisons de nuit à Tokyo », 27/11) : `public/jeux/tokyo.html`, scooter dans un quartier 7×7 (sens uniques,
     rues en travaux, voitures qui roulent à gauche) ; 18 commandes du jour à récupérer puis livrer en 3 min (2 au plus à la fois),
-    100 + 3 points par seconde d'avance, 50 en retard, −10 / s à contresens. Console `window.tokyo` (`start()`, `bot(n)`).
+    100 + 3 points par seconde d’avance, 50 en retard, −10 / s à contresens. Console `window.tokyo` (`start()`, `bot(n)`).
+    Ne pas changer Tokyo en touchant au village (porte 7) : la page sans paramètre doit rester identique.
     Le lundi 30, pas de jeu du jour (`DAILY_UNTIL`) ni de bandeau des jeux : seulement le teaser de décembre (annonce givrée dès 13 h 30,
     `TeaserPopup.jsx` + `teaserWindow.js`, vidéo `public/film/teaser.mp4` dans `FilmPlayer.jsx` ; tuile « Le teaser » dans `GameTiles.jsx`).
     Le Train de Noël prévu ce jour-là (`public/jeux/train-de-noel.html`) est gardé pour la porte 14 (« La Trieuse s’emballe », `?id=train-tri`).

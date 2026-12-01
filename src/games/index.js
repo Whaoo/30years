@@ -517,9 +517,9 @@ export const CIRCUIT_VILLAGE = circuit('circuit-village', 'Grand Prix', 'village
 export const CIRCUIT_QUAIS = circuit('circuit-quais', 'Quais', 'quais', 'Les quais de l’Archipel', 'Circuit n° 3 : ponts, grues et longues lignes droites');
 export const CIRCUIT_GOLEM = circuit('circuit-golem', 'Piste du Golem', 'golem', 'La piste du Golem', 'Circuit n° 4 : la descente de glace vers le fort');
 export const LIVRAISONS = frame({
-    id: 'livraisons', title: 'Livraisons de nuit au village', short: 'Livraisons', icon: 'scooter', unit: 'pts',
-    frame: '/jeux/tokyo.html?theme=village&id=livraisons', pitch: 'Traîneau à moteur dans les ruelles enneigées',
-    help: '↑ gaz, ↓ frein, ← → pour tourner. Anneaux jaunes : récupérer un colis ; bleus : livrer. Les bonshommes grognons barrent certaines rues (carte en haut à droite). C : vue du dessus.'
+    id: 'livraisons', title: 'Livraisons de nuit au village', short: 'Livraisons', icon: 'sled', unit: 'pts',
+    frame: '/jeux/tokyo.html?theme=village&id=livraisons', pitch: 'En traîneau à rennes, contre Mamie Banquise',
+    help: '↑ gaz, ↓ frein, ← → pour tourner. Anneaux jaunes : récupérer un paquet ; bleus : livrer. Bonshommes grognons et troupeaux de rennes barrent des rues (carte en haut à droite). C : vue haute. Médailles : bronze 400, argent 800, or 1 200.'
 });
 export const BLINDTEST = frame({
     id: 'blindtest', title: 'Le blind test de la chorale', short: 'Blind test', icon: 'music', unit: 'pts',
