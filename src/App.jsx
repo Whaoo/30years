@@ -78,9 +78,9 @@ function episodePromo(now) {
 }
 const laterKey = (now) => `30years:episodeLater:${parisDay(now)}`;
 
-// Adresses directes, pratiques pour tester (et à partager pour les jeux libres) : /aventure, /monts, /reveillon, /chrono, /banquise, /tour, /relais, /bougies, /quiz, /culture, /ou-est-ce
-const FUTURS_OFFICIELS = new Set(['tower', 'relais', 'slide']);
-const PATH_GAMES = { '/aventure': ADVENTURE.id, '/monts': MONTS.id, '/reveillon': 'reveillon', '/chrono': 'chrono', '/banquise': 'slide', '/tour': 'tower', '/relais': 'relais', '/bougies': CANDLES.id, '/quiz': QUIZ.id, '/culture': CULTURE.id, '/ou-est-ce': GEO.id };
+// Adresses directes, pratiques pour tester (et à partager pour les jeux libres) : /aventure, /monts, /reveillon, /chrono, /banquise, /tour, /relais, /mings, /bougies, /quiz, /culture, /ou-est-ce
+const FUTURS_OFFICIELS = new Set(['tower', 'relais', 'slide', 'mings']);
+const PATH_GAMES = { '/aventure': ADVENTURE.id, '/monts': MONTS.id, '/reveillon': 'reveillon', '/chrono': 'chrono', '/banquise': 'slide', '/tour': 'tower', '/relais': 'relais', '/mings': 'mings', '/bougies': CANDLES.id, '/quiz': QUIZ.id, '/culture': CULTURE.id, '/ou-est-ce': GEO.id };
 function pathGame() {
     return PATH_GAMES[window.location.pathname.replace(/\/+$/, '')] || null;
 }

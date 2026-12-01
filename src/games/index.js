@@ -263,6 +263,20 @@ export const RELAIS = porte({
     component: lazy(() => import('./relais/RelaisGame'))
 });
 
+// « À la queue leu leu » (src/games/mings/, identifiant `mings`) : grand jeu de décembre, jour pas encore choisi :
+// ni dans le calendrier, ni dans les bonus, ni dans les classements (FUTURS_OFFICIELS dans App.jsx) ; /mings l'ouvre pour tester.
+// Le jour venu : une porte dans src/december/calendar.js (game: 'mings', tries: 2) et MINGS dans DECEMBER_GAMES.
+export const MINGS = porte({
+    id: 'mings',
+    quest: 'mings',
+    title: 'À la queue leu leu',
+    short: 'Queue leu leu',
+    eyebrow: 'Grand jeu · décembre',
+    icon: 'mings',
+    unit: 'pts',
+    help: 'Choisis un rôle en bas (touches 1 à 7), puis clique sur un manchot (le manchot visé est encadré). P ou Espace : pause (on peut donner des rôles en pause), F : accéléré ×2 / ×4, R : recommencer la grotte, C : la cloche du goûter (finir la grotte).',
+    component: lazy(() => import('./mings/MingsGame'))
+});
 
 export const QUEST_GAMES = [MONTS, REVEILLON, CHRONO, BANQUISE, GOLEM];
 
@@ -579,7 +593,7 @@ export const DECEMBER_GAMES = [COURSE, CIRCUIT_LAC, STAND, MONTS, LIVRAISONS, CI
     TRAIN_TRI, REGATE_COLIS, ENIGMES, CIRCUIT_QUAIS, CHRONO, VOL_NORD, CIRCUIT_GOLEM, LANTERNES_FORT, GOLEM];
 DECEMBER_GAMES.forEach((g) => { BY_ID[g.id] = g; });
 
-export const ALL_GAMES = [...GAMES, QUIZ, ...FREE_GAMES, CANDLES, ...DECEMBER_GAMES, BANQUISE, ADVENTURE, TOWER, CHOEUR, PAPI, ...(DECEMBER_GAMES.includes(RELAIS) ? [] : [RELAIS])];
+export const ALL_GAMES = [...GAMES, QUIZ, ...FREE_GAMES, CANDLES, ...DECEMBER_GAMES, BANQUISE, ADVENTURE, TOWER, CHOEUR, PAPI, ...(DECEMBER_GAMES.includes(RELAIS) ? [] : [RELAIS]), ...(DECEMBER_GAMES.includes(MINGS) ? [] : [MINGS])];
 
 export function getGame(id) {
     return ALL_GAMES.find((g) => g.id === id) || null;

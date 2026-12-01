@@ -35,7 +35,6 @@ export const DESIGNS = {
         need: 0.75,
         rate: 24,
         limit: 120,
-        par: 30,
         roles: { pelle: [1, 3] }
     },
     'pas-b': {
@@ -62,7 +61,6 @@ export const DESIGNS = {
         need: 0.75,
         rate: 24,
         limit: 120,
-        par: 36,
         roles: { pelle: [2, 3] }
     },
     // -------------------------------------------------------------- 2. Le chenal : l'Escalier et le Halte !
@@ -88,7 +86,6 @@ export const DESIGNS = {
         need: 0.8,
         rate: 24,
         limit: 150,
-        par: 50,
         roles: { halte: [1, 2], escalier: [1, 3] }
     },
     'chenal-b': {
@@ -113,7 +110,6 @@ export const DESIGNS = {
         need: 0.8,
         rate: 24,
         limit: 150,
-        par: 56,
         roles: { halte: [1, 2], escalier: [2, 3] }
     },
     // -------------------------------------------------------------- 3. La roche : Pioche et Toboggan
@@ -139,8 +135,31 @@ export const DESIGNS = {
         need: 0.8,
         rate: 24,
         limit: 150,
-        par: 50,
         roles: { pioche: [1, 2], toboggan: [1, 2], halte: [0, 1], pelle: [0, 1] }
+    },
+    'roche-b': {
+        slot: 2,
+        name: 'Sous le rocher',
+        w: 352,
+        h: 160,
+        shapes: [
+            ['rect', 'rock', 0, 0, 352, 10],
+            ['rect', 'rock', 0, 80, 352, 80],
+            ['rect', 'snow', 0, 60, 200, 20],
+            ['rect', 'snow', 150, 80, 120, 60],
+            ['rect', 'rock', 200, 10, 152, 70],
+            ['rect', 'air', 270, 40, 82, 100],
+            ['rect', 'rock', 0, 10, 56, 50]
+        ],
+        spawn: [96, 24],
+        dir: 1,
+        exit: [322, 139],
+        n: 10,
+        ns: [10, 12],
+        need: 0.8,
+        rate: 24,
+        limit: 150,
+        roles: { toboggan: [1, 2], pioche: [1, 2], pelle: [0, 1], halte: [0, 1] }
     },
     // -------------------------------------------------------------- 4. La glace fine : le Planeur
     'fine-a': {
@@ -166,7 +185,32 @@ export const DESIGNS = {
         need: 0.8,
         rate: 24,
         limit: 160,
-        par: 60,
+        roles: { planeur: [1, 2], halte: [1, 2], escalier: [1, 2], pelle: [0, 1] }
+    },
+    'fine-b': {
+        slot: 3,
+        name: 'La crevasse',
+        w: 352,
+        h: 160,
+        shapes: [
+            ['rect', 'rock', 0, 0, 352, 10],
+            ['rect', 'rock', 0, 50, 200, 12],
+            ['thin', 200, 50, 30, 3],
+            ['rect', 'rock', 230, 50, 122, 12],
+            ['rect', 'rock', 0, 10, 140, 40],
+            ['rect', 'rock', 340, 10, 12, 40],
+            ['rect', 'rock', 0, 106, 352, 54],
+            ['rect', 'rock', 0, 62, 140, 44],
+            ['rect', 'rock', 340, 62, 12, 44]
+        ],
+        spawn: [296, 16],
+        dir: -1,
+        exit: [318, 105],
+        n: 10,
+        ns: [10, 12],
+        need: 0.8,
+        rate: 24,
+        limit: 160,
         roles: { planeur: [1, 2], halte: [1, 2], escalier: [1, 2], pelle: [0, 1] }
     },
     // -------------------------------------------------------------- 5. Sens unique : les Crampons
@@ -194,8 +238,33 @@ export const DESIGNS = {
         need: 0.8,
         rate: 24,
         limit: 170,
-        par: 55,
         roles: { crampons: [1, 2], pioche: [1, 2], pelle: [1, 2], escalier: [0, 1], halte: [0, 1] }
+    },
+    'sens-b': {
+        slot: 4,
+        name: 'Le mur à flèches',
+        w: 352,
+        h: 160,
+        shapes: [
+            ['rect', 'rock', 0, 0, 352, 10],
+            ['rect', 'rock', 0, 112, 352, 48],
+            ['rect', 'rock', 0, 10, 40, 102],
+            ['rect', 'rock', 40, 90, 12, 5],
+            ['rect', 'oneL', 160, 70, 30, 42],
+            ['rect', 'snow', 190, 112, 110, 26],
+            ['rect', 'air', 190, 138, 140, 12],
+            ['rect', 'rock', 300, 10, 52, 102],
+            ['rect', 'rock', 288, 90, 12, 5]
+        ],
+        spawn: [96, 70],
+        dir: 1,
+        exit: [312, 149],
+        n: 10,
+        ns: [10, 12],
+        need: 0.8,
+        rate: 24,
+        limit: 170,
+        roles: { crampons: [1, 2], pioche: [1, 2], toboggan: [1, 2], escalier: [0, 1], halte: [0, 1] }
     },
     // -------------------------------------------------------------- 6. Le cœur de la grotte : les tapis roulants, et tout le reste
     'coeur-a': {
@@ -221,8 +290,33 @@ export const DESIGNS = {
         need: 0.8,
         rate: 22,
         limit: 200,
-        par: 75,
         roles: { halte: [1, 2], escalier: [1, 2], pioche: [1, 2], toboggan: [1, 2], pelle: [0, 1], crampons: [0, 1], planeur: [0, 1] }
+    },
+    'coeur-b': {
+        slot: 5,
+        name: 'Le tapis du fond',
+        w: 448,
+        h: 160,
+        shapes: [
+            ['rect', 'rock', 0, 0, 448, 10],
+            ['rect', 'rock', 0, 50, 160, 110],
+            ['belt', 'R', 80, 50, 80, 8],
+            ['rect', 'snow', 160, 50, 60, 80],
+            ['rect', 'rock', 160, 130, 288, 30],
+            ['rect', 'water', 270, 138, 22, 22],
+            ['rect', 'air', 270, 130, 22, 8],
+            ['rect', 'rock', 0, 10, 12, 40],
+            ['rect', 'rock', 436, 60, 12, 70]
+        ],
+        spawn: [44, 16],
+        dir: 1,
+        exit: [404, 129],
+        n: 12,
+        ns: [12, 14],
+        need: 0.8,
+        rate: 22,
+        limit: 200,
+        roles: { toboggan: [1, 2], escalier: [1, 2], halte: [1, 2], pioche: [0, 1], pelle: [0, 1], crampons: [0, 1], planeur: [0, 1] }
     }
 };
 
@@ -230,10 +324,10 @@ export const DESIGNS = {
 export const SLOTS = [
     { designs: ['pas-a', 'pas-b'], roles: ['pelle'] },
     { designs: ['chenal-a', 'chenal-b'], roles: ['escalier', 'halte'] },
-    { designs: ['roche-a'], roles: ['pioche', 'toboggan'] },
-    { designs: ['fine-a'], roles: ['planeur'] },
-    { designs: ['sens-a'], roles: ['crampons'] },
-    { designs: ['coeur-a'], roles: [] }
+    { designs: ['roche-a', 'roche-b'], roles: ['pioche', 'toboggan'] },
+    { designs: ['fine-a', 'fine-b'], roles: ['planeur'] },
+    { designs: ['sens-a', 'sens-b'], roles: ['crampons'] },
+    { designs: ['coeur-a', 'coeur-b'], roles: [] }
 ];
 
 // La partie du jour
@@ -253,3 +347,5 @@ export function makePlan(now = new Date()) {
     });
     return { day, levels };
 }
+
+

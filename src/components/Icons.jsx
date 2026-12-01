@@ -111,6 +111,14 @@ const PATHS = {
             <path d="M7 12h10m-3-3 3 3-3 3" />
         </>
     ),
+    mings: (
+        <>
+            <circle cx="5" cy="15" r="2.5" />
+            <circle cx="12" cy="15" r="2.5" />
+            <circle cx="19" cy="15" r="2.5" />
+            <path d="M3 20h18M16 7l3 3-3 3M5 10h14" />
+        </>
+    ),
     tower: (
         <>
             <rect x="7" y="15" width="10" height="6" rx="3" />

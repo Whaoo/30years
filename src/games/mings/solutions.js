@@ -7,7 +7,11 @@ export const SOLUTIONS = {
     'chenal-a': [[124, 0, 'escalier'], [127, 1, 'halte'], [230, 1, 'halte']],
     'chenal-b': [[118, 0, 'escalier'], [121, 1, 'halte'], [214, 0, 'escalier'], [320, 1, 'halte']],
     'roche-a': [[102, 0, 'pioche'], [222, 1, 'toboggan']],
+    'roche-b': [[98, 0, 'toboggan'], [327, 1, 'pioche']],
     'fine-a': [[30, 0, 'planeur'], [155, 1, 'halte'], [342, 0, 'escalier'], [448, 1, 'halte']],
+    'fine-b': [[30, 0, 'planeur'], [111, 1, 'halte'], [315, 0, 'escalier'], [421, 1, 'halte']],
     'sens-a': [[30, 0, 'crampons'], [376, 0, 'pioche'], [516, 5, 'pelle']],
+    'sens-b': [[30, 0, 'crampons'], [455, 0, 'pioche'], [613, 9, 'toboggan']],
     'coeur-a': [[94, 1, 'halte'], [94, 0, 'escalier'], [195, 1, 'halte'], [258, 0, 'pioche'], [378, 0, 'toboggan']],
+    'coeur-b': [[78, 1, 'halte'], [118, 0, 'toboggan'], [335, 0, 'escalier'], [435, 1, 'halte']],
 };
