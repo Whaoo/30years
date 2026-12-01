@@ -210,6 +210,34 @@ Ce fichier donne le contexte du projet à Claude Code. Le reste de la doc est da
     `/relais` l'ouvre ; console `window.relais` : `bot('expert'|'bon'|'moyen'|'debutant', vitesse)` (partie entière, résultat et durée dans
     `relais.last`), `simulate(n, niveau)` (parties sans affichage), `jump(k)` (service k), `skip()`, `start()`, `state()`.
     Calibrage hors navigateur : `simulate(createSim, jour, niveau)` de `bot.js` tourne aussi sous Node.
+  - `FARANDOLE` (« La Farandole de Flocon », `src/games/farandole/`, identifiant `farandole`) : mini-jeu de décembre façon « Snake », en attente
+    de décision (comme `TOWER` : ni dans `calendar.js`, ni dans `DECEMBER_GAMES`, ni dans les bonus ni dans les classements ; le jour venu,
+    une porte `game: 'farandole', tries: 4` et `FARANDOLE` dans `DECEMBER_GAMES`). `/farandole` l'ouvre à tout moment.
+    Flocon mène une farandole de manchots sur une banquise de 15 × 15 cases (la même grille sur ordinateur et téléphone) : la file avance
+    toute seule, on choisit où elle tourne (flèches, ZQSD ; téléphone : glisser le doigt, virages enchaînés sans le lever, ou la croix ;
+    2 virages en attente au plus). Chaque chose ramassée ajoute un manchot au bout ; au moindre choc (obstacle, bord, eau, sa propre file)
+    la partie s'arrête. 4 manches (`MANCHES` dans `engine.js`) de plus en plus serrées : objectif de longueur 15 / 18 / 21 / 24, chrono
+    45 / 50 / 55 / 55 s, vitesse 5,5 → 8 cases/s ; longueur atteinte : l'arche de glace s'ouvre, y entrer finit la manche (on peut encore pêcher) ;
+    chrono écoulé : manche perdue, on passe à la suivante. 1. la baie (rochers, sapins, congères, igloos, éclats dorés : + 50, s'éteignent
+    en 5,5 à 7 s) ; 2. la glace fine (casse quand le dernier manchot la quitte, regèle en 9 s : `REFREEZE`) ; 3. les trous de pêche (paires de
+    couleur : on ressort du jumeau dans le même sens) et le chocolat chaud (tout ralentit 6 s, le chrono aussi : `SLOW`) ; 4. la banquise
+    rétrécit (bordure de mer, plus d'obstacles). Scénario du jour (graine `farandole`, `SEED_VERSION`) : arènes, poissons (k-ième poisson :
+    cases candidates tirées de la graine, la première valable), éclats et chocolats (heures et cases). Arènes vérifiées (`verify`, chaque
+    obstacle posé est revérifié) : tout est relié, aucune case libre hors d'un carré 2 × 2 libre (pas de couloir d'une case : demi-tour
+    toujours possible), départ dégagé sur 6 cases, devant de l'arche libre ; un objet n'apparaît que sur une case atteignable sans toucher
+    la file (`reachMap` : parcours en largeur « dans le temps », une case de la file se libère quand la queue y est passée).
+    Score = poissons × 10 + dorés × 50 + chocolats × 20 + 200 par manche réussie + 10 par seconde d'avance (manches réussies)
+    + 10 × la plus longue farandole + 300 si les 4 manches sont réussies (`PTS`, `scoreOf`). Mentions S 3 200, A 2 700, B 1 900 (`GRADES`) ;
+    robots sur 40 jours (`tools/farandole/calibrer.mjs`) : expert ~3 260 (4 manches 37 fois sur 40), bon ~3 180 (32/40), moyen ~2 300 (16/40) ;
+    `JEUX.farandole` = 8 000. Durée de jeu d'une partie entière : expert 1:50 (1:39-2:10), bon 2:10, moyen 2:40 ; avec les écrans (carte de la
+    manche, compte à rebours, sortie), ~2 min en direct pour le robot expert, 2 min 30 à 3 min 30 pour un joueur ; au pire (4 chronos écoulés) ~4 min.
+    `engine.js` = la logique pure (Node), `bot.js` = le robot (`simulate(jour, { profile })`), `art.js` = tous les dessins peints une fois
+    hors écran (ciel, banquise de chaque manche, manchots en 4 vues × 6 couleurs, objets, arche, eau), `FarandoleGame.jsx` = la coquille
+    (paysage 800 × 450 avec panneaux à gauche et à droite, bulles d'aide dans le panneau de gauche ; portrait 480 × hauteur de l'écran sur
+    téléphone tenu droit : plateau en haut, bulles dessous, grosse croix en bas). Console `window.farandole` : `state()`, `ascii()`,
+    `manche(n)`, `turn('haut')`, `bot({ profile, seed })` (partie entière d'un coup : score, mention, durée, détail), `bot({ live: true,
+    manche, speed })` (le regarder jouer), `stop()`, `newDay('2026-12-09')`, `pad()`. Calibrage : `node tools/farandole/calibrer.mjs`
+    (`ARENES=1` : vérifie aussi 200 jours d'arènes).
   - `ADVENTURE` (« L'aventure de Flocon », `src/games/adventure/`) : l'aventure complète, hors quête (la porte 24 joue `GOLEM`, qui commence face au Golem). 6 vagues au nombre de monstres fini,
     puis le Golem (au plus 12 mini-golems), graine du jour, bonus de temps, écran de fin commun, « Reprendre la vague » après un K.O.
   - `QUIZ` (« Qui fête quand ? », `always`) : ouvert toute l'année depuis la liste des anniversaires.
@@ -282,7 +310,7 @@ Ce fichier donne le contexte du projet à Claude Code. Le reste de la doc est da
     menu « Plus » de l'en-tête sur téléphone (la colonne de droite y est masquée), lien « Novembre » de l'accueil de décembre ;
     bandeau du 18/11 à 9 h au 29/11 (`GamesNews.jsx` + `src/utils/gamesNews.js`) : Le Grand Quiz et Où est-ce ?,
     puis le jeu du jour ; fermé ou joué, il ne revient qu'avec le jeu suivant (`30years:jeux-news` = `vu:<id>`).
-  - Les adresses `/aventure`, `/monts`, `/reveillon`, `/chrono`, `/banquise`, `/tour`, `/relais`, `/quiz` et `/bougies` ouvrent ces jeux à tout moment pour tester ;
+  - Les adresses `/aventure`, `/monts`, `/reveillon`, `/chrono`, `/banquise`, `/tour`, `/relais`, `/farandole`, `/quiz` et `/bougies` ouvrent ces jeux à tout moment pour tester ;
     `/culture` et `/ou-est-ce` ouvrent les jeux libres (adresses à partager).
 - Missions de décembre (`MISSION_GAMES` dans `src/games/index.js`, histoire « Le Réveillon de Mamie », en cours) : le gros jeu du jour,
   à côté du mini-jeu de la porte. Pas encore placées dans le calendrier : `?jeu=boule`, `?jeu=stand`, `?jeu=choeur`, `?jeu=papi` en mode test.
@@ -358,7 +386,7 @@ Ce fichier donne le contexte du projet à Claude Code. Le reste de la doc est da
 - Le bouton « Souhaiter un joyeux anniversaire » n'est actif que le jour J.
 - Tester les jeux : en mode test, la console expose `window.flocon` (aventure, ex. `flocon.startWave(10)` pour le boss),
   `window.fort`, `window.traineau`, `window.foule`, `window.chorale`, `window.bougies`, `window.guirlande` (`solve()`), `window.relais`
-  et `window.banquise` (La Grande Glissade : `bot()`, `solve()`).
+  `window.banquise` (La Grande Glissade : `bot()`, `solve()`) et `window.farandole` (La Farandole de Flocon : `bot()`, `state()`).
 - Calendrier : les week-ends n'ont pas de porte (texte « Pas de porte aujourd’hui » dans `src/utils/advent.js`), le 25 = film final.
 - Ne pas committer `preview-local/`, `design demos/` ni `Claude outputs/`.
 - `GET /api/quete` : classement de la quête (points de place cumulés sur les portes ouvertes : round(100 × (N − place + 1) / N)).
