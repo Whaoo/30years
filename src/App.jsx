@@ -27,6 +27,7 @@ import { useDialMode } from './hooks/useDialMode';
 import { usePenguinPlay } from './hooks/usePenguinPlay';
 import { config as classementEnLigne, importerSiBesoin } from './utils/leaderboard';
 import GamesNews from './components/GamesNews';
+import { ENVERS_BOARD, formatTime } from './envers/config';
 import { dismissGamesNews, gamesNewsActive } from './utils/gamesNews';
 import { TEASER, TEASER_DAY, teaserDue, teaserLater, teaserSeen, teaserWindow } from './components/teaserWindow';
 import { FINAL_EP, episodeDate, episodeFilmId, episodeOut, episodePoster, filmEpisode, hasVideo } from './december/episodes';
@@ -47,6 +48,8 @@ const FilmPromo = lazy(() => import('./components/FilmPromo'));
 const EpisodesList = lazy(() => import('./components/EpisodesList'));
 // « Dans mon agenda » : les anniversaires à ajouter à l'agenda du téléphone ; /agenda ou ?agenda l'ouvre directement (lien à partager, QR code)
 const AgendaModal = lazy(() => import('./components/AgendaModal'));
+// La cave d'Halloween (« L'Envers ») : de retour dans le menu « Plus », chargée seulement quand on y descend
+const EnversGame = lazy(() => import('./envers/EnversGame'));
 const agendaAsked = () => window.location.pathname.replace(/\/+$/, '') === '/agenda' || new URLSearchParams(window.location.search).has('agenda');
 const AGENDA_PEOPLE = agendaPeople(birthdays);
 // Le teaser du 30 novembre (annonce givrée de 13 h 30 au 1er décembre 9 h)
@@ -161,13 +164,15 @@ function App() {
     // Classements en ligne : disponibles si l'API répond
     const [enLigne, setEnLigne] = useState(false);
     const [board, setBoard] = useState(null); // fenêtre des classements : { jeu, fin }
+    const [envers, setEnvers] = useState(false); // la cave, ouverte depuis le menu « Plus »
+    const [enversCovered, setEnversCovered] = useState(false); // la page reste visible pendant la première seconde de la chute
     useEffect(() => {
         classementEnLigne().then((c) => setEnLigne(!!c));
         importerSiBesoin(); // anciens records de ce navigateur, pour ceux qui ont déjà un pseudo
     }, []);
 
     const gameOpen = useRef(false);
-    gameOpen.current = !!gameId || !!board; // partie ou classements ouverts : pas de rechargement
+    gameOpen.current = !!gameId || !!board || envers; // partie, cave ou classements ouverts : pas de rechargement
     const reloadPending = useRef(false);
     const toastTimer = useRef();
     const confettiTimer = useRef();
@@ -287,7 +292,7 @@ function App() {
     const doorBoards = DECEMBER_GAMES.filter((g) => isUnlocked(g, advent, now)).reverse();
     const boardGames = enLigne
         ? (advent.isDecember
-            ? [...doorBoards, ...freeGames, QUIZ, CANDLES, ...bonusGames]
+            ? [...doorBoards, ...freeGames, QUIZ, CANDLES, ...bonusGames, ENVERS_BOARD]
             : [...todays, ...freeGames.filter((g) => !todays.includes(g)), QUIZ, CANDLES, ...doorBoards])
         : [];
     const openBoards = boardGames.length ? () => { setGamesList(false); setBoard({ jeu: (doorGame || today || boardGames[0]).id, fin: null }); } : null;
@@ -295,6 +300,28 @@ function App() {
     const newsGames = todays.length ? todays : [CULTURE, GEO];
     const newsId = todays.length ? todays.map((g) => g.id).join('+') : 'quiz-geo';
     const gamesNews = gamesNewsActive(now, isToday, newsId) && !gamesNewsHidden && !showTeaser;
+
+    useEffect(() => {
+        if (!envers) {
+            setEnversCovered(false);
+            return undefined;
+        }
+        const t = setTimeout(() => setEnversCovered(true), 1100);
+        return () => clearTimeout(t);
+    }, [envers]);
+    const closeEnvers = useCallback((result) => {
+        setEnvers(false);
+        if (result?.kind === 'win') {
+            const record = saveScore('envers', Math.round(result.time), true);
+            classementEnLigne().then((c) => { if (c) setBoard({ jeu: ENVERS_BOARD.id, fin: { jeu: ENVERS_BOARD.id, score: Math.round(result.time), n: Date.now() } }); });
+            boom();
+            flash(`Bravo ! Cave éclairée et message retrouvé en ${formatTime(result.time)}${record ? ' · nouveau record' : ''}.`);
+        } else if (result?.kind === 'quit') {
+            flash(`Retour à la surface : ${result.found} lettre${result.found > 1 ? 's' : ''} sur 11 gardée${result.found > 1 ? 's' : ''} pour la prochaine fois.`);
+        }
+        // une victoire ouvre le classement (le score y part) : le rechargement horaire attend qu'on le ferme
+        if (reloadPending.current && result?.kind !== 'win') window.location.reload();
+    }, [boom, flash]);
 
     // Molette : pas de scroll, mais des gags
     const onWheel = useCallback((e) => {
@@ -428,12 +455,13 @@ function App() {
         .concat(openEpisodes ? [{ id: 'episodes', title: 'Les épisodes', icon: 'film', onPlay: openEpisodes }] : [])
         .concat(historyGames.length ? [{ id: 'historique', title: advent.isDecember ? 'Novembre et bonus' : 'Historique', icon: 'history', onPlay: () => setGamesList(true) }] : [])
         .concat([{ id: 'agenda', title: agendaCount ? `Agenda : ${agendaCount} nouveau${agendaCount > 1 ? 'x' : ''}` : 'Dans mon agenda', icon: 'calendar', badge: agendaCount > 0, onPlay: () => setAgendaOpen(true) }])
-        .concat(openBoards ? [{ id: 'classements', title: 'Classements', icon: 'trophy', onPlay: openBoards }] : []);
+        .concat(openBoards ? [{ id: 'classements', title: 'Classements', icon: 'trophy', onPlay: openBoards }] : [])
+        .concat([{ id: 'envers', title: 'L’Envers, la cave', icon: 'lantern', onPlay: () => { setGamesList(false); setEnvers(true); } }]);
     // une fenêtre par-dessus l'accueil : l'accueil de décembre ne recharge rien et ignore les flèches du clavier
     const covered = !!gameId || !!board || !!filmOpen || episodeOpen > 0 || questOpen || gamesList || episodesOpen || agendaOpen;
 
     return (
-        <div className={`app${gameId || filmOpen || episodeOpen ? ' is-gaming' : ''}`} style={themeStyle(theme)} onWheel={onWheel}>
+        <div className={`app${gameId || filmOpen || episodeOpen || enversCovered ? ' is-gaming' : ''}`} style={themeStyle(theme)} onWheel={onWheel}>
             {isAvent ? (
                 // Décembre : « La Pellicule, version Noël » (l'épisode du jour, son jeu, son classement, les anniversaires, les 31 jours)
                 <Pellicule
@@ -544,7 +572,12 @@ function App() {
             )}
             {confetti > 0 && <Confetti key={confetti} />}
             <Gags gag={gag} people={sorted} />
-            {TestPanel && !gameId && (
+            {envers && (
+                <Suspense fallback={<div className="envers envers--loading" />}>
+                    <EnversGame onClose={closeEnvers} />
+                </Suspense>
+            )}
+            {TestPanel && !gameId && !envers && (
                 <Suspense fallback={null}>
                     <TestPanel
                         now={now}
