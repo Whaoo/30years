@@ -191,10 +191,7 @@ export const CHRONO = porte({
     component: lazy(() => import('./chrono/ChronoGame'))
 });
 
-// La Tour des bonshommes (l'ancien mini-jeu de la tour, devenu un grand jeu) : future porte de décembre, jour à choisir.
-// Pas encore dans le calendrier : /tour l'ouvre à tout moment, ?jeu=tower en mode test. Hors bonus et hors classements
-// d'ici là (rien ne la liste) ; pour la placer : une porte dans src/december/calendar.js (game: 'tower', tries: 2)
-// et TOWER dans DECEMBER_GAMES (porte() lui donnera alors sa date et son sur-titre).
+// La Tour des bonshommes (l'ancien mini-jeu de la tour, devenu un grand jeu) : porte 8 (2 essais). /tour l'ouvre à tout moment.
 export const TOWER = porte({
     id: 'tower',
     quest: 'tower',
@@ -233,9 +230,8 @@ export const GOLEM = porte({
     component: lazy(() => import('./adventure/AdventureGame'))
 });
 
-// « La Grande Glissade » (l'ancienne « Banquise glissante » : identifiant `slide` gardé) : grand jeu de décembre,
-// pas encore placé dans le calendrier (jour à choisir). /banquise l'ouvre à tout moment pour tester ; hors bonus et hors classements
-// en attendant (FUTURS_OFFICIELS dans App.jsx). Le jour venu : sa porte dans src/december/calendar.js et BANQUISE dans DECEMBER_GAMES.
+// « La Grande Glissade » (l'ancienne « Banquise glissante » : identifiant `slide` gardé) : grand jeu de la porte 21 (2 essais, 3 éclats).
+// /banquise l'ouvre à tout moment pour tester.
 export const BANQUISE = porte({
     id: 'slide',
     quest: 'slide',
@@ -248,9 +244,7 @@ export const BANQUISE = porte({
     component: lazy(() => import('./banquise/BanquiseGame'))
 });
 
-// « Relais Express » (src/games/relais/) : l'ancien mini-jeu de fusion devenu grand jeu de décembre. Son jour n'est pas
-// encore choisi : il n'est ni dans le calendrier ni dans les bonus (FUTURS_OFFICIELS dans App.jsx) ; /relais l'ouvre pour tester.
-// Le jour venu, il suffira de l'ajouter à DOORS (calendar.js) et à DECEMBER_GAMES : porte() lui donnera sa porte.
+// « Relais Express » (src/games/relais/) : l'ancien mini-jeu de fusion devenu grand jeu de la porte 15 (2 essais) ; /relais l'ouvre pour tester.
 export const RELAIS = porte({
     id: 'relais',
     quest: 'relais',
@@ -263,10 +257,7 @@ export const RELAIS = porte({
     component: lazy(() => import('./relais/RelaisGame'))
 });
 
-// « La Farandole de Flocon » (src/games/farandole/) : mini-jeu de décembre façon « Snake », en attente de décision :
-// ni dans le calendrier, ni dans les bonus, ni dans les classements (rien ne le liste) ; /farandole l'ouvre pour tester,
-// ?jeu=farandole en mode test. Le jour venu : une porte dans src/december/calendar.js (game: 'farandole', tries: 4)
-// et FARANDOLE dans DECEMBER_GAMES (porte() lui donnera sa date et son sur-titre).
+// « La Farandole de Flocon » (src/games/farandole/) : mini-jeu façon « Snake » de la porte 17 (4 essais) ; /farandole l'ouvre pour tester.
 export const FARANDOLE = porte({
     id: 'farandole',
     quest: 'farandole',
@@ -279,10 +270,7 @@ export const FARANDOLE = porte({
     component: lazy(() => import('./farandole/FarandoleGame'))
 });
 
-// « Pétards de neige » (src/games/petards/, identifiant `petards`) : mini-jeu de décembre en attente d'un jour.
-// Pas dans le calendrier, ni dans les bonus, ni dans les classements (rien ne le liste) tant que le commanditaire
-// n'a pas décidé ; /petards l'ouvre à tout moment, ?jeu=petards en mode test. Le jour venu : une porte dans
-// src/december/calendar.js (game: 'petards', tries: 2 ou 4) et PETARDS dans DECEMBER_GAMES (porte() fera le reste).
+// « Pétards de neige » (src/games/petards/, identifiant `petards`) : mini-jeu de la porte 14 (4 essais, 3 éclats) ; /petards l'ouvre pour tester.
 export const PETARDS = porte({
     id: 'petards',
     quest: 'petards',
@@ -296,9 +284,7 @@ export const PETARDS = porte({
 });
 
 
-// « À la queue leu leu » (src/games/mings/, identifiant `mings`) : grand jeu de décembre, jour pas encore choisi :
-// ni dans le calendrier, ni dans les bonus, ni dans les classements (FUTURS_OFFICIELS dans App.jsx) ; /mings l'ouvre pour tester.
-// Le jour venu : une porte dans src/december/calendar.js (game: 'mings', tries: 2) et MINGS dans DECEMBER_GAMES.
+// « À la queue leu leu » (src/games/mings/, identifiant `mings`) : grand jeu de la porte 23 (2 essais) ; /mings l'ouvre pour tester.
 export const MINGS = porte({
     id: 'mings',
     quest: 'mings',
@@ -501,7 +487,7 @@ export const TOKYO = {
     component: lazy(() => import('./FrameGame'))
 };
 // Le Train de Noël (prévu le lundi 30) n'est pas sorti en novembre : ce jour-là, seulement le teaser de décembre.
-// Sa page (public/jeux/train-de-noel.html) sert à la porte 14, « La Trieuse s’emballe » (TRAIN_TRI).
+// Sa page (public/jeux/train-de-noel.html) reste dans le dépôt (la porte 14 joue finalement les Pétards de neige).
 // deuxième jeu du vendredi 20 : logique, en même temps que « Vol du soir »
 export const LANTERNES = {
     id: 'lanternes', title: 'Les Lanternes', short: 'Lanternes',
@@ -574,8 +560,7 @@ const circuit = (id, name, slug, title, pitch) => frame({
     help: 'Flèches ou souris pour diriger (l’accélérateur est automatique), Espace pour déraper, Maj ou F pour le turbo, ↓ pour freiner. Sur la neige, ça glisse : dérape tôt. Le meilleur temps gagne.'
 });
 export const CIRCUIT_LAC = circuit('circuit-lac', 'Lac gelé', 'lac', 'Le tour du lac gelé', 'Circuit n° 1 : contre-la-montre sur la glace');
-export const CIRCUIT_VILLAGE = circuit('circuit-village', 'Grand Prix', 'village', 'Le Grand Prix du village', 'Circuit n° 2 : entre les chalets, virages serrés');
-export const CIRCUIT_QUAIS = circuit('circuit-quais', 'Quais', 'quais', 'Les quais de l’Archipel', 'Circuit n° 3 : ponts, grues et longues lignes droites');
+// (les circuits du village et des quais, prévus aux portes 8 et 17, ont laissé leur place à la Tour des bonshommes et à la Farandole)
 export const CIRCUIT_GOLEM = circuit('circuit-golem', 'Piste du Golem', 'golem', 'La piste du Golem', 'Circuit n° 4 : la descente de glace vers le fort');
 export const LIVRAISONS = frame({
     id: 'livraisons', title: 'Livraisons de nuit au village', short: 'Livraisons', icon: 'sled', unit: 'pts',
@@ -587,16 +572,7 @@ export const BLINDTEST = frame({
     frame: '/jeux/blind-test.html?id=blindtest', pitch: '10 chants de Noël à reconnaître, au plus vite',
     help: 'Écoute l’extrait et choisis le bon titre parmi 4 (clic ou touches 1 à 4). Plus tu réponds vite, plus tu marques ; une série de bonnes réponses donne un bonus. Monte le son !'
 });
-export const TRAIN_TRI = frame({
-    id: 'train-tri', title: 'La Trieuse s’emballe', short: 'Trieuse', icon: 'train', unit: 'pts',
-    frame: '/jeux/train-de-noel.html?id=train-tri', pitch: 'Aiguillages : chaque wagon à la gare de sa couleur',
-    help: 'Clique (ou touche) une pastille dorée pour basculer l’aiguillage ; 1 à 5 au clavier. La flèche montre la sortie que prendra le prochain train.'
-});
-export const REGATE_COLIS = frame({
-    id: 'regate-colis', title: 'La régate des colis', short: 'Régate', icon: 'sail', unit: '', lowerIsBetter: true, format: chrono,
-    frame: '/jeux/regate.html?id=regate-colis', pitch: 'Tirer des bords autour des colis à la dérive',
-    help: '← → pour barrer (ou maintenir le clic à gauche, à droite). Face au vent, le bateau s’arrête : tire des bords à 45°. C : vue du dessus.'
-});
+// (le train de la Trieuse et la régate des colis, prévus aux portes 14 et 15, ont laissé leur place aux Pétards de neige et au Relais Express)
 // Porte 16 : « Le village en devinettes », enquête à énigmes illustrées sur l’Archipel du Tri (page autonome, 2 essais officiels).
 // Le site lui donne le numéro d’essai (?essai=N, voir App.jsx) : l’essai 1 et l’essai 2 posent l’autre énigme de chaque habitant.
 export const ENIGMES = frame({
@@ -604,16 +580,7 @@ export const ENIGMES = frame({
     frame: '/jeux/enigmes.html?id=enigmes', withEssai: true, pitch: 'Enquête : cinq énigmes illustrées, puis le bon colis à ouvrir',
     help: 'Cinq énigmes du port, puis le colis qui cache l’éclat. Chaque erreur baisse la valeur de l’énigme ; les indices coûtent des flocons. Entrée : proposer · H : indice.'
 });
-export const VOL_NORD = frame({
-    id: 'vol-nord', title: 'Vol de nuit vers le nord', short: 'Vol de nuit', icon: 'plane', unit: 'pts',
-    frame: '/jeux/vol-du-soir.html?id=vol-nord', pitch: 'Jet de Noël : couronnes d’aurore et refuges dorés',
-    help: 'Clic maintenu ou Maj : turbo. F ou clic droit : larguer un cadeau. 3 minutes : enchaîne les couronnes, ne livre que les refuges dorés sur ta route.'
-});
-export const LANTERNES_FORT = frame({
-    id: 'lanternes-fort', title: 'Les lanternes du fort', short: 'Lanternes', icon: 'lantern', unit: 'pts',
-    frame: '/jeux/lanternes.html?id=lanternes-fort', pitch: 'Logique : rallumer toutes les lanternes du fort',
-    help: 'Clique (ou touche) une lanterne : elle change d’état, et ses voisines aussi (haut, bas, gauche, droite). Allume tout le jardin avec le moins de gestes possible. R pour recommencer.'
-});
+// (le vol de nuit et les lanternes du fort, prévus aux portes 21 et 23, ont laissé leur place à la Grande Glissade et à « À la queue leu leu »)
 // Les 18 jeux des portes, dans l'ordre du calendrier
 const BY_ID = {};
 export function decemberGames() {
@@ -622,11 +589,11 @@ export function decemberGames() {
 
 export const FREE_GAMES = [CULTURE, GEO, ...DAILY_GAMES];
 
-export const DECEMBER_GAMES = [COURSE, CIRCUIT_LAC, STAND, MONTS, LIVRAISONS, CIRCUIT_VILLAGE, BLINDTEST, BOULE, REVEILLON,
-    TRAIN_TRI, REGATE_COLIS, ENIGMES, CIRCUIT_QUAIS, CHRONO, VOL_NORD, CIRCUIT_GOLEM, LANTERNES_FORT, GOLEM];
+export const DECEMBER_GAMES = [COURSE, CIRCUIT_LAC, STAND, MONTS, LIVRAISONS, TOWER, BLINDTEST, BOULE, REVEILLON,
+    PETARDS, RELAIS, ENIGMES, FARANDOLE, CHRONO, BANQUISE, CIRCUIT_GOLEM, MINGS, GOLEM];
 DECEMBER_GAMES.forEach((g) => { BY_ID[g.id] = g; });
 
-export const ALL_GAMES = [...GAMES, QUIZ, ...FREE_GAMES, CANDLES, ...DECEMBER_GAMES, BANQUISE, ADVENTURE, TOWER, CHOEUR, PAPI, ...(DECEMBER_GAMES.includes(RELAIS) ? [] : [RELAIS]), ...(DECEMBER_GAMES.includes(FARANDOLE) ? [] : [FARANDOLE]), ...(DECEMBER_GAMES.includes(PETARDS) ? [] : [PETARDS]), ...(DECEMBER_GAMES.includes(MINGS) ? [] : [MINGS])];
+export const ALL_GAMES = [...GAMES, QUIZ, ...FREE_GAMES, CANDLES, ...DECEMBER_GAMES, ADVENTURE, CHOEUR, PAPI];
 
 export function getGame(id) {
     return ALL_GAMES.find((g) => g.id === id) || null;

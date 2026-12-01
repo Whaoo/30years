@@ -174,18 +174,18 @@
     3: { isle: 'etoile', d: 3, text: 'Pour partir à l’aventure, il faut une écharpe bien chaude. Au marché du village, Mamie vend ses tricots.', say: [['m', 'Trois pelotes, deux bonnets, une écharpe… et un éclat en prime !']] },
     4: { isle: 'mont', d: 4, text: 'Sur les Monts Givrés, le Yéti a un éclat planté dans le crâne. Il n’est pas de bonne humeur.', say: [['f', 'Il faut grimper jusqu’en haut… sans le réveiller.']] },
     5: { isle: 'etoile', d: 7, text: 'Pendant le week-end, trois éclats sont tombés sur le village. Depuis, les bonshommes grognons barrent les rues.', say: [['m', 'Plus rien n’est livré ! Prends le traîneau, Flocon, et fais vite.']] },
-    6: { isle: 'etoile', d: 8, text: 'Pour redonner le moral à tous, le Maire relance la course du village. Le trophée : un éclat.', say: [['r', 'Mesdames et messieurs, en piste ! Trois tours, et que le plus rapide gagne.']] },
+    6: { isle: 'etoile', d: 8, text: 'Au-dessus du clocher, un éclat s’est pris dans l’aurore. Pas d’échelle assez haute : le village empile ses bonshommes de neige.', say: [['m', 'Une boule, puis une autre, bien au centre… et gare au vent du large, Flocon !']] },
     7: { isle: 'etoile', d: 9, text: 'La chorale a perdu la voix. Plus personne ne se souvient des chants de Noël.', say: [['f', 'Je fredonne, tu devines ? Si on les retrouve tous, l’éclat se rallume.']] },
     8: { isle: 'etoile', d: 10, text: 'Un éclat est pris dans la neige de la grande place. Pour l’en sortir, il faut la plus grosse boule de l’hiver.', say: [['m', 'Pousse, Flocon, pousse ! Elle grossit à chaque tour.']] },
     9: { isle: 'etoile', d: 11, text: 'Les bonshommes grognons encerclent le grand sapin ; à sa cime brille un éclat.', say: [['r', 'Tenez le sapin jusqu’au bout de la nuit, et l’éclat est à vous !']] },
-    10: { isle: 'port', d: 14, text: 'Trois éclats sont tombés sur l’Archipel du Tri : la Grande Trieuse s’emballe et envoie les wagons n’importe où.', say: [['f', 'Chaque wagon à la gare de sa couleur… Ça va aller vite !']] },
-    11: { isle: 'port', d: 15, text: 'Des colis tombés à l’eau dérivent entre les îles. L’un d’eux renferme un éclat.', say: [['m', 'Le vent tourne, Flocon. Tire des bords, et ne perds pas la bouée de vue.']] },
+    10: { isle: 'port', d: 14, text: 'Trois éclats sont tombés sur l’Archipel du Tri. Depuis, les grincheux ont envahi les jardins et les quais.', say: [['f', 'Un pétard de neige, et au dodo ! Mais moi, je ne reste pas dans la gerbe.']] },
+    11: { isle: 'port', d: 15, text: 'Depuis que la Grande Trieuse s’est emballée, le relais colis du port croule sous les paquets. Qui servira tout le monde avant la fermeture gagnera l’éclat du jour.', say: [['m', 'Deux pareils en font un plus beau. Et on sert tout le monde avant la fermeture !']] },
     12: { isle: 'port', d: 16, text: 'Un éclat est tombé dans la Grande Trieuse, qui l’a emballé dans un colis. Depuis, au port, plus personne ne répond sans poser une devinette.', say: [['m', 'Cinq habitants, cinq devinettes… Je sors mon carnet, Flocon : on va retrouver ce colis.']] },
-    13: { isle: 'port', d: 17, text: 'Un chariot de tri devenu fou file le long des quais, un éclat dans sa benne.', say: [['f', 'Il est rapide, mais pas autant que moi !']] },
+    13: { isle: 'port', d: 17, text: 'Le port est remis d’aplomb : on danse sur la banquise ! L’éclat attend sous l’arche de glace.', say: [['f', 'Suivez-moi, tout le monde ! Et on ne se marche pas sur les pieds.']] },
     14: { isle: 'port', d: 18, text: 'Avant Noël, tout le réseau de l’archipel doit tourner. Trains, bateaux, avions : à toi de jouer.', say: [['m', 'Dernière grande tournée avant les vacances. On compte sur toi.']] },
-    15: { isle: 'sapins', d: 21, text: 'La plus longue nuit de l’année. Au nord, trois éclats brillent sous l’aurore.', say: [['f', 'J’emprunte le jet de Noël. Je reviens avant l’aube !']] },
+    15: { isle: 'sapins', d: 21, text: 'La plus longue nuit de l’année. Au nord, trois éclats brillent de l’autre côté de la banquise.', say: [['m', 'Sur la glace, on file jusqu’au bout. Réfléchis avant chaque poussée, mon grand.']] },
     16: { isle: 'sapins', d: 22, text: 'La route du fort du Golem n’est qu’une longue descente de glace.', say: [['m', 'Doucement dans les virages, mon grand.']] },
-    17: { isle: 'sapins', d: 23, text: 'Le fort est plongé dans le noir. Pour que le Golem sorte, il faut rallumer toutes ses lanternes.', say: [['f', 'Chaque lanterne en allume d’autres… Réfléchis avant de toucher.']] },
+    17: { isle: 'sapins', d: 23, text: 'Sous le fort du Golem, un éclat brille au fond des grottes de glace. Les petits de l’école veulent tous le voir.', say: [['m', 'Ils marchent tout droit, à la queue leu leu… Donne un rôle à chacun, et n’en perds pas un !']] },
     18: { isle: 'sapins', d: 24, text: 'Le dernier éclat est dans le cœur du Golem. Ce soir, c’est lui ou rien.', say: [['m', 'Vise son cœur quand il brille. Et reviens-nous vite.']] }
   };
   // le premier éclat de chaque porte (index dans SHARDS)
@@ -205,8 +205,8 @@
     ];
   }
   // titres des 18 épisodes (même ordre que les portes du site)
-  const DOORS_T = ['La nuit où l’Étoile s’est brisée', 'L’éclat du lac gelé', 'L’écharpe de Mamie', 'Les Monts Givrés', 'Le village grognon', 'La course du Maire', 'La chorale sans voix', 'La grande boule', 'Le siège du sapin',
-    'La Trieuse s’emballe', 'La régate des colis', 'Le village en devinettes', 'La poursuite des quais', 'La grande tournée', 'Vol de nuit vers le nord', 'La descente du fort', 'Les lanternes du fort', 'La nuit de Noël'];
+  const DOORS_T = ['La nuit où l’Étoile s’est brisée', 'L’éclat du lac gelé', 'L’écharpe de Mamie', 'Les Monts Givrés', 'Le village grognon', 'La Tour des bonshommes', 'La chorale sans voix', 'La grande boule', 'Le siège du sapin',
+    'Les grincheux du port', 'Le relais du port', 'Le village en devinettes', 'La farandole des quais', 'La grande tournée', 'La Grande Glissade', 'La descente du fort', 'À la queue leu leu', 'La nuit de Noël'];
   // le film final du 25 : les 24 éclats remontent vers le village, et l'Étoile se reconstitue au sommet du grand sapin
   function episodeFinal() {
     return [

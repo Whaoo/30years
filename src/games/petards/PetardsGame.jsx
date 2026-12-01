@@ -15,7 +15,7 @@ import { P_FEET, P_H, TALL, makeArt, makeBackground } from './art.js';
 
 /* global __TEST_MODE__ */
 
-// « Pétards de neige » (`petards`) : mini-jeu de décembre en attente d'un jour, 2 à 4 minutes.
+// « Pétards de neige » (`petards`) : mini-jeu de la porte 14, 2 à 4 minutes.
 // Vue de dessus, une grille : Flocon pose des pétards de neige (boules tassées à la mèche de givre) qui éclatent en
 // croix en gerbes de poudreuse : elles cassent les congères, révèlent les bonus et endorment les grincheux de l'hiver.
 // Gare à sa propre gerbe ! Quand tous les grincheux du jardin dorment, l'arche de givre (cachée sous une congère)

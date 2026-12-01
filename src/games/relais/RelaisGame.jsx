@@ -14,7 +14,7 @@ import { LAND, PORT, wantsPortrait } from './layout.js';
 
 /* global __TEST_MODE__ */
 
-// « Relais Express », grand jeu de décembre (jour à choisir) : le relais colis du port, la veille du Réveillon.
+// « Relais Express », grand jeu de la porte 15 : le relais colis du port, avant le Réveillon.
 // Jeu de fusion en quatre services (9 h, 12 h, 15 h, 18 h ; ~4 min 50) qui ajoutent chacun des mécaniques :
 // l'ouverture (sac, fusion, service), le courrier de midi (électro, colis groupés, clients pressés),
 // la tempête (cases gelées, Monsieur le Maire, objets spéciaux, la liste de Mamie), le rush du réveillon
@@ -1039,7 +1039,7 @@ function createRelais(api, props) {
         ctx.drawImage(GULL, L.portrait ? 18 : 26, L.portrait ? 46 : 22, 56, 56);
         const cy = L.portrait ? 236 : 92;
         text(ctx, 'RELAIS EXPRESS', W / 2, cy, { size: L.portrait ? 40 : 52, weight: 800, align: 'center', font: DISPLAY, shadow: true });
-        text(ctx, 'Le relais colis du port, la veille du Réveillon · grand jeu', W / 2, cy + 30, { size: L.portrait ? 12 : 14, weight: 600, align: 'center', color: '#ffd36e' });
+        text(ctx, 'Le relais colis du port, avant le Réveillon · grand jeu', W / 2, cy + 30, { size: L.portrait ? 12 : 14, weight: 600, align: 'center', color: '#ffd36e' });
         // la chaîne des jouets, pour montrer le principe
         const chain = ['toy1', 'toy2', 'toy3', 'toy4', 'toy5'];
         const sz = L.portrait ? 50 : 54;

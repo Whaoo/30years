@@ -279,8 +279,8 @@ function App() {
     // en décembre, le « jeu du jour » est celui de la porte : plus de jeux du jour de novembre
     const todays = advent.isDecember ? [] : dailyGames(now);
     // Historique : les jeux de novembre, les anciens mini-jeux de l'Avent et les bonus, hors quête
-    // Pas dans les bonus : la tour de bonhommes, le relais express, la banquise glissante et l'aventure de Flocon deviendront des jeux officiels
-    // (leurs jours restent à choisir) ; le chœur du réveillon fait doublon avec l'air de Papi, qu'on garde.
+    // Jamais dans les bonus : les anciens mini-jeux devenus des portes de décembre (la tour : porte 8, le relais : 15, la banquise : 21,
+    // « À la queue leu leu » : 23) ; le chœur du réveillon fait doublon avec l'air de Papi, qu'on garde.
     const bonusGames = GAMES.filter((g) => !FUTURS_OFFICIELS.has(g.id));
     const historyGames = advent.isDecember ? [...freeGames, ...bonusGames, PAPI, ENVERS_ENTRY] : freeGames;
     // Le 30 novembre, pas de jeu du jour : la tuile annonce le teaser (13 h 30), puis permet de le (re)voir

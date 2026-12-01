@@ -1,7 +1,7 @@
 import { hash32, makeRng } from '../../december/seed.js';
 
 // « Relais Express », grand jeu de décembre : les règles et le scénario du jour (sans dessin, utilisables par Node).
-// Le relais colis du port de l'Archipel du Tri, la veille du Réveillon : la Grande Trieuse s'est emballée,
+// Le relais colis du port de l'Archipel du Tri, avant le Réveillon : la Grande Trieuse s'est emballée,
 // la Cheffe Mouette confie le comptoir à Flocon. On sort des objets du sac postal (1 ⚡), on fusionne deux objets
 // identiques pour obtenir le niveau suivant, on sert l'objet demandé au client.
 // Quatre services (9 h, 12 h, 15 h, 18 h) qui ajoutent chacun des mécaniques ; entre deux services, un renfort à choisir.
