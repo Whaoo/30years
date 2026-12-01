@@ -79,6 +79,9 @@ export default function Pellicule({ now, sorted, weather = null, night = false, 
     // le podium du jour choisi : le classement officiel de sa porte ; le 25, celui de la quête
     const podiumKey = j.door && j.state !== 'ferme' ? j.door.game : j.final && j.out ? 'quete' : null;
     const podium = usePodium(podiumKey, paused);
+    // le classement général de décembre (la quête, /api/quete) : ta place, en haut et sous le jour choisi
+    const general = usePodium(lastOpenDoor(now) ? 'quete' : null, paused);
+    const onGeneral = onBoards ? () => onBoards('general') : null;
 
     const poster = posterOf(j, now);
     const screen = (j.door && j.state === 'ferme') || (j.final && !j.out) ? ' is-ferme' : !j.door && !j.final ? ' is-vide' : '';
@@ -104,6 +107,11 @@ export default function Pellicule({ now, sorted, weather = null, night = false, 
                     {onEpisodes && <button type="button" className="noel-nav__lien" onClick={onEpisodes}>Épisodes</button>}
                     {onBoards && <button type="button" className="noel-nav__lien" onClick={() => onBoards(null)}>Classements</button>}
                     {onHistory && <button type="button" className="noel-nav__lien" onClick={onHistory} title="Les jeux de novembre et les bonus, hors quête">Novembre</button>}
+                    {onGeneral && general.etat === 'pret' && general.moi && (
+                        <button type="button" className="noel-nav__lien noel-general" onClick={onGeneral} title="Le classement général de décembre : toutes les portes">
+                            <Icon name="trophy" size={14} /> {ord(general.moi.rang)} au général
+                        </button>
+                    )}
                     <button type="button" className="noel-eclats" onClick={onQuest || undefined} disabled={!onQuest} title="La quête : la carte, tes portes, le classement général">
                         <Icon name="shard" size={15} />
                         {shards} / {shardTotal} éclats
@@ -116,7 +124,7 @@ export default function Pellicule({ now, sorted, weather = null, night = false, 
 
             <main className="noel-scene">
                 <section className="noel-une" aria-live="polite">
-                    <Une j={j} now={now} q={q} today={today} days={days} podium={podium} shards={shards}
+                    <Une j={j} now={now} q={q} today={today} days={days} podium={podium} shards={shards} general={general} onGeneral={onGeneral}
                         onPlay={onPlay} onEpisode={onEpisode} onQuest={onQuest} onBoards={onBoards} onPick={(d) => { center.current = 'smooth'; setSel(d); }} />
                 </section>
                 <Carton j={j} today={today} sorted={sorted} play={play} onWish={onWish} onAgenda={onAgenda} agendaNew={agendaNew} />
@@ -193,7 +201,16 @@ function Kicker({ children }) {
     return <div className="noel-kicker">{children}</div>;
 }
 
-function Une({ j, now, q, today, days, podium, shards, onPlay, onEpisode, onQuest, onBoards, onPick }) {
+// une ligne vers le classement général (ta place, sinon qui mène) ; rien tant qu'il est vide ou sans API
+function GeneralLink({ general, onOpen }) {
+    if (!onOpen || general.etat !== 'pret' || !general.top.length) return null;
+    const txt = general.moi
+        ? `Classement général : tu es ${ord(general.moi.rang)} sur ${general.total} (${general.moi.score} pts)`
+        : `Classement général : ${general.top[0].pseudo} en tête, ${plural(general.total, 'joueur')}`;
+    return <button type="button" className="noel-lien noel-general-lien" onClick={onOpen}><Icon name="trophy" size={13} /> {txt} ›</button>;
+}
+
+function Une({ j, now, q, today, days, podium, shards, general, onGeneral, onPlay, onEpisode, onQuest, onBoards, onPick }) {
     const date = longDate(j.d);
 
     // le 25 : le film final
@@ -246,6 +263,7 @@ function Une({ j, now, q, today, days, podium, shards, onPlay, onEpisode, onQues
                         <button type="button" className="noel-lien" onClick={() => onPick(missed[0].d)}>Voir la porte du {missed[0].d === 1 ? '1er' : missed[0].d} ›</button>
                     </p>
                 )}
+                {general.etat === 'pret' && general.top.length > 0 && onGeneral && <p className="noel-note"><GeneralLink general={general} onOpen={onGeneral} /></p>}
             </>
         );
     }
@@ -261,6 +279,7 @@ function Une({ j, now, q, today, days, podium, shards, onPlay, onEpisode, onQues
                 <h1 className="noel-titre">Prochainement</h1>
                 <p className="noel-pitch">Le titre et l’épisode se dévoilent {j.time === 'jour' ? 'aujourd’hui' : date} à 9 h, heure de Paris. {p.shards > 1 ? `${p.shards} éclats` : 'Un éclat'} à rapporter.</p>
                 <p className="noel-note">{p.kind} · {p.tries} essais officiels · {island}</p>
+                {general.etat === 'pret' && general.top.length > 0 && onGeneral && <p className="noel-note"><GeneralLink general={general} onOpen={onGeneral} /></p>}
             </>
         );
     }
@@ -299,7 +318,10 @@ function Une({ j, now, q, today, days, podium, shards, onPlay, onEpisode, onQues
                 </Talon>
                 <PodiumTalon podium={podium} cap={live ? 'Le classement du jour' : 'Le classement'} fmt={fmt} onOpen={onBoards ? () => onBoards(p.game) : null} />
             </div>
-            <p className="noel-note">{live ? 'Regarde l’épisode, puis à toi de jouer : finir une partie rend l’éclat.' : 'Tout reste jouable jusqu’au 8 janvier.'}</p>
+            <p className="noel-note">
+                {live ? 'Regarde l’épisode, puis à toi de jouer : finir une partie rend l’éclat.' : 'Tout reste jouable jusqu’au 8 janvier.'}{' '}
+                <GeneralLink general={general} onOpen={onGeneral} />
+            </p>
         </>
     );
 }
