@@ -80,7 +80,8 @@ Ce fichier donne le contexte du projet à Claude Code. Le reste de la doc est da
     rivale du jour Mamie Banquise = le livreur d'essai à 12,5 m/s rejoué au chargement (`MAMIE` : traîneau fantôme et score en direct), podium du jour
     (API) sur l'écran de fin ; tout vit dans un « monde » (`newWorld`, `stepWorld`) ; console `window.tokyo` : `start()`, `bot(n)`, `state()`, `world()`,
     `quality('max')`), `blind-test.html` (10 airs de Noël du domaine public, boîte à musique synthétisée),
-    `train-de-noel`, `regate`, `montgolfiere`, `lanternes`, `vol-du-soir` habillés par `Pixel.porte()` ; plus les grands jeux et missions du site
+    `train-de-noel`, `regate`, `lanternes`, `vol-du-soir` habillés par `Pixel.porte()` (la variante `ballon-phare` de `montgolfiere.html` ne sert plus :
+    la porte 16 joue `ENIGMES`, voir plus bas) ; plus les grands jeux et missions du site
     (`STAND`, `MONTS`, `BOULE`, `REVEILLON`, `CHRONO`, `GOLEM` = l'aventure qui commence face au Golem, `golemOnly`).
   - Les 16 mini-jeux d'avant, l'aventure complète, le chœur et l'air de Papi sont « hors quête » (`always`), dans l'Historique avec les jeux de novembre.
   - Aucun « clicker » (cibles qui apparaissent et qu'on clique) dans le calendrier de décembre : demande explicite du commanditaire.
@@ -104,6 +105,18 @@ Ce fichier donne le contexte du projet à Claude Code. Le reste de la doc est da
     8 vagues (nuit : mimiques révélées par le phare, blizzard, monstres pressés), boss qui se coupe en trois, 10 cadeaux, 4 tours × 3 niveaux,
     9 emplacements dont 2 près du sapin ; les chauves-souris volent en ligne droite vers le sapin, les biscuits sprintent quand on les touche.
     Score = 500/cadeau + monstres + 20/s d'avance (« Vague suivante ») + poissons restants. Réglage global : `HP_SCALE`. `/reveillon` ; console : `window.reveillon`.
+  - `ENIGMES` (« Le port en devinettes », porte 16, 2 essais) : `public/jeux/enigmes.html?id=enigmes`, enquête à énigmes illustrées sur l'Archipel
+    du Tri : la Grande Trieuse a emballé un éclat dans un colis et, au port, on ne répond plus que par devinettes ; Mamie Banquise mène l'enquête.
+    Cinq habitants (`CAST` : la Cheffe Mouette, postière ; Gaspard, ours blanc, gardien du phare ; Rosalie, phoque, poissonnière ; Odette, la passeuse ;
+    Lucien, l'allumeur du port), deux énigmes chacun (`pair` : une par essai officiel) : rébus ou suite des initiales, allumettes (calcul faux, carrés),
+    pesées (hareng lourd face à une balance qui garde le plus de suspects possible, poids 1-3-9-27), traversées (passerelle et lanterne, bac),
+    tournée des lanternes du quai (chemin hamiltonien généré) ou ombres sous la lanterne ; puis le dénouement : six colis, cinq témoignages dont un faux
+    (`genColis`). Valeurs 100 à 250 (1 000 au total), −25 % par erreur (plancher 25 %), indices payés en flocons (5 pour la partie : 1, 1, puis 2),
+    +25 par flocon gardé, +1 par seconde sous 6 min ; mentions S 1 150, A 950, B 700 ; `JEUX.enigmes` = 1 600. Graine du jour (`daySeedAt`, suit
+    `?date=`) ; le site passe `?essai=N` (`withEssai` dans `src/games/index.js`, figé à l'ouverture dans `App.jsx` : parties finies à la porte + 1),
+    l'essai 1 et l'essai 2 posent l'autre énigme de chaque habitant, « Rejouer » dans la page passe à l'essai suivant. Souris, doigt (mises en page
+    resserrées quand l'illustration est étroite) et clavier (Tab/Entrée sur chaque objet, flèches, chiffres, Entrée = proposer, H = indice, R = recommencer).
+    Console `window.enigmes` (`start()`, `state()`, `solve()`, `next()`, `skip()`, `build(essai)`, générateurs). Affiche `public/film/episodes/ep12.jpg`.
   - `CHRONO` (« Chronoflocon », `src/games/chrono/`) : grand jeu de la porte 18. Gestion du centre de tri (~4 min) : glisser d'une île à l'autre
     (ou deux clics) ouvre une liaison (train sur les ponts de banquise dessinés entre les îles, bateau sur les chenaux, avion entre les pistes : `LINKS`) ;
     cliquer Trains/Bateaux/Avions dans le dépôt (touches 1-3) choisit le véhicule et allume ses trajets possibles ; cliquer une liaison

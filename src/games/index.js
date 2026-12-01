@@ -541,7 +541,7 @@ export const REGATE_COLIS = frame({
 export const ENIGMES = frame({
     id: 'enigmes', title: 'Le port en devinettes', short: 'Énigmes', icon: 'search', unit: 'pts',
     frame: '/jeux/enigmes.html?id=enigmes', withEssai: true, pitch: 'Enquête : cinq énigmes illustrées, puis le bon colis à ouvrir',
-    help: 'Cinq habitants du port posent chacun une énigme (glisser, toucher ou taper la réponse), puis il faut ouvrir le colis qui cache l’éclat. Chaque erreur fait baisser la valeur de l’énigme ; les indices se paient en flocons. Entrée : proposer, H : indice, R : recommencer.'
+    help: 'Cinq énigmes du port, puis le colis qui cache l’éclat. Chaque erreur baisse la valeur de l’énigme ; les indices coûtent des flocons. Entrée : proposer · H : indice.'
 });
 export const VOL_NORD = frame({
     id: 'vol-nord', title: 'Vol de nuit vers le nord', short: 'Vol de nuit', icon: 'plane', unit: 'pts',
