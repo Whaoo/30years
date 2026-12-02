@@ -1606,8 +1606,7 @@ body { background: var(--ink); color: var(--paper); overflow: hidden; font-famil
     }
     $('goals').innerHTML = G.map(([a, b, c]) => `<li><i></i><span>${a}</span><b>${b}</b><small>${c}</small></li>`).join('');
     $('pilots').querySelectorAll('.pilot').forEach((b) => b.addEventListener('click', () => { pilotId = b.dataset.id; store.set('col-du-fuji:pilote', pilotId); refreshIntro(); }));
-    $('keys').hidden = !!WIN && !isTouch;
-    $('keys').innerHTML = WIN ? (isTouch ? '<b>◀ ▶</b><span>diriger</span><b>Frein · Dérapage · Turbo</b><span>boutons</span>' : '<b>← →</b><span>diriger</span><b>↓</b><span>frein</span><b>Espace</b><span>dérapage</span><b>Maj</b><span>turbo</span>') : isTouch
+    $('keys').innerHTML = WIN ? (isTouch ? '<b>◀ ▶</b><span>diriger</span><b>Frein · Dérapage · Turbo</b><span>boutons</span>' : '<b>← →</b><span>diriger</span><b>Espace</b><span>déraper (maintenir)</span><b>↓</b><span>freiner</span><b>Maj · F</b><span>turbo</span>') : isTouch
       ? '<b>◀ ▶</b><span>diriger (l’accélérateur est automatique)</span><b>Frein</b><span>avant les virages serrés</span><b>Dérapage · Turbo</b><span>boutons de droite</span><b>01 / Poursuite</b><span>toucher l’étiquette : caméra</span>'
       : '<b>← → ou souris</b><span>diriger (l’accélérateur est automatique)</span><b>↓</b><span>frein</span><b>C</b><span>caméra : poursuite, capot, hélico, TV</span><b>Échap</b><span>quitter les essais libres</span>';
     const r = Number(store.get(TIME_KEY)) || 0;
