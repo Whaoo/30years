@@ -628,6 +628,22 @@ html, body, #root { height: 100%; }
 .game-stage { flex: 1 1 0; min-height: 0; min-width: 0; display: flex; align-items: center; justify-content: center; }
 /* Classement en ligne : un panneau à droite du jeu (le jeu rétrécit), en tiroir par-dessus sur petit écran */
 .game-body { position: relative; flex: 1 1 0; min-height: 0; display: flex; gap: clamp(8px, 1.2vw, 14px); }
+/* Jeu d'une porte : le bandeau des essais officiels (seuls les N premiers comptent pour le classement), bien visible */
+.game-essais {
+  flex: none; display: flex; align-items: center; gap: 14px;
+  padding: 10px 16px; border-radius: 16px;
+  border: 2px solid #f2c14e; background: rgba(242, 193, 78, 0.16); color: #fff;
+}
+.game-essais p { margin: 0; font-size: clamp(14px, 1.9vh, 16px); line-height: 1.35; }
+.game-essais strong { display: inline-block; margin-right: 6px; color: #ffd772; font-size: clamp(16px, 2.2vh, 19px); font-weight: 800; }
+.game-essais__pips { flex: none; display: flex; gap: 6px; }
+.game-essais__pips i { width: 16px; height: 16px; border-radius: 50%; border: 2px solid #f2c14e; }
+.game-essais__pips i.is-joue { background: #f2c14e; }
+.game-essais.is-fini { border-color: #ff7b72; background: rgba(255, 92, 82, 0.18); }
+.game-essais.is-fini strong { color: #ffaaa4; }
+.game-essais.is-fini .game-essais__pips i { border-color: #ff7b72; background: #ff7b72; }
+.game-essais.is-avant { border-color: rgba(170, 205, 255, 0.7); background: rgba(120, 160, 230, 0.16); }
+.game-essais.is-avant strong { color: #cfe1ff; }
 .game-board-btn { flex: 0 0 auto; padding: 10px 14px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.25); background: rgba(255, 255, 255, 0.08); font: 700 14px 'DM Sans', sans-serif; cursor: pointer; }
 .app .game-board-btn { color: #fff; }
 .game-board-btn:hover, .game-board-btn.is-on { background: rgba(255, 255, 255, 0.2); }
@@ -1314,6 +1330,11 @@ html, body, #root { height: 100%; }
   .game-title { font-size: 20px; line-height: 1.1; }
   .game-close { width: 42px; height: 42px; }
   .game-help { font-size: 12px; }
+  .game-essais { gap: 10px; padding: 7px 10px; border-radius: 12px; }
+  .game-essais p { font-size: 12.5px; line-height: 1.3; }
+  .game-essais strong { font-size: 14px; }
+  .game-essais__pips { flex-direction: column; gap: 3px; }
+  .game-essais__pips i { width: 10px; height: 10px; }
 }
 /* très petits téléphones : l'en-tête tient sur une ligne */
 @media (max-width: 400px) {
@@ -1354,6 +1375,8 @@ html, body, #root { height: 100%; }
   .game-panel { padding: 8px 12px; gap: 6px; border-radius: 16px; }
   .game-head__title .eyebrow, .game-help { display: none; }
   .game-title { font-size: 18px; }
+  .game-essais { padding: 4px 10px; }
+  .game-essais p { font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .game-close { width: 38px; height: 38px; }
   .game-board-btn { padding: 6px 10px; font-size: 13px; }
   .board-box { max-height: 100%; }

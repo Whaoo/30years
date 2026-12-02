@@ -59,6 +59,9 @@
 .noel .noel-eclats { display: flex; align-items: center; gap: 7px; padding: 8px 15px; border-radius: 99px; background: var(--or); color: var(--encre); font-weight: 700; white-space: nowrap; transition: background 0.2s; }
 .noel .noel-eclats:hover:not(:disabled) { background: var(--or-pale); }
 .noel .noel-eclats:disabled { cursor: default; }
+/* le talon du jeu : seuls les N premiers essais comptent pour le classement (rouge quand ils sont joués) */
+.noel .noel-essais { align-self: flex-start; margin: 2px 0; padding: 4px 10px; border-radius: 8px; border: 2px solid var(--rouge); background: #fff7e2; color: var(--rouge2); font: 800 13px/1.3 Inter, system-ui, sans-serif; }
+.noel .noel-essais.is-fini { background: var(--rouge); border-color: var(--rouge); color: #fff; }
 /* ta place au classement général de décembre, à côté de la jauge d'éclats (aussi sur téléphone) */
 .noel .noel-general { display: flex; align-items: center; gap: 6px; color: var(--or); font-weight: 700; }
 .noel .noel-general-lien { display: inline-flex; align-items: center; gap: 5px; text-align: left; }
