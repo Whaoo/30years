@@ -290,10 +290,13 @@ function Une({ j, now, q, today, days, podium, shards, general, onGeneral, onPla
     const off = officialOf(p.game, q, game?.lowerIsBetter);
     const seen = !!q.eps[j.ep];
     const fmt = (s) => (game ? formatScore(game, s) : String(s));
-    let gameTxt = `${p.tries} essais officiels, ${shardsTxt(p.shards)} à rapporter.`;
-    if (off.used > 0 && off.used < off.max) gameTxt = `Essais officiels : ${off.used}/${off.max} · meilleur : ${fmt(off.score)}.`;
-    else if (off.used >= off.max) gameTxt = `Score officiel : ${fmt(off.score)}. Tu peux rejouer pour le record.`;
-    else if (j.done) gameTxt = `Éclat rapporté. ${p.tries} essais officiels pour le classement.`;
+    let gameTxt = `Finir une partie : ${shardsTxt(p.shards)} à rapporter.`;
+    if (off.used > 0 && off.used < off.max) gameTxt = `Essais officiels joués : ${off.used}/${off.max} · meilleur : ${fmt(off.score)}.`;
+    else if (off.used >= off.max) gameTxt = `Score officiel : ${fmt(off.score)}. Tu peux rejouer pour ton record.`;
+    else if (j.done) gameTxt = 'Éclat rapporté.';
+    // bien en vue : seuls les N premiers essais (parties finies) comptent pour le classement
+    const fini = off.used >= off.max;
+    const essais = fini ? `${off.max}/${off.max} essais joués : les parties suivantes ne comptent plus` : `Seuls tes ${off.max} premiers essais comptent pour le classement`;
     return (
         <>
             <Kicker>
@@ -313,6 +316,7 @@ function Une({ j, now, q, today, days, podium, shards, general, onGeneral, onPla
                 </button>
                 <Talon onClick={game ? () => onPlay(game.id) : null} cap={`${live ? 'Le jeu du jour' : 'Le jeu'} · ${p.kind}`}>
                     <strong>{game ? game.title : p.title}</strong>
+                    <span className={`noel-essais${fini ? ' is-fini' : ''}`}>{essais}</span>
                     <small>{gameTxt}</small>
                     <span className="noel-talon__go"><Icon name="play" size={13} /> {off.used > 0 ? 'Rejouer' : 'Jouer'}</span>
                 </Talon>

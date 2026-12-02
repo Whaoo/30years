@@ -1,7 +1,7 @@
 import { lazy } from 'react';
 import { DOORS, day, doorByGame } from '../december/calendar';
 
-// Les 16 mini-jeux d'origine des portes : depuis le calendrier « Les éclats de l'Étoile », ils vivent dans l'Historique
+// Les 13 mini-jeux d'origine des portes (la banquise glissante, la tour de bonhommes et le relais express sont devenus des grands jeux : BANQUISE, TOWER, RELAIS) : depuis le calendrier « Les éclats de l'Étoile », ils vivent dans l'Historique
 // (« Novembre et bonus »), ouverts à tout moment, hors classement de la quête.
 // Chaque jeu est chargé à la demande pour garder la page d'accueil légère.
 export const GAMES = [
@@ -127,39 +127,6 @@ export const GAMES = [
         component: lazy(() => import('./MemoryGame'))
     },
     {
-        id: 'relais',
-        title: 'Relais Express',
-        short: 'Relais',
-        always: true,
-        eyebrow: 'Mini-jeu · hors quête',
-        icon: 'parcel',
-        unit: 'pièces',
-        help: 'Touche le sac postal pour sortir un objet (1 ⚡). Glisse deux objets identiques l’un sur l’autre pour obtenir le niveau suivant, puis glisse l’objet demandé sur le client. Poubelle pour libérer une case. 3 clients partis = journée ratée. P pour la pause.',
-        component: lazy(() => import('./RelayGame'))
-    },
-    {
-        id: 'slide',
-        title: 'Banquise glissante',
-        short: 'Glisse',
-        always: true,
-        eyebrow: 'Mini-jeu · hors quête',
-        icon: 'slide',
-        unit: 'pts',
-        help: 'Flèches ou clic : le pingouin glisse jusqu’au prochain obstacle. La neige l’arrête, l’eau le renvoie au départ. 8 niveaux retournés au hasard à chaque partie : moins de coups et plus vite = plus de points. R pour recommencer un niveau.',
-        component: lazy(() => import('./SlidePuzzleGame'))
-    },
-    {
-        id: 'tower',
-        title: 'Tour de bonhommes de neige',
-        short: 'Tour',
-        always: true,
-        eyebrow: 'Mini-jeu · hors quête',
-        icon: 'tower',
-        unit: 'pts',
-        help: 'Clic ou Espace pour lâcher la boule pile au-dessus de la tour. Un « parfait » rapporte un bonus. 3 essais. P pour la pause.',
-        component: lazy(() => import('./TowerGame'))
-    },
-    {
         id: 'sled',
         title: 'Descente en luge',
         short: 'Luge',
@@ -224,6 +191,19 @@ export const CHRONO = porte({
     component: lazy(() => import('./chrono/ChronoGame'))
 });
 
+// La Tour des bonshommes (l'ancien mini-jeu de la tour, devenu un grand jeu) : porte 8 (2 essais). /tour l'ouvre à tout moment.
+export const TOWER = porte({
+    id: 'tower',
+    quest: 'tower',
+    title: 'La Tour des bonshommes',
+    short: 'Tour',
+    eyebrow: 'Grand jeu · décembre',
+    icon: 'tower',
+    unit: 'pts',
+    help: 'Clic, Espace ou un doigt : lâcher quand l’objet passe au-dessus de la tour. Maj, ↑ ou la case Réserve : le garder pour plus tard. Gare au niveau à bulle ! P : pause.',
+    component: lazy(() => import('./tower/TowerGame'))
+});
+
 // L'aventure complète (6 vagues puis le Golem) : hors calendrier, dans l'Historique. Le 24, la porte joue « La nuit du Golem » (GOLEM).
 export const ADVENTURE = {
     id: 'aventure',
@@ -250,7 +230,74 @@ export const GOLEM = porte({
     component: lazy(() => import('./adventure/AdventureGame'))
 });
 
-export const QUEST_GAMES = [MONTS, REVEILLON, CHRONO, GOLEM];
+// « La Grande Glissade » (l'ancienne « Banquise glissante » : identifiant `slide` gardé) : grand jeu de la porte 21 (2 essais, 3 éclats).
+// /banquise l'ouvre à tout moment pour tester.
+export const BANQUISE = porte({
+    id: 'slide',
+    quest: 'slide',
+    title: 'La Grande Glissade',
+    short: 'Glissade',
+    eyebrow: 'Grand jeu de décembre',
+    icon: 'slide',
+    unit: 'pts',
+    help: 'Flèches, ZQSD, clic ou doigt glissé : Flocon glisse jusqu’au prochain obstacle. Toutes les paillettes, puis la balise, en un minimum de coups.',
+    component: lazy(() => import('./banquise/BanquiseGame'))
+});
+
+// « Relais Express » (src/games/relais/) : l'ancien mini-jeu de fusion devenu grand jeu de la porte 15 (2 essais) ; /relais l'ouvre pour tester.
+export const RELAIS = porte({
+    id: 'relais',
+    quest: 'relais',
+    title: 'Relais Express',
+    short: 'Relais',
+    eyebrow: 'Grand jeu · décembre',
+    icon: 'parcel',
+    unit: 'pts',
+    help: 'Sac postal : un objet pour 1 ⚡. Glisse un objet sur son jumeau pour l’objet suivant, puis sur le client qui le demande (ou touche l’objet, puis sa destination). Espace : sac, P : pause.',
+    component: lazy(() => import('./relais/RelaisGame'))
+});
+
+// « La Farandole de Flocon » (src/games/farandole/) : mini-jeu façon « Snake » de la porte 17 (4 essais) ; /farandole l'ouvre pour tester.
+export const FARANDOLE = porte({
+    id: 'farandole',
+    quest: 'farandole',
+    title: 'La Farandole de Flocon',
+    short: 'Farandole',
+    eyebrow: 'Mini-jeu · décembre',
+    icon: 'fish',
+    unit: 'pts',
+    help: 'Flèches ou ZQSD (sur téléphone : glisse le doigt ou la croix) : la farandole avance toute seule, tu choisis où elle tourne. Ramasse les poissons, puis entre dans l’arche. Gare aux rochers, à l’eau et à ta propre file ! P : pause.',
+    component: lazy(() => import('./farandole/FarandoleGame'))
+});
+
+// « Pétards de neige » (src/games/petards/, identifiant `petards`) : mini-jeu de la porte 14 (4 essais, 3 éclats) ; /petards l'ouvre pour tester.
+export const PETARDS = porte({
+    id: 'petards',
+    quest: 'petards',
+    title: 'Pétards de neige',
+    short: 'Pétards',
+    eyebrow: 'Mini-jeu · décembre',
+    icon: 'snowball',
+    unit: 'pts',
+    help: 'Flèches ou ZQSD (la croix sur téléphone) : marcher. Espace (le bouton rouge) : poser un pétard de neige. Il éclate en croix : la gerbe casse les congères et endort les grincheux… et Flocon s’il reste dedans. Tous endormis : l’arche de givre s’ouvre. P : pause.',
+    component: lazy(() => import('./petards/PetardsGame'))
+});
+
+
+// « À la queue leu leu » (src/games/mings/, identifiant `mings`) : grand jeu de la porte 23 (2 essais) ; /mings l'ouvre pour tester.
+export const MINGS = porte({
+    id: 'mings',
+    quest: 'mings',
+    title: 'À la queue leu leu',
+    short: 'Queue leu leu',
+    eyebrow: 'Grand jeu · décembre',
+    icon: 'mings',
+    unit: 'pts',
+    help: 'Choisis un rôle en bas (touches 1 à 7), puis clique sur un manchot (le manchot visé est encadré). P ou Espace : pause (on peut donner des rôles en pause), F : accéléré ×2 / ×4, R : recommencer la grotte, C : la cloche du goûter (finir la grotte).',
+    component: lazy(() => import('./mings/MingsGame'))
+});
+
+export const QUEST_GAMES = [MONTS, REVEILLON, CHRONO, BANQUISE, GOLEM];
 
 // Les missions de décembre (histoire « Le Réveillon de Mamie ») : le gros jeu du jour, à côté du mini-jeu de la porte.
 // Pas encore placées dans le calendrier : pour les essayer, ?jeu=boule, ?jeu=stand ou ?jeu=choeur en mode test
@@ -440,7 +487,7 @@ export const TOKYO = {
     component: lazy(() => import('./FrameGame'))
 };
 // Le Train de Noël (prévu le lundi 30) n'est pas sorti en novembre : ce jour-là, seulement le teaser de décembre.
-// Sa page (public/jeux/train-de-noel.html) sert à la porte 14, « La Trieuse s’emballe » (TRAIN_TRI).
+// Sa page (public/jeux/train-de-noel.html) reste dans le dépôt (la porte 14 joue finalement les Pétards de neige).
 // deuxième jeu du vendredi 20 : logique, en même temps que « Vol du soir »
 export const LANTERNES = {
     id: 'lanternes', title: 'Les Lanternes', short: 'Lanternes',
@@ -513,8 +560,7 @@ const circuit = (id, name, slug, title, pitch) => frame({
     help: 'Flèches ou souris pour diriger (l’accélérateur est automatique), Espace pour déraper, Maj ou F pour le turbo, ↓ pour freiner. Sur la neige, ça glisse : dérape tôt. Le meilleur temps gagne.'
 });
 export const CIRCUIT_LAC = circuit('circuit-lac', 'Lac gelé', 'lac', 'Le tour du lac gelé', 'Circuit n° 1 : contre-la-montre sur la glace');
-export const CIRCUIT_VILLAGE = circuit('circuit-village', 'Grand Prix', 'village', 'Le Grand Prix du village', 'Circuit n° 2 : entre les chalets, virages serrés');
-export const CIRCUIT_QUAIS = circuit('circuit-quais', 'Quais', 'quais', 'Les quais de l’Archipel', 'Circuit n° 3 : ponts, grues et longues lignes droites');
+// (les circuits du village et des quais, prévus aux portes 8 et 17, ont laissé leur place à la Tour des bonshommes et à la Farandole)
 export const CIRCUIT_GOLEM = circuit('circuit-golem', 'Piste du Golem', 'golem', 'La piste du Golem', 'Circuit n° 4 : la descente de glace vers le fort');
 export const LIVRAISONS = frame({
     id: 'livraisons', title: 'Livraisons de nuit au village', short: 'Livraisons', icon: 'sled', unit: 'pts',
@@ -526,16 +572,7 @@ export const BLINDTEST = frame({
     frame: '/jeux/blind-test.html?id=blindtest', pitch: '10 chants de Noël à reconnaître, au plus vite',
     help: 'Écoute l’extrait et choisis le bon titre parmi 4 (clic ou touches 1 à 4). Plus tu réponds vite, plus tu marques ; une série de bonnes réponses donne un bonus. Monte le son !'
 });
-export const TRAIN_TRI = frame({
-    id: 'train-tri', title: 'La Trieuse s’emballe', short: 'Trieuse', icon: 'train', unit: 'pts',
-    frame: '/jeux/train-de-noel.html?id=train-tri', pitch: 'Aiguillages : chaque wagon à la gare de sa couleur',
-    help: 'Clique (ou touche) une pastille dorée pour basculer l’aiguillage ; 1 à 5 au clavier. La flèche montre la sortie que prendra le prochain train.'
-});
-export const REGATE_COLIS = frame({
-    id: 'regate-colis', title: 'La régate des colis', short: 'Régate', icon: 'sail', unit: '', lowerIsBetter: true, format: chrono,
-    frame: '/jeux/regate.html?id=regate-colis', pitch: 'Tirer des bords autour des colis à la dérive',
-    help: '← → pour barrer (ou maintenir le clic à gauche, à droite). Face au vent, le bateau s’arrête : tire des bords à 45°. C : vue du dessus.'
-});
+// (le train de la Trieuse et la régate des colis, prévus aux portes 14 et 15, ont laissé leur place aux Pétards de neige et au Relais Express)
 // Porte 16 : « Le village en devinettes », enquête à énigmes illustrées sur l’Archipel du Tri (page autonome, 2 essais officiels).
 // Le site lui donne le numéro d’essai (?essai=N, voir App.jsx) : l’essai 1 et l’essai 2 posent l’autre énigme de chaque habitant.
 export const ENIGMES = frame({
@@ -543,16 +580,7 @@ export const ENIGMES = frame({
     frame: '/jeux/enigmes.html?id=enigmes', withEssai: true, pitch: 'Enquête : cinq énigmes illustrées, puis le bon colis à ouvrir',
     help: 'Cinq énigmes du port, puis le colis qui cache l’éclat. Chaque erreur baisse la valeur de l’énigme ; les indices coûtent des flocons. Entrée : proposer · H : indice.'
 });
-export const VOL_NORD = frame({
-    id: 'vol-nord', title: 'Vol de nuit vers le nord', short: 'Vol de nuit', icon: 'plane', unit: 'pts',
-    frame: '/jeux/vol-du-soir.html?id=vol-nord', pitch: 'Jet de Noël : couronnes d’aurore et refuges dorés',
-    help: 'Clic maintenu ou Maj : turbo. F ou clic droit : larguer un cadeau. 3 minutes : enchaîne les couronnes, ne livre que les refuges dorés sur ta route.'
-});
-export const LANTERNES_FORT = frame({
-    id: 'lanternes-fort', title: 'Les lanternes du fort', short: 'Lanternes', icon: 'lantern', unit: 'pts',
-    frame: '/jeux/lanternes.html?id=lanternes-fort', pitch: 'Logique : rallumer toutes les lanternes du fort',
-    help: 'Clique (ou touche) une lanterne : elle change d’état, et ses voisines aussi (haut, bas, gauche, droite). Allume tout le jardin avec le moins de gestes possible. R pour recommencer.'
-});
+// (le vol de nuit et les lanternes du fort, prévus aux portes 21 et 23, ont laissé leur place à la Grande Glissade et à « À la queue leu leu »)
 // Les 18 jeux des portes, dans l'ordre du calendrier
 const BY_ID = {};
 export function decemberGames() {
@@ -561,8 +589,8 @@ export function decemberGames() {
 
 export const FREE_GAMES = [CULTURE, GEO, ...DAILY_GAMES];
 
-export const DECEMBER_GAMES = [COURSE, CIRCUIT_LAC, STAND, MONTS, LIVRAISONS, CIRCUIT_VILLAGE, BLINDTEST, BOULE, REVEILLON,
-    TRAIN_TRI, REGATE_COLIS, ENIGMES, CIRCUIT_QUAIS, CHRONO, VOL_NORD, CIRCUIT_GOLEM, LANTERNES_FORT, GOLEM];
+export const DECEMBER_GAMES = [COURSE, CIRCUIT_LAC, STAND, MONTS, LIVRAISONS, TOWER, BLINDTEST, BOULE, REVEILLON,
+    PETARDS, RELAIS, ENIGMES, FARANDOLE, CHRONO, BANQUISE, CIRCUIT_GOLEM, MINGS, GOLEM];
 DECEMBER_GAMES.forEach((g) => { BY_ID[g.id] = g; });
 
 export const ALL_GAMES = [...GAMES, QUIZ, ...FREE_GAMES, CANDLES, ...DECEMBER_GAMES, ADVENTURE, CHOEUR, PAPI];

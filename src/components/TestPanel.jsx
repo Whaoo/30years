@@ -19,7 +19,7 @@ function rule(g) {
     if (g.birthdayOnly) return 'le jour J';
     if (g.door) return `porte ${g.door}`;
     if (g.from) return `dès le ${g.from.getDate()} ${g.from.getMonth() === 10 ? 'nov.' : 'déc.'}`;
-    return `porte ${g.door}`;
+    return g.door ? `porte ${g.door}` : 'jour à choisir';
 }
 
 // La date simulée est lue au chargement (voir useNow) : on recharge la page avec le nouveau ?date=

@@ -82,9 +82,9 @@ const laterKey = (now) => `30years:episodeLater:${parisDay(now)}`;
 
 // la pastille « Général » de la fenêtre « Classements » (GeneralBoard.jsx, /api/quete)
 const GENERAL_BOARD = { id: 'general', title: 'Le classement général de décembre', short: 'Général', general: true };
-// Adresses directes, pratiques pour tester (et à partager pour les jeux libres) : /aventure, /bougies, /quiz, /culture, /ou-est-ce
-const FUTURS_OFFICIELS = new Set(['tower', 'relais', 'slide']);
-const PATH_GAMES = { '/aventure': ADVENTURE.id, '/monts': MONTS.id, '/reveillon': 'reveillon', '/chrono': 'chrono', '/bougies': CANDLES.id, '/quiz': QUIZ.id, '/culture': CULTURE.id, '/ou-est-ce': GEO.id };
+// Adresses directes, pratiques pour tester (et à partager pour les jeux libres) : /aventure, /monts, /reveillon, /chrono, /banquise, /tour, /relais, /farandole, /petards, /mings, /bougies, /quiz, /culture, /ou-est-ce
+const FUTURS_OFFICIELS = new Set(['tower', 'relais', 'slide', 'mings']);
+const PATH_GAMES = { '/aventure': ADVENTURE.id, '/monts': MONTS.id, '/reveillon': 'reveillon', '/chrono': 'chrono', '/banquise': 'slide', '/tour': 'tower', '/relais': 'relais', '/farandole': 'farandole', '/petards': 'petards', '/mings': 'mings', '/bougies': CANDLES.id, '/quiz': QUIZ.id, '/culture': CULTURE.id, '/ou-est-ce': GEO.id };
 function pathGame() {
     return PATH_GAMES[window.location.pathname.replace(/\/+$/, '')] || null;
 }
@@ -189,7 +189,8 @@ function App() {
     const flash = useCallback((text) => {
         clearTimeout(toastTimer.current);
         setToast(text);
-        toastTimer.current = setTimeout(() => setToast(''), 2800);
+        // le temps de lire : plus long pour les messages longs (essais officiels)
+        toastTimer.current = setTimeout(() => setToast(''), Math.min(7000, Math.max(2800, text.length * 55)));
     }, []);
     // un message gardé pour la fermeture de la fenêtre de jeu (les éclats rapportés)
     const pendingToast = useRef('');
@@ -240,8 +241,13 @@ function App() {
         if (p && nowRef.current >= day(p.d) && nowRef.current < QUEST_UNTIL) {
             const first = !isCleared(loadQuest(), id);
             const off = recordTry(id, score, g?.lowerIsBetter);
-            if (first) pendingToast.current = `Porte ${p.d} : ${p.shards > 1 ? `${p.shards} éclats rapportés` : 'éclat rapporté'} !`;
-            else if (off.used <= off.max && off.left >= 0) pendingToast.current = off.left ? `Essai officiel ${off.used}/${off.max}` : `Dernier essai officiel joué (${off.max}/${off.max})`;
+            // Le message dit toujours où on en est des essais officiels : seuls les N premiers comptent pour le classement
+            const essais = off.total > off.max
+                ? `Partie hors classement : tes ${off.max} essais officiels sont déjà joués`
+                : off.total === off.max
+                    ? `Dernier essai officiel joué (${off.max}/${off.max}) : les parties suivantes ne compteront plus pour le classement`
+                    : `Essai officiel ${off.total}/${off.max} : encore ${off.max - off.total} qui compte${off.max - off.total > 1 ? 'nt' : ''} pour le classement`;
+            pendingToast.current = first ? `Porte ${p.d} : ${p.shards > 1 ? `${p.shards} éclats rapportés` : 'éclat rapporté'} ! ${essais}.` : `${essais}.`;
         }
         const record = saveScore(id, score, g?.lowerIsBetter);
         if (record) setBests((b) => ({ ...b, [id]: score }));
@@ -279,8 +285,8 @@ function App() {
     // en décembre, le « jeu du jour » est celui de la porte : plus de jeux du jour de novembre
     const todays = advent.isDecember ? [] : dailyGames(now);
     // Historique : les jeux de novembre, les anciens mini-jeux de l'Avent et les bonus, hors quête
-    // Pas dans les bonus : la tour de bonhommes, le relais express, la banquise glissante et l'aventure de Flocon deviendront des jeux officiels
-    // (leurs jours restent à choisir) ; le chœur du réveillon fait doublon avec l'air de Papi, qu'on garde.
+    // Jamais dans les bonus : les anciens mini-jeux devenus des portes de décembre (la tour : porte 8, le relais : 15, la banquise : 21,
+    // « À la queue leu leu » : 23) ; le chœur du réveillon fait doublon avec l'air de Papi, qu'on garde.
     const bonusGames = GAMES.filter((g) => !FUTURS_OFFICIELS.has(g.id));
     const historyGames = advent.isDecember ? [...freeGames, ...bonusGames, PAPI, ENVERS_ENTRY] : freeGames;
     // Le 30 novembre, pas de jeu du jour : la tuile annonce le teaser (13 h 30), puis permet de le (re)voir
