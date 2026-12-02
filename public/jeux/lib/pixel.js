@@ -346,7 +346,9 @@ button.tag { pointer-events: auto; cursor: pointer; }
   function bar(o) {
     const $ = (id) => document.getElementById(id);
     if ($('sndBtn')) $('sndBtn').addEventListener('click', () => { const on = o.sound.toggle(); $('sndLabel').textContent = on ? 'Son actif' : 'Son coupé'; });
-    if ($('fsBtn')) {
+    // Décembre : pas de plein écran sur les jeux des portes (pages ouvertes par le site avec ?id=…), demande du commanditaire
+    if ($('fsBtn') && new URLSearchParams(location.search).has('id')) $('fsBtn').style.display = 'none';
+    else if ($('fsBtn')) {
       $('fsBtn').addEventListener('click', () => { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); else if ($('app').requestFullscreen) $('app').requestFullscreen().catch(() => o.feed && o.feed('Plein écran indisponible ici')); });
       document.addEventListener('fullscreenchange', () => { $('fsLabel').textContent = document.fullscreenElement ? 'Quitter le plein écran' : 'Plein écran'; });
     }
