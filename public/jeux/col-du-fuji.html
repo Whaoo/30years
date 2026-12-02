@@ -85,6 +85,30 @@ body { background: var(--ink); color: var(--paper); overflow: hidden; font-famil
 .goals li + li { padding-top: 6px; border-top: 1px dashed var(--line); }
 .goals li span { color: var(--paper); font-weight: 700; }
 .card .note { font-size: 11px; color: var(--muted); }
+/* décembre : panneau d'accueil épuré, une colonne (titre, pilote, fantôme à battre, mentions, départ ; astuces repliées) */
+.card--hiver { width: min(440px, 100%); gap: 12px; }
+.card--hiver #blurb { font-size: 13px; color: var(--paper); }
+.card--hiver .pilots { display: flex; }
+.card--hiver .pilot { padding: 5px 10px; cursor: default; }
+.card--hiver .pilot b { font-size: 13px; }
+.ghosts { display: grid; gap: 6px; }
+.gh { display: grid; grid-template-columns: 12px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 9px 12px; border: 1px solid var(--line); background: transparent; color: var(--muted); text-align: left; cursor: pointer; font: 500 11px/1.35 var(--mono); }
+.gh b { display: block; margin-bottom: 2px; font: 700 13px/1.1 var(--pixel); color: var(--paper); text-transform: uppercase; letter-spacing: 0; }
+.gh strong { font: 700 18px/1 var(--pixel); color: var(--paper); font-variant-numeric: tabular-nums; }
+.gh i { width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--muted); }
+.gh[aria-pressed="true"] { border-color: var(--paper); background: rgba(233, 228, 238, 0.08); box-shadow: inset 0 0 0 1px var(--paper); }
+.gh[aria-pressed="true"] i { border-color: var(--accent); background: var(--accent); }
+.gh:disabled { opacity: 0.45; cursor: default; }
+.gh:focus-visible { outline: 2px solid var(--paper); outline-offset: 2px; }
+.mentions { display: flex; flex-wrap: wrap; gap: 6px; }
+.mentions span { padding: 4px 8px; border: 1px solid var(--line); font: 400 8px/1.3 var(--pixel); color: var(--soft); letter-spacing: 0; }
+.mentions span b { color: var(--amber); font-weight: 400; }
+.mentions span:first-child { padding-left: 0; border: 0; color: var(--muted); }
+.card--hiver .actions .go:first-child { padding: 12px 22px 11px; font-size: 18px; }
+.astuces summary { cursor: pointer; font: 400 8px/1.4 var(--pixel); text-transform: uppercase; color: var(--muted); letter-spacing: 0; }
+.astuces summary:hover { color: var(--paper); }
+.astuces[open] summary { margin-bottom: 8px; }
+.card--hiver > .keys { grid-template-columns: auto 1fr auto 1fr; }
 .tip { padding: 8px 10px; border-left: 3px solid var(--torii); background: rgba(224, 69, 46, 0.12); color: var(--paper) !important; }
 @media (max-width: 700px) {
   .card--wide { grid-template-columns: minmax(0, 1fr); }
@@ -300,7 +324,7 @@ body { background: var(--ink); color: var(--paper); overflow: hidden; font-famil
   // Décembre (« Les éclats de l'Étoile ») : la même course sur quatre circuits d'hiver de l'archipel, ?circuit=lac|village|quais|golem
   // (neige, sapins, glace, route qui glisse un peu plus). Sans paramètre : le Col du Fuji de novembre, inchangé.
   const WINTERS = {
-    lac: { name: 'Le tour du lac gelé', h1: 'Le tour du <span>lac gelé</span>', text: 'Trois tours en bobsleigh autour du lac gelé : 15 virages, une épingle, des chicanes et des plaques de verglas où l’adhérence tombe à 30\u00a0%.',
+    lac: { name: 'Le tour du lac gelé', h1: 'Le tour du <span>lac gelé</span>', short: 'Trois tours en bobsleigh autour du lac gelé, verglas compris. Le meilleur temps gagne.', text: 'Trois tours en bobsleigh autour du lac gelé : 15 virages, une épingle, des chicanes et des plaques de verglas où l’adhérence tombe à 30\u00a0%.',
       // tracé technique (décembre 2026) : épingle, chicane, double virage, 2 km ; dessiné à la tortue (tools/fuji/turtle.mjs + track.mjs :
       // rayon mini 21 m, 15 entrées de virage serré, 65 m au moins entre deux portions de route), départ au début de la grande ligne droite
       lake: { x: 107, z: 227, r: 106, level: 30 }, center: 'cabanes', grip: 0.9, vehicle: 'bob', ice: true,
@@ -309,7 +333,7 @@ body { background: var(--ink); color: var(--paper); overflow: hidden; font-famil
       lake: { x: 1400, z: -1400, r: 300, level: 30 }, center: 'sapin', grip: 0.86, cp: [[0, 0, 50], [160, -10, 52], [250, 40, 55], [260, 140, 58], [180, 190, 60], [150, 280, 62], [230, 350, 64], [200, 450, 62], [60, 470, 58], [-40, 400, 56], [-30, 300, 55], [-140, 260, 54], [-200, 160, 52], [-130, 60, 50]] },
     quais: { name: 'Les quais de l’Archipel', h1: 'Les quais <span>de l’Archipel</span>', text: 'Le long des quais du centre de tri : de grandes lignes droites entre les conteneurs, deux épingles au bord de l’eau et le phare au loin. Trois tours.',
       lake: { x: 220, z: -620, r: 520, level: 4 }, sea: true, center: 'phare', grip: 0.9, cp: [[0, 0, 14], [400, 0, 14], [520, 40, 14], [540, 140, 16], [450, 190, 18], [150, 190, 20], [60, 240, 22], [60, 330, 24], [180, 380, 24], [480, 380, 22], [560, 450, 20], [500, 540, 18], [100, 540, 16], [-120, 480, 14], [-160, 300, 14], [-140, 100, 14], [-80, 20, 14]] },
-    golem: { name: 'La piste du Golem', h1: 'La piste <span>du Golem</span>', text: 'La route de glace qui grimpe jusqu’au fort du Golem, puis redescend à toute allure. De la pente, du vent, et des pics de glace au bord. Trois tours.',
+    golem: { name: 'La piste du Golem', h1: 'La piste <span>du Golem</span>', short: 'Trois tours sur la route de glace du fort du Golem. Le meilleur temps gagne.', text: 'La route de glace qui grimpe jusqu’au fort du Golem, puis redescend à toute allure. De la pente, du vent, et des pics de glace au bord. Trois tours.',
       lake: { x: -1400, z: 1400, r: 300, level: 20 }, center: 'fort', grip: 0.8, cp: [[0, 0, 40], [200, -30, 48], [380, 20, 62], [460, 150, 80], [420, 300, 100], [300, 380, 116], [150, 420, 124], [0, 380, 118], [-120, 300, 104], [-160, 180, 90], [-100, 100, 74], [-200, 40, 60], [-180, -60, 50], [-80, -60, 44]] }
   };
   const CIRCUIT = new URLSearchParams(location.search).get('circuit');
@@ -319,8 +343,20 @@ body { background: var(--ink); color: var(--paper); overflow: hidden; font-famil
   const GNAME = WIN ? 'Fantôme du circuit' : 'Fantôme du col';
   if (WIN) {
     // décembre : plus de Hugo, Alice ni Sophie, c'est Flocon qui pilote (demande du commanditaire) ; le même engin pour tout le monde
-    document.querySelector('.note').textContent = (WIN.vehicle === 'bob' ? 'Le même bob' : 'La même voiture') + ' pour tout le monde : seul le chrono compte.';
-    document.querySelector('.tip').textContent = 'Dérape dans les épingles, garde le turbo pour les lignes droites.';
+    // panneau d'accueil épuré (décembre, demande du commanditaire) : une colonne ; le choix du circuit reste dans la page, caché
+    const card = document.querySelector('#intro .card');
+    card.className = 'card card--hiver';
+    card.innerHTML = `<p class="eyebrow">Contre-la-montre · porte de décembre</p><h1></h1><p id="blurb"></p>
+      <div class="pilots" id="pilots" role="group" aria-label="Pilote"></div>
+      <p class="eyebrow">${WIN.vehicle === 'bob' ? 'Le bob' : 'La voiture'} fantôme à battre</p>
+      <div class="ghosts" id="rivals" role="group" aria-label="Fantôme à battre"></div>
+      <div class="mentions" id="mentions" aria-label="Mentions"></div>
+      <div class="actions"><button class="go" id="goRace" type="button">Chrono · 3 tours</button><button class="go ghost" id="goFree" type="button">Essais libres</button></div>
+      <p class="rec" id="rec" hidden></p>
+      <details class="astuces"><summary>Astuces : dérapage, turbo${WIN.ice ? ', verglas' : ''}</summary><ul class="goals" id="goals"></ul></details>
+      <div class="keys" id="keys"></div>
+      <div class="circ" hidden><button type="button" class="cb" id="cPrev"></button><select id="cSel"></select><button type="button" class="cb" id="cNext"></button></div>`;
+    $('toMenu').textContent = 'Menu';
     document.title = WIN.name; document.querySelector('.card h1').innerHTML = WIN.h1; document.querySelector('.card h1 + p').textContent = WIN.text;
     document.querySelector('.card .eyebrow').textContent = 'Contre-la-montre · porte de décembre';
     const logo = document.querySelector('.bar .logo'); logo.lastChild.textContent = WIN.name;
@@ -1540,7 +1576,8 @@ body { background: var(--ink); color: var(--paper); overflow: hidden; font-famil
       const r = Number(store.get(timeKey(c.id))) || 0;
       return `<option value="${c.id}"${c.id === C.id ? ' selected' : ''}>${c.id}. ${esc(c.name)}${isNew(c) ? ' · nouveau' : ''}${r ? ' · ' + fmtC(r) : ''}</option>`;
     }).join('');
-    $('blurb').textContent = (isNew(C) ? 'Nouveau aujourd’hui ! ' : '')
+    if (WIN) $('blurb').textContent = WIN.short;
+    else $('blurb').textContent = (isNew(C) ? 'Nouveau aujourd’hui ! ' : '')
       + (C.id === 1 ? 'Une route de col au pied du Fuji, entre les érables rouges, les lanternes de pierre et les portiques vermillon. Trois tours chronométrés, seul sur la route : le meilleur temps gagne.'
         : C.blurb + ' ' + (T.L / 1000).toFixed(1).replace('.', ',') + (WIN ? ' km le tour.' : ' km, trois tours chronométrés.'))
       + (NEXT && !WIN ? ' Prochain circuit ' + dayFr(opensAt(NEXT)) + ' à 9 h.' : ''); // décembre : pas d'annonce des circuits du Fuji
@@ -1552,11 +1589,25 @@ body { background: var(--ink); color: var(--paper); overflow: hidden; font-famil
       ['col', WIN ? 'Le circuit' : 'Le col', teamGhost ? fmtC(teamGhost.t) : '—', false]
     ];
     const cur = loadGhost() ? loadGhost().kind : 'col';
-    $('rivals').innerHTML = R.map(([id, a, b, off]) => `<button type="button" class="pilot" data-r="${id}" aria-pressed="${cur === id}"${off ? ' disabled' : ''}><b>${a}</b><span>${b}</span></button>`).join('');
-    $('rivals').querySelectorAll('.pilot').forEach((b) => b.addEventListener('click', () => { rival = b.dataset.r; store.set(RIVAL_KEY, rival); refreshIntro(); }));
+    if (WIN) {
+      // décembre : deux fantômes au choix, expliqués ; puis les temps des mentions
+      const engin = BOB ? 'bob' : 'pilote';
+      const R2 = [
+        ['col', 'Temps de référence', teamGhost ? fmtC(teamGhost.t) : '—', 'Un ' + engin + ' modèle : 3 tours propres, sans turbo ni dérapage.', false],
+        ['moi', 'Ton record', mine ? fmtC(mine.t) : '—', mine ? 'Ton meilleur chrono, rejoué au centième.' : 'Pas encore de chrono.', !mine]
+      ];
+      const sel = cur === 'moi' && mine ? 'moi' : 'col';
+      $('rivals').innerHTML = R2.map(([id, a, t, sub, off]) => `<button type="button" class="gh" data-r="${id}" aria-pressed="${sel === id}"${off ? ' disabled' : ''}><i></i><span><b>${a}</b>${sub}</span><strong>${t}</strong></button>`).join('');
+      $('rivals').querySelectorAll('.gh').forEach((b) => b.addEventListener('click', () => { rival = b.dataset.r; store.set(RIVAL_KEY, rival); refreshIntro(); }));
+      $('mentions').innerHTML = '<span>Mentions</span>' + ['S', 'A', 'B'].map((m, i) => `<span>${m} <b>sous ${fmtC(MENTIONS[i]).replace(/,00$/, '')}</b></span>`).join('');
+    } else {
+      $('rivals').innerHTML = R.map(([id, a, b, off]) => `<button type="button" class="pilot" data-r="${id}" aria-pressed="${cur === id}"${off ? ' disabled' : ''}><b>${a}</b><span>${b}</span></button>`).join('');
+      $('rivals').querySelectorAll('.pilot').forEach((b) => b.addEventListener('click', () => { rival = b.dataset.r; store.set(RIVAL_KEY, rival); refreshIntro(); }));
+    }
     $('goals').innerHTML = G.map(([a, b, c]) => `<li><i></i><span>${a}</span><b>${b}</b><small>${c}</small></li>`).join('');
     $('pilots').querySelectorAll('.pilot').forEach((b) => b.addEventListener('click', () => { pilotId = b.dataset.id; store.set('col-du-fuji:pilote', pilotId); refreshIntro(); }));
-    $('keys').innerHTML = WIN ? (isTouch ? '<b>◀ ▶</b><span>diriger</span><b>Frein</b><span>avant les virages</span>' : '<b>← →</b><span>diriger</span><b>↓</b><span>frein</span><b>C</b><span>caméra</span>') : isTouch
+    $('keys').hidden = !!WIN && !isTouch;
+    $('keys').innerHTML = WIN ? (isTouch ? '<b>◀ ▶</b><span>diriger</span><b>Frein · Dérapage · Turbo</b><span>boutons</span>' : '<b>← →</b><span>diriger</span><b>↓</b><span>frein</span><b>Espace</b><span>dérapage</span><b>Maj</b><span>turbo</span>') : isTouch
       ? '<b>◀ ▶</b><span>diriger (l’accélérateur est automatique)</span><b>Frein</b><span>avant les virages serrés</span><b>Dérapage · Turbo</b><span>boutons de droite</span><b>01 / Poursuite</b><span>toucher l’étiquette : caméra</span>'
       : '<b>← → ou souris</b><span>diriger (l’accélérateur est automatique)</span><b>↓</b><span>frein</span><b>C</b><span>caméra : poursuite, capot, hélico, TV</span><b>Échap</b><span>quitter les essais libres</span>';
     const r = Number(store.get(TIME_KEY)) || 0;
