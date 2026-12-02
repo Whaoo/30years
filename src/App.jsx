@@ -189,7 +189,8 @@ function App() {
     const flash = useCallback((text) => {
         clearTimeout(toastTimer.current);
         setToast(text);
-        toastTimer.current = setTimeout(() => setToast(''), 2800);
+        // le temps de lire : plus long pour les messages longs (essais officiels)
+        toastTimer.current = setTimeout(() => setToast(''), Math.min(7000, Math.max(2800, text.length * 55)));
     }, []);
     // un message gardé pour la fermeture de la fenêtre de jeu (les éclats rapportés)
     const pendingToast = useRef('');
@@ -240,8 +241,13 @@ function App() {
         if (p && nowRef.current >= day(p.d) && nowRef.current < QUEST_UNTIL) {
             const first = !isCleared(loadQuest(), id);
             const off = recordTry(id, score, g?.lowerIsBetter);
-            if (first) pendingToast.current = `Porte ${p.d} : ${p.shards > 1 ? `${p.shards} éclats rapportés` : 'éclat rapporté'} !`;
-            else if (off.used <= off.max && off.left >= 0) pendingToast.current = off.left ? `Essai officiel ${off.used}/${off.max}` : `Dernier essai officiel joué (${off.max}/${off.max})`;
+            // Le message dit toujours où on en est des essais officiels : seuls les N premiers comptent pour le classement
+            const essais = off.total > off.max
+                ? `Partie hors classement : tes ${off.max} essais officiels sont déjà joués`
+                : off.total === off.max
+                    ? `Dernier essai officiel joué (${off.max}/${off.max}) : les parties suivantes ne compteront plus pour le classement`
+                    : `Essai officiel ${off.total}/${off.max} : encore ${off.max - off.total} qui compte${off.max - off.total > 1 ? 'nt' : ''} pour le classement`;
+            pendingToast.current = first ? `Porte ${p.d} : ${p.shards > 1 ? `${p.shards} éclats rapportés` : 'éclat rapporté'} ! ${essais}.` : `${essais}.`;
         }
         const record = saveScore(id, score, g?.lowerIsBetter);
         if (record) setBests((b) => ({ ...b, [id]: score }));

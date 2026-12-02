@@ -5,8 +5,45 @@ import { config, moi } from '../utils/leaderboard';
 import { questionPour } from '../utils/avis';
 import AvisPopup from './AvisPopup';
 import PseudoGate, { pseudoPlusTard } from './PseudoGate';
+import { QUEST_UNTIL, day, doorByGame } from '../december/calendar';
+import { loadQuest, officialOf } from '../december/quest';
 
 const Leaderboard = lazy(() => import('./Leaderboard'));
+
+const JOURS = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
+
+// Le bandeau des essais officiels, bien visible au-dessus d'un jeu de porte : seuls les N premiers essais (parties finies)
+// comptent pour le classement de la porte et le classement général ; ensuite, on rejoue pour le plaisir et le record.
+// Avant l'ouverture de la porte (adresse directe /tour…) : partie d'entraînement, hors classement.
+function EssaisBandeau({ game, now }) {
+    const p = game.december ? doorByGame(game.id) : null;
+    if (!p || !now || now >= QUEST_UNTIL) return null;
+    const n = p.tries;
+    if (now < day(p.d)) {
+        return (
+            <div className="game-essais is-avant" role="note">
+                <Icon name="lock" size={18} />
+                <p><strong>Entraînement</strong> La porte {p.d} ouvre {JOURS[day(p.d).getDay()]} {p.d} décembre à 9 h : cette partie ne compte pas pour le classement.</p>
+            </div>
+        );
+    }
+    const off = officialOf(game.id, loadQuest(), game.lowerIsBetter);
+    const joues = Math.min(off.total, n);
+    const fini = off.total >= n;
+    const meilleur = off.score != null ? ` Ton score officiel : ${formatScore(game, off.score)}.` : '';
+    return (
+        <div className={`game-essais${fini ? ' is-fini' : ''}`} role="note" aria-live="polite">
+            <span className="game-essais__pips" aria-hidden="true">
+                {Array.from({ length: n }, (_, k) => <i key={k} className={k < joues ? 'is-joue' : ''} />)}
+            </span>
+            {fini ? (
+                <p><strong>Hors classement</strong> Tes {n} essais officiels sont joués : les parties suivantes ne comptent plus pour le classement, seulement pour ton record.{meilleur}</p>
+            ) : (
+                <p><strong>Seuls tes {n} premiers essais comptent</strong> pour le classement · essai officiel {joues + 1} sur {n}{joues ? ` (${joues} joué${joues > 1 ? 's' : ''})` : ''}. Une partie compte quand elle est finie.{meilleur}</p>
+            )}
+        </div>
+    );
+}
 
 // Fenêtre plein écran qui accueille un mini-jeu (chargé à la demande)
 export default function GameModal({ game, best, onScore, onClose, gameProps, now }) {
@@ -54,8 +91,10 @@ export default function GameModal({ game, best, onScore, onClose, gameProps, now
     const jeuBoard = sous ? { ...game, id: sous } : game;
 
     // Fin de partie : record local comme avant (classement principal seulement), puis le classement s'ouvre avec ce score
+    const [, setEssai] = useState(0); // redessine le bandeau des essais après chaque partie finie
     const handleScore = useCallback((score, jeu) => {
         const record = !jeu || jeu === game.id ? onScore(game.id, score) : false;
+        setEssai((k) => k + 1);
         if (score > 0 && enLigneRef.current) {
             setFin((f) => ({ score, jeu: jeu || game.id, n: (f?.n || 0) + 1 }));
             setBoardOpen(true);
@@ -91,6 +130,7 @@ export default function GameModal({ game, best, onScore, onClose, gameProps, now
                         <Icon name="close" size={22} />
                     </button>
                 </header>
+                <EssaisBandeau game={game} now={now} />
                 <div className={`game-body${boardOpen ? ' has-board' : ''}`}>
                     <div className="game-stage">
                         {etape === 'jeu' ? (

@@ -53,6 +53,11 @@ Ce fichier donne le contexte du projet à Claude Code. Le reste de la doc est da
   - `quest.js` : progression (`30years:quest`) : `tries[jeu]` (scores des parties finies, dans l'ordre), `done`, `eps` (épisodes vus).
     Finir une partie d'une porte ouverte rend ses éclats (`recordTry`, appelé par `App.jsx` à chaque score) ; score officiel = meilleur
     des N premiers essais (`officialOf`) ; « Passer » après 3 échecs ; code de passage de 4 lettres pour un autre navigateur (`redeemCode`).
+    Bien en vue (demande du commanditaire) : seuls les N premiers essais comptent pour le classement. Bandeau au-dessus du jeu de porte
+    (`EssaisBandeau` dans `GameModal.jsx` : pastilles des essais joués, « Seuls tes N premiers essais comptent » en doré, « Hors classement »
+    en rouge une fois les N joués, « Entraînement » avant l'ouverture de la porte, par exemple depuis `/tour`), étiquette du talon du jeu
+    sur l'accueil (`noel-essais`), et message en fin de partie (`App.jsx` : essai n/N, dernier essai, partie hors classement ;
+    `officialOf(...).total` = toutes les parties finies).
   - `seed.js` : « scénario du jour » : graine = date de Paris + identifiant du jeu. `results.js` : écran de fin commun des grands jeux.
 - Épisodes : `src/december/episodes.js` (`VIDEOS` : les épisodes filmés et leur durée). Un épisode filmé se joue en vidéo,
   `public/film/episodes/epNN.mp4` (H.264 720p, ~1,5-2 Mb/s, AAC 128 k, faststart, < 12 Mo), dans `FilmPlayer.jsx` (mode cinéma, bouton
