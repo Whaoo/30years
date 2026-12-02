@@ -318,7 +318,8 @@ body { background: var(--ink); color: var(--paper); overflow: hidden; font-famil
   const BOB = !!(WIN && WIN.vehicle === 'bob'); // le lac : un bobsleigh au lieu de la voiture
   const GNAME = WIN ? 'Fantôme du circuit' : 'Fantôme du col';
   if (WIN) {
-    document.querySelector('.note').textContent = (WIN.vehicle === 'bob' ? 'Les trois bobs' : 'Les trois voitures') + ' sont identiques : choisis ta couleur.';
+    // décembre : plus de Hugo, Alice ni Sophie, c'est Flocon qui pilote (demande du commanditaire) ; le même engin pour tout le monde
+    document.querySelector('.note').textContent = (WIN.vehicle === 'bob' ? 'Le même bob' : 'La même voiture') + ' pour tout le monde : seul le chrono compte.';
     document.querySelector('.tip').textContent = 'Dérape dans les épingles, garde le turbo pour les lignes droites.';
     document.title = WIN.name; document.querySelector('.card h1').innerHTML = WIN.h1; document.querySelector('.card h1 + p').textContent = WIN.text;
     document.querySelector('.card .eyebrow').textContent = 'Contre-la-montre · porte de décembre';
@@ -839,6 +840,8 @@ body { background: var(--ink); color: var(--paper); overflow: hidden; font-famil
   const CAR = { vmax: 56.6, grip: 8.4 * (WIN ? WIN.grip : 1), turbo: 1.4 };
   PILOTS.forEach((p) => Object.assign(p, CAR));
   if (BOB) PILOTS.forEach((p, i) => { p.car = ['Le bob rouge', 'Le bob bleu', 'Le bob jaune'][i]; });
+  // circuits d'hiver (portes de décembre) : un seul pilote, Flocon, dans l'engin rouge ; pas de choix de couleur
+  if (WIN) { PILOTS.splice(1); Object.assign(PILOTS[0], { id: 'flocon', name: 'Flocon', car: BOB ? 'Le bob rouge' : 'La voiture rouge' }); }
   const wheelGeo = new THREE.CylinderGeometry(0.36, 0.36, 0.3, 8).rotateZ(Math.PI / 2);
   // le bobsleigh (circuit du lac) : coque tournée au nez pointu, bandes blanches, patins chromés, Flocon dans le baquet
   function buildBob(p) {
@@ -1139,7 +1142,7 @@ body { background: var(--ink); color: var(--paper); overflow: hidden; font-famil
     if (me.lap > RACE_LAPS) finishRace();
     else if (me.lap === RACE_LAPS) feed('Dernier tour !', 'gold');
   }
-  let pilotId = 'hugo';
+  let pilotId = PILOTS[0].id;
   function setup(kind) {
     mode = kind === 'free' ? 'free' : 'grid';
     me = cars.find((c) => c.p.id === pilotId);
@@ -1513,10 +1516,11 @@ body { background: var(--ink); color: var(--paper); overflow: hidden; font-famil
 
   // ================================================================ accueil et commandes
   const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch { /* navigation privée */ } } };
-  pilotId = PILOTS.some((p) => p.id === store.get('col-du-fuji:pilote')) ? store.get('col-du-fuji:pilote') : 'hugo';
+  pilotId = PILOTS.some((p) => p.id === store.get('col-du-fuji:pilote')) ? store.get('col-du-fuji:pilote') : PILOTS[0].id;
   rival = ['champ', 'moi', 'col'].includes(store.get(RIVAL_KEY)) ? store.get(RIVAL_KEY) : 'champ';
   function refreshIntro() {
     $('pilots').innerHTML = PILOTS.map((p) => `<button type="button" class="pilot" data-id="${p.id}" aria-pressed="${p.id === pilotId}"><b><i style="background:${p.css}"></i>${p.name}</b><span>${p.car}</span></button>`).join('');
+    if (WIN) { $('pilots').style.gridTemplateColumns = 'minmax(0, 220px)'; $('pilots').setAttribute('aria-label', 'Pilote'); }
     const G = WIN ? [
       ['Dérapage', isTouch ? 'bouton' : 'Espace', 'Dans les épingles : on tourne plus vite, le turbo se remplit.'],
       ['Turbo', isTouch ? 'bouton' : 'Maj · F', '+24 % pendant 1,8 s.'],
