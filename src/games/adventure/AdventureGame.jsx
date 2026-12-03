@@ -281,6 +281,7 @@ function createAdventure(api, props = {}) {
 
     // ---------- Vagues ----------
     function startGame() {
+        api.reportStart(); // une partie commence : elle compte dès lors comme un essai officiel (jeux de porte)
         reset();
         startWave(props.golemOnly ? LAST_WAVE : 1);
     }
@@ -2099,7 +2100,7 @@ function createAdventure(api, props = {}) {
     };
 }
 
-export default function AdventureGame({ onScore, now, onExit, golemOnly = false }) {
+export default function AdventureGame({ onScore, onStart, now, onExit, golemOnly = false }) {
     // Date figée à l'ouverture : l'horloge du site avance chaque minute, la partie ne doit pas redémarrer
     const [start] = useState(() => now || new Date());
     const exitRef = useRef(onExit);
@@ -2110,7 +2111,7 @@ export default function AdventureGame({ onScore, now, onExit, golemOnly = false 
             <GameCanvas
                 create={create}
                 fixedStep
-                onScore={onScore}
+                onScore={onScore} onStart={onStart}
                 width={VW}
                 height={VH}
                 label="L’aventure de Flocon"

@@ -63,6 +63,7 @@ function createStand(api, props) {
     };
 
     function reset() {
+        api.reportStart(); // une partie commence : elle compte dès lors comme un essai officiel (jeux de porte)
         Object.assign(s, {
             phase: 'play', phaseT: 0, clock: 0, hour: 0, interlude: 0, coins: 0, ravis: 0, partis: 0, streak: 0, bestStreak: 0, perfects: 0,
             stock: YARN.map(() => 3), order: 0, color: 0, knit: null, shelf: [], sel: null, drag: null, queue: [], next: 0, popups: [], results: null
@@ -539,9 +540,9 @@ function createStand(api, props) {
     return game;
 }
 
-export default function StandGame({ onScore, now }) {
+export default function StandGame({ onScore, onStart, now }) {
     const [start] = useState(() => now || new Date());
     const nowRef = useRef(start);
     const create = useCallback((api) => createStand(api, { now: nowRef.current }), []);
-    return <GameCanvas pausable fixedStep create={create} onScore={onScore} label="Le stand du marché" />;
+    return <GameCanvas pausable fixedStep create={create} onScore={onScore} onStart={onStart} label="Le stand du marché" />;
 }

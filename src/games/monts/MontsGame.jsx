@@ -309,6 +309,7 @@ function createMonts(api, props) {
     }
 
     function startGame(tranquil) {
+        if (!tranquil) api.reportStart(); // une partie commence : elle compte dès lors comme un essai officiel (jeux de porte)
         s.tranquil = tranquil;
         s.time = 0;
         s.fish = 0;
@@ -1812,11 +1813,11 @@ function createMonts(api, props) {
     return game;
 }
 
-export default function MontsGame({ onScore, now, onExit }) {
+export default function MontsGame({ onScore, onStart, now, onExit }) {
     // Date figée à l'ouverture : l'horloge du site avance chaque minute, la partie ne doit pas redémarrer
     const [start] = useState(() => now || new Date());
     const exitRef = useRef(onExit);
     exitRef.current = onExit;
     const create = useCallback((api) => createMonts(api, { now: start, onExit: () => exitRef.current && exitRef.current() }), [start]);
-    return <GameCanvas pausable fixedStep create={create} onScore={onScore} label="Les Monts Givrés" />;
+    return <GameCanvas pausable fixedStep create={create} onScore={onScore} onStart={onStart} label="Les Monts Givrés" />;
 }

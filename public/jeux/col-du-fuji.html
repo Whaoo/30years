@@ -1181,6 +1181,8 @@ body { background: var(--ink); color: var(--paper); overflow: hidden; font-famil
   }
   let pilotId = PILOTS[0].id;
   function setup(kind) {
+    // une course chronométrée commence sur un circuit de porte : le site la compte comme un essai officiel
+    if (WIN && kind !== 'free' && window.parent !== window) { try { window.parent.postMessage({ type: '30years:start', game: BOARD }, window.location.origin); } catch (e) { /* autre origine */ } }
     mode = kind === 'free' ? 'free' : 'grid';
     me = cars.find((c) => c.p.id === pilotId);
     cars.forEach((c) => { c.ai = c !== me; c.mesh.visible = c === me; });

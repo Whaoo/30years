@@ -173,6 +173,7 @@ function createPetards(api, props) {
 
     // ---------------------------------------------------------------- la partie
     function startGame() {
+        api.reportStart(); // une partie commence : elle compte dès lors comme un essai officiel (jeux de porte)
         s.w = createWorld(levels);
         s.parts = [];
         s.pops = [];
@@ -976,7 +977,7 @@ function createPetards(api, props) {
     return game;
 }
 
-export default function PetardsGame({ onScore, now, onExit }) {
+export default function PetardsGame({ onScore, onStart, now, onExit }) {
     // Date figée à l'ouverture : l'horloge du site avance chaque minute, la partie ne doit pas redémarrer
     const [start] = useState(() => now || new Date());
     // téléphone tenu droit : une image en hauteur (le jardin en haut, la croix et le bouton en bas) ; sinon paysage
@@ -988,5 +989,5 @@ export default function PetardsGame({ onScore, now, onExit }) {
     const exitRef = useRef(onExit);
     exitRef.current = onExit;
     const create = useCallback((api) => createPetards(api, { now: start, onExit: () => exitRef.current && exitRef.current() }), [start]);
-    return <GameCanvas pausable fixedStep width={dims.w} height={dims.h} create={create} onScore={onScore} label="Pétards de neige" />;
+    return <GameCanvas pausable fixedStep width={dims.w} height={dims.h} create={create} onScore={onScore} onStart={onStart} label="Pétards de neige" />;
 }

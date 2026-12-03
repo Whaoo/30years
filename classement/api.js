@@ -10,13 +10,14 @@
 //   POST /api/score         { jeu, score } + jeton   → { rang, total, record, meilleur, jour: { rang, total } }
 //   GET  /api/classement?jeu=…&portee=tout|jour|officiel[&score=…] (+ jeton facultatif) → { top, total, moi, potentiel }
 //   GET  /api/quete         → { joueurs: [{ pseudo, points, eclats, portes }] } : le classement de la quête de décembre
+//   POST /api/depart        { jeu } + jeton       → une partie d'une porte commence : elle compte comme un essai officiel
 //   POST /api/import        { records: { jeu: score } } + jeton → records déjà faits dans ce navigateur
 //   POST /api/admin         { action, … } + clé admin
 //   POST /api/avis          { question, note, commentaire, jeu } (+ jeton facultatif) → réponse à une question posée avant un jeu
 //   POST /api/fantome       { jeu, score, data } + jeton → le fantôme du record d'un joueur (Col du Fuji), gardé s'il colle à son record
 //   GET  /api/fantome?jeu=… → le fantôme du meilleur record qui en a un : { pseudo, temps, premier, data }
 
-import { DOORS, YEAR, day } from '../src/december/calendar.js';
+import { DOORS, QUEST_UNTIL, YEAR, day } from '../src/december/calendar.js';
 
 // Les jeux du site (src/games/index.js) et un score maximal plausible pour chacun (garde-fou contre les envois trafiqués)
 const JEUX = {
@@ -102,9 +103,45 @@ const PREMIER_ESSAI = new Set(['aventure']);
 // Décembre : le classement « Officiel » de chaque porte = le meilleur des N premiers essais de chaque joueur
 // depuis l'ouverture de la porte (N = 2 pour les grands jeux, 4 sinon), même joués en rattrapage
 const OFFICIEL = Object.fromEntries(DOORS.map((p) => [p.game, { essais: p.tries, depuis: `${YEAR}-12-${String(p.d).padStart(2, '0')}`, eclats: p.shards, d: p.d }]));
+// Toute partie commencée compte (demande du commanditaire, 3/12) : le site envoie POST /api/depart au début de chaque
+// partie d'une porte (table `departs`). Le rang d'essai d'un score = les parties commencées avant lui (`apres` < id du score :
+// il appartient à la dernière) + les scores arrivés sans départ (avant ce changement, ou envoi du départ raté), lui compris.
+// Une partie fermée avant la fin a son départ sans score : elle prend une place parmi les N essais, sans rien rapporter.
+function sqlEssais(filtre, depuis, partition) {
+    return `SELECT s.*, k + SUM(CASE WHEN k = 0 THEN 1 ELSE 0 END) OVER (PARTITION BY ${partition} ORDER BY s.id ROWS UNBOUNDED PRECEDING) AS n FROM (
+        SELECT s.id, s.jeu, s.joueur, s.score, s.jour,
+            (SELECT COUNT(*) FROM departs d WHERE d.joueur = s.joueur AND d.jeu = s.jeu AND d.jour >= ${depuis} AND d.apres < s.id) AS k
+        FROM scores s WHERE ${filtre}) s`;
+}
 function sqlOfficiel(jeu) {
     const o = OFFICIEL[jeu];
-    return `SELECT joueur, ${auMoins(jeu) ? 'MIN' : 'MAX'}(score) AS score FROM (SELECT joueur, score, ROW_NUMBER() OVER (PARTITION BY joueur ORDER BY id) AS n FROM scores WHERE jeu = ?1 AND jour >= '${o.depuis}') WHERE n <= ${o.essais} GROUP BY joueur`;
+    return `SELECT joueur, ${auMoins(jeu) ? 'MIN' : 'MAX'}(score) AS score FROM (${sqlEssais(`s.jeu = ?1 AND s.jour >= '${o.depuis}'`, `'${o.depuis}'`, 'joueur')}) WHERE n <= ${o.essais} GROUP BY joueur`;
+}
+const SQL_DEPARTS = `CREATE TABLE IF NOT EXISTS departs (
+    id INTEGER PRIMARY KEY, joueur INTEGER NOT NULL REFERENCES joueurs(id) ON DELETE CASCADE, jeu TEXT NOT NULL,
+    jour TEXT NOT NULL, apres INTEGER NOT NULL, cree TEXT NOT NULL DEFAULT (datetime('now')))`;
+// La table se crée toute seule (rien à coller dans la console D1), une fois par instance du serveur
+let departsPrets = null;
+async function tableDeparts(env) {
+    if (departsPrets === env.DB) return;
+    await env.DB.batch([env.DB.prepare(SQL_DEPARTS), env.DB.prepare('CREATE INDEX IF NOT EXISTS departs_jeu ON departs (jeu, joueur)')]);
+    departsPrets = env.DB;
+}
+async function depart(env, request) {
+    const joueur = await joueurDuJeton(env, request);
+    if (!joueur) return erreur('Pseudo inconnu : choisis-en un pour entrer au classement.', 401);
+    const corps = await lireCorps(request);
+    if (!corps) return erreur('Requête illisible.');
+    const p = DOORS.find((d) => d.game === corps.jeu);
+    if (!p || !OFFICIEL[p.game]) return erreur('Jeu inconnu.');
+    const now = env.MAINTENANT ? new Date(env.MAINTENANT) : new Date(); // MAINTENANT : pour les tests
+    // porte pas encore ouverte (adresse directe /tour…) ou quête finie : partie d'entraînement, rien à compter
+    if (now < day(p.d) || now >= QUEST_UNTIL) return json({ compte: false });
+    const r = await env.DB.prepare("SELECT COUNT(*) AS n FROM departs WHERE joueur = ? AND cree > datetime('now', '-10 minutes')").bind(joueur.id).first();
+    if (r.n >= 3 * ENVOIS_MAX) return erreur('Doucement ! Trop de parties commencées d\'un coup, réessaie dans quelques minutes.', 429);
+    await env.DB.prepare('INSERT INTO departs (joueur, jeu, jour, apres) VALUES (?1, ?2, ?3, (SELECT COALESCE(MAX(id), 0) FROM scores))')
+        .bind(joueur.id, p.game, parisJour(now)).run();
+    return json({ compte: true });
 }
 const porteeDe = (jeu, brut) => (brut === 'officiel' && OFFICIEL[jeu] ? 'officiel' : brut === 'jour' ? 'jour' : 'tout');
 const sqlPortee = (jeu, portee) => (portee === 'officiel' ? sqlOfficiel(jeu) : sqlDuJour(jeu));
@@ -369,13 +406,17 @@ async function avis(env, request) {
 export async function quete(env, now = new Date()) {
     const portes = DOORS.filter((p) => now >= day(p.d) && JEUX[p.game]);
     if (!portes.length) return json({ joueurs: [] });
+    await tableDeparts(env);
     const ids = portes.map((p) => `'${p.game}'`).join(', ');
-    const r = await env.DB.prepare(`SELECT s.jeu, s.joueur, s.score, s.jour, j.pseudo FROM scores s JOIN joueurs j ON j.id = s.joueur WHERE s.jeu IN (${ids}) AND s.jour >= '${YEAR}-12-01' ORDER BY s.id`).all();
-    const par = new Map(); // jeu → (joueur → liste des scores depuis l'ouverture de la porte)
+    // l'ouverture de chaque porte (les essais ne comptent qu'à partir d'elle) ; n = rang d'essai (voir sqlEssais)
+    const depuis = `CASE s.jeu ${portes.map((p) => `WHEN '${p.game}' THEN '${OFFICIEL[p.game].depuis}'`).join(' ')} END`;
+    const r = await env.DB.prepare(`SELECT e.jeu, e.joueur, e.score, e.jour, e.n, j.pseudo FROM (${sqlEssais(`s.jeu IN (${ids}) AND s.jour >= ${depuis}`, depuis, 's.jeu, s.joueur')}) e
+        JOIN joueurs j ON j.id = e.joueur ORDER BY e.id`).all();
+    const par = new Map(); // jeu → (joueur → scores de ses essais officiels)
     const pseudos = new Map();
     for (const t of r.results) {
         const o = OFFICIEL[t.jeu];
-        if (!o || t.jour < o.depuis) continue;
+        if (!o || t.jour < o.depuis || t.n > o.essais) continue;
         pseudos.set(t.joueur, t.pseudo);
         if (!par.has(t.jeu)) par.set(t.jeu, new Map());
         const m = par.get(t.jeu);
@@ -386,7 +427,7 @@ export async function quete(env, now = new Date()) {
     for (const p of portes) {
         const m = par.get(p.game);
         if (!m) continue;
-        const lignes = [...m].map(([joueur, l]) => { const off = l.slice(0, p.tries); return { joueur, score: auMoins(p.game) ? Math.min(...off) : Math.max(...off) }; });
+        const lignes = [...m].map(([joueur, l]) => ({ joueur, score: auMoins(p.game) ? Math.min(...l) : Math.max(...l) }));
         lignes.sort((a, b) => (auMoins(p.game) ? a.score - b.score : b.score - a.score));
         const n = lignes.length;
         lignes.forEach((l) => {
@@ -489,6 +530,9 @@ export async function onRequest(context) {
     const route = url.pathname.replace(/^\/api\/?/, '').replace(/\/+$/, '');
     const m = request.method;
     try {
+        // les essais officiels comptent les parties commencées : la table des départs doit exister avant ces requêtes
+        if (route === 'classement' || route === 'score' || route === 'quete' || route === 'depart') await tableDeparts(env);
+        if (route === 'depart' && m === 'POST') return await depart(env, request);
         if (route === 'config' && m === 'GET') return json({ captcha: env.TURNSTILE_SECRET && env.TURNSTILE_SITEKEY ? env.TURNSTILE_SITEKEY : null });
         if (route === 'pseudo' && m === 'POST') return await creerPseudo(env, request);
         if (route === 'retrouver' && m === 'POST') return await retrouver(env, request);

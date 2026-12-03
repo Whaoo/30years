@@ -1554,6 +1554,7 @@
         steer: ((k.has('ArrowRight') || k.has('KeyD') || input.r) ? 1 : 0) - ((k.has('ArrowLeft') || k.has('KeyA') || input.l) ? 1 : 0) };
     }
     function startGame() {
+      Pixel.depart('livraisons'); // une partie commence : le site la compte comme un essai officiel (porte de décembre)
       if (!MAMIE.done) mamieChunk(1e9);
       LW = newWorld(); mode = 'count'; count = 2.4; lastCount = 4; lastOrders = ''; medalGot = -1; ahead = null; camS.init = false;
       $('intro').hidden = true; $('results').hidden = true; $('app').classList.remove('menu');

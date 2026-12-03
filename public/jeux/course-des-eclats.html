@@ -527,6 +527,7 @@
   }
 
   function start() {
+    Pixel.depart('course'); // une partie commence : le site la compte comme un essai officiel (porte de décembre)
     reset(); renderDefis(); G.mode = 'count'; G.count = 2.4; app.classList.remove('menu'); $('intro').hidden = true; $('results').hidden = true;
     $('dTag').hidden = $('cTag').hidden = false; $('count').hidden = false; L.paused = false; G.paused = false; $('pauseBox').hidden = true;
   }

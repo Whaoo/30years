@@ -2,11 +2,12 @@ import { useEffect, useRef } from 'react';
 import { proposerFantome, retenirFantome } from '../utils/leaderboard';
 
 // Jeu autonome (une page HTML de public/jeux/) affiché dans un cadre de la fenêtre de jeu.
-// La page renvoie son score par postMessage : { type: '30years:score', game, score }.
+// La page renvoie son score par postMessage : { type: '30years:score', game, score } ; une page de porte signale aussi
+// le début de chaque partie ({ type: '30years:start', game }) : elle compte dès lors comme un essai officiel.
 // Un jeu à plusieurs classements (Col du Fuji : un par circuit) envoie aussi { type: '30years:circuit', board, label }
 // et ses scores sous « <jeu>-<n> » ; un record peut venir avec son fantôme ({ type: '30years:fantome', game, score, data }),
 // gardé jusqu'à l'envoi du score (src/utils/leaderboard.js). On n'écoute que notre propre cadre, sur la même origine.
-export default function FrameGame({ src, title, gameId, onScore, onBoard }) {
+export default function FrameGame({ src, title, gameId, onScore, onStart, onBoard }) {
     const frame = useRef(null);
 
     useEffect(() => {
@@ -21,13 +22,15 @@ export default function FrameGame({ src, title, gameId, onScore, onBoard }) {
                 (d.existant ? proposerFantome : retenirFantome)(d.game, Math.round(Number(d.score)), d.data);
                 return;
             }
+            // une partie commence (jeux de porte) : elle compte tout de suite comme un essai officiel
+            if (d.type === '30years:start' && ok(d.game)) { if (onStart) onStart(); return; }
             if (d.type !== '30years:score' || !ok(d.game)) return;
             const score = Math.round(Number(d.score));
             if (Number.isFinite(score) && score > 0) onScore(score, d.game);
         };
         window.addEventListener('message', onMessage);
         return () => window.removeEventListener('message', onMessage);
-    }, [gameId, onScore, onBoard]);
+    }, [gameId, onScore, onStart, onBoard]);
 
     // le cadre prend le focus pour que le clavier serve tout de suite au jeu
     return <iframe ref={frame} className="frame-game" src={src} title={title} allow="fullscreen" allowFullScreen onLoad={() => frame.current?.focus()} />;

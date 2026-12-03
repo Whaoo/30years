@@ -41,6 +41,12 @@
     try { window.parent.postMessage({ type: '30years:score', game: new URLSearchParams(location.search).get('id') || game, score: Math.round(score) }, window.location.origin); } catch (e) { /* autre origine */ }
   }
 
+  // une partie commence (pages des portes de décembre, ouvertes avec ?id=…) : le site la compte tout de suite comme un essai officiel
+  function depart(game) {
+    if (!EMBED) return;
+    try { window.parent.postMessage({ type: '30years:start', game: new URLSearchParams(location.search).get('id') || game }, window.location.origin); } catch (e) { /* autre origine */ }
+  }
+
   // ---------------------------------------------------------------- rendu : scène en basse résolution, palette, tramage
   function view(opts) {
     const stage = opts.stage, glCanvas = opts.gl, hudCanvas = opts.hud;
@@ -369,6 +375,6 @@ button.tag { pointer-events: auto; cursor: pointer; }
     return Object.assign({ id, seed: id }, v);
   }
 
-  window.Pixel = { TAU, clamp, lerp, smooth, mod, angDiff, hash2, vnoise, fbm, rng, parisDay, daySeed, hex, css, v3, store, EMBED, report,
+  window.Pixel = { TAU, clamp, lerp, smooth, mod, angDiff, hash2, vnoise, fbm, rng, parisDay, daySeed, hex, css, v3, store, EMBED, report, depart,
     view, fog, GLSL, mergeParts, GEO, mtx, litMesh, glowMesh, puffs, hudText, hudLine, feeder, loop, sound, isTouch, bar, fmtInt, porte };
 })();
