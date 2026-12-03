@@ -173,6 +173,28 @@ const bob = (await appel('POST', 'pseudo', { pseudo: 'Bob' })).data;
 assert.equal((await appel('POST', 'score', { jeu: 'circuit-lac', score: 999 }, bob.jeton)).status, 400, 'moins de 10 s');
 assert.equal((await appel('POST', 'score', { jeu: 'circuit-lac', score: 1000 }, bob.jeton)).status, 200, '10 s pile');
 
+// toute partie commencée compte (POST /api/depart, 3/12) : une partie fermée avant la fin prend une place parmi les N essais
+assert.equal((await appel('POST', 'depart', { jeu: 'course' })).status, 401, 'départ sans pseudo');
+assert.equal((await appel('POST', 'depart', { jeu: 'culture' }, zoe.data.jeton)).status, 400, 'pas une porte de décembre');
+assert.deepEqual((await appel('POST', 'depart', { jeu: 'mings' }, zoe.data.jeton)).data, { compte: false }, 'porte 23 pas encore ouverte le 10/12 : entraînement');
+const abi = (await appel('POST', 'pseudo', { pseudo: 'Abi' })).data;
+const cid = (await appel('POST', 'pseudo', { pseudo: 'Cid' })).data;
+const partie = async (j, score) => {
+    assert.deepEqual((await appel('POST', 'depart', { jeu: 'course' }, j.jeton)).data, { compte: true });
+    if (score != null) assert.equal((await appel('POST', 'score', { jeu: 'course', score }, j.jeton)).status, 200);
+};
+await partie(abi, 100); await partie(abi, null); await partie(abi, 300); await partie(abi, 50); await partie(abi, 900); // la 2e abandonnée, la 5e hors officiel
+assert.equal((await appel('POST', 'score', { jeu: 'course', score: 200 }, cid.jeton)).status, 200); // sans départ (site d'avant) : essais 1 et 2
+assert.equal((await appel('POST', 'score', { jeu: 'course', score: 250 }, cid.jeton)).status, 200);
+await partie(cid, 400); await partie(cid, 1000); await partie(cid, 5000); // essais 3 et 4 ; le 5e hors officiel
+r = await appel('GET', 'classement?jeu=course&portee=officiel', null, abi.jeton);
+assert.deepEqual(r.data.top.map((t) => [t.pseudo, t.score]), [['Cid', 1000], ['Abi', 300]], 'meilleur des 4 premiers essais commencés');
+assert.equal(r.data.moi.score, 300);
+r = await appel('GET', 'classement?jeu=course&portee=tout', null, abi.jeton);
+assert.deepEqual(r.data.top.slice(0, 2).map((t) => [t.pseudo, t.score]), [['Cid', 5000], ['Abi', 900]], '« Toujours » garde toutes les parties');
+const q2 = Object.fromEntries((await (await quete(env, new Date('2026-12-05T10:00:00+01:00'))).json()).joueurs.map((j) => [j.pseudo, j.points]));
+assert.equal(q2.Cid, 100); assert.equal(q2.Abi, 50);
+
 // sans base : message clair
 const sansBase = await onRequest({ request: new Request('https://x/api/config'), env: {} });
 assert.equal(sansBase.status, 503);

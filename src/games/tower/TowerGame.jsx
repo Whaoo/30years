@@ -183,6 +183,7 @@ function createTower(api, props) {
 
     // ---------------------------------------------------------------- partie
     function startGame(skipIntro = false) {
+        api.reportStart(); // une partie commence : elle compte dès lors comme un essai officiel (jeux de porte)
         s.w = createWorld(scn);
         s.fallers = [];
         s.parts = [];
@@ -1249,7 +1250,7 @@ function createTower(api, props) {
     return game;
 }
 
-export default function TowerGame({ onScore, now, onExit }) {
+export default function TowerGame({ onScore, onStart, now, onExit }) {
     // Date figée à l'ouverture : l'horloge du site avance chaque minute, la partie ne doit pas redémarrer
     const [start] = useState(() => now || new Date());
     // téléphone tenu droit : le jeu passe en portrait (la tour se voit mieux), à la hauteur que laisse l'écran ; sinon paysage
@@ -1261,5 +1262,5 @@ export default function TowerGame({ onScore, now, onExit }) {
     const exitRef = useRef(onExit);
     exitRef.current = onExit;
     const create = useCallback((api) => createTower(api, { now: start, onExit: () => exitRef.current && exitRef.current() }), [start]);
-    return <GameCanvas pausable fixedStep width={dims.w} height={dims.h} create={create} onScore={onScore} label="La Tour des bonshommes" />;
+    return <GameCanvas pausable fixedStep width={dims.w} height={dims.h} create={create} onScore={onScore} onStart={onStart} label="La Tour des bonshommes" />;
 }

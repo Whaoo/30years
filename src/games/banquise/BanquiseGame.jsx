@@ -183,6 +183,7 @@ function createBanquise(api, props) {
 
     // ---------------------------------------------------------------- partie
     function start(tranquil) {
+        if (!tranquil) api.reportStart(); // une partie commence : elle compte dès lors comme un essai officiel (jeux de porte)
         Object.assign(s, { tranquil, li: 0, time: 0, recs: [], hints: tranquil ? Infinity : HINTS, hintsUsed: 0, told: {}, results: null, fx: [] });
         openCard(0);
     }
@@ -1444,7 +1445,7 @@ function createBanquise(api, props) {
     return game;
 }
 
-export default function BanquiseGame({ onScore, now, onExit }) {
+export default function BanquiseGame({ onScore, onStart, now, onExit }) {
     // Date figée à l'ouverture : l'horloge du site avance chaque minute, la partie ne doit pas redémarrer
     const [start] = useState(() => now || new Date());
     // téléphone en portrait : une image en hauteur (le plateau en grand, les boutons en bas)
@@ -1452,5 +1453,5 @@ export default function BanquiseGame({ onScore, now, onExit }) {
     const exitRef = useRef(onExit);
     exitRef.current = onExit;
     const create = useCallback((api) => createBanquise(api, { now: start, onExit: () => exitRef.current && exitRef.current() }), [start]);
-    return <GameCanvas pausable fixedStep width={dims[0]} height={dims[1]} create={create} onScore={onScore} label="La Grande Glissade" />;
+    return <GameCanvas pausable fixedStep width={dims[0]} height={dims[1]} create={create} onScore={onScore} onStart={onStart} label="La Grande Glissade" />;
 }

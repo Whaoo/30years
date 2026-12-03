@@ -639,6 +639,10 @@ html, body, #root { height: 100%; }
 .game-essais__pips { flex: none; display: flex; gap: 6px; }
 .game-essais__pips i { width: 16px; height: 16px; border-radius: 50%; border: 2px solid #f2c14e; }
 .game-essais__pips i.is-joue { background: #f2c14e; }
+.game-essais__pips i.is-abandon { border-style: dashed; background: rgba(255, 255, 255, 0.12); }
+.game-essais__pips i.is-encours { background: #f2c14e; animation: essai-encours 1.2s ease-in-out infinite; }
+@keyframes essai-encours { 50% { opacity: 0.35; } }
+@media (prefers-reduced-motion: reduce) { .game-essais__pips i.is-encours { animation: none; } }
 .game-essais.is-fini { border-color: #ff7b72; background: rgba(255, 92, 82, 0.18); }
 .game-essais.is-fini strong { color: #ffaaa4; }
 .game-essais.is-fini .game-essais__pips i { border-color: #ff7b72; background: #ff7b72; }

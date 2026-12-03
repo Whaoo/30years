@@ -199,6 +199,7 @@ function createFarandole(api, props) {
 
     // ---------------------------------------------------------------- partie
     function startGame() {
+        api.reportStart(); // une partie commence : elle compte dès lors comme un essai officiel (jeux de porte)
         s.w = createWorld(day);
         Object.assign(s, { toast: null, toastQ: [], told: {}, banner: null, pops: [], parts: [], results: null, exit: null, shake: 0, botPlayed: !!s.auto });
         openManche(0);
@@ -1111,7 +1112,7 @@ function createFarandole(api, props) {
     return game;
 }
 
-export default function FarandoleGame({ onScore, now, onExit }) {
+export default function FarandoleGame({ onScore, onStart, now, onExit }) {
     // Date figée à l'ouverture : l'horloge du site avance chaque minute, la partie ne doit pas redémarrer
     const [start] = useState(() => now || new Date());
     // téléphone tenu droit : portrait (plateau en haut, croix en bas), à la hauteur que laisse l'écran ; sinon paysage
@@ -1126,5 +1127,5 @@ export default function FarandoleGame({ onScore, now, onExit }) {
     const exitRef = useRef(onExit);
     exitRef.current = onExit;
     const create = useCallback((api) => createFarandole(api, { now: start, onExit: () => exitRef.current && exitRef.current() }), [start]);
-    return <GameCanvas pausable fixedStep width={dims.w} height={dims.h} create={create} onScore={onScore} label="La Farandole de Flocon" />;
+    return <GameCanvas pausable fixedStep width={dims.w} height={dims.h} create={create} onScore={onScore} onStart={onStart} label="La Farandole de Flocon" />;
 }

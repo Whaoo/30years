@@ -1085,6 +1085,7 @@ svg.pz .drag { transition: none !important; pointer-events: none; }
     $('tFlo').textContent = `❄ ${G.flakes}`; $('tScore').textContent = `${fmtInt(G.total)} PTS`;
   }
   function startGame() {
+    Pixel.depart('enigmes'); // une partie commence : le site la compte comme un essai officiel (porte de décembre)
     const essai = nextEssai(); if (!forcedEssai) store.set(essaiKey, String(essai));
     G = buildGame(essai);
     $('intro').hidden = true; $('results').hidden = true; $('app').classList.remove('menu');

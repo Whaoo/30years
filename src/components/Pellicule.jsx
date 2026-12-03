@@ -291,12 +291,13 @@ function Une({ j, now, q, today, days, podium, shards, general, onGeneral, onPla
     const seen = !!q.eps[j.ep];
     const fmt = (s) => (game ? formatScore(game, s) : String(s));
     let gameTxt = `Finir une partie : ${shardsTxt(p.shards)} à rapporter.`;
-    if (off.used > 0 && off.used < off.max) gameTxt = `Essais officiels joués : ${off.used}/${off.max} · meilleur : ${fmt(off.score)}.`;
-    else if (off.used >= off.max) gameTxt = `Score officiel : ${fmt(off.score)}. Tu peux rejouer pour ton record.`;
+    const abandons = off.abandons ? ` (${off.abandons} abandonné${off.abandons > 1 ? 's' : ''})` : '';
+    if (off.used > 0 && off.used < off.max) gameTxt = `Essais officiels utilisés : ${off.used}/${off.max}${abandons}` + (off.score != null ? ` · meilleur : ${fmt(off.score)}.` : '.');
+    else if (off.used >= off.max) gameTxt = off.score != null ? `Score officiel : ${fmt(off.score)}. Tu peux rejouer pour ton record.` : `Essais officiels utilisés${abandons}, sans score. Tu peux rejouer pour ton record.`;
     else if (j.done) gameTxt = 'Éclat rapporté.';
-    // bien en vue : seuls les N premiers essais (parties finies) comptent pour le classement
+    // bien en vue : seuls les N premiers essais comptent pour le classement, et toute partie commencée en est un (même quittée)
     const fini = off.used >= off.max;
-    const essais = fini ? `${off.max}/${off.max} essais joués : les parties suivantes ne comptent plus` : `Seuls tes ${off.max} premiers essais comptent pour le classement`;
+    const essais = fini ? `${off.max}/${off.max} essais utilisés : les parties suivantes ne comptent plus` : `Seuls tes ${off.max} premiers essais comptent : toute partie commencée en est un`;
     return (
         <>
             <Kicker>

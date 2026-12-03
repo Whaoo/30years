@@ -230,7 +230,7 @@ function Leaderboard({ game, fin, onClose, choix = null }) {
             <div className="lb__head">
                 <h3 className="lb__title"><Icon name="trophy" size={18} /> Classement</h3>
                 <div className="lb__tabs" role="group" aria-label="Période">
-                    {game.december && <button type="button" aria-pressed={portee === 'officiel'} onClick={() => changerPortee('officiel')} title={`Le meilleur de tes ${game.tries} premiers essais : c’est lui qui compte pour la quête`}>Officiel</button>}
+                    {game.december && <button type="button" aria-pressed={portee === 'officiel'} onClick={() => changerPortee('officiel')} title={`Le meilleur de tes ${game.tries} premiers essais (toute partie commencée compte, même quittée avant la fin) : c’est lui qui compte pour la quête`}>Officiel</button>}
                     <button type="button" aria-pressed={portee === 'tout'} onClick={() => changerPortee('tout')}>Toujours</button>
                     <button type="button" aria-pressed={portee === 'jour'} onClick={() => changerPortee('jour')}>Aujourd’hui</button>
                 </div>

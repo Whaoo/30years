@@ -8,7 +8,7 @@ import GameTiles from './components/GameTiles';
 import GamesList from './components/GamesList';
 import GameModal from './components/GameModal';
 import { ADVENTURE, ALL_GAMES, CANDLES, CULTURE, DECEMBER_GAMES, FREE_GAMES, GAMES, GEO, MONTS, PAPI, QUIZ, dailyGames, getGame, isUnlocked } from './games';
-import { isCleared, loadQuest, recordTry } from './december/quest';
+import { abandonAll, abandonTry, isCleared, loadQuest, recordTry, startTry } from './december/quest';
 import { parisDay } from './december/seed';
 import { DOORS as DOORS_BY_EP, FINAL_DAY, QUEST_UNTIL, currentDoor, day, doorByGame, episodeNumber, isQuestSeason } from './december/calendar';
 import { clearBests, loadBests, saveScore } from './games/scores';
@@ -25,7 +25,7 @@ import { useWeather } from './hooks/useWeather';
 import { DATE_PARAM, nowWithOffset, useNow } from './hooks/useNow';
 import { useDialMode } from './hooks/useDialMode';
 import { usePenguinPlay } from './hooks/usePenguinPlay';
-import { config as classementEnLigne, importerSiBesoin } from './utils/leaderboard';
+import { config as classementEnLigne, envoyerDepart, importerSiBesoin } from './utils/leaderboard';
 import GamesNews from './components/GamesNews';
 import { ENVERS_BOARD, ENVERS_FROM, formatTime } from './envers/config';
 import { dismissGamesNews, gamesNewsActive } from './utils/gamesNews';
@@ -220,6 +220,11 @@ function App() {
     }, []);
 
     const closeGame = useCallback(() => {
+        // Fermé pendant une partie d'une porte : l'essai reste compté, sans score (toute partie commencée compte)
+        const ab = gameIdRef.current ? abandonTry(gameIdRef.current) : null;
+        if (ab) pendingToast.current = ab.total > ab.max
+            ? 'Partie abandonnée (hors classement : tes essais officiels étaient déjà joués)'
+            : `Partie abandonnée : elle compte comme l’essai officiel ${ab.total}/${ab.max}, sans score`;
         setGameId(null);
         if (pendingToast.current) {
             flash(pendingToast.current);
@@ -232,6 +237,19 @@ function App() {
 
     const nowRef = useRef(now);
     nowRef.current = now;
+    const gameIdRef = useRef(gameId);
+    gameIdRef.current = gameId;
+    // Au chargement : une partie restée en cours (onglet fermé en pleine partie) devient un essai abandonné
+    useEffect(() => { abandonAll(); }, []);
+    // Une partie d'une porte ouverte commence (le jeu le signale) : elle compte tout de suite comme un essai officiel,
+    // ici et au classement (POST /api/depart). Renvoie l'état des essais, ou null hors porte.
+    const onGameStart = useCallback((id) => {
+        const p = doorByGame(id);
+        if (!p || nowRef.current < day(p.d) || nowRef.current >= QUEST_UNTIL) return null;
+        const off = startTry(id);
+        envoyerDepart(id);
+        return off;
+    }, []);
     const onGameScore = useCallback((id, score) => {
         const g = getGame(id);
         // Un score nul n'est jamais un record (partie ratée d'entrée)
@@ -609,6 +627,7 @@ function App() {
                     game={getGame(gameId)}
                     best={bests[gameId]}
                     onScore={onGameScore}
+                    onStart={onGameStart}
                     onClose={closeGame}
                     gameProps={gameProps(gameId)}
                     now={now}

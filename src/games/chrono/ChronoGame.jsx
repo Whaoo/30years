@@ -99,6 +99,7 @@ function createChrono(api, props) {
     function newGame(tranquil) {
         Object.assign(s, {
             tranquil,
+            depart: false, // la partie a-t-elle commencé (premier « C'est parti ») ?
             round: 0,
             rt: 0,
             depot: { rail: 0, boat: 0, air: 0 },
@@ -296,6 +297,8 @@ function createChrono(api, props) {
 
     // ---------------------------------------------------------------- tournées
     function startRound(r) {
+        // la première tournée commence : la partie compte dès lors comme un essai officiel (jeux de porte)
+        if (r === 0 && !s.tranquil && !s.depart) { s.depart = true; api.reportStart(); }
         s.round = r;
         s.rt = 0;
         s.spawnIdx = 0;
@@ -1616,11 +1619,11 @@ function createChrono(api, props) {
     return game;
 }
 
-export default function ChronoGame({ onScore, now, onExit }) {
+export default function ChronoGame({ onScore, onStart, now, onExit }) {
     // Date figée à l'ouverture : l'horloge du site avance chaque minute, la partie ne doit pas redémarrer
     const [start] = useState(() => now || new Date());
     const exitRef = useRef(onExit);
     exitRef.current = onExit;
     const create = useCallback((api) => createChrono(api, { now: start, onExit: () => exitRef.current && exitRef.current() }), [start]);
-    return <GameCanvas pausable fixedStep create={create} onScore={onScore} label="Chronoflocon" />;
+    return <GameCanvas pausable fixedStep create={create} onScore={onScore} onStart={onStart} label="Chronoflocon" />;
 }

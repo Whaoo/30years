@@ -50,7 +50,14 @@ Ce fichier donne le contexte du projet à Claude Code. Le reste de la doc est da
     ses essais officiels (`tries` : 2 pour les grands jeux et missions, 4 sinon), ses éclats (`shards` : 1, ou 3 le lundi pour le week-end,
     24 en tout), son île (`island`) et son épisode (n° = rang de la porte ; 19 = le film final du 25). Ouverture à 9 h, heure de Paris (`day(d)`).
     Tout reste jouable jusqu'au 8 janvier (`QUEST_UNTIL`). L'API des classements importe aussi ce fichier.
-  - `quest.js` : progression (`30years:quest`) : `tries[jeu]` (scores des parties finies, dans l'ordre), `done`, `eps` (épisodes vus).
+  - `quest.js` : progression (`30years:quest`) : `tries[jeu]` (les essais dans l'ordre : score, ou `null` pour une partie en cours ou abandonnée),
+    `encours[jeu]` (rang de la partie en cours), `done`, `eps` (épisodes vus).
+    **Toute partie commencée compte** (demande du commanditaire, 3/12) : chaque jeu de porte signale le début d'une partie
+    (`api.reportStart()` de `GameCanvas` pour les jeux du site, hors mode tranquille ; `Pixel.depart(jeu)` ou
+    `postMessage { type: '30years:start', game }` pour les pages en cadre, seulement la course chronométrée du lac, pas les essais libres) ;
+    `App.jsx` (`onGameStart`) l'inscrit tout de suite (`startTry` : un essai `null`) et l'envoie au serveur (`envoyerDepart`, `POST /api/depart`) ;
+    la fin de la partie y met le score (`recordTry`) ; fermer la fenêtre pendant la partie la laisse vide (`abandonTry`, message « Partie abandonnée :
+    elle compte comme l'essai officiel 2/4, sans score ») ; au chargement du site, une partie restée en cours devient un abandon (`abandonAll`).
     Finir une partie d'une porte ouverte rend ses éclats (`recordTry`, appelé par `App.jsx` à chaque score) ; score officiel = meilleur
     des N premiers essais (`officialOf`) ; « Passer » après 3 échecs ; code de passage de 4 lettres pour un autre navigateur (`redeemCode`).
     Bien en vue (demande du commanditaire) : seuls les N premiers essais comptent pour le classement. Bandeau au-dessus du jeu de porte
@@ -457,5 +464,8 @@ Ce fichier donne le contexte du projet à Claude Code. Le reste de la doc est da
 - Calendrier : les week-ends n'ont pas de porte (texte « Pas de porte aujourd’hui » dans `src/utils/advent.js`), le 25 = film final.
 - Ne pas committer `preview-local/`, `design demos/` ni `Claude outputs/`.
 - `GET /api/quete` : classement de la quête (points de place cumulés sur les portes ouvertes : round(100 × (N − place + 1) / N)).
+- `POST /api/depart { jeu }` + jeton : une partie d'une porte ouverte commence (table `departs`, créée par l'API : `apres` = plus grand id
+  de `scores` à ce moment). Classement « Officiel » et quête : le rang d'essai d'un score = parties commencées avant lui + scores arrivés
+  sans départ (avant le 3/12, ou envoi raté) ; seuls les N premiers comptent, une partie abandonnée prend sa place sans score (`sqlEssais`).
   Affiché dans la fenêtre « Classements » (pastille « Général », la première en décembre : `GENERAL_BOARD` dans `App.jsx`, `GeneralBoard.jsx`,
   rechargé toutes les 30 s, ex aequo = mêmes points et mêmes éclats), dans la quête (`QuestModal.jsx`) et sur l'accueil de décembre (`usePodium('quete')`).

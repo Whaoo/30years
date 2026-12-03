@@ -28,6 +28,19 @@ CREATE TABLE IF NOT EXISTS scores (
 CREATE INDEX IF NOT EXISTS scores_jeu_jour ON scores (jeu, jour);
 CREATE INDEX IF NOT EXISTS scores_joueur ON scores (joueur, cree);
 
+-- Décembre : chaque partie commencée d'une porte (POST /api/depart), même fermée avant la fin, compte comme un essai officiel.
+-- apres = le plus grand id de scores au moment du départ (un score appartient à la dernière partie commencée avant lui).
+-- L'API crée cette table toute seule à la première requête ; la voici pour mémoire.
+CREATE TABLE IF NOT EXISTS departs (
+    id INTEGER PRIMARY KEY,
+    joueur INTEGER NOT NULL REFERENCES joueurs(id) ON DELETE CASCADE,
+    jeu TEXT NOT NULL,
+    jour TEXT NOT NULL,
+    apres INTEGER NOT NULL,
+    cree TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS departs_jeu ON departs (jeu, joueur);
+
 -- Le meilleur score de chaque joueur pour chaque jeu : c'est le classement « de tous les temps », très peu coûteux à lire
 CREATE TABLE IF NOT EXISTS records (
     jeu TEXT NOT NULL,
