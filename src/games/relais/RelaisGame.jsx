@@ -263,6 +263,7 @@ function createRelais(api, props) {
 
     // ---------------------------------------------------------------- la partie
     function newRun() {
+        api.reportStart(); // une partie commence : elle compte dès lors comme un essai officiel (jeux de porte)
         sim = createSim(day, plan);
         ui.drag = null;
         ui.sel = null;
@@ -1368,7 +1369,7 @@ function createRelais(api, props) {
     return game;
 }
 
-export default function RelaisGame({ onScore, now, onExit }) {
+export default function RelaisGame({ onScore, onStart, now, onExit }) {
     // Date figée à l'ouverture (graine du jour) et orientation choisie une fois (téléphone droit : mise en page portrait)
     const [start] = useState(() => now || new Date());
     const [portrait] = useState(wantsPortrait);
@@ -1380,5 +1381,5 @@ export default function RelaisGame({ onScore, now, onExit }) {
         [start, portrait, hasExit]
     );
     const L = portrait ? PORT : LAND;
-    return <GameCanvas pausable fixedStep width={L.W} height={L.H} create={create} onScore={onScore} label="Relais Express" />;
+    return <GameCanvas pausable fixedStep width={L.W} height={L.H} create={create} onScore={onScore} onStart={onStart} label="Relais Express" />;
 }

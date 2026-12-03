@@ -138,6 +138,7 @@
       const opts = [k, ...wrong.slice(0, 3)]; for (let i = 3; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [opts[i], opts[j]] = [opts[j], opts[i]]; } return { k, opts }; });
   }
   function start() {
+    Pixel.depart('blindtest'); // une partie commence : le site la compte comme un essai officiel (porte de décembre)
     audio(); setup(); Object.assign(G, { mode: 'play', i: 0, score: 0, ok: 0, speed: 0, series: 0, streak: 0 });
     $('app').classList.remove('menu'); $('intro').hidden = true; $('results').hidden = true; $('quiz').hidden = false; $('rTag').hidden = $('sTag').hidden = false;
     round();

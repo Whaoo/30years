@@ -922,6 +922,7 @@ function createReveillon(api, props) {
 
     // ---------------------------------------------------------------- commandes
     function start(tranquil) {
+        if (!tranquil) api.reportStart(); // une partie commence : elle compte dès lors comme un essai officiel (jeux de porte)
         newGame(tranquil);
         s.phase = 'play';
         s.phaseT = 0;
@@ -1047,11 +1048,11 @@ function createReveillon(api, props) {
     return game;
 }
 
-export default function ReveillonGame({ onScore, now, onExit }) {
+export default function ReveillonGame({ onScore, onStart, now, onExit }) {
     // Date figée à l'ouverture : l'horloge du site avance chaque minute, la partie ne doit pas redémarrer
     const [start] = useState(() => now || new Date());
     const exitRef = useRef(onExit);
     exitRef.current = onExit;
     const create = useCallback((api) => createReveillon(api, { now: start, onExit: () => exitRef.current && exitRef.current() }), [start]);
-    return <GameCanvas pausable fixedStep create={create} onScore={onScore} label="Opération Réveillon" />;
+    return <GameCanvas pausable fixedStep create={create} onScore={onScore} onStart={onStart} label="Opération Réveillon" />;
 }

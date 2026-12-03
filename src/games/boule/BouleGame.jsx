@@ -422,6 +422,7 @@ function createBoule(api, props) {
     }
 
     const begin = () => {
+        api.reportStart(); // une partie commence : elle compte dès lors comme un essai officiel (jeux de porte)
         reset();
     };
     const game = {
@@ -532,9 +533,9 @@ function createBoule(api, props) {
     return game;
 }
 
-export default function BouleGame({ onScore, now }) {
+export default function BouleGame({ onScore, onStart, now }) {
     const [start] = useState(() => now || new Date());
     const nowRef = useRef(start);
     const create = useCallback((api) => createBoule(api, { now: nowRef.current }), []);
-    return <GameCanvas pausable fixedStep create={create} onScore={onScore} label="La grande boule" />;
+    return <GameCanvas pausable fixedStep create={create} onScore={onScore} onStart={onStart} label="La grande boule" />;
 }

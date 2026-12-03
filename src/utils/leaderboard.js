@@ -138,6 +138,14 @@ export async function envoyerScore(jeu, score, portee = 'tout') {
     }
 }
 
+// Une partie d'un jeu de porte commence : le serveur la compte tout de suite comme un essai officiel (une partie fermée
+// avant la fin reste un essai utilisé, sans score). Sans pseudo, rien n'est envoyé ; une erreur ne gêne pas la partie.
+export function envoyerDepart(jeu) {
+    const j = moi();
+    if (!j) return Promise.resolve(null);
+    return api('depart', { methode: 'POST', corps: { jeu }, jeton: j.jeton }).catch(() => null);
+}
+
 // réponse à une question posée avant un jeu (src/utils/avis.js)
 export function envoyerAvis(corps) {
     const j = moi();

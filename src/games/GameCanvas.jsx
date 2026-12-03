@@ -15,17 +15,19 @@ const BLOCKED_KEYS = new Set(['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'Arr
 const STEP = 1 / 120;
 const MAX_PIXELS = 2.1e6;
 
-export default function GameCanvas({ create, onScore, width = 800, height = 450, controls = null, label = 'Mini-jeu', pausable = false, fixedStep = false }) {
+export default function GameCanvas({ create, onScore, onStart, width = 800, height = 450, controls = null, label = 'Mini-jeu', pausable = false, fixedStep = false }) {
     const wrapRef = useRef(null);
     const canvasRef = useRef(null);
     const controlsRef = useRef(null);
     const gameRef = useRef(null);
     const pauseRef = useRef(null);
     const scoreRef = useRef(onScore);
+    const startRef = useRef(onStart);
 
     useEffect(() => {
         scoreRef.current = onScore;
-    }, [onScore]);
+        startRef.current = onStart;
+    }, [onScore, onStart]);
 
     useEffect(() => {
         const canvas = canvasRef.current;
@@ -34,7 +36,9 @@ export default function GameCanvas({ create, onScore, width = 800, height = 450,
         const api = {
             width,
             height,
-            reportScore: (score) => (scoreRef.current ? scoreRef.current(score) : false)
+            reportScore: (score) => (scoreRef.current ? scoreRef.current(score) : false),
+            // une partie commence (jeux de porte : elle compte dès lors comme un essai officiel, même abandonnée)
+            reportStart: () => { if (startRef.current) startRef.current(); }
         };
         const game = create(api);
         gameRef.current = game;

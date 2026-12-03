@@ -355,6 +355,7 @@ function createMings(api, props) {
 
     // ---------------------------------------------------------------- partie
     function start() {
+        api.reportStart(); // une partie commence : elle compte dès lors comme un essai officiel (jeux de porte)
         Object.assign(s, { li: 0, recs: [], attempts: [], firstOk: [], totalTicks: 0, realTime: 0, results: null, told: {}, fx: [], pops: [] });
         openCard(0);
     }
@@ -1596,7 +1597,7 @@ function createMings(api, props) {
     return game;
 }
 
-export default function MingsGame({ onScore, now, onExit }) {
+export default function MingsGame({ onScore, onStart, now, onExit }) {
     // Date figée à l'ouverture : l'horloge du site avance chaque minute, la partie ne doit pas redémarrer
     const [start] = useState(() => now || new Date());
     // téléphone tenu droit : le jeu passe en portrait, à la hauteur que laisse l'écran ; sinon paysage 800 × 480
@@ -1608,5 +1609,5 @@ export default function MingsGame({ onScore, now, onExit }) {
     const exitRef = useRef(onExit);
     exitRef.current = onExit;
     const create = useCallback((api) => createMings(api, { now: start, onExit: () => exitRef.current && exitRef.current() }), [start]);
-    return <GameCanvas fixedStep width={dims.w} height={dims.h} create={create} onScore={onScore} label="À la queue leu leu" />;
+    return <GameCanvas fixedStep width={dims.w} height={dims.h} create={create} onScore={onScore} onStart={onStart} label="À la queue leu leu" />;
 }
