@@ -23,6 +23,9 @@
 .spot i { position: relative; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; background: rgba(255, 236, 200, 0.14); border: 1.5px solid rgba(255, 230, 180, 0.9); color: #ffe6b4; box-shadow: 0 0 12px rgba(255, 210, 140, 0.5); }
 .spot span { padding: 4px 6px 3px; border-radius: 3px; background: rgba(10, 10, 14, 0.62); font: 500 11px/1 var(--mono); white-space: nowrap; }
 .spot.seen i { border-color: rgba(200, 196, 214, 0.55); color: #c9c4d6; background: rgba(10, 10, 14, 0.45); box-shadow: none; }
+.spot.bord-g i::before, .spot.bord-d i::before { content: ''; position: absolute; top: 50%; margin-top: -5px; border: 5px solid transparent; }
+.spot.bord-g i::before { left: -11px; border-right-color: #ffe6b4; }
+.spot.bord-d i::before { right: -11px; border-left-color: #ffe6b4; }
 .spot.new i::after { content: ''; position: absolute; top: -3px; right: -3px; width: 8px; height: 8px; border-radius: 50%; background: #d0343a; box-shadow: 0 0 0 1px #000; }
 .spot:hover i, .spot:focus-visible i { background: rgba(255, 230, 180, 0.9); color: #1a1408; }
 .spot:focus-visible { outline: none; }
@@ -941,9 +944,14 @@
     for (const s of spotEls) {
       tmpV.copy(s.at).project(camera);
       if (tmpV.z > 1) { s.el.style.visibility = 'hidden'; continue; }
-      const x = (tmpV.x * 0.5 + 0.5) * w, y = (-tmpV.y * 0.5 + 0.5) * h;
-      s.el.style.visibility = x < -20 || x > w + 20 || y < -20 || y > h + 20 ? 'hidden' : 'visible';
-      s.el.style.transform = `translate(${Math.round(x - 14)}px, ${Math.round(y - 14)}px)`;
+      // un repère hors de l'image (porte de la chambre 12 sur un écran 16:9, Mary ou Sir Reginald sur téléphone)
+      // reste cliquable : il est ramené au bord, avec une flèche vers l'objet ; taille mesurée une fois par largeur d'écran
+      if (s.vw !== w) { s.vw = w; s.bw = s.el.offsetWidth || 28; s.bh = s.el.offsetHeight || 28; }
+      const x = (tmpV.x * 0.5 + 0.5) * w - 14, y = (-tmpV.y * 0.5 + 0.5) * h - 14;
+      const cx = clamp(x, 4, Math.max(4, w - s.bw - 4)), cy = clamp(y, 4, Math.max(4, h - s.bh - 4));
+      s.el.classList.toggle('bord-g', x < cx - 1); s.el.classList.toggle('bord-d', x > cx + 1);
+      s.el.style.visibility = 'visible';
+      s.el.style.transform = `translate(${Math.round(cx)}px, ${Math.round(cy)}px)`;
     }
   }
 
