@@ -375,7 +375,10 @@ Ce fichier donne le contexte du projet à Claude Code. Le reste de la doc est da
     par deux à chaque erreur) puis l'accusation (`FINAL` : coupable 200, mobile 80, manuscrit 80) + jusqu'à 100 pts de temps.
     Le télégramme, le registre et le journal de la capitainerie se lisent sur le document lui-même (`DOCS`).
     Partie sauvegardée (`mouettes:enquete`) ; seule la première enquête finie dans le site part au classement (`mouettes:premiere`).
-    Console `window.enquete` (`solve(err)`, `state()`).
+    Un repère qui sort de l'image (la porte de la chambre 12 sur tout écran 16:9, Mary, Sir Reginald ou le tableau des clés
+    sur téléphone) est ramené au bord avec une petite flèche (`placeSpots`, classes `bord-g` / `bord-d`) : jusqu'au 4/12, la porte
+    était invisible, donc la déduction « Par où le voleur est-il entré ? » restait fermée (8/9) et l'accusation aussi.
+    Console `window.enquete` (`solve(err)`, `state()`) ; `solve` appelle `examine` directement : il ne vérifie pas qu'un repère est visible.
   - En décembre, la liste « Novembre et bonus » (`GamesList.jsx`, prop `groups`) range les jeux en deux rubriques repliées :
     « Novembre » (jeux du jour de novembre, Le Grand Quiz, Où est-ce ?, la cave) et « Décembre » (mini-jeux d'avant, l'air de Papi) ; un clic déplie.
   - Où on les trouve : deux tuiles sous la liste « Ensuite » (`GameTiles.jsx` : les jeux du jour ; s'il n'y en a qu'un, « Historique »),
