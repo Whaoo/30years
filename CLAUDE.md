@@ -445,8 +445,11 @@ Ce fichier donne le contexte du projet à Claude Code. Le reste de la doc est da
   Podium (les 3 premiers en marches) puis la suite de la liste ; classement en direct : rechargé toutes les 20 s tant que le panneau est ouvert
   et l'onglet visible, lignes qui changent en surbrillance, arrêt après 5 min sans changement (repart au retour sur l'onglet).
 - Bouton « Classements » de l'en-tête (ordinateur ; menu « Plus » sur téléphone ; bouton du bandeau des jeux tant qu'il est affiché, car il le recouvre) :
-  `BoardModal.jsx` avec une pastille par jeu (`boardGames` dans `App.jsx` : le jeu du jour (ouvert par défaut), les autres jeux libres sortis, le quiz, les bougies,
-  puis les jeux de décembre déjà ouverts). Sans pseudo, un record déjà fait dans ce navigateur est montré en « Toi ? » avec sa place,
+  `BoardModal.jsx`, rangé en rubriques depuis le 9/12 (35 pastilles d'un coup, c'était trop : demande du commanditaire) : en haut « Décembre »
+  (le général puis les portes ouvertes, la plus récente en tête, numéro de porte devant le nom), « Novembre » (jeux du jour et jeux libres sortis,
+  la cave) et « Bonus » (le quiz, les bougies, en décembre les mini-jeux d'avant), chacune avec son nombre de jeux ; seules les pastilles de la
+  rubrique du jeu affiché sont montrées ; changer de rubrique rouvre le dernier jeu vu dedans (`boardGroups` dans `App.jsx`, `lastSeen`).
+  À l'ouverture : le jeu de la porte du jour (sinon le jeu du jour). Sans pseudo, un record déjà fait dans ce navigateur est montré en « Toi ? » avec sa place,
   et choisir un pseudo l'envoie (import).
 - Anciens records : `importerRecords()` envoie les `30years:best:<jeu>` du navigateur (`POST /api/import`, classement « Toujours » seulement,
   le meilleur est gardé) juste après le premier pseudo, ou au chargement du site pour ceux qui en avaient déjà un (une fois par pseudo, `30years:import:2` : le « :2 » a relancé l'import pour tous après la baisse du temps minimal de la cave à 10 s).
