@@ -567,9 +567,10 @@ export const LIVRAISONS = frame({
     frame: '/jeux/tokyo.html?theme=village&id=livraisons', pitch: 'En traîneau à rennes, contre Mamie Banquise',
     help: '↑ gaz, ↓ frein, ← → pour tourner. Anneaux jaunes : récupérer un paquet ; bleus : livrer. Bonshommes grognons et troupeaux de rennes barrent des rues (carte en haut à droite). C : vue haute. Médailles : bronze 400, argent 800, or 1 200.'
 });
+// Le site lui donne le numéro d’essai (?essai=N) : chaque essai tire ses airs, leur ordre et la place des titres (même tirage à essai égal).
 export const BLINDTEST = frame({
     id: 'blindtest', title: 'Le blind test de la chorale', short: 'Blind test', icon: 'music', unit: 'pts',
-    frame: '/jeux/blind-test.html?id=blindtest', pitch: '10 chants de Noël à reconnaître, au plus vite',
+    frame: '/jeux/blind-test.html?id=blindtest', withEssai: true, pitch: '10 chants de Noël à reconnaître, au plus vite',
     help: 'Écoute l’extrait et choisis le bon titre parmi 4 (clic ou touches 1 à 4). Plus tu réponds vite, plus tu marques ; une série de bonnes réponses donne un bonus. Monte le son !'
 });
 // (le train de la Trieuse et la régate des colis, prévus aux portes 14 et 15, ont laissé leur place aux Pétards de neige et au Relais Express)
