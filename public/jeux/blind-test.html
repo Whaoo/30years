@@ -51,7 +51,7 @@
           <p>Un éclat est tombé sur la chorale du village : plus personne ne se souvient des chants de Noël. La boîte à musique de Mamie les fredonne encore. Dix airs, quatre titres au choix : reconnais-les le plus vite possible.</p>
           <div class="actions"><button class="go" id="goPlay" type="button">Écouter · 10 airs</button></div>
           <p class="rec" id="rec"></p>
-          <p class="note">Monte le son. Les airs et leur ordre changent chaque jour, les mêmes pour tout le monde.</p>
+          <p class="note">Monte le son. Chaque essai a ses airs, son ordre et ses choix ; à essai égal, les mêmes pour tout le monde.</p>
         </div>
         <div class="col">
           <p class="eyebrow">Comment marquer</p>
@@ -131,15 +131,25 @@
   // ================================================================ la partie : 10 airs du jour, 4 choix
   const ROUNDS = 10, LIMIT = 10;
   const G = { mode: 'menu', i: 0, score: 0, ok: 0, speed: 0, series: 0, best: 0, streak: 0, t0: 0, answered: false, list: [], order: [] };
-  function setup() {
-    const r = rng(daySeed('blindtest')), idx = AIRS.map((_, i) => i);
+  // Chaque essai a son tirage : les airs, leur ordre et la place des titres changent d'un essai à l'autre (même tirage pour tout le monde
+  // à essai égal ; l'essai 1 garde la graine du jour d'origine). Le site donne le numéro d'essai (?essai=N : parties de la porte + 1) ;
+  // seule, la page compte ses parties du jour dans le navigateur. « Rejouer » dans la page passe à l'essai suivant.
+  const QS = new URLSearchParams(location.search), ID = QS.get('id') || 'blindtest';
+  const essaiKey = `blindtest:essai:${ID}:${Pixel.parisDay()}`;
+  const forcedEssai = Number(QS.get('essai')) >= 1 ? Math.floor(Number(QS.get('essai'))) : 0;
+  let played = 0;
+  function nextEssai() { return forcedEssai ? forcedEssai + played : (Number(store.get(essaiKey)) || 0) + 1; }
+  function setup(essai) {
+    G.essai = essai;
+    const r = rng(daySeed(essai > 1 ? `blindtest:essai${essai}` : 'blindtest')), idx = AIRS.map((_, i) => i);
     for (let i = idx.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [idx[i], idx[j]] = [idx[j], idx[i]]; }
     G.order = idx.slice(0, ROUNDS).map((k) => { const wrong = AIRS.map((_, i) => i).filter((i) => i !== k); for (let i = wrong.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [wrong[i], wrong[j]] = [wrong[j], wrong[i]]; }
       const opts = [k, ...wrong.slice(0, 3)]; for (let i = 3; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [opts[i], opts[j]] = [opts[j], opts[i]]; } return { k, opts }; });
   }
   function start() {
     Pixel.depart('blindtest'); // une partie commence : le site la compte comme un essai officiel (porte de décembre)
-    audio(); setup(); Object.assign(G, { mode: 'play', i: 0, score: 0, ok: 0, speed: 0, series: 0, streak: 0 });
+    const essai = nextEssai(); played++; if (!forcedEssai) store.set(essaiKey, String(essai));
+    audio(); setup(essai); Object.assign(G, { mode: 'play', i: 0, score: 0, ok: 0, speed: 0, series: 0, streak: 0 });
     $('app').classList.remove('menu'); $('intro').hidden = true; $('results').hidden = true; $('quiz').hidden = false; $('rTag').hidden = $('sTag').hidden = false;
     round();
   }
@@ -160,7 +170,7 @@
     $('sTag').textContent = `${fmtInt(G.score)} PTS`;
     setTimeout(() => { G.i++; if (G.i >= ROUNDS) results(); else round(); }, good ? 1300 : 2200);
   }
-  const recKey = `blindtest:record:${new URLSearchParams(location.search).get('id') || 'blindtest'}`;
+  const recKey = `blindtest:record:${ID}`;
   let record = +(store.get(recKey) || 0);
   const showRec = () => { $('rec').textContent = record ? `Ton record : ${fmtInt(record)} points` : ''; };
   function results() {
@@ -170,7 +180,7 @@
     for (const [a, b, c] of [['Bonnes réponses', `${G.ok} / ${ROUNDS}`, G.ok * 100], ['Rapidité', '', G.speed], ['Séries', '', G.series]]) { const dt = document.createElement('dt'), d1 = document.createElement('dd'), d2 = document.createElement('dd'); dt.textContent = a; d1.textContent = b; d1.className = 'n'; d2.textContent = fmtInt(c); $('resRows').append(dt, d1, d2); }
     $('resTotal').textContent = fmtInt(G.score); $('resMention').textContent = G.score >= 2600 ? 'S' : G.score >= 2000 ? 'A' : G.score >= 1300 ? 'B' : 'C';
     $('resTitle').textContent = G.ok === ROUNDS ? 'Sans faute !' : G.ok >= 7 ? 'Belle oreille' : 'La chorale répète encore';
-    $('resRec').textContent = best ? 'Nouveau record !' : `Record : ${fmtInt(record)}`;
+    $('resRec').textContent = (best ? 'Nouveau record !' : `Record : ${fmtInt(record)}`) + ` · essai n° ${G.essai} : le suivant change d’airs et d’ordre`;
     $('results').hidden = false; showRec(); report('blindtest', G.score); setTimeout(() => $('again').focus(), 50);
   }
   $('goPlay').addEventListener('click', start); $('again').addEventListener('click', start);
