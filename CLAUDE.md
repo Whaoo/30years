@@ -418,6 +418,12 @@ Ce fichier donne le contexte du projet à Claude Code. Le reste de la doc est da
   et la fenêtre ne propose qu'elle (son fichier, ou un lien direct Google Agenda). Fenêtre « Dans mon agenda » (`AgendaModal.jsx`) :
   bouton de la liste « Ensuite », menu du téléphone, adresse `/agenda` ou `?agenda` (à partager) ; onglets iPhone, Android, Ordinateur
   (QR code vers `/agenda`, fait maison dans `src/utils/qr.js`). Google Agenda n'importe un fichier que depuis un ordinateur.
+- Calendrier des anniversaires de l'année (`src/components/AnneeModal.jsx`, demande du commanditaire, 9/12) : les 12 mois en mini-calendriers
+  (6 par rangée sur ordinateur, 2 sur téléphone, ouvert sur le mois en cours), jours d'anniversaire marqués (gris s'ils sont passés, le prochain
+  en blanc cerclé d'or avec l'étiquette « prochain »), aujourd'hui entouré, les prénoms sous chaque mois ; ‹ › (ou ← →) pour l'année d'avant
+  ou d'après, Échap pour fermer ; « Noël » n'y figure pas. Ouvert par « Les anniversaires de toute l'année » (carte des anniversaires de l'accueil
+  de décembre, `noel-annee`), la pastille « Toute l'année » de la liste « Ensuite » (`UpcomingList`, `onAnnee`), « Calendrier annuel » dans le menu
+  « Plus » du téléphone, ou l'adresse `/annee` (ou `?annee`, à partager).
 - La cave d'Halloween (« L'Envers », `src/envers/`) : plus de passage par la molette depuis le 30/11, mais elle est revenue le 1/12 dans le menu
   « Plus » du téléphone et dans la liste « Novembre et bonus » (ordinateur et téléphone, `ENVERS_ENTRY` daté du 12/11) (entrée « L’Envers, la cave » : `envers` dans `App.jsx`, `EnversGame` chargé à la demande, styles `.envers` en fin
   d'`app.css`) ; une victoire envoie le temps au classement `envers` (`ENVERS_BOARD`, aussi dans le bouton « Classements » en décembre).
