@@ -34,7 +34,7 @@ function posterOf(j, now) {
     return episodePoster(p ? DOORS.indexOf(p) + 1 : 1);
 }
 
-export default function Pellicule({ now, sorted, weather = null, night = false, play, paused = false, disco = false, shake = false, onPlay, onEpisode, onEpisodes, onQuest, onHistory, onBoards, onLogo, onAgenda, agendaNew = 0, onWish, menu = [] }) {
+export default function Pellicule({ now, sorted, weather = null, night = false, play, paused = false, disco = false, shake = false, onPlay, onEpisode, onEpisodes, onQuest, onHistory, onBoards, onLogo, onAgenda, onAnnee, agendaNew = 0, onWish, menu = [] }) {
     const q = loadQuest();
     const days = decemberDays(now, q);
     const today = decemberToday(now);
@@ -127,7 +127,7 @@ export default function Pellicule({ now, sorted, weather = null, night = false, 
                     <Une j={j} now={now} q={q} today={today} days={days} podium={podium} shards={shards} general={general} onGeneral={onGeneral}
                         onPlay={onPlay} onEpisode={onEpisode} onQuest={onQuest} onBoards={onBoards} onPick={(d) => { center.current = 'smooth'; setSel(d); }} />
                 </section>
-                <Carton j={j} today={today} sorted={sorted} play={play} onWish={onWish} onAgenda={onAgenda} agendaNew={agendaNew} />
+                <Carton j={j} today={today} sorted={sorted} play={play} onWish={onWish} onAgenda={onAgenda} onAnnee={onAnnee} agendaNew={agendaNew} />
             </main>
 
             <footer className="noel-bande">
@@ -372,7 +372,7 @@ function shortDate(p) {
     return b.getMonth() === 11 ? `${WEEKDAYS[b.getDay()]} ${b.getDate()}` : `${b.getDate() === 1 ? '1er' : b.getDate()} ${MONTHS[b.getMonth()]}`;
 }
 
-function Carton({ j, today, sorted, play, onWish, onAgenda, agendaNew }) {
+function Carton({ j, today, sorted, play, onWish, onAgenda, onAnnee, agendaNew }) {
     const list = sorted.filter((p) => p.name !== 'Noël');
     const next = list[0];
     let cap;
@@ -421,6 +421,11 @@ function Carton({ j, today, sorted, play, onWish, onAgenda, agendaNew }) {
                     </li>
                 ))}
             </ul>
+            {onAnnee && (
+                <button type="button" className="noel-annee" onClick={onAnnee}>
+                    Les anniversaires de toute l’année
+                </button>
+            )}
             {onAgenda && (
                 <button type="button" className="noel-lien noel-carton__agenda" onClick={onAgenda}>
                     {agendaNew ? `${agendaNew > 1 ? `${agendaNew} nouveaux anniversaires` : 'Un nouvel anniversaire'} à ajouter à ton agenda` : 'Ajouter les anniversaires à mon agenda'}

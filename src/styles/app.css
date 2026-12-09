@@ -343,6 +343,40 @@ html, body, #root { height: 100%; }
 .agenda-chip { flex: none; display: inline-flex; align-items: center; gap: 6px; padding: 6px 11px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.28); background: rgba(255, 255, 255, 0.08); font: 700 12px 'DM Sans', sans-serif; cursor: pointer; transition: background 0.2s; }
 .app .agenda-chip { color: #fff; }
 .agenda-chip:hover { background: rgba(255, 255, 255, 0.18); }
+.agenda-chips { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+
+/* « Les anniversaires de l'année » (AnneeModal.jsx) : les 12 mois, les jours d'anniversaire marqués, les prénoms sous chaque mois */
+.glist.annee { width: min(1320px, 100%); max-height: min(900px, 100%); background: #0e122c; }
+.annee__nav { display: flex; gap: 4px; }
+.annee__nav button { min-width: 32px; height: 32px; padding: 0 8px; border-radius: 10px; border: 0; background: rgba(255, 255, 255, 0.1); color: #fff; font: 800 18px/1 'DM Sans', sans-serif; cursor: pointer; }
+.annee__nav button:hover { background: rgba(255, 255, 255, 0.2); }
+.annee__nav .annee__auj { font-size: 13px; }
+.annee__nav button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.annee__intro { margin: 0; font-size: 13px; color: rgba(255, 255, 255, 0.75); }
+.annee__intro b { color: var(--accent); }
+.annee__grille { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; overflow-y: auto; min-height: 0; overscroll-behavior: contain; }
+.annee__mois { display: flex; flex-direction: column; gap: 6px; padding: 10px; border-radius: 14px; background: rgba(255, 255, 255, 0.06); }
+.annee__mois.is-now { box-shadow: inset 0 0 0 2px var(--accent); }
+.annee__mois h4 { margin: 0; font: 800 14px 'Bricolage Grotesque', 'DM Sans', sans-serif; text-transform: capitalize; }
+.annee__jours { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; font-size: 11px; text-align: center; font-variant-numeric: tabular-nums; }
+.annee__jours span { line-height: 21px; border-radius: 7px; color: rgba(255, 255, 255, 0.82); }
+.annee__jours .h { line-height: 16px; font-size: 10px; font-weight: 700; color: rgba(255, 255, 255, 0.42); }
+.annee__jours .is-we { color: rgba(255, 255, 255, 0.5); }
+.annee__jours .is-passe { color: rgba(255, 255, 255, 0.35); }
+.annee__jours .is-anniv { background: var(--accent); color: #14172b; font-weight: 800; cursor: help; }
+.annee__jours .is-anniv.is-passe { background: rgba(255, 255, 255, 0.24); color: #fff; }
+.annee__jours .is-next { background: #fff; color: #14172b; box-shadow: 0 0 0 2px var(--accent); }
+.annee__jours .is-auj { box-shadow: inset 0 0 0 2px #fff; color: #fff; font-weight: 800; }
+.annee__noms { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 2px; font-size: 12.5px; line-height: 1.35; color: rgba(255, 255, 255, 0.9); }
+.annee__noms b { display: inline-block; min-width: 26px; color: var(--accent); font-variant-numeric: tabular-nums; }
+.annee__noms .is-passe { color: rgba(255, 255, 255, 0.5); }
+.annee__noms .is-passe b { color: inherit; }
+.annee__noms .is-next { color: #fff; font-weight: 700; }
+.annee__tag { margin-left: 6px; padding: 1px 6px; border-radius: 999px; background: var(--accent); color: #14172b; font: 800 9.5px 'DM Sans', sans-serif; letter-spacing: 0.05em; text-transform: uppercase; font-style: normal; vertical-align: 1px; }
+.annee__vide { margin: 0; font-size: 12px; font-style: italic; color: rgba(255, 255, 255, 0.4); }
+@media (min-width: 1200px) and (min-height: 680px) { .annee__grille { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+@media (max-width: 1000px) { .annee__grille { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 760px) { .annee__grille { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } .annee__mois { padding: 8px 6px; } .annee__jours { font-size: 10.5px; } .annee__jours span { line-height: 20px; } .annee__noms { font-size: 12px; } .annee__noms b { min-width: 22px; } }
 .agenda-chip:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 .agenda-chip--new { border-color: transparent; background: var(--accent); }
 .app .agenda-chip--new { color: #14172b; }

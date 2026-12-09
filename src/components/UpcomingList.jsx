@@ -2,18 +2,26 @@ import Penguin from './Penguin';
 import Icon from './Icons';
 import { formatDay, whenLabel } from '../utils/birthdayLogic';
 
-export default function UpcomingList({ title, items, highlightFirst = false, restLabel, play, onQuiz, onAgenda, agendaNew = 0, extraGames = [] }) {
+export default function UpcomingList({ title, items, highlightFirst = false, restLabel, play, onQuiz, onAgenda, onAnnee, agendaNew = 0, extraGames = [] }) {
     return (
         <section className="list-card glass" aria-label="Prochains anniversaires">
             <div className="list-card__head">
                 <h2 className="card-title">{title}</h2>
-                {/* les anniversaires dans l'agenda du téléphone (AgendaModal.jsx) ; agendaNew : nouveaux venus pas encore ajoutés */}
+                {/* le calendrier de l'année (AnneeModal.jsx) ; les anniversaires dans l'agenda du téléphone (AgendaModal.jsx) ; agendaNew : nouveaux venus pas encore ajoutés */}
+                <div className="agenda-chips">
+                {onAnnee && (
+                    <button type="button" className="agenda-chip" onClick={onAnnee} title="Le calendrier des anniversaires de toute l’année">
+                        <Icon name="grid" size={15} />
+                        Toute l’année
+                    </button>
+                )}
                 {onAgenda && (
                     <button type="button" className={`agenda-chip${agendaNew ? ' agenda-chip--new' : ''}`} onClick={onAgenda} title="Ajouter les anniversaires à l’agenda de ton téléphone">
                         <Icon name="calendar" size={15} />
                         {agendaNew ? `${agendaNew} nouvel${agendaNew > 1 ? 's' : ''} anniversaire${agendaNew > 1 ? 's' : ''}` : 'Dans mon agenda'}
                     </button>
                 )}
+                </div>
             </div>
             <ul className="list">
                 {items.map((p, i) => {

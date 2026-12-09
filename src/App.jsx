@@ -48,11 +48,14 @@ const FilmPromo = lazy(() => import('./components/FilmPromo'));
 const EpisodesList = lazy(() => import('./components/EpisodesList'));
 // « Dans mon agenda » : les anniversaires à ajouter à l'agenda du téléphone ; /agenda ou ?agenda l'ouvre directement (lien à partager, QR code)
 const AgendaModal = lazy(() => import('./components/AgendaModal'));
+const AnneeModal = lazy(() => import('./components/AnneeModal'));
 // La cave d'Halloween (« L'Envers ») : de retour dans le menu « Plus », chargée seulement quand on y descend
 const EnversGame = lazy(() => import('./envers/EnversGame'));
 // …et dans la liste « Novembre et bonus » (ordinateur comme téléphone), à sa date de sortie du 12 novembre
 const ENVERS_ENTRY = { ...ENVERS_BOARD, icon: 'lantern', from: ENVERS_FROM, pitch: 'La cave d’Halloween : éclaire-la et retrouve les 11 lettres du message.' };
 const agendaAsked = () => window.location.pathname.replace(/\/+$/, '') === '/agenda' || new URLSearchParams(window.location.search).has('agenda');
+// le calendrier des anniversaires de l'année (AnneeModal.jsx) : bouton « Toute l'année », menu « Plus », ou l'adresse /annee (à partager)
+const anneeAsked = () => window.location.pathname.replace(/\/+$/, '') === '/annee' || new URLSearchParams(window.location.search).has('annee');
 const AGENDA_PEOPLE = agendaPeople(birthdays);
 // Le teaser du 30 novembre (annonce givrée de 13 h 30 au 1er décembre 9 h)
 const TeaserPopup = lazy(() => import('./components/TeaserPopup'));
@@ -154,6 +157,15 @@ function App() {
     const [gamesNewsHidden, setGamesNewsHidden] = useState(false);
     const [gamesList, setGamesList] = useState(false);
     const [agendaOpen, setAgendaOpen] = useState(agendaAsked);
+    const [anneeOpen, setAnneeOpen] = useState(anneeAsked);
+    const closeAnnee = useCallback(() => {
+        setAnneeOpen(false);
+        if (anneeAsked()) {
+            const q = new URLSearchParams(window.location.search);
+            q.delete('annee');
+            window.history.replaceState(null, '', '/' + (q.toString() ? '?' + q : ''));
+        }
+    }, []);
     // anniversaires pas encore ajoutés à l'agenda depuis ce navigateur (null : jamais rien ajouté) ; relu à la fermeture de la fenêtre
     const agendaNew = useMemo(() => (agendaOpen ? null : notYetAdded(AGENDA_PEOPLE)), [agendaOpen]);
     const agendaCount = agendaNew ? agendaNew.length : 0;
@@ -484,11 +496,12 @@ function App() {
     const menuGames = [...(isToday ? [CANDLES] : []), ...(advent.isDecember ? [doorGame, QUIZ].filter(Boolean) : [...todays, QUIZ, ...freeGames.filter((g) => !todays.includes(g))])].map((g) => ({ id: g.id, title: g.title, icon: g.icon, onPlay: () => openGame(g.id) }))
         .concat(openEpisodes ? [{ id: 'episodes', title: 'Les épisodes', icon: 'film', onPlay: openEpisodes }] : [])
         .concat(historyGames.length ? [{ id: 'historique', title: advent.isDecember ? 'Novembre et bonus' : 'Historique', icon: 'history', onPlay: () => setGamesList(true) }] : [])
+        .concat([{ id: 'annee', title: 'Calendrier annuel', icon: 'grid', onPlay: () => setAnneeOpen(true) }])
         .concat([{ id: 'agenda', title: agendaCount ? `Agenda : ${agendaCount} nouveau${agendaCount > 1 ? 'x' : ''}` : 'Dans mon agenda', icon: 'calendar', badge: agendaCount > 0, onPlay: () => setAgendaOpen(true) }])
         .concat(openBoards ? [{ id: 'classements', title: 'Classements', icon: 'trophy', onPlay: openBoards }] : [])
         .concat([{ id: 'envers', title: 'L’Envers, la cave', icon: 'lantern', onPlay: () => { setGamesList(false); setEnvers(true); } }]);
     // une fenêtre par-dessus l'accueil : l'accueil de décembre ne recharge rien et ignore les flèches du clavier
-    const covered = !!gameId || !!board || !!filmOpen || episodeOpen > 0 || questOpen || gamesList || episodesOpen || agendaOpen;
+    const covered = !!gameId || !!board || !!filmOpen || episodeOpen > 0 || questOpen || gamesList || episodesOpen || agendaOpen || anneeOpen;
 
     return (
         <div className={`app${gameId || filmOpen || episodeOpen || enversCovered ? ' is-gaming' : ''}`} style={themeStyle(theme)} onWheel={onWheel}>
@@ -513,6 +526,7 @@ function App() {
                     onHome={onHome}
                     onLogo={onLogo}
                     onAgenda={() => setAgendaOpen(true)}
+                    onAnnee={() => setAnneeOpen(true)}
                     agendaNew={agendaCount}
                     onWish={() => {
                         onWish();
@@ -546,6 +560,7 @@ function App() {
                             <aside className="side">
                                 <UpcomingList
                                     onAgenda={() => setAgendaOpen(true)}
+                                    onAnnee={() => setAnneeOpen(true)}
                                     agendaNew={agendaCount}
                                     title="Ensuite"
                                     items={listItems}
@@ -578,7 +593,12 @@ function App() {
                     <AgendaModal people={AGENDA_PEOPLE} onClose={closeAgenda} />
                 </Suspense>
             )}
-            {gamesNews && !gameId && !board && !gamesList && !agendaOpen && (
+            {anneeOpen && !gameId && !agendaOpen && (
+                <Suspense fallback={null}>
+                    <AnneeModal now={now} onClose={closeAnnee} />
+                </Suspense>
+            )}
+            {gamesNews && !gameId && !board && !gamesList && !agendaOpen && !anneeOpen && (
                 <GamesNews
                     games={newsGames}
                     daily={!!today}
