@@ -134,6 +134,10 @@
 .noel .noel-suite li em { margin-left: auto; flex: none; padding: 1px 9px; border-radius: 99px; background: rgba(255, 255, 255, 0.14); color: var(--blanc); font-style: normal; font-weight: 700; font-size: 12px; }
 .noel .noel-suite li.is-next em { background: var(--or); color: var(--encre); }
 .noel .noel-carton__agenda { margin-top: clamp(6px, 1.1vh, 10px); }
+.noel .noel-annee { margin-top: clamp(8px, 1.4vh, 12px); padding: 7px 14px; border-radius: 999px; border: 1px solid rgba(255, 214, 140, 0.55); background: rgba(255, 214, 140, 0.1); color: var(--or); font: 600 13px 'Inter', sans-serif; cursor: pointer; transition: background 0.2s; }
+.noel .noel-annee:hover { background: rgba(255, 214, 140, 0.22); color: #fff; }
+.noel .noel-annee:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.noel .noel-annee + .noel-carton__agenda { margin-top: 6px; }
 
 /* ---------- en bas : la pellicule des 31 jours, sous une guirlande ---------- */
 .noel .noel-bande { flex: none; background: rgba(5, 9, 28, 0.9); border-top: 1px solid var(--bord); }
