@@ -102,7 +102,9 @@ Ce fichier donne le contexte du projet à Claude Code. Le reste de la doc est da
     compte à rebours, chrono, série (+25 par livraison à l'heure d'affilée, jusqu'à +100), médailles bronze 400 · argent 800 · or 1 200 (`MEDALS`),
     rivale du jour Mamie Banquise = le livreur d'essai à 12,5 m/s rejoué au chargement (`MAMIE` : traîneau fantôme et score en direct), podium du jour
     (API) sur l'écran de fin ; tout vit dans un « monde » (`newWorld`, `stepWorld`) ; console `window.tokyo` : `start()`, `bot(n)`, `state()`, `world()`,
-    `quality('max')`), `blind-test.html` (10 airs de Noël du domaine public, boîte à musique synthétisée),
+    `quality('max')`), `blind-test.html` (porte 9 ; 10 airs de Noël du domaine public, boîte à musique synthétisée ; chaque essai tire ses airs, leur ordre et la place
+    des titres : graine du jour + numéro d'essai, `?essai=N` donné par le site (`withEssai`), « Rejouer » passe à l'essai suivant ; avant le 9/12 midi,
+    tous les essais du jour avaient le même ordre),
     `enigmes.html` (porte 16) ; plus les grands jeux, mini-jeux et missions du site : `STAND` (3), `MONTS` (4), `TOWER` (8), `BOULE` (10),
     `REVEILLON` (11), `PETARDS` (14), `RELAIS` (15), `FARANDOLE` (17), `CHRONO` (18), `BANQUISE` (21), `MINGS` (23), `GOLEM` (24 :
     l'aventure qui commence face au Golem, `golemOnly`). Le 1er décembre au soir, les portes 8, 14, 15, 17, 21 et 23 (circuits du village et des
