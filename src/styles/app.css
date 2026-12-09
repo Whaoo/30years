@@ -688,10 +688,20 @@ html, body, #root { height: 100%; }
 .game-board-btn:focus-visible, .lb button:focus-visible, .lb input:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 .lb { flex: 0 0 300px; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 20px; background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(255, 255, 255, 0.14); color: #fff; animation: fadeIn 0.2s ease-out; }
 .lb__head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.board-box { display: flex; flex-direction: column; gap: 8px; width: min(440px, 100%); max-height: min(720px, 100%); min-height: 0; }
+.board-box { display: flex; flex-direction: column; gap: 8px; width: min(480px, 100%); max-height: min(720px, 100%); min-height: 0; }
 .board-modal .lb { flex: 0 1 auto; width: 100%; min-height: 0; background: rgba(14, 18, 44, 0.98); box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5); }
-.board-jeux { flex: none; display: flex; flex-wrap: wrap; gap: 6px; padding: 8px; border-radius: 18px; background: rgba(14, 18, 44, 0.98); border: 1px solid rgba(255, 255, 255, 0.14); }
-.board-jeux button { border: 0; border-radius: 999px; padding: 7px 12px; background: rgba(255, 255, 255, 0.08); color: rgba(255, 255, 255, 0.85); font: 700 13px 'DM Sans', sans-serif; cursor: pointer; }
+/* le choix du classement : les rubriques (Décembre, Novembre, Bonus), puis les pastilles de la rubrique choisie */
+.board-choix { flex: none; display: flex; flex-direction: column; gap: 8px; padding: 8px; border-radius: 18px; background: rgba(14, 18, 44, 0.98); border: 1px solid rgba(255, 255, 255, 0.14); }
+.board-rubriques { display: flex; border-radius: 999px; background: rgba(0, 0, 0, 0.3); padding: 3px; }
+.board-rubriques button { flex: 1 1 0; display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: 0; border-radius: 999px; padding: 7px 8px; background: transparent; color: rgba(255, 255, 255, 0.78); font: 800 13px 'DM Sans', sans-serif; cursor: pointer; white-space: nowrap; }
+.board-rubriques button span { min-width: 18px; padding: 1px 5px; border-radius: 999px; background: rgba(255, 255, 255, 0.12); font-size: 11px; font-weight: 700; }
+.board-rubriques button:hover { color: #fff; }
+.board-rubriques button[aria-pressed="true"] { background: rgba(255, 255, 255, 0.16); color: #fff; }
+.board-rubriques button[aria-pressed="true"] span { background: var(--accent); color: #14172b; }
+.board-rubriques button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.board-jeux { display: flex; flex-wrap: wrap; gap: 6px; }
+.board-jeux button i { margin-right: 5px; font-style: normal; font-size: 11px; font-weight: 800; opacity: 0.6; font-variant-numeric: tabular-nums; }
+.board-jeux button { border: 0; border-radius: 999px; padding: 6px 11px; background: rgba(255, 255, 255, 0.08); color: rgba(255, 255, 255, 0.85); font: 700 13px 'DM Sans', sans-serif; cursor: pointer; }
 .board-jeux button:hover { background: rgba(255, 255, 255, 0.16); }
 .board-jeux button[aria-pressed="true"] { background: var(--accent); color: #14172b; }
 .board-jeux button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
@@ -1356,6 +1366,7 @@ html, body, #root { height: 100%; }
   .qmap__body { grid-template-rows: minmax(200px, 36%) minmax(0, 1fr); }
   /* classements : les pastilles des jeux sur une seule ligne qui défile */
   .board-jeux { flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+  .board-rubriques button { padding: 7px 4px; font-size: 12.5px; gap: 4px; }
   .board-jeux::-webkit-scrollbar { display: none; }
   .board-jeux button { flex: none; white-space: nowrap; }
   .board-box { max-height: 100%; }

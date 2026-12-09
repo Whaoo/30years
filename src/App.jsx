@@ -332,11 +332,15 @@ function App() {
     const doorBoards = DECEMBER_GAMES.filter((g) => isUnlocked(g, advent, now)).reverse();
     // en tête en décembre : le classement général de la quête (points de place cumulés sur les portes ouvertes)
     const general = isQuestSeason(now) && doorBoards.length ? [GENERAL_BOARD] : [];
-    const boardGames = enLigne
-        ? (advent.isDecember
-            ? [...general, ...doorBoards, ...freeGames, QUIZ, CANDLES, ...bonusGames, ENVERS_BOARD]
-            : [...general, ...todays, ...freeGames.filter((g) => !todays.includes(g)), QUIZ, CANDLES, ...doorBoards])
+    // rangés en rubriques dans la fenêtre « Classements » (BoardModal.jsx) : trop de pastilles d'un coup sinon
+    const boardGroups = enLigne
+        ? [
+            { id: 'decembre', title: 'Décembre', games: [...general, ...doorBoards] },
+            { id: 'novembre', title: 'Novembre', games: [...todays, ...freeGames.filter((g) => !todays.includes(g)), ENVERS_BOARD] },
+            { id: 'bonus', title: 'Bonus', games: advent.isDecember ? [QUIZ, CANDLES, ...bonusGames] : [QUIZ, CANDLES] },
+        ].filter((gr) => gr.games.length)
         : [];
+    const boardGames = boardGroups.flatMap((gr) => gr.games);
     const openBoards = boardGames.length ? () => { setGamesList(false); setBoard({ jeu: (doorGame || today || boardGames[0]).id, fin: null }); } : null;
     // Bandeau des jeux libres (du 18 au 30 novembre)
     const newsGames = todays.length ? todays : [CULTURE, GEO];
@@ -731,7 +735,7 @@ function App() {
             )}
             {board && (
                 <Suspense fallback={null}>
-                    <BoardModal games={boardGames} jeu={board.jeu} fin={board.fin} onPick={(jeu) => setBoard((b) => ({ ...b, jeu }))} onClose={closeBoard} />
+                    <BoardModal groups={boardGroups} jeu={board.jeu} fin={board.fin} onPick={(jeu) => setBoard((b) => ({ ...b, jeu }))} onClose={closeBoard} />
                 </Suspense>
             )}
         </div>
