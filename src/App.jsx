@@ -26,6 +26,7 @@ import { DATE_PARAM, nowWithOffset, useNow } from './hooks/useNow';
 import { useDialMode } from './hooks/useDialMode';
 import { usePenguinPlay } from './hooks/usePenguinPlay';
 import { config as classementEnLigne, envoyerDepart, importerSiBesoin } from './utils/leaderboard';
+import { recapDu } from './utils/recap';
 import GamesNews from './components/GamesNews';
 import { ENVERS_BOARD, ENVERS_FROM, formatTime } from './envers/config';
 import { dismissGamesNews, gamesNewsActive } from './utils/gamesNews';
@@ -49,6 +50,7 @@ const EpisodesList = lazy(() => import('./components/EpisodesList'));
 // « Dans mon agenda » : les anniversaires à ajouter à l'agenda du téléphone ; /agenda ou ?agenda l'ouvre directement (lien à partager, QR code)
 const AgendaModal = lazy(() => import('./components/AgendaModal'));
 const AnneeModal = lazy(() => import('./components/AnneeModal'));
+const RecapDecembre = lazy(() => import('./components/RecapDecembre'));
 // La cave d'Halloween (« L'Envers ») : de retour dans le menu « Plus », chargée seulement quand on y descend
 const EnversGame = lazy(() => import('./envers/EnversGame'));
 // …et dans la liste « Novembre et bonus » (ordinateur comme téléphone), à sa date de sortie du 12 novembre
@@ -158,6 +160,8 @@ function App() {
     const [gamesList, setGamesList] = useState(false);
     const [agendaOpen, setAgendaOpen] = useState(agendaAsked);
     const [anneeOpen, setAnneeOpen] = useState(anneeAsked);
+    // « Le point du jour » (RecapDecembre.jsx) : au premier lancement d'un jeu de porte de la journée, par-dessus le jeu
+    const [recap, setRecap] = useState(null);
     const closeAnnee = useCallback(() => {
         setAnneeOpen(false);
         if (anneeAsked()) {
@@ -441,6 +445,7 @@ function App() {
         setFilmOpen(null);
         setEpisodesOpen(false);
         setGameId(id);
+        if (g.door && isQuestSeason(now) && recapDu(now)) setRecap(id);
     };
     // Un épisode : sa vidéo s'il en a une, sinon l'épisode joué en direct dans l'archipel 3D ; jamais avant son jour (9 h)
     const openEpisode = (n) => {
@@ -656,6 +661,11 @@ function App() {
                     gameProps={gameProps(gameId)}
                     now={now}
                 />
+            )}
+            {recap && gameId === recap && (
+                <Suspense fallback={null}>
+                    <RecapDecembre now={now} doors={doorBoards} current={recap} onDone={() => setRecap(null)} />
+                </Suspense>
             )}
             {questOpen && !gameId && !filmOpen && !episodeOpen && (
                 <Suspense fallback={null}>
