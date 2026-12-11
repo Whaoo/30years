@@ -146,7 +146,7 @@ export default function FilmPlayer({ film, onClose, onPlay }) {
                         </button>
                     )}
                     <button type="button" className="btn btn--ghost" onClick={() => { setEnded(false); videoRef.current.currentTime = 0; videoRef.current.play(); }}>
-                        {film.ep ? 'Revoir l’épisode' : 'Revoir le film'}
+                        {film.ep && !film.final ? 'Revoir l’épisode' : 'Revoir le film'}
                     </button>
                 </div>
             )}
