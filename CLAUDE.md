@@ -72,6 +72,10 @@ Ce fichier donne le contexte du projet à Claude Code. Le reste de la doc est da
   ajouter sa durée dans `VIDEOS` (l'épisode 1 recevra une nouvelle musique : remplacer `ep01.mp4`, même nom). Sans vidéo, l'épisode se joue
   en direct dans l'archipel 3D, `public/jeux/archipel.html?episode=N` (`EpisodePlayer.jsx`) ; la page prévient le site par
   `postMessage { type: '30years:episode', ep, state: 'start' | 'end' }`. Affiches : `public/film/episodes/epNN.jpg`.
+  Les films des épisodes 9 à 14 sont faits avec `tools/film/v4/` (scripts seulement, chemins de travail en dur) : images de l'archipel
+  sans interface (`plates.cjs`), jeux filmés image par image (`capture.cjs`), Mamie et Flocon en 2D (`sprites2.cjs` + `peng.js`),
+  montage en six plans (`epkit.py` : île, histoire, titre, règles sur les vraies images du jour, dialogue, jeu), musique VSCO 2 CE sans harpe
+  (`orch.py`, `score.py`, réglée à -16,7 LUFS), un `epNN.py` + `epNNm.py` par épisode.
   Un épisode n'est visible qu'à partir de son jour (9 h, heure de Paris ; `?date=` pour tester) et se revoit ensuite sans limite :
   depuis sa porte (« Revoir l'épisode »), la carte de la quête, ou la liste « Les épisodes » (`EpisodesList.jsx`, avec le teaser en tête :
   lien « Tous les épisodes » de la porte, menu « Plus » du téléphone).
@@ -424,6 +428,12 @@ Ce fichier donne le contexte du projet à Claude Code. Le reste de la doc est da
   ou d'après, Échap pour fermer ; « Noël » n'y figure pas. Ouvert par « Les anniversaires de toute l'année » (carte des anniversaires de l'accueil
   de décembre, `noel-annee`), la pastille « Toute l'année » de la liste « Ensuite » (`UpcomingList`, `onAnnee`), « Calendrier annuel » dans le menu
   « Plus » du téléphone, ou l'adresse `/annee` (ou `?annee`, à partager).
+- « Le point du jour » (`src/components/RecapDecembre.jsx`, demande du commanditaire, 10/12 : motiver les joueurs) : au premier lancement
+  d'un jeu de porte de la journée (`openGame` dans `App.jsx`), une animation par-dessus la fenêtre du jeu récapitule décembre : le podium du
+  général qui monte (`GET /api/quete`, points qui défilent), ta place et l'écart avec la place du dessus (ou « Tu mènes la danse »), puis le champion
+  de chaque porte ouverte (classement « Officiel » de chaque jeu, la porte du jour en tête : « la place est libre » s'il n'y a pas encore de score),
+  « tu en tiens N ! » ; « C'est parti ! », Échap (le jeu derrière reste ouvert) ou un clic à côté. Une fois par jour et par navigateur
+  (`30years:recap` = jour de Paris, `src/utils/recap.js`) ; rien si l'API ne répond pas en 2,5 s ou si personne n'est classé.
 - La cave d'Halloween (« L'Envers », `src/envers/`) : plus de passage par la molette depuis le 30/11, mais elle est revenue le 1/12 dans le menu
   « Plus » du téléphone et dans la liste « Novembre et bonus » (ordinateur et téléphone, `ENVERS_ENTRY` daté du 12/11) (entrée « L’Envers, la cave » : `envers` dans `App.jsx`, `EnversGame` chargé à la demande, styles `.envers` en fin
   d'`app.css`) ; une victoire envoie le temps au classement `envers` (`ENVERS_BOARD`, aussi dans le bouton « Classements » en décembre).
