@@ -72,6 +72,10 @@ Ce fichier donne le contexte du projet à Claude Code. Le reste de la doc est da
   ajouter sa durée dans `VIDEOS` (l'épisode 1 recevra une nouvelle musique : remplacer `ep01.mp4`, même nom). Sans vidéo, l'épisode se joue
   en direct dans l'archipel 3D, `public/jeux/archipel.html?episode=N` (`EpisodePlayer.jsx`) ; la page prévient le site par
   `postMessage { type: '30years:episode', ep, state: 'start' | 'end' }`. Affiches : `public/film/episodes/epNN.jpg`.
+  Les films des épisodes 9 à 14 sont faits avec `tools/film/v4/` (scripts seulement, chemins de travail en dur) : images de l'archipel
+  sans interface (`plates.cjs`), jeux filmés image par image (`capture.cjs`), Mamie et Flocon en 2D (`sprites2.cjs` + `peng.js`),
+  montage en six plans (`epkit.py` : île, histoire, titre, règles sur les vraies images du jour, dialogue, jeu), musique VSCO 2 CE sans harpe
+  (`orch.py`, `score.py`, réglée à -16,7 LUFS), un `epNN.py` + `epNNm.py` par épisode.
   Un épisode n'est visible qu'à partir de son jour (9 h, heure de Paris ; `?date=` pour tester) et se revoit ensuite sans limite :
   depuis sa porte (« Revoir l'épisode »), la carte de la quête, ou la liste « Les épisodes » (`EpisodesList.jsx`, avec le teaser en tête :
   lien « Tous les épisodes » de la porte, menu « Plus » du téléphone).
