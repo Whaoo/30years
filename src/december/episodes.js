@@ -5,7 +5,7 @@ import { DOORS, FINAL_DAY, day } from './calendar';
 // et ajouter ici sa durée. Sans vidéo, l'épisode se joue comme avant, en direct dans l'archipel 3D (EpisodePlayer).
 // L'épisode 1 recevra une nouvelle musique : il suffira de remplacer ep01.mp4 (même nom).
 // (durées lues dans les fichiers : 85,0 s ; 50,0 s ; 45,0 s ; 49,0 s ; 45,5 s ; 44,5 s ; 44,5 s ; 44,5 s)
-const VIDEOS = { 1: '1 min 25', 2: '50 s', 3: '45 s', 4: '49 s', 5: '46 s', 6: '45 s', 7: '45 s', 8: '45 s', 9: '48 s', 10: '47 s', 11: '47 s', 12: '47 s', 13: '47 s', 14: '47 s' };
+const VIDEOS = { 1: '1 min 25', 2: '50 s', 3: '45 s', 4: '49 s', 5: '46 s', 6: '45 s', 7: '45 s', 8: '45 s', 9: '48 s', 10: '47 s', 11: '47 s', 12: '47 s', 13: '47 s', 14: '47 s', 15: '47 s', 16: '47 s', 17: '47 s', 18: '47 s', 19: '1 min 18' };
 
 export const FINAL_EP = DOORS.length + 1; // 19 : le film final du 25
 const nn = (n) => String(n).padStart(2, '0');
@@ -29,7 +29,8 @@ export function episodeFilm(n) {
         title: episodeTitle(n),
         length: VIDEOS[n],
         sources: [{ src: `/film/episodes/ep${nn(n)}.mp4`, type: 'video/mp4' }],
-        poster: episodePoster(n)
+        poster: episodePoster(n),
+        final: n === FINAL_EP // le film final : « Joyeux Noël à toute l’équipe ! » et « Fermer » à la fin, pas de jeu
     };
 }
 export function filmEpisode(id) {

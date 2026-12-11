@@ -3,7 +3,7 @@
 // Version de test servie sur le port 8922 ; joueur enregistré dans /home/claude/v11/j_8922.json.
 const { chromium } = require('playwright'); const fs = require('fs');
 const [game, OUT, N_, PRE_, DATE, MODE = 'clip'] = process.argv.slice(2); const N = +N_, PRE = +PRE_;
-const PORT = 8922; const j = require('/home/claude/v11/j_8922.json');
+const PORT = 8932; const j = require("/home/claude/v11/j_8932.json");
 fs.mkdirSync(OUT, { recursive: true });
 
 const SETUP = {   // ce qu'on fait avant de filmer (dans la page)
@@ -11,8 +11,10 @@ const SETUP = {   // ce qu'on fait avant de filmer (dans la page)
   relais: () => window.relais.bot('expert', 1),
   farandole: () => window.farandole.bot({ live: true, manche: 0, speed: 1, profile: 'expert' }),
   chrono: () => window.chrono.start(),
+  banquise: () => window.banquise.bot({ profile: 'expert', live: true }),
+  mings: () => window.mings.bot({ profile: 'expert', live: true }),
 };
-const route = { petards: '/petards', relais: '/relais', farandole: '/farandole', chrono: '/chrono' };
+const route = { petards: '/petards', relais: '/relais', farandole: '/farandole', chrono: '/chrono', banquise: '/banquise', mings: '/mings', golem: '/?jeu=golem' };
 
 (async () => {
   const b = await chromium.launch();
@@ -22,7 +24,7 @@ const route = { petards: '/petards', relais: '/relais', farandole: '/farandole',
   const p = await ctx.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(String(e).slice(0, 160)));
   await p.clock.install({ time: new Date(DATE) });
   await p.goto(`http://localhost:${PORT}` + (enig ? '/jeux/enigmes.html?id=enigmes&essai=1' : route[game]));
-  const key = enig ? 'enigmes' : game;
+  const key = enig ? 'enigmes' : game === 'golem' ? 'flocon' : game;
   for (let k = 0; k < 60 && !(await p.evaluate((k) => !!window[k], key)); k++) await p.clock.runFor(250);
   await p.clock.runFor(800);
   const grab = async (i) => {
