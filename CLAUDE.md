@@ -440,7 +440,7 @@ Ce fichier donne le contexte du projet à Claude Code. Le reste de la doc est da
 - La cave d'Halloween (« L'Envers », `src/envers/`) : plus de passage par la molette depuis le 30/11, mais elle est revenue le 1/12 dans le menu
   « Plus » du téléphone et dans la liste « Novembre et bonus » (ordinateur et téléphone, `ENVERS_ENTRY` daté du 12/11) (entrée « L’Envers, la cave » : `envers` dans `App.jsx`, `EnversGame` chargé à la demande, styles `.envers` en fin
   d'`app.css`) ; une victoire envoie le temps au classement `envers` (`ENVERS_BOARD`, aussi dans le bouton « Classements » en décembre).
-- « Sous la banquise » (`public/jeux/abysses.html` + `public/jeux/abysses/`, demande du commanditaire, 12/12 : un jeu au rendu jamais fait ici ;
+- « Sous la banquise » (`public/jeux/abysses.html` + `public/jeux/abysses-js/` (les scripts ; pas le même nom que la page : Cloudflare sert la page à l'adresse `/jeux/abysses`), demande du commanditaire, 12/12 : un jeu au rendu jamais fait ici ;
   pas encore placé dans le calendrier ni dans les menus, adresse directe `/jeux/abysses.html`, `?q=haut|bas` pour forcer la qualité).
   Exploration sous-marine en 3D réaliste (three.js r149 du site, aucun modèle ni texture importés, rien de repris d'un jeu existant : seulement le principe
   d'une plongée d'exploration). On pilote « La Bulle » (sous-marin jaune, un manchot en bonnet rouge aux commandes) de la surface (−0 m) aux abysses (−320 m) :
