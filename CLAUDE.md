@@ -444,15 +444,19 @@ Ce fichier donne le contexte du projet à Claude Code. Le reste de la doc est da
   pas encore placé dans le calendrier ni dans les menus, adresse directe `/jeux/abysses.html`, `?q=haut|bas` pour forcer la qualité).
   Exploration sous-marine en 3D réaliste (three.js r149 du site, aucun modèle ni texture importés, rien de repris d'un jeu existant : seulement le principe
   d'une plongée d'exploration). On pilote « La Bulle » (sous-marin jaune, un manchot en bonnet rouge aux commandes) de la surface (−0 m) aux abysses (−320 m) :
-  observer 10 choses (rester à portée, bien en face, 1,8 s : fiche + points), retrouver les 12 éclats, descendre le plus bas possible ; 5 min d'air,
-  ou « Balade libre ». Score = observations (100 à 800) + éclats (150, 200 sous 150 m) + 2 par mètre de profondeur ; `postMessage` `30years:start` / `30years:score` (`?id=`).
+  observer 12 choses (rester à portée, bien en face, 1,8 s : fiche + points), retrouver les 12 éclats, descendre le plus bas possible ; 5 min d'air,
+  ou « Balade libre ». Ambiance voulue par le commanditaire (12/12) : sombre, et tout ce qui luit ressort (`JOUR` = 0,6 dans `a5-jeu.js` : jour bas de nuit polaire ;
+  noir vers 130 m), créatures spectaculaires. Score = observations (100 à 1 000) + éclats (150, 200 sous 150 m) + 2 par mètre de profondeur ; `postMessage` `30years:start` / `30years:score` (`?id=`).
   Scripts, dans l'ordre : `a1-moteur.js` (le modèle de l'eau branché dans le « brouillard » de three.js : `fogColor` = (jour, caustiques, libre), `fogDensity` = le temps ;
   absorption rouge → vert → bleu avec la profondeur (`abAbsorb`), couleur de l'eau selon la direction (`abWater`), caustiques sur tout ce que le soleil éclaire (`abSun`),
   image en haute dynamique, halo, tons ACES) ; `a2-eau.js` (surface vue du dessous avec réfraction et réflexion totale, plaques de banquise et icebergs qui laissent
   passer le jour (`aGlow`), rayons de lumière entre les plaques, poussières éclairées par le jour puis par les phares) ; `a3-faune.js` (outils : corps en sections `profile`/`loft`,
   nageoires `fin`, peau peinte point par point `skin`, nage dans le shader `swim` ; la baleine à bosse) ; `a3b-especes.js` (cachalot, orque, narval, manchot, poisson, méduses,
-  pieuvre géante aux bras animés dans le shader, et leurs trajets : `buildFauna`) ; `a4-fonds.js` (relief `AB.depthAt`, rochers, varech, anémones, lampes des abysses,
-  cheminées, squelette de baleine, éclats) ; `a5-jeu.js` (sous-marin, phares, commandes clavier / souris / tactile, carnet, score, son synthétisé) ; `a9-studio.js`
+  rorqual bleu de 28 m, méduses géantes, et le Kraken : une pieuvre à l'échelle 3,2 (bras de 110 m animés dans le shader, ventouses qui luisent) dont l'œil de 11 m
+  (`F.oeil` : iris doré et pupille en barre calculés dans le shader, paupières) s'ouvre à moins de 200 m, cligne, suit le sous-marin et se rétracte sous les phares ;
+  le fond s'aplanit autour de son antre (`calm` dans `AB.depthAt`) pour qu'on le voie de loin ; leurs trajets : `buildFauna`) ; `a4-fonds.js` (relief `AB.depthAt`, rochers, varech, anémones, lampes des abysses,
+  cheminées, squelette de baleine, éclats) ; `a6-merveilles.js` (le carillon englouti : 11 grandes cloches gravées de flocons qui luisent, suspendues à des arches
+  enguirlandées dans le canyon vers −60 à −120 m, elles sonnent quand on les frôle ; poussières d'or ; chaînes de salpes lumineuses en pleine eau) ; `a5-jeu.js` (sous-marin, phares, commandes clavier / souris / tactile, carnet, score, son synthétisé) ; `a9-studio.js`
   (`?studio=baleine|cachalot|orque|narval|manchot|poisson|pieuvre&cam=x,y,z,tx,ty,tz&w=lacet,tangage,roulis` : un animal seul, image fixe).
   Les données lourdes d'un animal sont dans `objet.ab` (jamais dans `userData`, que `clone()` recopie en JSON). Console `window.abysses` : `state()`, `goto(x, y, z, cap)`,
   `start(libre)`, `finish()`, `lampe(oui)`, `freeze(true)` + `step(n, dt)` (avancer sans la boucle d'affichage), `key('av'|'ar'|'g'|'d'|'h'|'b'|'t', vrai)`.

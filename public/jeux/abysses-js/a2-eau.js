@@ -27,7 +27,7 @@
     m.onBeforeCompile = (s) => {
       s.vertexShader = 'attribute float aGlow; varying float vGlow;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vGlow = aGlow;');
       s.fragmentShader = 'varying float vGlow;\n' + s.fragmentShader.replace('#include <emissivemap_fragment>',
-        '#include <emissivemap_fragment>\n totalEmissiveRadiance += mix(vec3(0.16, 0.66, 1.0), vec3(0.75, 1.0, 1.0), clamp(vGlow * 1.3, 0.0, 1.0)) * vGlow * (0.15 + 1.15 * texture2D(map, vUv).g) * abAbsorb(-vFogWorld.y * 0.6) * fogColor.x * 2.9;');
+        '#include <emissivemap_fragment>\n totalEmissiveRadiance += mix(vec3(0.16, 0.66, 1.0), vec3(0.75, 1.0, 1.0), clamp(vGlow * 1.3, 0.0, 1.0)) * vGlow * (0.15 + 1.15 * texture2D(map, vUv).g) * abAbsorb(-vFogWorld.y * 0.6) * (0.3 + fogColor.x) * 3.4;');
     };
     return m;
   };
@@ -57,9 +57,9 @@
         }
         vec3 sky(vec3 d) {
           float h = clamp(d.y, 0.0, 1.0);
-          vec3 c = mix(vec3(0.95, 1.05, 1.15), vec3(0.30, 0.62, 1.20), pow(h, 0.55)) * 0.95;
+          vec3 c = mix(vec3(1.25, 0.86, 0.56), vec3(0.20, 0.36, 0.86), pow(h, 0.55)) * 1.25;
           float s = max(dot(d, SUN_AIR), 0.0);
-          return c + vec3(1.0, 0.93, 0.78) * (pow(s, 900.0) * 80.0 + pow(s, 60.0) * 3.0 + pow(s, 6.0) * 0.6);
+          return c + vec3(1.0, 0.80, 0.52) * (pow(s, 900.0) * 110.0 + pow(s, 60.0) * 5.0 + pow(s, 6.0) * 1.0);
         }
         void main(){
           vec3 V = vW - cameraPosition; float dist = length(V); V /= dist;
@@ -200,8 +200,8 @@
           float st = 0.62 + 0.38 * sin(vQ.x * 23.0 + vI.x * 7.0 + uTime * 0.5) * sin(vQ.x * 9.0 - vI.x * 3.0 - uTime * 0.31);
           float d = -vW.y, dep = exp(-d / 24.0) * smoothstep(0.0, 1.2, d) * (1.0 - smoothstep(0.82, 1.0, vQ.y));
           float fl = 0.72 + 0.28 * sin(uTime * 0.7 + vI.x * 12.0), dist = length(vW - cameraPosition);
-          float a = e * st * dep * fl * vI.y * smoothstep(2.0, 16.0, dist) * exp(-dist * 0.013) * 0.6;
-          gl_FragColor = vec4(vec3(0.42, 0.90, 1.0) * a * uDay, 1.0); }`,
+          float a = e * st * dep * fl * vI.y * smoothstep(2.0, 16.0, dist) * exp(-dist * 0.013) * 0.95;
+          gl_FragColor = vec4(vec3(0.50, 0.92, 0.95) * a * (0.35 + uDay), 1.0); }`,
     });
     const shafts = new T.Mesh(sg, shaftMat); shafts.frustumCulled = false; shafts.renderOrder = 6; scene.add(shafts); W.shafts = shafts;
     const sx = new Float32Array(NS).fill(1e9), sz = new Float32Array(NS).fill(1e9);
@@ -233,8 +233,8 @@
           vec3 lamp = vec3(1.0, 0.97, 0.9) * uLampOn * cone * 16.0 / (1.0 + dl * 0.2 + dl * dl * 0.008);
           vec3 amb = abAbsorb(-wp.y) * vec3(0.55, 0.95, 1.0) * uDay * 0.55;
           // dans le noir des grands fonds, quelques poussières vivantes luisent d'elles-mêmes
-          float bio = step(0.9, fract(position.z * 57.3)) * smoothstep(70.0, 170.0, -wp.y) * (0.55 + 0.45 * sin(uTime * 1.3 + position.y * 50.0));
-          amb += mix(vec3(0.1, 0.9, 1.0), vec3(0.55, 0.3, 1.0), fract(position.x * 33.1)) * bio * 2.2;
+          float bio = step(0.82, fract(position.z * 57.3)) * smoothstep(30.0, 95.0, -wp.y) * (0.55 + 0.45 * sin(uTime * 1.3 + position.y * 50.0));
+          amb += mix(vec3(0.1, 0.9, 1.0), vec3(0.55, 0.3, 1.0), fract(position.x * 33.1)) * bio * 3.2;
           vC = (amb + lamp) * smoothstep(0.5, 2.5, dist) * exp(-dist * 0.035) * min(1.0, uPx * sz / dist); }`,
       fragmentShader: 'varying vec3 vC; void main(){ vec2 d = gl_PointCoord - 0.5; float a = 1.0 - smoothstep(0.08, 0.5, length(d)); gl_FragColor = vec4(vC * a, 1.0); }',
     }));

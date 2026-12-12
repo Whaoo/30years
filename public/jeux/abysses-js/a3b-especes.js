@@ -37,7 +37,7 @@
   F.cachalot = function () {
     const rnd = AB.rng(31);
     return F.cetace({
-      L: 15.5, amp: 0.07, bump: 0.09, rough: 0.6, nu: 110, nv: 48, tw: 1024, th: 512, eye: { u: 0.262, a: 0.60, r: 0.0036 },
+      L: 18.5, amp: 0.07, bump: 0.09, rough: 0.6, nu: 110, nv: 48, tw: 1024, th: 512, eye: { u: 0.262, a: 0.60, r: 0.0036 },
       sections: [S(0, 0.02, 0.016, 0.018, 2.6, 0.02), S(0.008, 0.058, 0.040, 0.048, 3.2, 0.018), S(0.035, 0.078, 0.056, 0.061, 3.5, 0.014), S(0.12, 0.087, 0.070, 0.067, 3.3, 0.010),
         S(0.22, 0.089, 0.082, 0.071, 2.9, 0.006), S(0.32, 0.091, 0.092, 0.078, 2.4, 0.002), S(0.44, 0.091, 0.091, 0.079, 2.2), S(0.56, 0.084, 0.078, 0.068, 2.1, 0.002),
         S(0.68, 0.070, 0.058, 0.050, 2, 0.004), S(0.78, 0.054, 0.043, 0.034, 2, 0.005), S(0.87, 0.039, 0.032, 0.021, 2, 0.005), S(0.94, 0.026, 0.022, 0.014, 2, 0.004), S(0.98, 0.013, 0.012, 0.012, 2, 0.004), S(1, 0.003, 0.003, 0.004, 2, 0.004)],
@@ -69,6 +69,30 @@
         const j = new T.CylinderGeometry(L * 0.019, L * 0.011, L * 0.215, 8).rotateZ(Math.PI / 2); j.scale(1, 0.8, 1); j.rotateZ(-0.05); j.translate(L * 0.335, -L * 0.064, 0); parts.push(setuv(j, 0.1, 0.5));
         for (let i = 0; i < 5; i++) { const p = P.at(0.70 + i * 0.045, 0), k = new T.SphereGeometry(L * (0.012 - i * 0.0015), 7, 5); k.scale(1.8, 0.8, 0.7); k.translate(p.x, p.y - L * 0.004, 0); parts.push(setuv(k, 0.7, 0.02)); }
       },
+    });
+  };
+
+  /* =====================  LE RORQUAL BLEU : le plus grand animal qui ait jamais vécu  ===================== */
+  F.rorqual = function () {
+    const gape = (u) => 0.43 + 0.10 * Math.pow(AB.clamp(u / 0.24, 0, 1), 2) - 0.05 * Math.sin(AB.clamp(u / 0.24, 0, 1) * Math.PI);
+    return F.cetace({
+      L: 28, amp: 0.06, bump: 0.05, rough: 0.55, nu: 130, nv: 56, tw: 1024, th: 512, eye: { u: 0.235, a: 0.545, r: 0.0026 },
+      sections: [S(0, 0.004, 0.006, 0.006, 2, -0.012), S(0.02, 0.016, 0.027, 0.027, 2.2, -0.011), S(0.08, 0.030, 0.054, 0.051, 2.4, -0.008), S(0.16, 0.044, 0.072, 0.065, 2.4, -0.004), S(0.25, 0.055, 0.078, 0.071, 2.2),
+        S(0.36, 0.064, 0.073, 0.071), S(0.48, 0.066, 0.064, 0.064), S(0.60, 0.060, 0.054, 0.052), S(0.72, 0.048, 0.042, 0.036), S(0.82, 0.036, 0.031, 0.022), S(0.90, 0.026, 0.022, 0.014), S(0.96, 0.014, 0.013, 0.011), S(1, 0.003, 0.003, 0.004)],
+      skin: (u, a, out, side) => {
+        const n1 = AB.fbm(u * 30 + 3, a * 9 + side * 5, 4), n2 = AB.fbm(u * 110, a * 40 + side * 9, 3), sp = AB.smooth(0.50, 0.66, AB.fbm(u * 70 + 9, a * 24 + side * 4, 3));
+        let r = 44 + 22 * n1 + 26 * sp, g = 66 + 26 * n1 + 30 * sp, b = 88 + 30 * n1 + 32 * sp, bump = 128 + (n2 - 0.5) * 24;
+        const w = AB.smooth(0.70, 0.86, a + (n1 - 0.5) * 0.1) * (1 - AB.smooth(0.62, 0.8, u)); r += (150 - r) * w * 0.7; g += (160 - g) * w * 0.7; b += (150 - b) * w * 0.7;
+        const lower = a - gape(Math.min(u, 0.24));
+        if (u < 0.58 && lower > 0.03) { const k = AB.smooth(0.03, 0.09, lower) * (1 - AB.smooth(0.46, 0.58, u)) * AB.smooth(0, 0.03, u), st = Math.abs(Math.sin(a * Math.PI * 28)), gr = (1 - AB.smooth(0, 0.3, st)) * k; r *= 1 - 0.45 * gr; g *= 1 - 0.45 * gr; b *= 1 - 0.42 * gr; bump -= 60 * gr; }
+        if (u < 0.245) { const dm = (a - gape(u)) * 512, line = Math.exp(-dm * dm / 5) * AB.smooth(0, 0.012, u); r *= 1 - 0.8 * line; g *= 1 - 0.8 * line; b *= 1 - 0.8 * line; bump -= 90 * line; }
+        out[0] = r; out[1] = g; out[2] = b; out[3] = AB.clamp(bump, 0, 255);
+      },
+      fins: [
+        { pair: true, u: 0.275, v: 0.36, span: 0.105, n: 16, thick: 0.1, uv: [0.5, 0.15], dir: [-0.55, -0.42, 0.72], twist: 0.3, chord: (t) => 0.036 * (0.6 + 0.4 * AB.smooth(0, 0.15, t)) * (1 - 0.55 * t) * Math.sqrt(Math.max(0, 1 - Math.pow(t, 6))), sweep: (t) => 0.02 * t * t },
+        { u: 0.755, v: 0, span: 0.013, thick: 0.2, uv: [0.7, 0.02], dir: [-0.4, 1, 0], dx: 0.012, dy: -0.004, chord: (t) => 0.03 * (1 - t * 0.8), sweep: (t) => 0.02 * t },
+        { fluke: true, x: 0.07, span: 0.118, thick: 0.07, uv: [0.9, 0.1], chord: (t) => 0.066 * (1 - 0.84 * Math.pow(t, 1.1)) * (0.62 + 0.38 * AB.smooth(-0.02, 0.14, t)), sweep: (t) => 0.04 * Math.pow(t, 1.35) },
+      ],
     });
   };
 
@@ -160,8 +184,8 @@
     for (let i = 0; i <= 10; i++) { const t = i / 10; pts.push(new T.Vector2(Math.sin(t * 1.62) * (1 + 0.06 * Math.sin(t * 9)), 0.62 * Math.cos(t * 1.5) - 0.02)); }
     parts.push(new T.LatheGeometry(pts, 20));
     for (let k = 0; k < 14; k++) {
-      const a = (k / 14) * 6.2832, wide = k % 3 === 0, len = wide ? 2.4 : 4.2 + (k % 4) * 0.5, w = wide ? 0.22 : 0.03, r = wide ? 0.25 : 0.86;
-      const g = new T.PlaneGeometry(w, len, 1, 14).translate(0, -len / 2, 0); g.rotateY(a); g.translate(Math.cos(a) * r, 0, -Math.sin(a) * r); parts.push(g);
+      const a = (k / 14) * 6.2832, wide = k % 3 === 0, len = wide ? 2.4 : 4.2 + (k % 4) * 0.5, w = wide ? 0.24 : 0.055, r = wide ? 0.25 : 0.86;
+      const g = new T.PlaneGeometry(w, len, 1, 30).translate(0, -len / 2, 0); g.rotateY(a); g.translate(Math.cos(a) * r, 0, -Math.sin(a) * r); parts.push(g);
     }
     const geo = AB.merge(parts), U = AB.U;
     const mat = new T.ShaderMaterial({
@@ -170,23 +194,52 @@
       vertexShader: `uniform float uTime; varying vec3 vN; varying vec3 vW; varying vec3 vCol; varying float vY;
         void main(){ vec3 p = position; float ph = instanceMatrix[3].x * 0.7 + instanceMatrix[3].z * 0.9, pu = sin(uTime * 1.5 + ph);
           if (p.y > -0.03) { p.xz *= 1.0 + 0.16 * pu * (1.0 - p.y * 1.2); p.y *= 1.0 - 0.10 * pu; }
-          else { float d = -p.y; p.x += sin(uTime * 0.9 + ph + d * 1.6) * 0.16 * d; p.z += cos(uTime * 0.7 + ph * 1.3 + d * 1.3) * 0.16 * d; p.xz *= 1.0 + 0.10 * pu; }
+          else { float d = -p.y; p.x += sin(uTime * 0.9 + ph + d * 0.9) * 0.10 * d; p.z += cos(uTime * 0.7 + ph * 1.3 + d * 0.8) * 0.10 * d; p.xz *= 1.0 + 0.10 * pu; }
           p.y += sin(uTime * 0.75 + ph) * 0.5;
           vec4 w = modelMatrix * instanceMatrix * vec4(p, 1.0); vW = w.xyz; vN = normalize(mat3(modelMatrix * instanceMatrix) * normal); vY = position.y; vCol = instanceColor;
           gl_Position = projectionMatrix * viewMatrix * w; }`,
       fragmentShader: `uniform float uTime, uDay, uLampOn; uniform vec3 uLampPos, uLampDir; varying vec3 vN; varying vec3 vW; varying vec3 vCol; varying float vY;\n${AB.GLSL}
         void main(){ vec3 V = cameraPosition - vW; float dist = length(V); V /= dist;
           float fr = pow(1.0 - abs(dot(normalize(vN), V)), 1.6);
-          float body = vY > -0.03 ? 0.22 + 0.9 * fr + 0.25 * step(0.82, fract(atan(vN.z, vN.x) * 2.546)) : 0.5;
+          float body = vY > -0.03 ? 0.22 + 0.9 * fr + 0.25 * step(0.82, fract(atan(vN.z, vN.x) * 2.546)) : 0.22;
           vec3 L = vW - uLampPos; float dl = length(L);
           vec3 lit = abAbsorb(-vW.y) * uDay * 0.55 + vec3(1.0, 0.97, 0.9) * uLampOn * smoothstep(0.75, 0.95, dot(L / max(dl, 0.01), uLampDir)) * 5.0 / (1.0 + dl * 0.15 + dl * dl * 0.01);
-          float glow = smoothstep(40.0, 150.0, -vW.y) * (0.7 + 0.3 * sin(uTime * 1.5 + vW.x));
-          vec3 c = vCol * body * (lit * 0.55 + glow * 1.1);
+          float glow = (0.12 + smoothstep(20.0, 90.0, -vW.y)) * (0.7 + 0.3 * sin(uTime * 1.5 + vW.x));
+          vec3 c = vCol * body * (lit * 0.55 + glow * 2.4);
           gl_FragColor = vec4(c * abExt(dist), 1.0); }`,
     });
     const m = new T.InstancedMesh(geo, mat, list.length), d = new T.Object3D(), c = new T.Color();
     list.forEach((o, i) => { d.position.set(o.x, o.y, o.z); d.scale.setScalar(o.s); d.rotation.set(o.tilt || 0, o.ry || 0, 0); d.updateMatrix(); m.setMatrixAt(i, d.matrix); c.setRGB(o.col[0], o.col[1], o.col[2]); m.setColorAt(i, c); });
     m.frustumCulled = false; m.renderOrder = 4; return m;
+  };
+
+  /* =====================  UN ŒIL DE CÉPHALOPODE : iris doré, pupille en barre, paupières  ===================== */
+  F.oeil = function (R, skin) {
+    const g = new T.Group(), uni = { value: new T.Vector3(1, 1.4, 0.15) };
+    const m = new T.MeshStandardMaterial({ color: 0xffffff, roughness: 0.07, metalness: 0 });
+    m.onBeforeCompile = (s) => {
+      s.uniforms.uEye = uni;
+      s.vertexShader = 'varying vec3 vEyeP;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vEyeP = position;');
+      s.fragmentShader = 'varying vec3 vEyeP; uniform vec3 uEye; vec3 abIris; float abIrisM;\n' + s.fragmentShader
+        .replace('#include <map_fragment>', `#include <map_fragment>
+          { vec3 d = normalize(vEyeP); float r = length(d.xy), ang = atan(d.y, d.x), front = step(0.0, d.z);
+            float fib = 0.5 + 0.5 * sin(ang * 46.0 + 3.0 * sin(r * 17.0 + ang * 3.0)), fib2 = 0.5 + 0.5 * sin(ang * 113.0 + r * 9.0), fib3 = 0.5 + 0.5 * sin(r * 60.0 + sin(ang * 9.0) * 2.0);
+            vec3 iris = mix(vec3(1.0, 0.64, 0.12), vec3(0.46, 0.15, 0.02), clamp(fib * 0.5 + fib2 * 0.22 + fib3 * 0.12 + r * 0.42, 0.0, 1.0));
+            iris = mix(iris, vec3(1.0, 0.88, 0.48), (1.0 - smoothstep(0.0, 0.32, r)) * 0.55);
+            iris *= 1.0 - smoothstep(0.56, 0.74, r) * 0.92;
+            abIrisM = (1.0 - smoothstep(0.72, 0.76, r)) * front;
+            float w = abs(d.x) / 0.46, hh = 0.105 * uEye.y * (0.38 + 0.62 * w * w) * sqrt(max(1.0 - pow(min(w, 1.0), 6.0), 0.0));
+            float pm = (1.0 - smoothstep(hh - 0.012, hh + 0.012, abs(d.y))) * step(w, 1.0) * front;
+            abIris = iris * (1.0 - pm);
+            vec3 scl = vec3(0.13, 0.045, 0.035) * (0.65 + 0.35 * fib2);
+            diffuseColor.rgb = mix(mix(scl, iris * 0.5, abIrisM), vec3(0.003), pm); }`)
+        .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += abIris * abIrisM * uEye.z;');
+    };
+    const ball = new T.Mesh(new T.SphereGeometry(R, 44, 30), m); g.add(ball);
+    const cap = new T.SphereGeometry(R * 1.05, 32, 12, 0, 6.2832, 0, 1.45);
+    const up = new T.Mesh(cap, skin), lo = new T.Mesh(cap, skin); lo.rotation.z = Math.PI; g.add(up, lo);
+    const rim = new T.Mesh(new T.TorusGeometry(R * 1.0, R * 0.2, 10, 36), skin); rim.position.z = R * 0.12; g.add(rim);
+    return { g, ball, up, lo, uni, R };
   };
 
   /* =====================  LA PIEUVRE GÉANTE  ===================== */
@@ -243,19 +296,18 @@
     }
     const mat2 = new T.MeshStandardMaterial({ map: tex, bumpMap: tex, bumpScale: 0.2, roughness: 0.42, emissive: 0xff3b1e, emissiveIntensity: 0 });
     const mantle = new T.Mesh(AB.weld(mg), mat2); G.add(mantle);
-    // les yeux : dorés, à la pupille en barre
-    for (const sd of [1, -1]) {
-      const e = new T.Mesh(new T.SphereGeometry(0.85, 18, 12), new T.MeshStandardMaterial({ color: 0xd9a531, roughness: 0.18, emissive: 0x6a4a08, emissiveIntensity: 0.35 })); e.position.set(sd * 3.75, 5.1, 1.5); G.add(e);
-      const pu = new T.Mesh(new T.SphereGeometry(0.5, 12, 8), new T.MeshStandardMaterial({ color: 0x050505, roughness: 0.1 })); pu.scale.set(0.5, 0.26, 1.25); pu.position.set(sd * 4.38, 5.1, 1.65); pu.rotation.y = sd * 0.25; G.add(pu);
-    }
-    G.ab = { uni, mats: [mat, mat2], mantle, ARM };
+    // les yeux : énormes, dorés, à la pupille en barre ; ils s'ouvrent et suivent ce qui approche
+    const eyes = [];
+    for (const sd of [1, -1]) { const e = F.oeil(1.75, mat2); e.g.position.set(sd * 4.25, 5.5, 1.3); e.g.rotation.y = sd * 1.32; G.add(e.g); eyes.push(e); }
+    tex.repeat.set(3, 1); glow.repeat.set(3, 1);
+    G.ab = { uni, mats: [mat, mat2], mantle, ARM, eyes, open: 0, blink: 0, next: 6 };
     return G;
   };
 
   /* =====================  LA VIE DE TOUT CE MONDE  ===================== */
   AB.buildFauna = function (E, W, G) {
     const scene = E.scene, M = AB.MAP, rnd = AB.rng(4242), hi = AB.quality === 'haut', FA = { animals: [], targets: [] };
-    const fwd = new T.Vector3(), pA = new T.Vector3(), pB = new T.Vector3();
+    const fwd = new T.Vector3(), pA = new T.Vector3(), pB = new T.Vector3(), qA = new T.Quaternion(), qB = new T.Quaternion(), qI = new T.Quaternion();
     // un animal qui suit une boucle : centre, rayons, profondeur, vitesse
     const add = (model, o) => {
       const piv = new T.Group(); model.rotation.y = -Math.PI / 2; piv.add(model); if (o.scale) piv.scale.setScalar(o.scale); scene.add(piv);
@@ -278,6 +330,8 @@
     add(clone2(b0), { nom: 'baleine', cx: 40, cz: 70, rx: 135, rz: 105, d0: 9, d1: 16, v: 2.1, freq: 1.3, scale: 0.52, off: [5, 3.2, -4], link: 0, lag: 0.07 });
     add(clone2(b0), { nom: 'baleine', cx: -120, cz: 260, rx: 190, rz: 150, d0: 22, d1: 30, v: 2.4, freq: 0.9 });
     function clone2(src) { const g = src.clone(true); g.ab = src.ab; return g; }
+    // le rorqual bleu : il croise lentement au-dessus du carillon
+    add(get('rorqual'), { nom: 'rorqual', cx: -30, cz: 300, rx: 215, rz: 160, d0: 40, d1: 46, v: 3.1, freq: 0.6, clear: 20 });
     // cachalots : ils plongent du crépuscule vers les abysses
     add(get('cachalot'), { nom: 'cachalot', cx: 30, cz: 430, rx: 170, rz: 150, d0: 70, d1: 150, v: 2.6, freq: 0.8, clear: 14 });
     add(clone('cachalot'), { nom: 'cachalot', cx: -60, cz: 520, rx: 150, rz: 110, d0: 120, d1: 120, v: 2.3, freq: 0.8, clear: 14, scale: 0.86 });
@@ -306,13 +360,15 @@
       jl.push({ x, y: -d, z, s: 0.5 + rnd() * rnd() * 2.2, ry: rnd() * 6.28, tilt: (rnd() - 0.5) * 0.4, col: hue < 0.4 ? [0.55, 0.85, 1.0] : hue < 0.7 ? [1.0, 0.5, 0.75] : [0.7, 0.55, 1.0] });
     }
     for (let i = 0; i < 9; i++) jl.push({ x: 18 + Math.cos(i * 2.2) * (12 + i * 2), y: -16 - (i % 4) * 4, z: 46 + Math.sin(i * 2.2) * (12 + i * 2), s: 0.7 + (i % 3) * 0.4, ry: i, col: i % 2 ? [0.55, 0.85, 1.0] : [1.0, 0.55, 0.78] });
+    for (const g of [[-60, -52, 205, 6], [20, -78, 285, 8.5], [-130, -95, 330, 7], [40, -120, 400, 10], [-70, -150, 470, 8], [110, -190, 560, 11], [150, -230, 600, 9]]) jl.push({ x: g[0], y: g[1], z: g[2], s: g[3], ry: g[0], col: g[3] > 8.2 ? [1.0, 0.45, 0.8] : [0.45, 0.85, 1.0] });
     scene.add(F.meduses(jl)); FA.jellies = jl;
 
     /* ----- la pieuvre géante, au fond de son antre ----- */
-    const oct = F.pieuvre(); oct.position.set(M.antre[0], AB.groundY(M.antre[0], M.antre[2]) + 0.5, M.antre[2]); oct.rotation.y = -2.2; scene.add(oct); FA.oct = oct;
+    const oct = F.pieuvre(); oct.scale.setScalar(3.2); oct.position.set(M.antre[0], AB.groundY(M.antre[0], M.antre[2]) + 1.5, M.antre[2]); oct.rotation.y = 2.356; scene.add(oct); FA.oct = oct;
 
     /* ----- ce que l'on peut observer : où c'est, de quelle distance ----- */
     const T_ = (id, r, get) => FA.targets.push({ id, r, get });
+    T_('rorqual', 70, (o) => { for (const a of FA.animals) if (a.nom === 'rorqual') o.p.copy(a.piv.position); });
     T_('baleine', 46, (o) => { let b = 1e9; for (const a of FA.animals) if (a.nom === 'baleine') { const d = a.piv.position.distanceTo(o.ref); if (d < b) { b = d; o.p.copy(a.piv.position); } } });
     T_('cachalot', 50, (o) => { let b = 1e9; for (const a of FA.animals) if (a.nom === 'cachalot') { const d = a.piv.position.distanceTo(o.ref); if (d < b) { b = d; o.p.copy(a.piv.position); } } });
     T_('orque', 34, (o) => { let b = 1e9; for (const a of FA.animals) if (a.nom === 'orque') { const d = a.piv.position.distanceTo(o.ref); if (d < b) { b = d; o.p.copy(a.piv.position); } } });
@@ -320,7 +376,7 @@
     T_('manchot', 22, (o) => { o.p.set(pengC.x, pengC.y, pengC.z); });
     T_('poisson', 24, (o) => { let b = 1e9; for (const s of schools) { const d = pB.set(s.cx, s.y, s.cz).distanceTo(o.ref); if (d < b) { b = d; o.p.copy(pB); } } });
     T_('meduse', 16, (o) => { let b = 1e9; for (const j of jl) { const d = pB.set(j.x, j.y, j.z).distanceTo(o.ref); if (d < b) { b = d; o.p.copy(pB); } } });
-    T_('pieuvre', 62, (o) => { o.p.copy(oct.position); o.p.y += 5; });
+    T_('pieuvre', 150, (o) => { o.p.copy(oct.position); o.p.y += 17; });
     T_('cheminees', 48, (o) => { const v = G.vents[0]; o.p.set(v.x, v.y - 6, v.z); });
     T_('squelette', 30, (o) => { o.p.copy(G.bones.position); o.p.y += 1.5; });
     const pengC = new T.Vector3(0, -6, 0);
@@ -354,10 +410,20 @@
         s.m.instanceMatrix.needsUpdate = true;
       }
       // la pieuvre : lente, puis elle s'anime et rougit quand on approche
-      const od = oct.position.distanceTo(sub), ex = AB.clamp(1 - (od - 18) / 50, 0, 1), ud = oct.ab;
+      const od = oct.position.distanceTo(sub), ex = AB.clamp(1 - (od - 50) / 120, 0, 1), ud = oct.ab;
       ud.uni.value.x += dt * (0.7 + ex * 2.4); ud.uni.value.y = ex;
-      ud.mats[0].emissiveIntensity = 1.2 + 0.9 * Math.sin(t * 1.1) + ex * 2.5; ud.mats[1].emissiveIntensity = ex * (0.10 + 0.06 * Math.sin(t * 2.3));
+      ud.mats[0].emissiveIntensity = 3.0 + 1.8 * Math.sin(t * 1.1) + ex * 3.0; ud.mats[1].emissiveIntensity = 0.012 + ex * (0.03 + 0.012 * Math.sin(t * 2.3));
       ud.mantle.scale.set(1 + 0.03 * Math.sin(t * 0.9), 1 + 0.05 * Math.sin(t * 0.9 + 1), 1 + 0.04 * Math.sin(t * 0.9 + 2));
+      // les yeux : clos au loin ; ils s'ouvrent lentement quand on approche, clignent, suivent le sous-marin
+      ud.open += (AB.smooth(200, 125, od) - ud.open) * Math.min(1, dt * 0.8);
+      if (t > ud.next) { ud.blink = 0.3; ud.next = t + 4 + rnd() * 7; } ud.blink = Math.max(0, ud.blink - dt);
+      const op = ud.open * (1 - (ud.blink > 0 ? Math.sin(Math.PI * (1 - ud.blink / 0.3)) : 0)), lampK = AB.U.uLampOn.value * AB.smooth(150, 40, od);
+      for (const e of ud.eyes) {
+        e.up.rotation.x = AB.lerp(0.17, -0.74, op); e.lo.rotation.x = AB.lerp(-0.17, 0.52, op);
+        qA.copy(e.ball.quaternion); e.ball.lookAt(sub); e.ball.quaternion.slerp(qI, 0.3); qB.copy(e.ball.quaternion); e.ball.quaternion.copy(qA).slerp(qB, Math.min(1, dt * 2.2));
+        e.uni.value.y = AB.lerp(1.7, 0.5, lampK); e.uni.value.z = 0.06 + 0.55 * ud.open * (0.75 + 0.25 * Math.sin(t * 1.3)) * (1 - 0.75 * lampK);
+      }
+      FA.eyeOpen = ud.open;
     };
     return FA;
   };

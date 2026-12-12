@@ -14,12 +14,14 @@
     manchot: ['Manchots du village', '', 'Sous l’eau, ils volent. Ceux-ci ont gardé bonnet et écharpe.', 100],
     poisson: ['Banc de morues polaires', 'Boreogadus saida', 'Elles vivent sous la glace et nourrissent presque tout le monde ici.', 100],
     meduse: ['Méduse', 'Cyanea', 'Ni cerveau ni cœur, et pourtant elle nage depuis cinq cents millions d’années.', 150],
-    pieuvre: ['Pieuvre géante', '', 'Trois cœurs, neuf cerveaux, le sang bleu. Celle-ci a eu tout le temps de grandir.', 800],
+    rorqual: ['Rorqual bleu', 'Balaenoptera musculus', 'Le plus grand animal qui ait jamais vécu : près de trente mètres. Son cœur pèse autant qu’une petite voiture.', 600],
+    carillon: ['Le carillon englouti', '', 'Les cloches du vieux village, coulées avec la banquise. Leurs guirlandes ne se sont jamais éteintes : frôle-les, elles sonnent encore.', 500],
+    pieuvre: ['Le Kraken', '', 'Une pieuvre comme personne n’en a jamais mesuré. Son œil est plus grand que ton sous-marin, et il te suit.', 1000],
     cheminees: ['Cheminées des abysses', '', 'L’eau en sort à plus de 300 °C. Toute une vie s’y passe de soleil.', 300],
     squelette: ['Squelette de baleine', '', 'Tombée au fond, une baleine nourrit les abysses pendant des dizaines d’années.', 300],
   };
-  const DUREE = 300, ID = Q.get('id') || 'abysses';
-  let E, W, G, FA, S, state = 'titre', frozen = false, time = 0, lastHud = 0;
+  const DUREE = 300, ID = Q.get('id') || 'abysses', NB = Object.keys(FICHES).length, JOUR = 0.6;
+  let E, W, G, FA, MV, S, state = 'titre', frozen = false, time = 0, lastHud = 0;
 
   /* ---------- le sous-marin « La Bulle » ---------- */
   function buildSub() {
@@ -89,7 +91,8 @@
       o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + Math.min(0.25, dur * 0.3)); g.gain.exponentialRampToValueAtTime(0.0008, t + dur);
       o.connect(g); g.connect(this.out); g.connect(this.echo); o.start(t); o.stop(t + dur + 0.05);
     },
-    ping() { this.tone(1320, 1300, 0.9, 0.12); }, eclat() { this.tone(660, 1320, 0.5, 0.12, 'triangle'); setTimeout(() => this.tone(990, 1980, 0.7, 0.1, 'triangle'), 140); },
+    ping() { this.tone(1320, 1300, 0.9, 0.12); },
+    cloche(H) { const f = 520 / (1 + H * 0.06); [1, 2, 2.4, 3, 4.2].forEach((k, i) => this.tone(f * k, f * k * 0.995, 4.5 - i * 0.6, 0.12 / (i + 1))); }, eclat() { this.tone(660, 1320, 0.5, 0.12, 'triangle'); setTimeout(() => this.tone(990, 1980, 0.7, 0.1, 'triangle'), 140); },
     chant() { const b = 150 + Math.random() * 160; this.tone(b, b * (1.3 + Math.random() * 0.9), 1.6 + Math.random() * 1.4, 0.10); if (Math.random() < 0.6) setTimeout(() => this.tone(b * 2.1, b * 1.2, 1.4, 0.07), 900); },
     clics() { for (let i = 0; i < 7; i++) setTimeout(() => this.tone(2400, 1800, 0.03, 0.09, 'square'), i * (70 + Math.random() * 40)); },
     tick(depth, speed) { if (!this.ctx) return; const t = this.ctx.currentTime; this.lp.frequency.setTargetAtTime(480 - Math.min(depth, 300) * 1.1, t, 0.5); this.mot.gain.setTargetAtTime(Math.min(0.11, speed * 0.009), t, 0.2); this.motO.frequency.setTargetAtTime(46 + speed * 3.2, t, 0.2); },
@@ -103,12 +106,14 @@
 
   function boot() {
     E = AB.engine($('c'));
-    const sun = new T.DirectionalLight(0xfff6e4, 3.4); sun.position.copy(AB.SUN).multiplyScalar(-100); E.scene.add(sun);
+    E.scene.fog.color.r = JOUR; AB.U.uDay.value = JOUR;          // un jour bas de nuit polaire : l'eau est sombre, tout ce qui luit ressort
+    const sun = new T.DirectionalLight(0xffe6c0, 3.6); sun.position.copy(AB.SUN).multiplyScalar(-100); E.scene.add(sun);
     E.scene.add(new T.HemisphereLight(0x9fd8ff, 0x052436, 1.25));
     const M = AB.MAP;
     W = AB.buildWater(E, { radius: 790, cx: M.cx, cz: M.cz, holes: [{ x: 0, z: 0, r: 58 }, { x: 150, z: -110, r: 26 }, { x: -95, z: 150, r: 40 }, { x: 60, z: 230, r: 34 }],
       bergs: [{ x: 96, z: 30, rx: 30, ry: 44, rz: 26, cy: -16, seed: 3 }, { x: -120, z: -40, rx: 40, ry: 52, rz: 34, cy: -20, seed: 11 }, { x: -40, z: 230, rx: 26, ry: 38, rz: 30, cy: -13, seed: 23 }, { x: 210, z: 150, rx: 46, ry: 60, rz: 38, cy: -24, seed: 37 }, { x: 40, z: -150, rx: 34, ry: 30, rz: 40, cy: -10, seed: 51 }] });
-    G = AB.buildSeabed(E, W); FA = AB.buildFauna(E, W, G);
+    G = AB.buildSeabed(E, W); FA = AB.buildFauna(E, W, G); MV = AB.buildMerveilles(E);
+    FA.targets.push({ id: 'carillon', r: 62, get: (o) => o.p.copy(MV.centre) });
     S = buildSub(); E.scene.add(S.g);
     resize(); addEventListener('resize', resize);
     controls(); ui();
@@ -165,7 +170,7 @@
   }
   function start(libre) {
     Son.start(); if (Son.ctx && Son.ctx.state === 'suspended') Son.ctx.resume();
-    Object.assign(Sc, { vus: {}, prog: {}, eclats: 0, pts: 0, prof: 0, air: DUREE, libre, nvus: 0 });
+    Object.assign(Sc, { vus: {}, prog: {}, eclats: 0, pts: 0, prof: 0, air: DUREE, libre, nvus: 0, kraken: false });
     for (const e of G.eclats) { e.pris = false; e.m.visible = true; }
     const M = AB.MAP; P.pos.set(M.start[0], M.start[1], M.start[2]); P.vel.set(0, 0, 0); P.yaw = 0; P.lampAuto = true; lampe(false);
     $('titre').hidden = true; $('fin').hidden = true; $('carnet').hidden = true; $('hud').hidden = false; $('temps').hidden = libre; state = 'plongee';
@@ -176,8 +181,8 @@
   function finish() {
     if (state !== 'plongee') return; state = 'fin'; $('hud').hidden = true; $('carnet').hidden = true;
     const obs = Object.keys(Sc.vus).reduce((s, k) => s + FICHES[k][3], 0), ec = Sc.pts - obs, pr = Math.round(Sc.prof) * 2;
-    $('finTitre').textContent = Sc.nvus >= 10 && Sc.eclats >= 12 ? 'Tout vu, tout rapporté !' : 'Retour à la surface';
-    $('finTable').innerHTML = `<tr><td>Observations</td><td>${Sc.nvus}/10</td><td>${obs}</td></tr><tr><td>Éclats rapportés</td><td>${Sc.eclats}/12</td><td>${ec}</td></tr><tr><td>Profondeur atteinte</td><td>${Math.round(Sc.prof)} m</td><td>${pr}</td></tr><tr class="tot"><td>Score</td><td></td><td>${total()}</td></tr>`;
+    $('finTitre').textContent = Sc.nvus >= NB && Sc.eclats >= 12 ? 'Tout vu, tout rapporté !' : 'Retour à la surface';
+    $('finTable').innerHTML = `<tr><td>Observations</td><td>${Sc.nvus}/${NB}</td><td>${obs}</td></tr><tr><td>Éclats rapportés</td><td>${Sc.eclats}/12</td><td>${ec}</td></tr><tr><td>Profondeur atteinte</td><td>${Math.round(Sc.prof)} m</td><td>${pr}</td></tr><tr class="tot"><td>Score</td><td></td><td>${total()}</td></tr>`;
     $('fin').hidden = false;
     if (window.parent !== window) try { window.parent.postMessage({ type: '30years:score', game: ID, score: total() }, '*'); } catch (e) { /* hors du site */ }
   }
@@ -204,6 +209,7 @@
     for (const b of W.bergs) push(b.x, b.z, b.r * (1 - AB.clamp((-P.pos.y) / (-b.bottom), 0, 1) * 0.6) + 1.5, P.pos.y > b.bottom);
     for (const r of G.rocks) { const d = tmp.set(r.x, r.y, r.z).distanceTo(P.pos); if (d < r.r + 1.4) { tmp2.copy(P.pos).sub(tmp).normalize(); P.pos.copy(tmp).addScaledVector(tmp2, r.r + 1.4); } }
     for (const v of G.vents) push(v.x, v.z, v.r + 1.5, P.pos.y < v.y + 1);
+    tmp.set(0, 6, -5); FA.oct.localToWorld(tmp); { const d = tmp.distanceTo(P.pos); if (d < 25) { tmp2.copy(P.pos).sub(tmp).normalize(); P.pos.copy(tmp).addScaledVector(tmp2, 25); P.vel.multiplyScalar(0.9); } }   // le manteau du kraken
     const dr = Math.hypot(P.pos.x - M.cx, P.pos.z - M.cz); if (dr > M.R) { const k = (dr - M.R) * 0.4 * dt; P.vel.x -= ((P.pos.x - M.cx) / dr) * k * 20; P.vel.z -= ((P.pos.z - M.cz) / dr) * k * 20; if (play && t > toastT) toast('Le courant devient trop fort par ici : demi-tour.', 3); }
     const depth = -P.pos.y, speed = P.vel.length();
     // le sous-marin
@@ -212,9 +218,9 @@
     for (let i = 0; i < S.props.length; i++) S.props[i].rotation.z += dt * (6 + speed * 5) * (i === 1 ? -1 : 1);
     S.feu.visible = Math.sin(t * 4) > 0;
     // phares : ils s'allument seuls quand le jour s'éteint, la première fois
-    if (play && P.lampAuto && depth > 42 && !P.lamp) { lampe(true); P.lampAuto = false; toast('Il fait sombre ici : phares allumés. (L, ou ☀, pour les éteindre.)', 5); }
-    const dark = AB.smooth(10, 120, depth), lk = P.lamp ? 1 : 0;
-    for (const s of S.spots) s.intensity = lk * (1.5 + 2.3 * dark);
+    if (play && P.lampAuto && depth > 30 && !P.lamp) { lampe(true); P.lampAuto = false; toast('Il fait sombre ici : phares allumés. (L, ou ☀, pour les éteindre.)', 5); }
+    const dark = AB.smooth(6, 80, depth), lk = P.lamp ? 1 : 0;
+    for (const s of S.spots) s.intensity = lk * (1.3 + 1.1 * dark);
     for (const l of S.lens) l.material.color.setRGB(0.1 + lk * 6, 0.1 + lk * 6.5, 0.1 + lk * 7);
     S.coneMat.uniforms.uK.value = lk * (0.03 + 0.13 * dark); S.self.intensity = 0.1 + 0.8 * dark;
     S.g.updateMatrixWorld(true);
@@ -227,8 +233,10 @@
     cam.pos.lerp(tmp, state === 'titre' ? 1 : 1 - Math.exp(-dt * 6)); E.camera.position.copy(cam.pos);
     tmp.copy(P.pos).addScaledVector(f, 5.5 * Math.cos(In.cy)).add(tmp2.set(0, 2.6 - In.cp * 3 - P.pitch * 4, 0)); cam.look.lerp(tmp, 1 - Math.exp(-dt * 8)); E.camera.lookAt(cam.look);
     // l'œil s'habitue au noir, mais pas tout à fait
-    const cd = -cam.pos.y; E.exposure = 1 + 1.1 * AB.smooth(45, 230, cd); E.bloom = 0.5 + 0.35 * AB.smooth(60, 220, cd); E.dark = AB.smooth(80, 240, cd);
+    const cd = -cam.pos.y; E.exposure = 1.2 + 0.55 * AB.smooth(25, 140, cd); E.bloom = 0.75 + 0.3 * AB.smooth(30, 140, cd); E.dark = AB.smooth(40, 150, cd);
     W.update(dt, cam.pos); G.update(dt, t, P.pos); FA.update(dt, t, P.pos);
+    const rung = MV.update(dt, t, P.pos); if (rung && play) Son.cloche(rung.H);
+    if (play && FA.eyeOpen > 0.12 && !Sc.kraken) { Sc.kraken = true; toast('Quelque chose, tout en bas, vient d’ouvrir un œil.', 6); Son.tone(46, 28, 3.8, 0.24, 'sawtooth'); }
     if (play) rules(dt, t, depth, speed);
     if (t > toastT) $('toast').classList.remove('on'); if (ficheT && t > ficheT) { $('fiche').hidden = true; ficheT = 0; }
     Son.tick(depth, speed);
@@ -257,7 +265,7 @@
       const p = (Sc.prog[best.id] = (Sc.prog[best.id] || 0) + dt / 1.8); sc.hidden = false; $('scanArc').style.strokeDashoffset = 264 * (1 - Math.min(1, p)); $('scanNom').textContent = 'Observation…';
       if (p >= 1) {
         const F = FICHES[best.id]; Sc.vus[best.id] = true; Sc.nvus++; Sc.pts += F[3]; Son.ping(); sc.hidden = true;
-        $('fiche').innerHTML = `<b>${F[0]}</b>${F[1] ? '<em>' + F[1] + '</em>' : ''}<span>${F[2]}</span><u>+${F[3]} points · ${Sc.nvus}/10 au carnet</u>`; $('fiche').hidden = false; ficheT = t + 6;
+        $('fiche').innerHTML = `<b>${F[0]}</b>${F[1] ? '<em>' + F[1] + '</em>' : ''}<span>${F[2]}</span><u>+${F[3]} points · ${Sc.nvus}/${NB} au carnet</u>`; $('fiche').hidden = false; ficheT = t + 6;
         if (best.id === 'cachalot') Son.clics(); if (best.id === 'baleine') Son.chant();
       }
     } else sc.hidden = true;
@@ -265,10 +273,10 @@
     if (t > chantT) { chantT = t + 5 + Math.random() * 6; for (const a of FA.animals) if (a.nom === 'baleine' && a.piv.position.distanceTo(P.pos) < 150) { Son.chant(); break; } }
     // affichage (dix fois par seconde)
     if (t - lastHud < 0.1) return; lastHud = t;
-    $('prof').firstChild.nodeValue = Math.round(depth); $('zone').textContent = depth < 40 ? 'La lumière' : depth < 150 ? 'Le crépuscule' : 'Les abysses';
+    $('prof').firstChild.nodeValue = Math.round(depth); $('zone').textContent = depth < 32 ? 'La lumière' : depth < 105 ? 'Le crépuscule' : 'Les abysses';
     $('jauge').firstElementChild.style.top = Math.min(93, (depth / 320) * 93) + 'px';
     const s = Math.ceil(Sc.air); $('temps').textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); $('temps').style.color = s <= 30 ? '#ff8a7a' : '';
-    $('ecl').textContent = `✦ ${Sc.eclats}/12`; $('bCarnet').textContent = `Carnet ${Sc.nvus}/10`;
+    $('ecl').textContent = `✦ ${Sc.eclats}/12`; $('bCarnet').textContent = `Carnet ${Sc.nvus}/${NB}`;
     // le cap : vers l'éclat le plus proche, sinon vers ce qu'il reste à observer
     let tx = null, td = 1e9, lab = '✦';
     for (const e of G.eclats) if (!e.pris) { const d = e.m.position.distanceTo(P.pos); if (d < td) { td = d; tx = e.m.position; } }
@@ -288,7 +296,7 @@
     state: () => ({ state, pos: P.pos.toArray().map((v) => +v.toFixed(1)), depth: +(-P.pos.y).toFixed(1), yaw: +P.yaw.toFixed(2), lamp: P.lamp, score: total(), vus: Object.keys(Sc.vus), eclats: Sc.eclats, air: +Sc.air.toFixed(1), scale: E && E.scale, prog: Sc.prog }),
     goto(x, y, z, yaw) { P.pos.set(x, y, z); P.vel.set(0, 0, 0); if (yaw !== undefined) P.yaw = yaw; f.set(Math.sin(P.yaw), 0, Math.cos(P.yaw)); cam.pos.copy(P.pos).addScaledVector(f, -9).setY(y + 3); cam.look.copy(P.pos); },
     start, finish, lampe, freeze: (b) => (frozen = b), key: (k, d) => (In.keys[k] = d), look: (y, p) => { In.cy = y; In.cp = p; In.drag = true; },
-    step(n, dt) { for (let i = 0; i < n; i++) tick(dt || 1 / 30, i === n - 1); }, get E() { return E; }, get FA() { return FA; }, get G() { return G; }, get W() { return W; }, Sc, P,
+    step(n, dt) { for (let i = 0; i < n; i++) tick(dt || 1 / 30, i === n - 1); }, get E() { return E; }, get FA() { return FA; }, get MV() { return MV; }, get G() { return G; }, get W() { return W; }, Sc, P,
   };
   setTimeout(boot, 30);
 })();

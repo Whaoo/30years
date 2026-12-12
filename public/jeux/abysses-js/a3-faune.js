@@ -105,7 +105,7 @@
   /* =====================  LA BALEINE À BOSSE  ===================== */
   F.baleine = function (o) {
     o = o || {};
-    const L = o.L || 13.5, rnd = AB.rng(o.seed || 4);
+    const L = o.L || 15.5, rnd = AB.rng(o.seed || 4);
     const P = F.profile([
       { u: 0.0, t: 0.004, b: 0.006, w: 0.006, n: 2.0, y: -0.014 },
       { u: 0.012, t: 0.015, b: 0.030, w: 0.028, n: 2.2, y: -0.014 },
