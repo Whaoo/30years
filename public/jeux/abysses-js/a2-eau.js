@@ -148,6 +148,7 @@ ${SKY}
       const f = { x, z, r, thick: 0.5 + r * 0.045 + rnd() * 0.8, snow: 0.14 + Math.pow(rnd(), 1.4) * 0.86, ridge: rnd() < 0.3 ? { a: rnd() * 3.14, d: 3 + rnd() * 5 } : null, seed: rnd() * 100 };
       W.floes.push(f); const k = key(x, z); if (!grid.has(k)) grid.set(k, []); grid.get(k).push(f);
     }
+    W.floeAt = (x, z) => { let r = null; near(x, z, (f) => { if (Math.hypot(x - f.x, z - f.z) < f.r) r = f; return false; }); return r; };
     W.iceAt = (x, z) => near(x, z, (f) => Math.hypot(x - f.x, z - f.z) < f.r * 0.93);
     // la glace à l'aplomb : épaisseur sous l'eau (0 = eau libre), pour les collisions
     W.iceDraft = (x, z) => { let d = 0; near(x, z, (f) => { const q = Math.hypot(x - f.x, z - f.z) / f.r; if (q < 1) d = Math.max(d, f.thick * (1 - q * q * 0.6) + (f.ridge ? f.ridge.d * 0.6 : 0)); return false; }); return d; };

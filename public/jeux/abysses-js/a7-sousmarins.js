@@ -13,11 +13,27 @@
     for (let i = 0; i < 4; i++) { const b = new T.Mesh(new T.BoxGeometry(r * 0.92, r * 0.26, 0.03), mBlade); b.position.x = r * 0.45; b.rotation.x = 0.55; const a = new T.Group(); a.add(b); a.rotation.z = (i / 4) * 6.2832; h.add(a); }
     h.position.set(x, y, z); g.add(h); props.push(h);
   };
-  // le pilote : un petit manchot en bonnet rouge
+  // le pilote : Flocon, le manchot du site, bonnet rouge à pompon et écharpe, les ailerons sur le volant
   const pilote = (g, x, y, z, s) => {
-    const p = new T.Group(); p.position.set(x, y, z); p.scale.setScalar(s); g.add(p); const noir = std(0x15181d, 0.6), blanc = std(0xe8eef2, 0.5);
-    add(p, new T.SphereGeometry(0.34, 12, 10), noir).scale.set(1, 1.25, 1); add(p, new T.SphereGeometry(0.27, 12, 10), blanc, 0, -0.03, 0.14).scale.set(0.9, 1.1, 0.8);
-    add(p, new T.SphereGeometry(0.25, 12, 8, 0, 6.3, 0, 1.6), std(0xc8282e, 0.8), 0, 0.26, 0); add(p, new T.ConeGeometry(0.07, 0.18, 8).rotateX(Math.PI / 2), std(0xf09a28), 0, 0.16, 0.33);
+    const p = new T.Group(); p.position.set(x, y, z); p.scale.setScalar(s); g.add(p);
+    const noir = std(0x14171c, 0.55), blanc = std(0xf0f3f5, 0.5), orange = std(0xf29a1f, 0.45), rouge = std(0xc4242b, 0.85), sombre = std(0x20262c, 0.6, 0.3);
+    add(p, new T.SphereGeometry(0.33, 18, 14), noir, 0, -0.16, 0).scale.set(1, 1.12, 0.95);
+    add(p, new T.SphereGeometry(0.27, 16, 12), blanc, 0, -0.2, 0.12).scale.set(0.86, 1.0, 0.8);
+    for (const sd of [1, -1]) add(p, new T.SphereGeometry(0.1, 10, 8), noir, sd * 0.3, -0.12, 0.2, 0.5, 0, sd * 0.5).scale.set(0.55, 1.5, 2.0);
+    const tete = new T.Group(); tete.position.set(0, 0.32, 0.02); p.add(tete);
+    add(tete, new T.SphereGeometry(0.25, 18, 14), noir);
+    for (const sd of [1, -1]) {
+      add(tete, new T.SphereGeometry(0.13, 12, 10), blanc, sd * 0.09, -0.02, 0.14).scale.set(1, 1.15, 0.8);
+      add(tete, new T.SphereGeometry(0.045, 10, 8), blanc, sd * 0.1, 0.04, 0.22); add(tete, new T.SphereGeometry(0.024, 8, 6), std(0x050607, 0.1), sd * 0.1, 0.045, 0.258);
+    }
+    add(tete, new T.ConeGeometry(0.06, 0.17, 10).rotateX(Math.PI / 2), orange, 0, -0.045, 0.3).scale.set(1.25, 0.7, 1);
+    add(tete, new T.SphereGeometry(0.262, 16, 10, 0, 6.2832, 0, 1.35), rouge, 0, 0.03, -0.01); add(tete, new T.TorusGeometry(0.245, 0.04, 8, 20), blanc, 0, 0.09, -0.01, Math.PI / 2); add(tete, new T.SphereGeometry(0.07, 8, 6), blanc, 0, 0.31, -0.03);
+    add(p, new T.TorusGeometry(0.2, 0.055, 8, 18), rouge, 0, 0.12, 0.02, Math.PI / 2); add(p, new T.BoxGeometry(0.09, 0.22, 0.04), rouge, 0.13, 0.0, 0.2, 0, 0, -0.15);
+    add(p, new T.TorusGeometry(0.15, 0.022, 6, 16), sombre, 0, -0.08, 0.42, 0.5); add(p, new T.CylinderGeometry(0.02, 0.02, 0.3, 5), sombre, 0, -0.22, 0.46, 0.5);       // le volant
+    add(p, new T.BoxGeometry(0.62, 0.14, 0.12), sombre, 0, -0.36, 0.5, -0.5);                                                                                     // le tableau de bord et ses écrans
+    for (const k of [-1, 0, 1]) add(p, new T.BoxGeometry(0.15, 0.02, 0.08), glow(k ? 0.2 : 1.6, 1.5, k ? 1.3 : 0.4), k * 0.2, -0.285, 0.47, -0.5);
+    add(p, new T.BoxGeometry(0.5, 0.6, 0.08), sombre, 0, -0.15, -0.3);
+    return { p, tete };
   };
   // phares, faisceaux et lumière propre : pareil pour tous
   AB.subEquip = function (g, lamps) {
@@ -42,8 +58,8 @@
     const g = new T.Group(), props = [], noir = std(0x17212b, 0.3, 0.45), blanc = std(0xb9c4cc, 0.4, 0.1), cuivre = std(0xc07a3a, 0.3, 0.85), gris = std(0x2a3138, 0.5, 0.5), trait = glow(0.25, 1.9, 2.1);
     add(g, coque([[-3.3, 0.05], [-3.0, 0.28], [-2.2, 0.62], [-1.0, 0.95], [0.3, 1.05], [1.4, 1.0], [2.0, 0.86]]), noir);
     const v = add(g, coque([[-2.7, 0.40], [-1.0, 0.96], [0.3, 1.06], [1.4, 1.01], [1.98, 0.87]]), blanc, 0, -0.45, 0); v.scale.set(0.96, 0.6, 1);
-    add(g, new T.SphereGeometry(0.9, 28, 18), verre(0.36), 0, 0.05, 2.0); add(g, new T.TorusGeometry(0.88, 0.075, 8, 32), cuivre, 0, 0.05, 2.0); add(g, new T.TorusGeometry(1.0, 0.045, 8, 36), cuivre, 0, 0, -0.6);
-    pilote(g, 0, -0.15, 2.05, 1);
+    add(g, new T.SphereGeometry(0.9, 32, 20), verre(0.2), 0, 0.05, 2.0); add(g, new T.TorusGeometry(0.88, 0.075, 8, 32), cuivre, 0, 0.05, 2.0); add(g, new T.TorusGeometry(1.0, 0.045, 8, 36), cuivre, 0, 0, -0.6);
+    const pil = pilote(g, 0, -0.1, 1.95, 1.05), cab = new T.PointLight(0xffdcae, 0.9, 3.6, 1.4); cab.position.set(0, 0.55, 2.25); g.add(cab);       // l'habitacle est éclairé : on voit le pilote
     add(g, new T.CylinderGeometry(0.34, 0.42, 0.85, 18), noir, 0, 1.25, -0.2).scale.set(1, 1, 2.3);                         // le kiosque
     add(g, new T.CylinderGeometry(0.02, 0.02, 0.6, 5), gris, 0, 1.95, -0.5); const feu = add(g, new T.SphereGeometry(0.06, 8, 6), glow(5, 0.4, 0.3), 0, 2.27, -0.5);
     for (const sd of [1, -1]) {
@@ -54,7 +70,7 @@
       add(g, new T.CylinderGeometry(0.2, 0.15, 0.3, 12).rotateX(Math.PI / 2), gris, sd * 0.62, -0.78, 1.55);                  // phares sous le nez
     }
     add(g, new T.BoxGeometry(0.05, 0.95, 0.7), noir, 0, 0.55, -2.95); add(g, new T.BoxGeometry(0.05, 0.5, 0.6), noir, 0, -0.45, -2.95);
-    return Object.assign({ g, props, feu }, AB.subEquip(g, [[0.62, -0.78, 1.72], [-0.62, -0.78, 1.72]]));
+    return Object.assign({ g, props, feu, tete: pil.tete, trait: trait }, AB.subEquip(g, [[0.62, -0.78, 1.72], [-0.62, -0.78, 1.72]]));
   }
 
   /* 2. LA RAIE : un planeur aux grandes ailes en flèche, nacré à dos bleu nuit, tuyères lumineuses */

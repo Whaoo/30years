@@ -22,7 +22,7 @@
     squelette: ['Squelette de baleine', '', 'Tombée au fond, une baleine nourrit les abysses pendant des dizaines d’années.', 300],
   };
   const DUREE = 300, ID = Q.get('id') || 'abysses', NB = Object.keys(FICHES).length, JOUR = 0.6;
-  let subD = 0; try { subD = +(Q.get('sub') || localStorage.getItem('30years:abysses:sub') || 0); } catch (e) { subD = +(Q.get('sub') || 0); }
+  let subD = Q.get('sub') === null ? 1 : +Q.get('sub');      // L'Orque, choisi par le commanditaire ; ?sub=0 : La Bulle, 2 : La Raie, 3 : Le Scaphandre
   let E, W, G, FA, MV, S, state = 'titre', frozen = false, time = 0, lastHud = 0;
 
   /* ---------- le sous-marin « La Bulle » ---------- */
@@ -102,7 +102,7 @@
   };
 
   /* ---------- l'état de la plongée ---------- */
-  const P = { pos: new T.Vector3(0, -9, 0), vel: new T.Vector3(), yaw: 0, yawV: 0, pitch: 0, roll: 0, lamp: false, lampAuto: true, turbo: false };
+  const P = { pos: new T.Vector3(0, -9, 0), vel: new T.Vector3(), yaw: 0, yawV: 0, pitch: 0, roll: 0, lamp: false, lampAuto: true, turboOn: false, ball: 0, vs: 0, shake: 0, surf: false }, qv = new T.Vector3();
   const In = { ax: 0, az: 0, ay: 0, keys: {}, jx: 0, jy: 0, up: 0, drag: false, cy: 0, cp: 0 };
   const Sc = { vus: {}, prog: {}, eclats: 0, pts: 0, prof: 0, air: DUREE, libre: false, nvus: 0 };
   const cam = { pos: new T.Vector3(0, -6, -10), look: new T.Vector3() }, f = new T.Vector3(), tmp = new T.Vector3(), tmp2 = new T.Vector3(), tgt = { ref: P.pos, p: new T.Vector3() };
@@ -118,7 +118,7 @@
     G = AB.buildSeabed(E, W); FA = AB.buildFauna(E, W, G); MV = AB.buildMerveilles(E);
     FA.targets.push({ id: 'carillon', r: 62, get: (o) => o.p.copy(MV.centre) });
     FA.targets.push({ id: 'surface', r: 1500, cond: () => P.surf, get: (o) => o.p.copy(MV.isle) });
-    S = buildSub(); E.scene.add(S.g);
+    S = buildSub(); E.scene.add(S.g); initBulles();
     resize(); addEventListener('resize', resize);
     controls(); ui();
     P.pos.set(M.start[0], M.start[1], M.start[2]); cam.pos.set(0, -6.5, -11);
@@ -130,12 +130,16 @@
     const pr = Math.min(devicePixelRatio || 1, hi ? 1.5 : 1.25); E.camera.fov = innerHeight > innerWidth ? 74 : 58; E.resize(innerWidth, innerHeight, pr);
   }
 
-  /* ---------- les commandes ---------- */
+  /* ---------- les commandes ----------
+     Clavier (touches repérées par leur place, AZERTY comme QWERTY) : Z Q S D ou flèches pour avancer et tourner,
+     E / A (ou Espace / C) pour monter et descendre à la main, X : coulée, V : remontée (les ballasts font le travail seuls),
+     Maj : turbo, L : phares. Téléphone : manette à gauche ; à droite Couler, Monter, Turbo (ils restent enclenchés) et Phares. */
   function controls() {
-    const map = { ArrowUp: 'av', KeyW: 'av', KeyZ: 'av', ArrowDown: 'ar', KeyS: 'ar', ArrowLeft: 'g', KeyA: 'g', KeyQ: 'g', ArrowRight: 'd', KeyD: 'd', Space: 'h', KeyE: 'h', KeyR: 'h', KeyC: 'b', KeyF: 'b', ControlLeft: 'b', ShiftLeft: 't', ShiftRight: 't' };
+    const map = { ArrowUp: 'av', KeyW: 'av', ArrowDown: 'ar', KeyS: 'ar', ArrowLeft: 'g', KeyA: 'g', ArrowRight: 'd', KeyD: 'd', KeyE: 'h', Space: 'h', PageUp: 'h', KeyQ: 'b', KeyC: 'b', PageDown: 'b', ShiftLeft: 't', ShiftRight: 't' };
     addEventListener('keydown', (e) => {
       const k = map[e.code]; if (k) { In.keys[k] = true; e.preventDefault(); }
       if (e.repeat) return;
+      if (e.code === 'KeyX') ballast(P.ball < 0 ? 0 : -1); if (e.code === 'KeyV') ballast(P.ball > 0 ? 0 : 1);
       if (e.code === 'KeyL') lampe(!P.lamp, true); if (e.code === 'KeyM') { Son.on = !Son.on; if (Son.out) Son.out.gain.value = Son.on ? 0.55 : 0; }
       if (e.code === 'Tab' || e.code === 'KeyJ') { e.preventDefault(); carnet(!$('carnet').hidden ? false : true); }
       if (e.code === 'Escape') carnet(false);
@@ -146,27 +150,58 @@
     cv.addEventListener('pointerdown', (e) => { if (e.pointerType === 'touch' && e.clientX < innerWidth * 0.5) return; pid = e.pointerId; In.drag = true; lx = e.clientX; ly = e.clientY; });
     addEventListener('pointermove', (e) => { if (!In.drag || e.pointerId !== pid) return; In.cy -= (e.clientX - lx) * 0.006; In.cp = AB.clamp(In.cp + (e.clientY - ly) * 0.005, -0.9, 1.1); lx = e.clientX; ly = e.clientY; });
     addEventListener('pointerup', (e) => { if (e.pointerId === pid) In.drag = false; });
-    // manette tactile
     const mn = $('manche'), kn = mn.firstElementChild; let mid = null;
     const mv = (e) => { const r = mn.getBoundingClientRect(), x = (e.clientX - r.left - r.width / 2) / (r.width / 2), y = (e.clientY - r.top - r.height / 2) / (r.height / 2), m = Math.max(1, Math.hypot(x, y)); In.jx = x / m; In.jy = y / m; kn.style.transform = `translate(${In.jx * 38}px, ${In.jy * 38}px)`; };
     mn.addEventListener('pointerdown', (e) => { mid = e.pointerId; mn.setPointerCapture(mid); mv(e); });
     mn.addEventListener('pointermove', (e) => { if (e.pointerId === mid) mv(e); });
     const end = (e) => { if (e.pointerId === mid) { mid = null; In.jx = In.jy = 0; kn.style.transform = ''; } };
     mn.addEventListener('pointerup', end); mn.addEventListener('pointercancel', end);
-    const hold = (id, on, off) => { const b = $(id); b.addEventListener('pointerdown', (e) => { e.preventDefault(); b.setPointerCapture(e.pointerId); on(); b.classList.add('on'); }); const up = () => { off(); b.classList.remove('on'); }; b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up); };
-    hold('bHaut', () => (In.up = 1), () => (In.up = 0)); hold('bBas', () => (In.up = -1), () => (In.up = 0)); hold('bTurbo', () => (In.keys.t = true), () => (In.keys.t = false));
-    $('bLampe').addEventListener('click', () => lampe(!P.lamp, true));
+    const tap = (id, fn) => $(id).addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); fn(); });
+    tap('bCoule', () => ballast(P.ball < 0 ? 0 : -1)); tap('bMonte', () => ballast(P.ball > 0 ? 0 : 1));
+    tap('bTurbo', () => { P.turboOn = !P.turboOn; $('bTurbo').classList.toggle('on', P.turboOn); });
+    tap('bLampe', () => lampe(!P.lamp, true));
   }
-  function lampe(on, manuel) { P.lamp = on; if (manuel) P.lampAuto = false; $('bLampe').classList.toggle('on', on); }
+  // les ballasts : -1 la coulée, 0 stable, +1 la remontée
+  function ballast(v) {
+    if (v && state !== 'plongee') return; const avant = P.ball; P.ball = v;
+    $('bCoule').classList.toggle('on', v < 0); $('bMonte').classList.toggle('on', v > 0);
+    const b = $('ball'); b.textContent = v < 0 ? '▼ Coulée' : v > 0 ? '▲ Remontée' : '● Stable'; b.className = 'pill' + (v ? ' or' : '');
+    if (v && v !== avant && Bul.m) { bulles(P.pos.x, P.pos.y + 0.9, P.pos.z, 30, 1.8); Son.tone(v < 0 ? 220 : 160, v < 0 ? 90 : 320, 0.5, 0.08, 'sine'); }
+  }
+  function lampe(on, manuel) { P.lamp = on; if (manuel) { P.lampAuto = false; toast(on ? 'Phares allumés.' : 'Phares éteints.', 1.6); } $('bLampe').classList.toggle('on', on); }
+
+  /* ---------- les bulles : sillage des hélices, purge des ballasts ---------- */
+  const Bul = { n: 300, i: 0, m: null };
+  function initBulles() {
+    Bul.p = new Float32Array(Bul.n * 3).fill(1e5); Bul.s = new Float32Array(Bul.n * 2); Bul.v = new Float32Array(Bul.n * 2);
+    const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(Bul.p, 3)); g.setAttribute('aS', new T.BufferAttribute(Bul.s, 2));
+    Bul.m = new T.Points(g, new T.ShaderMaterial({
+      uniforms: { uPx: AB.U.uPx, uDay: AB.U.uDay }, transparent: true, depthWrite: false, blending: T.AdditiveBlending, fog: false,
+      vertexShader: `attribute vec2 aS; uniform float uPx, uDay; varying float vA;\n${AB.GLSL}
+        void main(){ vec4 mv = viewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * mv; float dist = max(-mv.z, 0.3);
+          gl_PointSize = clamp(uPx * aS.y / dist, 1.0, 44.0);
+          vA = smoothstep(0.0, 0.3, aS.x) * (0.22 + 0.7 * dot(abAbsorb(-position.y), vec3(0.3, 0.4, 0.3)) * uDay) * exp(-dist * 0.03); }`,
+      fragmentShader: 'varying float vA; void main(){ float r = length(gl_PointCoord - 0.5) * 2.0; float a = (1.0 - smoothstep(0.8, 1.0, r)) * (0.3 + 0.7 * smoothstep(0.45, 0.9, r)); gl_FragColor = vec4(vec3(0.75, 0.92, 1.0) * a * vA, 1.0); }',
+    }));
+    Bul.m.frustumCulled = false; Bul.m.renderOrder = 9; E.scene.add(Bul.m);
+  }
+  function bulles(x, y, z, n, sp) {
+    for (let k = 0; k < n; k++) { const i = (Bul.i = (Bul.i + 1) % Bul.n); Bul.p[i * 3] = x + (Math.random() - 0.5) * sp; Bul.p[i * 3 + 1] = y + (Math.random() - 0.5) * sp * 0.6; Bul.p[i * 3 + 2] = z + (Math.random() - 0.5) * sp; Bul.s[i * 2] = 1.6 + Math.random() * 1.8; Bul.s[i * 2 + 1] = 0.05 + Math.random() * 0.12; Bul.v[i * 2] = 1.3 + Math.random() * 1.9; Bul.v[i * 2 + 1] = Math.random() * 6.28; }
+  }
+  function majBulles(dt, t) {
+    const p = Bul.p, s = Bul.s, v = Bul.v;
+    for (let i = 0; i < Bul.n; i++) { if (s[i * 2] <= 0) continue; s[i * 2] -= dt; p[i * 3 + 1] += v[i * 2] * dt; p[i * 3] += Math.sin(t * 5 + v[i * 2 + 1]) * 0.25 * dt; p[i * 3 + 2] += Math.cos(t * 4.3 + v[i * 2 + 1]) * 0.25 * dt; if (s[i * 2] <= 0 || p[i * 3 + 1] > -0.05) { s[i * 2] = 0; p[i * 3 + 1] = 1e5; } }
+    Bul.m.geometry.attributes.position.needsUpdate = true; Bul.m.geometry.attributes.aS.needsUpdate = true;
+  }
 
   /* ---------- l'interface ---------- */
   let toastT = 0, ficheT = 0;
   function toast(txt, dur) { const t = $('toast'); t.textContent = txt; t.classList.add('on'); toastT = time + (dur || 4); }
   function ui() {
-    if (AB.mobile) $('aide').textContent = 'Manette à gauche : avancer et tourner · à droite : monter, descendre, turbo, phares · glisse le doigt sur l’image pour regarder autour';
+    if (AB.mobile) $('aide').textContent = 'Manette à gauche : avancer et tourner · à droite : Couler, Monter et Turbo (ils restent enclenchés), Phares · glisse le doigt sur l’image pour regarder autour';
     // le choix du sous-marin, sur l'écran d'accueil
     const noms = ['La Bulle'].concat(AB.subNoms || []), box = $('choixSub');
-    noms.forEach((n, i) => { const b = document.createElement('button'); b.className = 'pill' + (i === subD ? ' or' : ''); b.textContent = n; b.addEventListener('click', () => { subD = i; try { localStorage.setItem('30years:abysses:sub', String(i)); } catch (e) { /* sans mémoire */ } E.scene.remove(S.g); S = buildSub(); E.scene.add(S.g); box.querySelectorAll('button').forEach((x, k) => x.classList.toggle('or', k === i)); }); box.appendChild(b); });
+    if (box) noms.forEach((n, i) => { const b = document.createElement('button'); b.className = 'pill' + (i === subD ? ' or' : ''); b.textContent = n; b.addEventListener('click', () => { subD = i; E.scene.remove(S.g); S = buildSub(); E.scene.add(S.g); box.querySelectorAll('button').forEach((x, k) => x.classList.toggle('or', k === i)); }); box.appendChild(b); });
     $('bPlonger').addEventListener('click', () => start(false)); $('bBalade').addEventListener('click', () => start(true));
     $('bRejouer').addEventListener('click', () => start(false)); $('bLibre').addEventListener('click', () => start(true));
     $('bCarnet').addEventListener('click', () => carnet(true)); $('bFermer').addEventListener('click', () => carnet(false));
@@ -179,7 +214,7 @@
     Son.start(); if (Son.ctx && Son.ctx.state === 'suspended') Son.ctx.resume();
     Object.assign(Sc, { vus: {}, prog: {}, eclats: 0, pts: 0, prof: 0, air: DUREE, libre, nvus: 0, kraken: false });
     for (const e of G.eclats) { e.pris = false; e.m.visible = true; }
-    const M = AB.MAP; P.pos.set(M.start[0], M.start[1], M.start[2]); P.vel.set(0, 0, 0); P.yaw = 0; P.lampAuto = true; lampe(false);
+    const M = AB.MAP; P.pos.set(M.start[0], M.start[1], M.start[2]); P.vel.set(0, 0, 0); P.yaw = 0; P.lampAuto = true; lampe(false); P.turboOn = false; P.vs = 0; $('bTurbo').classList.remove('on'); ballast(0);
     $('titre').hidden = true; $('fin').hidden = true; $('carnet').hidden = true; $('hud').hidden = false; $('temps').hidden = libre; state = 'plongee';
     toast('Les manchots tournent juste sous le trou. Approche-toi et garde-les bien en face.', 6);
     if (window.parent !== window) try { window.parent.postMessage({ type: '30years:start', game: ID }, '*'); } catch (e) { /* hors du site */ }
@@ -195,53 +230,83 @@
   }
 
   /* ---------- une image du jeu ---------- */
+  // un choc : la caméra tremble, la coque résonne
+  function choc(v) { P.shake = Math.min(1, (P.shake || 0) + v); if (v > 0.12 && time - (P.lastChoc || -9) > 0.35) { P.lastChoc = time; Son.tone(95, 42, 0.22, Math.min(0.3, 0.1 + v * 0.3), 'triangle'); } }
   function tick(dt, draw) {
     time += dt; const t = time, M = AB.MAP;
     AB.U.uTime.value = t; E.scene.fog.density = t;
-    const play = state === 'plongee' && $('carnet').hidden;
+    const play = state === 'plongee' && $('carnet').hidden, titre = state === 'titre';
     // commandes -> poussée
-    const K = In.keys; In.ax = (K.g ? 1 : 0) - (K.d ? 1 : 0) - In.jx; In.az = (K.av ? 1 : 0) - (K.ar ? 1 : 0) - In.jy; In.ay = (K.h ? 1 : 0) - (K.b ? 1 : 0) + In.up;
+    const K = In.keys; In.ax = (K.g ? 1 : 0) - (K.d ? 1 : 0) - In.jx; In.az = (K.av ? 1 : 0) - (K.ar ? 1 : 0) - In.jy; In.ay = (K.h ? 1 : 0) - (K.b ? 1 : 0);
     if (!play) In.ax = In.az = In.ay = 0;
-    const turbo = K.t ? 1.75 : 1;
-    P.yawV += (AB.clamp(In.ax, -1, 1) * 1.25 - P.yawV) * Math.min(1, dt * 5); P.yaw += P.yawV * dt;
+    const turbo = K.t || P.turboOn ? 1.75 : 1;
+    P.yawV += (AB.clamp(In.ax, -1, 1) * 1.35 - P.yawV) * Math.min(1, dt * 5); P.yaw += P.yawV * dt;
     f.set(Math.sin(P.yaw), 0, Math.cos(P.yaw));
-    P.vel.addScaledVector(f, AB.clamp(In.az, -0.6, 1) * 9.5 * turbo * dt); P.vel.y += AB.clamp(In.ay, -1, 1) * 7.5 * turbo * dt;
+    P.vel.addScaledVector(f, AB.clamp(In.az, -0.6, 1) * 9.5 * turbo * dt);
+    // la plongée : à la main (monter / descendre), ou par les ballasts qui tiennent la coulée ou la remontée tout seuls, turbo compris
+    if (In.ay > 0.1 && P.ball < 0) ballast(0); if (In.ay < -0.1 && P.ball > 0) ballast(0);
+    if (P.ball && play) P.vel.y += (P.ball * 5.4 * turbo - P.vel.y) * Math.min(1, dt * 1.7);
+    P.vel.y += AB.clamp(In.ay, -1, 1) * 7.5 * turbo * dt;
     P.vel.multiplyScalar(Math.exp(-0.95 * dt));
-    if (state === 'titre') { P.vel.set(0, 0, 0); P.pos.y = -9 + Math.sin(t * 0.6) * 0.4; P.yaw = 0.5 + Math.sin(t * 0.1) * 0.4; }
+    if (titre) { P.vel.set(0, 0, 0); P.pos.y = -9 + Math.sin(t * 0.6) * 0.4; P.yaw = 0.5 + Math.sin(t * 0.1) * 0.4; }
     P.pos.addScaledVector(P.vel, dt);
-    // obstacles : le fond, la glace, les icebergs, les rochers, les cheminées, le bord du monde
-    const gy = AB.groundY(P.pos.x, P.pos.z) + 1.7; if (P.pos.y < gy) { P.pos.y = gy; if (P.vel.y < 0) P.vel.y *= -0.2; }
-    const dra = W.iceDraft(P.pos.x, P.pos.z), top = dra > 0 ? -1.6 - dra : -0.15 + Math.sin(t * 1.3) * 0.06;      // sous la glace on bute dessous ; en eau libre on fait surface
-    if (P.pos.y > top) { P.pos.y = top; if (P.vel.y > 0) P.vel.y *= dra > 0 ? -0.2 : 0; }
-    const push = (x, z, r, cond) => { const dx = P.pos.x - x, dz = P.pos.z - z, d = Math.hypot(dx, dz); if (d < r && cond) { const k = (r - d) / (d || 1); P.pos.x += dx * k; P.pos.z += dz * k; P.vel.multiplyScalar(0.9); } };
+    const v0 = P.vel.length();
+    // obstacles : le fond
+    const gy = AB.groundY(P.pos.x, P.pos.z) + 1.7;
+    if (P.pos.y < gy) { if (P.vel.y < -2) choc(-P.vel.y / 12); P.pos.y = gy; if (P.vel.y < 0) P.vel.y *= -0.25; if (P.ball < 0) { ballast(0); if (play) toast('Posé sur le fond.', 2); } }
+    // la glace : un mur quand on navigue en surface, un plafond quand on est dessous
+    if (P.pos.y > -0.7) { const fl = W.floeAt(P.pos.x, P.pos.z); if (fl) { const dx = P.pos.x - fl.x, dz = P.pos.z - fl.z, d = Math.hypot(dx, dz) || 1; P.pos.x = fl.x + (dx / d) * (fl.r + 0.3); P.pos.z = fl.z + (dz / d) * (fl.r + 0.3); if (v0 > 2) choc(v0 / 14); P.vel.multiplyScalar(0.5); } }
+    const dra = W.iceDraft(P.pos.x, P.pos.z), top = dra > 0 ? -1.6 - dra : -0.15 + Math.sin(t * 1.3) * 0.06;
+    if (P.pos.y > top) {
+      if (dra > 0 && P.vel.y > 2) choc(P.vel.y / 12); P.pos.y = top; if (P.vel.y > 0) P.vel.y *= dra > 0 ? -0.2 : 0;
+      if (P.ball > 0) { ballast(0); if (play && dra > 0) toast('La glace est juste au-dessus : cherche de l’eau libre pour faire surface.', 3.5); }
+    }
+    // icebergs, rochers, cheminées, cloches, grands animaux, Kraken : on bute, on ne traverse pas
+    const push = (x, z, r, cond) => { const dx = P.pos.x - x, dz = P.pos.z - z, d = Math.hypot(dx, dz); if (d < r && cond) { const k = (r - d) / (d || 1); P.pos.x += dx * k; P.pos.z += dz * k; if (v0 > 2.5) choc(v0 / 16); P.vel.multiplyScalar(0.9); } };
+    const boule = (c, r, force) => { const d = c.distanceTo(P.pos); if (d < r) { tmp2.copy(P.pos).sub(c).normalize(); P.pos.copy(c).addScaledVector(tmp2, r); if (v0 > 2.5) choc(force || v0 / 16); P.vel.multiplyScalar(0.92); return true; } return false; };
     for (const b of W.bergs) push(b.x, b.z, b.r * (1 - AB.clamp((-P.pos.y) / (-b.bottom), 0, 1) * 0.6) + 1.5, P.pos.y > b.bottom);
-    for (const r of G.rocks) { const d = tmp.set(r.x, r.y, r.z).distanceTo(P.pos); if (d < r.r + 1.4) { tmp2.copy(P.pos).sub(tmp).normalize(); P.pos.copy(tmp).addScaledVector(tmp2, r.r + 1.4); } }
+    for (const r of G.rocks) boule(tmp.set(r.x, r.y, r.z), r.r + 1.4);
     for (const v of G.vents) push(v.x, v.z, v.r + 1.5, P.pos.y < v.y + 1);
-    tmp.set(0, 6, -5); FA.oct.localToWorld(tmp); { const d = tmp.distanceTo(P.pos); if (d < 25) { tmp2.copy(P.pos).sub(tmp).normalize(); P.pos.copy(tmp).addScaledVector(tmp2, 25); P.vel.multiplyScalar(0.9); } }   // le manteau du kraken
+    for (const b of MV.bells) boule(tmp.set(b.x, b.y + b.H * 0.14, b.z), b.H * 0.22 + 1.0, 0.25);
+    for (const a of FA.animals) { if (a.piv.position.distanceTo(P.pos) > a.L) continue; qv.set(0, 0, 1).applyQuaternion(a.piv.quaternion); for (let k = -1; k <= 1; k++) boule(tmp.copy(a.piv.position).addScaledVector(qv, k * a.L * 0.3), a.L * (k ? 0.085 : 0.125) + 1.2, 0.18); }
+    boule(FA.oct.localToWorld(tmp.set(0, 6, -5)), 25);
     const dr = Math.hypot(P.pos.x - M.cx, P.pos.z - M.cz); if (dr > M.R) { const k = (dr - M.R) * 0.4 * dt; P.vel.x -= ((P.pos.x - M.cx) / dr) * k * 20; P.vel.z -= ((P.pos.z - M.cz) / dr) * k * 20; if (play && t > toastT) toast('Le courant devient trop fort par ici : demi-tour.', 3); }
     const depth = -P.pos.y, speed = P.vel.length();
-    // le sous-marin
+    // le sous-marin : il pique du nez en coulée, se cabre en remontée, s'incline dans les virages
     const fwdV = P.vel.x * f.x + P.vel.z * f.z; P.pitch += (AB.clamp(Math.atan2(P.vel.y, Math.max(4, Math.abs(fwdV))) * 0.8, -0.6, 0.6) - P.pitch) * Math.min(1, dt * 3); P.roll += (-P.yawV * 0.28 - P.roll) * Math.min(1, dt * 3);
     S.g.position.copy(P.pos); S.g.rotation.set(-P.pitch, P.yaw, P.roll, 'YXZ');
     for (let i = 0; i < S.props.length; i++) S.props[i].rotation.z += dt * (6 + speed * 5) * (i === 1 ? -1 : 1);
     S.feu.visible = Math.sin(t * 4) > 0;
-    // phares : ils s'allument seuls quand le jour s'éteint, la première fois
-    if (play && P.lampAuto && depth > 30 && !P.lamp) { lampe(true); P.lampAuto = false; toast('Il fait sombre ici : phares allumés. (L, ou ☀, pour les éteindre.)', 5); }
+    if (S.tete) S.tete.rotation.y = AB.clamp(P.yawV * 0.6, -0.7, 0.7) + Math.sin(t * 0.7) * 0.08;
+    if (play) {
+      if (speed > 2.5 && Math.random() < dt * speed * 1.4) { tmp.copy(P.pos).addScaledVector(f, -2.9); bulles(tmp.x, tmp.y, tmp.z, 1, 0.9); }
+      if (P.ball < 0 && Math.random() < dt * 16) bulles(P.pos.x, P.pos.y + 1.1, P.pos.z, 1, 1.6);
+    }
+    majBulles(dt, t);
+    // phares : ils s'allument seuls une fois quand le jour s'éteint ; éteints, il ne reste presque rien
+    if (play && P.lampAuto && depth > 30 && !P.lamp) { lampe(true); P.lampAuto = false; toast('Il fait sombre ici : phares allumés. (L, ou le bouton Phares, pour les éteindre.)', 5); }
     const dark = AB.smooth(6, 80, depth), lk = P.lamp ? 1 : 0;
     for (const s of S.spots) s.intensity = lk * (1.3 + 1.1 * dark);
     for (const l of S.lens) l.material.color.setRGB(0.1 + lk * 6, 0.1 + lk * 6.5, 0.1 + lk * 7);
-    S.coneMat.uniforms.uK.value = lk * (0.03 + 0.13 * dark); S.self.intensity = 0.1 + 0.8 * dark;
+    S.coneMat.uniforms.uK.value = lk * (0.03 + 0.13 * dark); S.self.intensity = (0.03 + 0.07 * lk) + (0.12 + 0.68 * lk) * dark;
+    if (S.trait) { const k = lk ? 1 : 0.22; S.trait.color.setRGB(0.25 * k, 1.9 * k, 2.1 * k); }
     S.g.updateMatrixWorld(true);
     AB.U.uLampPos.value.copy(S.spots[0].position).setX(0).applyMatrix4(S.g.matrixWorld); AB.U.uLampDir.value.set(0, -0.1, 1).transformDirection(S.g.matrixWorld); AB.U.uLampOn.value = lk;
-    // la caméra : derrière et un peu au-dessus ; on peut regarder autour en glissant
+    // la caméra : derrière le sous-marin ; en coulée elle passe au-dessus et regarde vers le fond, en remontée dessous, vers la surface
+    P.vs += (AB.clamp(P.vel.y / 6, -1, 1) - P.vs) * Math.min(1, dt * 2.2);
     if (!In.drag) { In.cy *= Math.exp(-dt * 1.6); In.cp *= Math.exp(-dt * 1.6); }
-    const cyaw = P.yaw + In.cy, cpit = 0.20 + In.cp + P.pitch * 0.4, dist = innerHeight > innerWidth ? 12.5 : 10.5;
+    const cyaw = P.yaw + In.cy + (titre ? 2.55 : 0), cpit = (titre ? 0.05 : 0.20 - P.vs * (P.vs < 0 ? 0.55 : 0.42)) + In.cp;
+    const dist = titre ? 8 : (innerHeight > innerWidth ? 12.5 : 10.5) + Math.abs(P.vs) * 2.5;
     tmp.set(-Math.sin(cyaw) * Math.cos(cpit) * dist, Math.sin(cpit) * dist + 0.9, -Math.cos(cyaw) * Math.cos(cpit) * dist).add(P.pos);
     P.surf = P.pos.y > -1.2 && W.iceDraft(tmp.x, tmp.z) === 0;       // en surface, la caméra sort de l'eau
     if (P.surf) tmp.y = Math.max(tmp.y, 1.9); else tmp.y = Math.min(tmp.y, -0.9 - W.iceDraft(tmp.x, tmp.z));
     tmp.y = Math.max(tmp.y, AB.groundY(tmp.x, tmp.z) + 1.1);
-    cam.pos.lerp(tmp, state === 'titre' ? 1 : 1 - Math.exp(-dt * 6)); E.camera.position.copy(cam.pos);
-    tmp.copy(P.pos).addScaledVector(f, 5.5 * Math.cos(In.cy)).add(tmp2.set(0, 2.6 - In.cp * 3 - P.pitch * 4, 0)); cam.look.lerp(tmp, 1 - Math.exp(-dt * 8)); E.camera.lookAt(cam.look);
+    if (P.shake > 0.01) { tmp.x += (Math.random() - 0.5) * P.shake * 0.6; tmp.y += (Math.random() - 0.5) * P.shake * 0.6; P.shake *= Math.exp(-dt * 6); }
+    cam.pos.lerp(tmp, titre ? 1 : 1 - Math.exp(-dt * 6)); E.camera.position.copy(cam.pos);
+    tmp.copy(P.pos).addScaledVector(f, titre ? 0.4 : 5.5 * Math.cos(In.cy)).add(tmp2.set(0, (titre ? 0.1 : 2.6 + P.vs * 7) - In.cp * 3, 0)); cam.look.lerp(tmp, titre ? 1 : 1 - Math.exp(-dt * 8)); E.camera.lookAt(cam.look);
+    E.camera.rotation.z -= P.yawV * 0.045;                                                    // elle penche un peu dans les virages
+    const fovT = (innerHeight > innerWidth ? 74 : 58) + (turbo > 1 && speed > 7 ? 8 : 0) + Math.abs(P.vs) * 5;      // l'image s'élargit avec la vitesse
+    if (Math.abs(fovT - E.camera.fov) > 0.05) { E.camera.fov += (fovT - E.camera.fov) * Math.min(1, dt * 3); E.camera.updateProjectionMatrix(); }
     // l'œil s'habitue au noir, mais pas tout à fait
     const cd = -cam.pos.y; E.exposure = 1.2 + 0.55 * AB.smooth(25, 140, cd); E.bloom = 0.75 + 0.3 * AB.smooth(30, 140, cd); E.dark = AB.smooth(40, 150, cd);
     W.update(dt, cam.pos); G.update(dt, t, P.pos); FA.update(dt, t, P.pos);

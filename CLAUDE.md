@@ -457,11 +457,18 @@ Ce fichier donne le contexte du projet à Claude Code. Le reste de la doc est da
   le fond s'aplanit autour de son antre (`calm` dans `AB.depthAt`) pour qu'on le voie de loin ; leurs trajets : `buildFauna`) ; `a4-fonds.js` (relief `AB.depthAt`, rochers, varech, anémones, lampes des abysses,
   cheminées, squelette de baleine, éclats) ; `a6-merveilles.js` (le carillon englouti : 11 grandes cloches gravées de flocons qui luisent, suspendues à des arches
   enguirlandées dans le canyon vers −60 à −120 m, elles sonnent quand on les frôle ; poussières d'or ; chaînes de salpes lumineuses en pleine eau) ; `a7-sousmarins.js` (trois autres sous-marins proposés le 12/12, le commanditaire n'aimant pas « La Bulle » : L'Orque, La Raie, Le Scaphandre ;
-  choix sur l'écran d'accueil, retenu dans `30years:abysses:sub`, ou `?sub=1|2|3` ; phares communs : `AB.subEquip`) ; `a5-jeu.js` (sous-marin, phares, commandes clavier / souris / tactile, carnet, score, son synthétisé) ; `a9-studio.js`
+  il a choisi L'Orque, modèle par défaut ; `?sub=0|2|3` pour les autres ; phares communs : `AB.subEquip` ; le pilote `pilote()` est Flocon, bonnet à pompon,
+  écharpe, ailerons sur le volant, habitacle éclairé : on le voit de face sur l'écran d'accueil) ; `a5-jeu.js` (sous-marin, phares, commandes clavier / souris / tactile, carnet, score, son synthétisé) ; `a9-studio.js`
   (`?studio=baleine|cachalot|orque|narval|manchot|poisson|pieuvre&cam=x,y,z,tx,ty,tz&w=lacet,tangage,roulis` : un animal seul, image fixe).
   On peut faire surface en eau libre (demande du commanditaire, 12/12) : le sous-marin flotte à −0,15 m, la caméra sort de l'eau (`P.surf`), et quand `cameraPosition.y > 0`
   tout passe en « air » (brume légère dans `fog_fragment`, ciel `skyAir` de `a2-eau.js` : braise à l'horizon, étoiles, aurore ; mer qui reflète le ciel ; dessus enneigé des plaques ;
   îles de l'archipel, fenêtres allumées et grand sapin à l'Étoile dans `a6-merveilles.js`) ; 13e observation « L'archipel sous l'aurore », seulement en surface (`cond`).
+  Commandes et plongée refaites le 12/12 (demande du commanditaire) : touches repérées par leur place (`e.code`) : Z Q S D ou flèches, E / A (ou Espace / C) pour monter
+  et descendre à la main, X : coulée, V : remontée, Maj : turbo, L : phares ; téléphone : manette à gauche, à droite Monter, Couler et Turbo qui restent enclenchés
+  (on peut donc couler et accélérer à la fois) et Phares. Ballasts `P.ball` (−1 coulée, 0 stable, +1 remontée, `ballast()`, pastille `#ball`) : ils s'arrêtent seuls
+  au fond, sous la glace ou en surface. Caméra : au-dessus et tournée vers le fond en coulée, dessous et tournée vers la surface en remontée (`P.vs`), champ qui
+  s'élargit avec la vitesse, légère inclinaison en virage, secousse et bruit de coque aux chocs (`choc()`). Collisions : fond, glace (plafond dessous, mur en surface :
+  `W.floeAt`), icebergs, rochers, cheminées, cloches, grands animaux (trois boules le long du corps), manteau du Kraken. Bulles (`bulles()`) : sillage et purge des ballasts.
   Les données lourdes d'un animal sont dans `objet.ab` (jamais dans `userData`, que `clone()` recopie en JSON). Console `window.abysses` : `state()`, `goto(x, y, z, cap)`,
   `start(libre)`, `finish()`, `lampe(oui)`, `freeze(true)` + `step(n, dt)` (avancer sans la boucle d'affichage), `key('av'|'ar'|'g'|'d'|'h'|'b'|'t', vrai)`.
   Tests en image : `python3 -m http.server 8941` dans `public/`, puis `tools/abysses/shot.cjs` (une vue), `tour.cjs` (plusieurs vues), `jeu.cjs` (partie pilotée + téléphone).
