@@ -1,0 +1,294 @@
+/* Sous la banquise — 5. le jeu : le sous-marin, ses phares, le carnet d'observation, les éclats, le score.
+   Console de test : window.abysses (state, goto, start, step, freeze, finish). */
+(function () {
+  'use strict';
+  const T = window.THREE, AB = window.AB, Q = AB.Q;
+  if (Q.get('studio')) { document.querySelectorAll('.ecran, #hud').forEach((e) => (e.hidden = true)); return; }
+  const $ = (id) => document.getElementById(id), hi = AB.quality === 'haut';
+
+  const FICHES = {
+    baleine: ['Baleine à bosse', 'Megaptera novaeangliae', 'Ses nageoires mesurent un tiers de son corps. Elle chante, et son chant porte à des kilomètres.', 400],
+    cachalot: ['Cachalot', 'Physeter macrocephalus', 'Le plus grand chasseur à dents du monde. Il plonge plus d’une heure, à plus de mille mètres.', 500],
+    orque: ['Orque', 'Orcinus orca', 'Une famille soudée, menée par une grand-mère. Chaque troupe a son propre dialecte.', 300],
+    narval: ['Narval', 'Monodon monoceros', 'Sa « corne » est une dent : elle peut dépasser deux mètres et sent la température de l’eau.', 250],
+    manchot: ['Manchots du village', '', 'Sous l’eau, ils volent. Ceux-ci ont gardé bonnet et écharpe.', 100],
+    poisson: ['Banc de morues polaires', 'Boreogadus saida', 'Elles vivent sous la glace et nourrissent presque tout le monde ici.', 100],
+    meduse: ['Méduse', 'Cyanea', 'Ni cerveau ni cœur, et pourtant elle nage depuis cinq cents millions d’années.', 150],
+    pieuvre: ['Pieuvre géante', '', 'Trois cœurs, neuf cerveaux, le sang bleu. Celle-ci a eu tout le temps de grandir.', 800],
+    cheminees: ['Cheminées des abysses', '', 'L’eau en sort à plus de 300 °C. Toute une vie s’y passe de soleil.', 300],
+    squelette: ['Squelette de baleine', '', 'Tombée au fond, une baleine nourrit les abysses pendant des dizaines d’années.', 300],
+  };
+  const DUREE = 300, ID = Q.get('id') || 'abysses';
+  let E, W, G, FA, S, state = 'titre', frozen = false, time = 0, lastHud = 0;
+
+  /* ---------- le sous-marin « La Bulle » ---------- */
+  function buildSub() {
+    const g = new T.Group(), std = (c, r, m) => new T.MeshStandardMaterial({ color: c, roughness: r === undefined ? 0.45 : r, metalness: m || 0.1 });
+    const jaune = std(0xd9980f, 0.5, 0.15), gris = std(0x2c3238, 0.5, 0.5), blanc = std(0xe8eef2, 0.5);
+    const pts = []; for (let i = 0; i <= 22; i++) { const t = i / 22, z = -2.5 + t * 4.2; const r = t < 0.25 ? 0.25 + 0.83 * Math.sin((t / 0.25) * 1.5708) : t < 0.72 ? 1.08 : 1.08 * Math.sqrt(Math.max(0, 1 - Math.pow((t - 0.72) / 0.28, 2))) * 0.985 + 0.02; pts.push(new T.Vector2(Math.max(0.02, r), z)); }
+    const hull = new T.Mesh(new T.LatheGeometry(pts, 28).rotateX(Math.PI / 2), jaune); g.add(hull);
+    const band = new T.Mesh(new T.CylinderGeometry(1.095, 1.095, 0.32, 28, 1, true).rotateX(Math.PI / 2), blanc); band.position.z = -0.1; g.add(band);
+    const dome = new T.Mesh(new T.SphereGeometry(0.93, 24, 16), new T.MeshStandardMaterial({ color: 0xa8dcff, roughness: 0.06, metalness: 0.2, transparent: true, opacity: 0.38 })); dome.position.set(0, 0.12, 1.22); g.add(dome);
+    const ring = new T.Mesh(new T.TorusGeometry(0.93, 0.07, 8, 28), gris); ring.position.set(0, 0.12, 1.22); ring.rotation.y = 0; g.add(ring);
+    // le pilote : un petit manchot en bonnet rouge
+    const pil = new T.Group(); pil.position.set(0, -0.12, 1.25); g.add(pil);
+    const noir = std(0x15181d, 0.6), pb = new T.Mesh(new T.SphereGeometry(0.34, 12, 10), noir); pb.scale.set(1, 1.25, 1); pil.add(pb);
+    const pv = new T.Mesh(new T.SphereGeometry(0.27, 12, 10), blanc); pv.scale.set(0.9, 1.1, 0.8); pv.position.set(0, -0.03, 0.14); pil.add(pv);
+    const bn = new T.Mesh(new T.SphereGeometry(0.25, 12, 8, 0, 6.3, 0, 1.6), std(0xc8282e, 0.8)); bn.position.set(0, 0.26, 0); pil.add(bn);
+    const bec = new T.Mesh(new T.ConeGeometry(0.07, 0.18, 8).rotateX(Math.PI / 2), std(0xf09a28)); bec.position.set(0, 0.16, 0.33); pil.add(bec);
+    const sas = new T.Mesh(new T.CylinderGeometry(0.42, 0.5, 0.42, 16), jaune); sas.position.set(0, 1.12, -0.35); g.add(sas);
+    const cap = new T.Mesh(new T.CylinderGeometry(0.45, 0.45, 0.08, 16), gris); cap.position.set(0, 1.36, -0.35); g.add(cap);
+    const mat = new T.Mesh(new T.CylinderGeometry(0.02, 0.02, 0.9, 5), gris); mat.position.set(0.18, 1.8, -0.5); g.add(mat);
+    const feu = new T.Mesh(new T.SphereGeometry(0.06, 8, 6), new T.MeshBasicMaterial({ color: new T.Color(5, 0.4, 0.3) })); feu.position.set(0.18, 2.27, -0.5); g.add(feu);
+    const props = [];
+    const helice = (x, y, z, r) => {
+      const sh = new T.Mesh(new T.TorusGeometry(r, r * 0.16, 8, 20), gris); sh.position.set(x, y, z); g.add(sh);
+      const h = new T.Group(); for (let i = 0; i < 3; i++) { const b = new T.Mesh(new T.BoxGeometry(r * 0.95, r * 0.3, 0.03), blanc); b.position.x = r * 0.45; b.rotation.x = 0.5; const a = new T.Group(); a.add(b); a.rotation.z = (i / 3) * 6.2832; h.add(a); }
+      h.position.set(x, y, z); g.add(h); props.push(h);
+    };
+    for (const sd of [1, -1]) {
+      const nac = new T.Mesh(new T.CylinderGeometry(0.2, 0.26, 1.1, 12).rotateX(Math.PI / 2), jaune); nac.position.set(sd * 1.38, -0.08, -0.55); g.add(nac);
+      const arm = new T.Mesh(new T.BoxGeometry(0.5, 0.1, 0.4), gris); arm.position.set(sd * 1.12, -0.08, -0.45); g.add(arm);
+      helice(sd * 1.38, -0.08, -1.18, 0.34);
+      const patin = new T.Mesh(new T.CylinderGeometry(0.06, 0.06, 2.6, 6).rotateX(Math.PI / 2), gris); patin.position.set(sd * 0.72, -1.2, -0.1); g.add(patin);
+      for (const z of [0.7, -0.9]) { const j = new T.Mesh(new T.CylinderGeometry(0.04, 0.04, 0.5, 5), gris); j.position.set(sd * 0.7, -1.0, z); g.add(j); }
+      const emp = new T.Mesh(new T.BoxGeometry(0.9, 0.06, 0.55), jaune); emp.position.set(sd * 0.7, 0.05, -2.2); g.add(emp);
+      const ph = new T.Mesh(new T.CylinderGeometry(0.2, 0.16, 0.3, 12).rotateX(Math.PI / 2), gris); ph.position.set(sd * 0.82, -0.72, 1.25); g.add(ph);
+    }
+    helice(0, 0, -2.62, 0.55);
+    const der = new T.Mesh(new T.BoxGeometry(0.06, 1.0, 0.6), jaune); der.position.set(0, 0.6, -2.15); g.add(der);
+    // les phares : deux lentilles, deux faisceaux
+    const lens = [], spots = [], cones = [];
+    const coneMat = new T.ShaderMaterial({
+      uniforms: { uK: { value: 0 } }, transparent: true, depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide, fog: false,
+      vertexShader: 'varying vec3 vN; varying vec3 vV; varying float vT; void main(){ vT = position.z / 30.0; vec4 w = modelMatrix * vec4(position, 1.0); vN = normalize(mat3(modelMatrix) * normal); vV = normalize(cameraPosition - w.xyz); gl_Position = projectionMatrix * viewMatrix * w; }',
+      fragmentShader: 'uniform float uK; varying vec3 vN; varying vec3 vV; varying float vT; void main(){ float f = pow(abs(dot(normalize(vN), vV)), 1.4); gl_FragColor = vec4(vec3(0.72, 0.9, 1.0) * f * pow(max(1.0 - vT, 0.0), 2.6) * uK, 1.0); }',
+    });
+    for (const sd of [1, -1]) {
+      const l = new T.Mesh(new T.CircleGeometry(0.17, 14), new T.MeshBasicMaterial({ color: 0x222222 })); l.position.set(sd * 0.82, -0.72, 1.41); g.add(l); lens.push(l);
+      const sp = new T.SpotLight(0xe8f4ff, 0, 150, 0.78, 0.6, 1.0); sp.position.set(sd * 0.82, -0.72, 1.4); sp.target.position.set(sd * 2.0, -9, 42); g.add(sp, sp.target); spots.push(sp);
+      const c = new T.Mesh(new T.ConeGeometry(17, 30, 26, 1, true).translate(0, -15, 0).rotateX(-Math.PI / 2), coneMat); c.position.copy(sp.position); c.lookAt(sp.target.position); c.frustumCulled = false; c.renderOrder = 8; g.add(c); cones.push(c);
+    }
+    const self = new T.PointLight(0xbfe0ff, 0, 11, 1.4); self.position.set(0, 3, -1.5); g.add(self);
+    return { g, props, lens, spots, coneMat, self, feu };
+  }
+
+  /* ---------- le son : la rumeur de l'eau, le moteur, les chants ---------- */
+  const Son = {
+    ctx: null, on: true,
+    start() {
+      if (this.ctx || !this.on) return; const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+      const c = (this.ctx = new AC()), out = (this.out = c.createGain()); out.gain.value = 0.55; out.connect(c.destination);
+      const n = c.createBuffer(1, c.sampleRate * 3, c.sampleRate), d = n.getChannelData(0); let b = 0; for (let i = 0; i < d.length; i++) { b = (b + (Math.random() * 2 - 1) * 0.045) * 0.985; d[i] = b * 3.2; }
+      const src = c.createBufferSource(); src.buffer = n; src.loop = true; this.lp = c.createBiquadFilter(); this.lp.type = 'lowpass'; this.lp.frequency.value = 420; const g = c.createGain(); g.gain.value = 0.5; src.connect(this.lp); this.lp.connect(g); g.connect(out); src.start();
+      const o = c.createOscillator(); o.type = 'sawtooth'; o.frequency.value = 52; const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 160; this.mot = c.createGain(); this.mot.gain.value = 0; o.connect(f); f.connect(this.mot); this.mot.connect(out); o.start(); this.motO = o;
+      this.echo = c.createDelay(1.5); this.echo.delayTime.value = 0.62; const fb = c.createGain(); fb.gain.value = 0.42; this.echo.connect(fb); fb.connect(this.echo); this.echo.connect(out);
+    },
+    tone(f0, f1, dur, vol, type) {
+      if (!this.ctx) return; const c = this.ctx, t = c.currentTime, o = c.createOscillator(), g = c.createGain(); o.type = type || 'sine';
+      o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + Math.min(0.25, dur * 0.3)); g.gain.exponentialRampToValueAtTime(0.0008, t + dur);
+      o.connect(g); g.connect(this.out); g.connect(this.echo); o.start(t); o.stop(t + dur + 0.05);
+    },
+    ping() { this.tone(1320, 1300, 0.9, 0.12); }, eclat() { this.tone(660, 1320, 0.5, 0.12, 'triangle'); setTimeout(() => this.tone(990, 1980, 0.7, 0.1, 'triangle'), 140); },
+    chant() { const b = 150 + Math.random() * 160; this.tone(b, b * (1.3 + Math.random() * 0.9), 1.6 + Math.random() * 1.4, 0.10); if (Math.random() < 0.6) setTimeout(() => this.tone(b * 2.1, b * 1.2, 1.4, 0.07), 900); },
+    clics() { for (let i = 0; i < 7; i++) setTimeout(() => this.tone(2400, 1800, 0.03, 0.09, 'square'), i * (70 + Math.random() * 40)); },
+    tick(depth, speed) { if (!this.ctx) return; const t = this.ctx.currentTime; this.lp.frequency.setTargetAtTime(480 - Math.min(depth, 300) * 1.1, t, 0.5); this.mot.gain.setTargetAtTime(Math.min(0.11, speed * 0.009), t, 0.2); this.motO.frequency.setTargetAtTime(46 + speed * 3.2, t, 0.2); },
+  };
+
+  /* ---------- l'état de la plongée ---------- */
+  const P = { pos: new T.Vector3(0, -9, 0), vel: new T.Vector3(), yaw: 0, yawV: 0, pitch: 0, roll: 0, lamp: false, lampAuto: true, turbo: false };
+  const In = { ax: 0, az: 0, ay: 0, keys: {}, jx: 0, jy: 0, up: 0, drag: false, cy: 0, cp: 0 };
+  const Sc = { vus: {}, prog: {}, eclats: 0, pts: 0, prof: 0, air: DUREE, libre: false, nvus: 0 };
+  const cam = { pos: new T.Vector3(0, -6, -10), look: new T.Vector3() }, f = new T.Vector3(), tmp = new T.Vector3(), tmp2 = new T.Vector3(), tgt = { ref: P.pos, p: new T.Vector3() };
+
+  function boot() {
+    E = AB.engine($('c'));
+    const sun = new T.DirectionalLight(0xfff6e4, 3.4); sun.position.copy(AB.SUN).multiplyScalar(-100); E.scene.add(sun);
+    E.scene.add(new T.HemisphereLight(0x9fd8ff, 0x052436, 1.25));
+    const M = AB.MAP;
+    W = AB.buildWater(E, { radius: 790, cx: M.cx, cz: M.cz, holes: [{ x: 0, z: 0, r: 58 }, { x: 150, z: -110, r: 26 }, { x: -95, z: 150, r: 40 }, { x: 60, z: 230, r: 34 }],
+      bergs: [{ x: 96, z: 30, rx: 30, ry: 44, rz: 26, cy: -16, seed: 3 }, { x: -120, z: -40, rx: 40, ry: 52, rz: 34, cy: -20, seed: 11 }, { x: -40, z: 230, rx: 26, ry: 38, rz: 30, cy: -13, seed: 23 }, { x: 210, z: 150, rx: 46, ry: 60, rz: 38, cy: -24, seed: 37 }, { x: 40, z: -150, rx: 34, ry: 30, rz: 40, cy: -10, seed: 51 }] });
+    G = AB.buildSeabed(E, W); FA = AB.buildFauna(E, W, G);
+    S = buildSub(); E.scene.add(S.g);
+    resize(); addEventListener('resize', resize);
+    controls(); ui();
+    P.pos.set(M.start[0], M.start[1], M.start[2]); cam.pos.set(0, -6.5, -11);
+    tick(0.016, true);
+    $('bPlonger').disabled = false; $('bPlonger').textContent = 'Plonger'; $('bBalade').hidden = false;
+    window.__ready = true; requestAnimationFrame(loop);
+  }
+  function resize() {
+    const pr = Math.min(devicePixelRatio || 1, hi ? 1.5 : 1.25); E.camera.fov = innerHeight > innerWidth ? 74 : 58; E.resize(innerWidth, innerHeight, pr);
+  }
+
+  /* ---------- les commandes ---------- */
+  function controls() {
+    const map = { ArrowUp: 'av', KeyW: 'av', KeyZ: 'av', ArrowDown: 'ar', KeyS: 'ar', ArrowLeft: 'g', KeyA: 'g', KeyQ: 'g', ArrowRight: 'd', KeyD: 'd', Space: 'h', KeyE: 'h', KeyR: 'h', KeyC: 'b', KeyF: 'b', ControlLeft: 'b', ShiftLeft: 't', ShiftRight: 't' };
+    addEventListener('keydown', (e) => {
+      const k = map[e.code]; if (k) { In.keys[k] = true; e.preventDefault(); }
+      if (e.repeat) return;
+      if (e.code === 'KeyL') lampe(!P.lamp, true); if (e.code === 'KeyM') { Son.on = !Son.on; if (Son.out) Son.out.gain.value = Son.on ? 0.55 : 0; }
+      if (e.code === 'Tab' || e.code === 'KeyJ') { e.preventDefault(); carnet(!$('carnet').hidden ? false : true); }
+      if (e.code === 'Escape') carnet(false);
+    });
+    addEventListener('keyup', (e) => { const k = map[e.code]; if (k) In.keys[k] = false; });
+    addEventListener('blur', () => (In.keys = {}));
+    const cv = $('c'); let lx = 0, ly = 0, pid = null;
+    cv.addEventListener('pointerdown', (e) => { if (e.pointerType === 'touch' && e.clientX < innerWidth * 0.5) return; pid = e.pointerId; In.drag = true; lx = e.clientX; ly = e.clientY; });
+    addEventListener('pointermove', (e) => { if (!In.drag || e.pointerId !== pid) return; In.cy -= (e.clientX - lx) * 0.006; In.cp = AB.clamp(In.cp + (e.clientY - ly) * 0.005, -0.9, 1.1); lx = e.clientX; ly = e.clientY; });
+    addEventListener('pointerup', (e) => { if (e.pointerId === pid) In.drag = false; });
+    // manette tactile
+    const mn = $('manche'), kn = mn.firstElementChild; let mid = null;
+    const mv = (e) => { const r = mn.getBoundingClientRect(), x = (e.clientX - r.left - r.width / 2) / (r.width / 2), y = (e.clientY - r.top - r.height / 2) / (r.height / 2), m = Math.max(1, Math.hypot(x, y)); In.jx = x / m; In.jy = y / m; kn.style.transform = `translate(${In.jx * 38}px, ${In.jy * 38}px)`; };
+    mn.addEventListener('pointerdown', (e) => { mid = e.pointerId; mn.setPointerCapture(mid); mv(e); });
+    mn.addEventListener('pointermove', (e) => { if (e.pointerId === mid) mv(e); });
+    const end = (e) => { if (e.pointerId === mid) { mid = null; In.jx = In.jy = 0; kn.style.transform = ''; } };
+    mn.addEventListener('pointerup', end); mn.addEventListener('pointercancel', end);
+    const hold = (id, on, off) => { const b = $(id); b.addEventListener('pointerdown', (e) => { e.preventDefault(); b.setPointerCapture(e.pointerId); on(); b.classList.add('on'); }); const up = () => { off(); b.classList.remove('on'); }; b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up); };
+    hold('bHaut', () => (In.up = 1), () => (In.up = 0)); hold('bBas', () => (In.up = -1), () => (In.up = 0)); hold('bTurbo', () => (In.keys.t = true), () => (In.keys.t = false));
+    $('bLampe').addEventListener('click', () => lampe(!P.lamp, true));
+  }
+  function lampe(on, manuel) { P.lamp = on; if (manuel) P.lampAuto = false; $('bLampe').classList.toggle('on', on); }
+
+  /* ---------- l'interface ---------- */
+  let toastT = 0, ficheT = 0;
+  function toast(txt, dur) { const t = $('toast'); t.textContent = txt; t.classList.add('on'); toastT = time + (dur || 4); }
+  function ui() {
+    if (AB.mobile) $('aide').textContent = 'Manette à gauche : avancer et tourner · à droite : monter, descendre, turbo, phares · glisse le doigt sur l’image pour regarder autour';
+    $('bPlonger').addEventListener('click', () => start(false)); $('bBalade').addEventListener('click', () => start(true));
+    $('bRejouer').addEventListener('click', () => start(false)); $('bLibre').addEventListener('click', () => start(true));
+    $('bCarnet').addEventListener('click', () => carnet(true)); $('bFermer').addEventListener('click', () => carnet(false));
+  }
+  function carnet(open) {
+    if (state !== 'plongee') return; const c = $('carnet'); c.hidden = !open; if (!open) return;
+    $('liste').innerHTML = Object.keys(FICHES).map((k) => (Sc.vus[k] ? `<div><b>${FICHES[k][0]}</b>${FICHES[k][1] ? ' · <i>' + FICHES[k][1] + '</i>' : ''}<br>${FICHES[k][2]}</div>` : '<div class="non">À découvrir…</div>')).join('');
+  }
+  function start(libre) {
+    Son.start(); if (Son.ctx && Son.ctx.state === 'suspended') Son.ctx.resume();
+    Object.assign(Sc, { vus: {}, prog: {}, eclats: 0, pts: 0, prof: 0, air: DUREE, libre, nvus: 0 });
+    for (const e of G.eclats) { e.pris = false; e.m.visible = true; }
+    const M = AB.MAP; P.pos.set(M.start[0], M.start[1], M.start[2]); P.vel.set(0, 0, 0); P.yaw = 0; P.lampAuto = true; lampe(false);
+    $('titre').hidden = true; $('fin').hidden = true; $('carnet').hidden = true; $('hud').hidden = false; $('temps').hidden = libre; state = 'plongee';
+    toast('Les manchots tournent juste sous le trou. Approche-toi et garde-les bien en face.', 6);
+    if (window.parent !== window) try { window.parent.postMessage({ type: '30years:start', game: ID }, '*'); } catch (e) { /* hors du site */ }
+  }
+  function total() { return Sc.pts + Math.round(Sc.prof) * 2; }
+  function finish() {
+    if (state !== 'plongee') return; state = 'fin'; $('hud').hidden = true; $('carnet').hidden = true;
+    const obs = Object.keys(Sc.vus).reduce((s, k) => s + FICHES[k][3], 0), ec = Sc.pts - obs, pr = Math.round(Sc.prof) * 2;
+    $('finTitre').textContent = Sc.nvus >= 10 && Sc.eclats >= 12 ? 'Tout vu, tout rapporté !' : 'Retour à la surface';
+    $('finTable').innerHTML = `<tr><td>Observations</td><td>${Sc.nvus}/10</td><td>${obs}</td></tr><tr><td>Éclats rapportés</td><td>${Sc.eclats}/12</td><td>${ec}</td></tr><tr><td>Profondeur atteinte</td><td>${Math.round(Sc.prof)} m</td><td>${pr}</td></tr><tr class="tot"><td>Score</td><td></td><td>${total()}</td></tr>`;
+    $('fin').hidden = false;
+    if (window.parent !== window) try { window.parent.postMessage({ type: '30years:score', game: ID, score: total() }, '*'); } catch (e) { /* hors du site */ }
+  }
+
+  /* ---------- une image du jeu ---------- */
+  function tick(dt, draw) {
+    time += dt; const t = time, M = AB.MAP;
+    AB.U.uTime.value = t; E.scene.fog.density = t;
+    const play = state === 'plongee' && $('carnet').hidden;
+    // commandes -> poussée
+    const K = In.keys; In.ax = (K.g ? 1 : 0) - (K.d ? 1 : 0) - In.jx; In.az = (K.av ? 1 : 0) - (K.ar ? 1 : 0) - In.jy; In.ay = (K.h ? 1 : 0) - (K.b ? 1 : 0) + In.up;
+    if (!play) In.ax = In.az = In.ay = 0;
+    const turbo = K.t ? 1.75 : 1;
+    P.yawV += (AB.clamp(In.ax, -1, 1) * 1.25 - P.yawV) * Math.min(1, dt * 5); P.yaw += P.yawV * dt;
+    f.set(Math.sin(P.yaw), 0, Math.cos(P.yaw));
+    P.vel.addScaledVector(f, AB.clamp(In.az, -0.6, 1) * 9.5 * turbo * dt); P.vel.y += AB.clamp(In.ay, -1, 1) * 7.5 * turbo * dt;
+    P.vel.multiplyScalar(Math.exp(-0.95 * dt));
+    if (state === 'titre') { P.vel.set(0, 0, 0); P.pos.y = -9 + Math.sin(t * 0.6) * 0.4; P.yaw = 0.5 + Math.sin(t * 0.1) * 0.4; }
+    P.pos.addScaledVector(P.vel, dt);
+    // obstacles : le fond, la glace, les icebergs, les rochers, les cheminées, le bord du monde
+    const gy = AB.groundY(P.pos.x, P.pos.z) + 1.7; if (P.pos.y < gy) { P.pos.y = gy; if (P.vel.y < 0) P.vel.y *= -0.2; }
+    const top = -1.6 - W.iceDraft(P.pos.x, P.pos.z); if (P.pos.y > top) { P.pos.y = top; if (P.vel.y > 0) P.vel.y *= -0.2; }
+    const push = (x, z, r, cond) => { const dx = P.pos.x - x, dz = P.pos.z - z, d = Math.hypot(dx, dz); if (d < r && cond) { const k = (r - d) / (d || 1); P.pos.x += dx * k; P.pos.z += dz * k; P.vel.multiplyScalar(0.9); } };
+    for (const b of W.bergs) push(b.x, b.z, b.r * (1 - AB.clamp((-P.pos.y) / (-b.bottom), 0, 1) * 0.6) + 1.5, P.pos.y > b.bottom);
+    for (const r of G.rocks) { const d = tmp.set(r.x, r.y, r.z).distanceTo(P.pos); if (d < r.r + 1.4) { tmp2.copy(P.pos).sub(tmp).normalize(); P.pos.copy(tmp).addScaledVector(tmp2, r.r + 1.4); } }
+    for (const v of G.vents) push(v.x, v.z, v.r + 1.5, P.pos.y < v.y + 1);
+    const dr = Math.hypot(P.pos.x - M.cx, P.pos.z - M.cz); if (dr > M.R) { const k = (dr - M.R) * 0.4 * dt; P.vel.x -= ((P.pos.x - M.cx) / dr) * k * 20; P.vel.z -= ((P.pos.z - M.cz) / dr) * k * 20; if (play && t > toastT) toast('Le courant devient trop fort par ici : demi-tour.', 3); }
+    const depth = -P.pos.y, speed = P.vel.length();
+    // le sous-marin
+    const fwdV = P.vel.x * f.x + P.vel.z * f.z; P.pitch += (AB.clamp(Math.atan2(P.vel.y, Math.max(4, Math.abs(fwdV))) * 0.8, -0.6, 0.6) - P.pitch) * Math.min(1, dt * 3); P.roll += (-P.yawV * 0.28 - P.roll) * Math.min(1, dt * 3);
+    S.g.position.copy(P.pos); S.g.rotation.set(-P.pitch, P.yaw, P.roll, 'YXZ');
+    for (let i = 0; i < S.props.length; i++) S.props[i].rotation.z += dt * (6 + speed * 5) * (i === 1 ? -1 : 1);
+    S.feu.visible = Math.sin(t * 4) > 0;
+    // phares : ils s'allument seuls quand le jour s'éteint, la première fois
+    if (play && P.lampAuto && depth > 42 && !P.lamp) { lampe(true); P.lampAuto = false; toast('Il fait sombre ici : phares allumés. (L, ou ☀, pour les éteindre.)', 5); }
+    const dark = AB.smooth(10, 120, depth), lk = P.lamp ? 1 : 0;
+    for (const s of S.spots) s.intensity = lk * (1.5 + 2.3 * dark);
+    for (const l of S.lens) l.material.color.setRGB(0.1 + lk * 6, 0.1 + lk * 6.5, 0.1 + lk * 7);
+    S.coneMat.uniforms.uK.value = lk * (0.03 + 0.13 * dark); S.self.intensity = 0.1 + 0.8 * dark;
+    S.g.updateMatrixWorld(true);
+    AB.U.uLampPos.value.copy(S.spots[0].position).setX(0).applyMatrix4(S.g.matrixWorld); AB.U.uLampDir.value.set(0, -0.1, 1).transformDirection(S.g.matrixWorld); AB.U.uLampOn.value = lk;
+    // la caméra : derrière et un peu au-dessus ; on peut regarder autour en glissant
+    if (!In.drag) { In.cy *= Math.exp(-dt * 1.6); In.cp *= Math.exp(-dt * 1.6); }
+    const cyaw = P.yaw + In.cy, cpit = 0.20 + In.cp + P.pitch * 0.4, dist = innerHeight > innerWidth ? 12.5 : 10.5;
+    tmp.set(-Math.sin(cyaw) * Math.cos(cpit) * dist, Math.sin(cpit) * dist + 0.9, -Math.cos(cyaw) * Math.cos(cpit) * dist).add(P.pos);
+    tmp.y = Math.min(tmp.y, -0.9 - W.iceDraft(tmp.x, tmp.z)); tmp.y = Math.max(tmp.y, AB.groundY(tmp.x, tmp.z) + 1.1);
+    cam.pos.lerp(tmp, state === 'titre' ? 1 : 1 - Math.exp(-dt * 6)); E.camera.position.copy(cam.pos);
+    tmp.copy(P.pos).addScaledVector(f, 5.5 * Math.cos(In.cy)).add(tmp2.set(0, 2.6 - In.cp * 3 - P.pitch * 4, 0)); cam.look.lerp(tmp, 1 - Math.exp(-dt * 8)); E.camera.lookAt(cam.look);
+    // l'œil s'habitue au noir, mais pas tout à fait
+    const cd = -cam.pos.y; E.exposure = 1 + 1.1 * AB.smooth(45, 230, cd); E.bloom = 0.5 + 0.35 * AB.smooth(60, 220, cd); E.dark = AB.smooth(80, 240, cd);
+    W.update(dt, cam.pos); G.update(dt, t, P.pos); FA.update(dt, t, P.pos);
+    if (play) rules(dt, t, depth, speed);
+    if (t > toastT) $('toast').classList.remove('on'); if (ficheT && t > ficheT) { $('fiche').hidden = true; ficheT = 0; }
+    Son.tick(depth, speed);
+    if (draw) E.render();
+  }
+
+  /* ---------- les règles : observer, ramasser, compter ---------- */
+  let chantT = 0;
+  function rules(dt, t, depth, speed) {
+    if (depth > Sc.prof) Sc.prof = depth;
+    if (!Sc.libre) { Sc.air -= dt; if (Sc.air <= 0) { Sc.air = 0; finish(); return; } }
+    // éclats
+    for (const e of G.eclats) if (!e.pris && e.m.position.distanceTo(P.pos) < 3.4) {
+      e.pris = true; e.m.visible = false; Sc.eclats++; const pts = 150 + (-e.y > 150 ? 50 : 0); Sc.pts += pts; Son.eclat();
+      toast(Sc.eclats >= 12 ? 'Le douzième éclat ! Tous sont retrouvés.' : `Éclat ${Sc.eclats}/12 · +${pts}`, 3);
+    }
+    // observation : la cible la plus proche, à portée et en face
+    E.camera.getWorldDirection(tmp2); let best = null, bd = 1e9;
+    for (const g of FA.targets) {
+      if (Sc.vus[g.id]) continue; g.get(tgt); const d = tgt.p.distanceTo(P.pos); if (d > g.r) { Sc.prog[g.id] = Math.max(0, (Sc.prog[g.id] || 0) - dt * 0.4); continue; }
+      tmp.copy(tgt.p).sub(E.camera.position).normalize(); if (tmp.dot(tmp2) < 0.78) continue;
+      if (d / g.r < bd) { bd = d / g.r; best = g; }
+    }
+    const sc = $('scan');
+    if (best) {
+      const p = (Sc.prog[best.id] = (Sc.prog[best.id] || 0) + dt / 1.8); sc.hidden = false; $('scanArc').style.strokeDashoffset = 264 * (1 - Math.min(1, p)); $('scanNom').textContent = 'Observation…';
+      if (p >= 1) {
+        const F = FICHES[best.id]; Sc.vus[best.id] = true; Sc.nvus++; Sc.pts += F[3]; Son.ping(); sc.hidden = true;
+        $('fiche').innerHTML = `<b>${F[0]}</b>${F[1] ? '<em>' + F[1] + '</em>' : ''}<span>${F[2]}</span><u>+${F[3]} points · ${Sc.nvus}/10 au carnet</u>`; $('fiche').hidden = false; ficheT = t + 6;
+        if (best.id === 'cachalot') Son.clics(); if (best.id === 'baleine') Son.chant();
+      }
+    } else sc.hidden = true;
+    // chants des baleines quand elles sont proches
+    if (t > chantT) { chantT = t + 5 + Math.random() * 6; for (const a of FA.animals) if (a.nom === 'baleine' && a.piv.position.distanceTo(P.pos) < 150) { Son.chant(); break; } }
+    // affichage (dix fois par seconde)
+    if (t - lastHud < 0.1) return; lastHud = t;
+    $('prof').firstChild.nodeValue = Math.round(depth); $('zone').textContent = depth < 40 ? 'La lumière' : depth < 150 ? 'Le crépuscule' : 'Les abysses';
+    $('jauge').firstElementChild.style.top = Math.min(93, (depth / 320) * 93) + 'px';
+    const s = Math.ceil(Sc.air); $('temps').textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); $('temps').style.color = s <= 30 ? '#ff8a7a' : '';
+    $('ecl').textContent = `✦ ${Sc.eclats}/12`; $('bCarnet').textContent = `Carnet ${Sc.nvus}/10`;
+    // le cap : vers l'éclat le plus proche, sinon vers ce qu'il reste à observer
+    let tx = null, td = 1e9, lab = '✦';
+    for (const e of G.eclats) if (!e.pris) { const d = e.m.position.distanceTo(P.pos); if (d < td) { td = d; tx = e.m.position; } }
+    if (!tx) for (const g of FA.targets) if (!Sc.vus[g.id]) { g.get(tgt); const d = tgt.p.distanceTo(P.pos); if (d < td) { td = d; tx = tmp.copy(tgt.p); lab = '◉'; } }
+    if (tx) { const a = Math.atan2(tx.x - P.pos.x, tx.z - P.pos.z) - P.yaw, dy = tx.y - P.pos.y; $('fleche').style.transform = `rotate(${-a}rad)`; $('capTxt').textContent = `${lab} ${Math.round(td)} m ${dy > 6 ? '▲' : dy < -6 ? '▼' : ''}`; $('cap').hidden = false; } else $('cap').hidden = true;
+  }
+
+  /* ---------- la boucle, et la qualité qui s'ajuste toute seule ---------- */
+  let last = 0, slow = 0, fast = 0;
+  function loop(now) {
+    requestAnimationFrame(loop); if (frozen) return;
+    const dt = Math.min(0.05, (now - last) / 1000 || 0.016); last = now; tick(dt, true);
+    if (dt > 0.03) { if (++slow > 50 && E.scale > 0.5) { E.scale *= 0.85; slow = 0; resize(); } } else slow = Math.max(0, slow - 1);
+  }
+
+  window.abysses = {
+    state: () => ({ state, pos: P.pos.toArray().map((v) => +v.toFixed(1)), depth: +(-P.pos.y).toFixed(1), yaw: +P.yaw.toFixed(2), lamp: P.lamp, score: total(), vus: Object.keys(Sc.vus), eclats: Sc.eclats, air: +Sc.air.toFixed(1), scale: E && E.scale, prog: Sc.prog }),
+    goto(x, y, z, yaw) { P.pos.set(x, y, z); P.vel.set(0, 0, 0); if (yaw !== undefined) P.yaw = yaw; f.set(Math.sin(P.yaw), 0, Math.cos(P.yaw)); cam.pos.copy(P.pos).addScaledVector(f, -9).setY(y + 3); cam.look.copy(P.pos); },
+    start, finish, lampe, freeze: (b) => (frozen = b), key: (k, d) => (In.keys[k] = d), look: (y, p) => { In.cy = y; In.cp = p; In.drag = true; },
+    step(n, dt) { for (let i = 0; i < n; i++) tick(dt || 1 / 30, i === n - 1); }, get E() { return E; }, get FA() { return FA; }, get G() { return G; }, get W() { return W; }, Sc, P,
+  };
+  setTimeout(boot, 30);
+})();
