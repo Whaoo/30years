@@ -9,7 +9,7 @@ const { chromium } = require('playwright');
   await p.waitForFunction(() => window.__ready, null, { timeout: 240000 });
   await p.evaluate(() => { const a = window.abysses; a.freeze(true); a.start(true); });
   for (const v of views) {
-    const r = await p.evaluate((v) => { const a = window.abysses; a.goto(v.p[0], v.p[1], v.p[2], v.yaw || 0); if (v.lamp !== undefined) a.lampe(v.lamp, true); a.look(v.cy || 0, v.cp || 0); if (v.js) eval(v.js); a.step(v.n || 20, 1 / 20); const s = a.state(); return s.depth + ' m ' + s.vus.join(','); }, v).catch((e) => 'EVAL ' + String(e).slice(0, 200));
+    const r = await p.evaluate((v) => { const a = window.abysses; a.goto(v.p[0], v.p[1], v.p[2], v.yaw || 0); if (v.lamp !== undefined) a.lampe(v.lamp, true); a.look(v.cy || 0, v.cp || 0); if (v.js) eval(v.js); a.step(v.n || 20, 1 / 20); if (v.post) { eval(v.post); a.E.render(); } const s = a.state(); return s.depth + ' m ' + s.vus.join(','); }, v).catch((e) => 'EVAL ' + String(e).slice(0, 200));
     await p.waitForTimeout(150);
     if (process.env.FULL) await p.screenshot({ path: `${pre}-${v.name}.jpg`, type: 'jpeg', quality: 88 }); else await (await p.$('canvas#c')).screenshot({ path: `${pre}-${v.name}.jpg`, type: 'jpeg', quality: 88 });
     console.log(v.name, r);

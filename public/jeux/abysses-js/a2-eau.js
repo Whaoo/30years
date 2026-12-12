@@ -40,14 +40,34 @@
     /* ----- la surface vue du dessous : fenêtre de ciel au-dessus, miroir sombre sur les côtés ----- */
     const up = AB.SUN.clone().negate(), sw = Math.hypot(up.x, up.z), sa = Math.min(0.98, sw * 1.333), ca = Math.sqrt(1 - sa * sa);
     const sunAir = new T.Vector3((up.x / sw) * sa, ca, (up.z / sw) * sa);
+    // le ciel : vu sous l'eau à travers la surface (sky), et vu de la surface (skyAir : braise à l'horizon, étoiles, aurore)
+    const SKY = `
+        const vec3 SUN_AIR = vec3(${sunAir.x.toFixed(4)}, ${sunAir.y.toFixed(4)}, ${sunAir.z.toFixed(4)});
+        float hsh(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+        float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(hsh(i), hsh(i + vec2(1.0, 0.0)), f.x), mix(hsh(i + vec2(0.0, 1.0)), hsh(i + vec2(1.0, 1.0)), f.x), f.y); }
+        vec3 sky(vec3 d) {
+          float h = clamp(d.y, 0.0, 1.0);
+          vec3 c = mix(vec3(1.25, 0.86, 0.56), vec3(0.20, 0.36, 0.86), pow(h, 0.55)) * 1.25;
+          float s = max(dot(d, SUN_AIR), 0.0);
+          return c + vec3(1.0, 0.80, 0.52) * (pow(s, 900.0) * 110.0 + pow(s, 60.0) * 5.0 + pow(s, 6.0) * 1.0);
+        }
+        vec3 skyAir(vec3 d, float t) {
+          float h = clamp(d.y, 0.0, 1.0), az = 0.5 + 0.5 * dot(normalize(d.xz + vec2(1e-5)), normalize(SUN_AIR.xz));
+          vec3 c = mix(mix(vec3(0.05, 0.09, 0.20), vec3(1.15, 0.50, 0.20), pow(az, 3.0)), vec3(0.006, 0.014, 0.05), pow(h, 0.42));
+          vec2 sp = d.xz / (0.35 + h) * 90.0; float st = hsh(floor(sp));
+          c += vec3(0.9, 0.95, 1.0) * step(0.985, st) * (1.0 - smoothstep(0.0, 0.3, length(fract(sp) - 0.5))) * (0.5 + 0.5 * sin(t * (1.0 + st * 3.0) + st * 40.0)) * smoothstep(0.05, 0.3, h) * 1.8;
+          vec2 ap = d.xz / (0.25 + h);
+          float cur = sin(ap.y * 3.0 + vn(ap * 1.3 + t * 0.05) * 6.0 + t * 0.1), band = vn(vec2(ap.x * 1.6 + t * 0.03, ap.y * 0.5));
+          float a = smoothstep(0.55, 1.0, 0.5 + 0.5 * cur) * smoothstep(0.30, 0.70, band) * (0.55 + 0.45 * vn(vec2(ap.x * 22.0 + ap.y * 9.0, t * 0.4)));
+          a *= smoothstep(0.06, 0.32, h) * (1.0 - smoothstep(0.85, 1.0, h));
+          return c + (vec3(0.10, 1.0, 0.45) * (1.0 - h * 0.6) + vec3(0.55, 0.15, 0.9) * h) * a * 1.1;
+        }`;
     const surfMat = new T.ShaderMaterial({
       uniforms: { uTime: U.uTime, uDay: U.uDay }, side: T.DoubleSide, fog: false,
       vertexShader: 'varying vec3 vW; void main(){ vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }',
       fragmentShader: `uniform float uTime, uDay; varying vec3 vW;\n${AB.GLSL}
-        const vec3 SUN_AIR = vec3(${sunAir.x.toFixed(4)}, ${sunAir.y.toFixed(4)}, ${sunAir.z.toFixed(4)});
+${SKY}
         vec2 wg(vec2 p, float t, vec2 dir, float len, float sl, float sp) { vec2 k = normalize(dir) * (6.2831853 / len); return normalize(dir) * sl * cos(dot(k, p) + t * sp); }
-        float hsh(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-        float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(hsh(i), hsh(i + vec2(1.0, 0.0)), f.x), mix(hsh(i + vec2(0.0, 1.0)), hsh(i + vec2(1.0, 1.0)), f.x), f.y); }
         float wh(vec2 p, float t){ return vn(p * 0.31 + vec2(t * 0.22, t * 0.09)) * 1.0 + vn(p * 0.83 - vec2(t * 0.28, -t * 0.19)) * 0.36 + vn(p * 2.1 + vec2(-t * 0.37, t * 0.46)) * 0.13; }
         vec3 waveN(vec2 p, float t) {
           vec2 g = wg(p, t, vec2(1.0, 0.3), 23.0, 0.09, 0.9) + wg(p, t, vec2(-0.4, 1.0), 13.0, 0.08, 1.2) + wg(p, t, vec2(0.7, -0.7), 7.1, 0.06, 1.7);
@@ -55,14 +75,14 @@
           g += vec2(wh(p + vec2(e, 0.0), t) - wh(p - vec2(e, 0.0), t), wh(p + vec2(0.0, e), t) - wh(p - vec2(0.0, e), t)) / (2.0 * e) * 0.85;
           return normalize(vec3(-g.x, 1.0, -g.y));
         }
-        vec3 sky(vec3 d) {
-          float h = clamp(d.y, 0.0, 1.0);
-          vec3 c = mix(vec3(1.25, 0.86, 0.56), vec3(0.20, 0.36, 0.86), pow(h, 0.55)) * 1.25;
-          float s = max(dot(d, SUN_AIR), 0.0);
-          return c + vec3(1.0, 0.80, 0.52) * (pow(s, 900.0) * 110.0 + pow(s, 60.0) * 5.0 + pow(s, 6.0) * 1.0);
-        }
         void main(){
           vec3 V = vW - cameraPosition; float dist = length(V); V /= dist;
+          if (cameraPosition.y > 0.0) {       // la mer vue du dessus : elle reflète le ciel, l'aurore et la braise de l'horizon
+            vec3 nA = normalize(mix(waveN(vW.xz, uTime), vec3(0.0, 1.0, 0.0), smoothstep(25.0, 260.0, dist) * 0.8)), R = reflect(V, nA); R.y = abs(R.y);
+            float F = 0.03 + 0.97 * pow(1.0 - max(dot(-V, nA), 0.0), 5.0);
+            vec3 cA = mix(vec3(0.003, 0.022, 0.05) * uDay, skyAir(R, uTime), F);
+            gl_FragColor = vec4(mix(cA, skyAir(normalize(vec3(V.x, 0.02, V.z)), uTime), 1.0 - exp(-dist * 0.0007)), 1.0); return;
+          }
           vec3 n = normalize(mix(waveN(vW.xz, uTime), vec3(0.0, 1.0, 0.0), smoothstep(40.0, 420.0, dist) * 0.65));
           vec3 Tr = refract(V, -n, 1.333), Rf = reflect(V, -n);
           vec3 refl = abWater(Rf, cameraPosition.y, uDay) * 0.9, col;
@@ -76,9 +96,9 @@
     scene.add(surf); W.surface = surf;
     // le fond : la couleur de l'eau dans toutes les directions où il n'y a rien
     const dome = new T.Mesh(new T.SphereGeometry(900, 24, 16), new T.ShaderMaterial({
-      uniforms: { uDay: U.uDay }, side: T.BackSide, depthWrite: false, depthTest: false, fog: false,
+      uniforms: { uDay: U.uDay, uTime: U.uTime }, side: T.BackSide, depthWrite: false, depthTest: false, fog: false,
       vertexShader: 'varying vec3 vD; void main(){ vD = position; gl_Position = projectionMatrix * viewMatrix * vec4(position + cameraPosition, 1.0); }',
-      fragmentShader: 'uniform float uDay; varying vec3 vD;\n' + AB.GLSL + 'void main(){ gl_FragColor = vec4(abWater(normalize(vD), cameraPosition.y, uDay), 1.0); }',
+      fragmentShader: 'uniform float uDay, uTime; varying vec3 vD;\n' + AB.GLSL + SKY + 'void main(){ vec3 d = normalize(vD); gl_FragColor = vec4(cameraPosition.y > 0.0 ? skyAir(d, uTime) : abWater(d, cameraPosition.y, uDay), 1.0); }',
     }));
     dome.frustumCulled = false; dome.renderOrder = -10; scene.add(dome);
 
@@ -148,7 +168,9 @@
         const a = (k / NA) * 6.2832, px = f.x + Math.cos(a) * rad[k] * rings[j], pz = f.z + Math.sin(a) * rad[k] * rings[j], t = under(px, pz, rings[j]);
         push(px, -t, pz, t);
       }
-      for (let k = 0; k < NA; k++) { const a = (k / NA) * 6.2832; c.p.push(f.x + Math.cos(a) * rad[k], 0.3, f.z + Math.sin(a) * rad[k]); c.uv.push(0, 0); c.g.push(f.snow * 0.9); }
+      for (let k = 0; k < NA; k++) { const a = (k / NA) * 6.2832; c.p.push(f.x + Math.cos(a) * rad[k], 0.3, f.z + Math.sin(a) * rad[k]); c.uv.push(0, 0); c.g.push(0); }
+      c.p.push(f.x, 0.42, f.z); c.uv.push(0.5, 0.5); c.g.push(0);            // le dessus, enneigé : on le voit quand on fait surface
+      { const rb = base + 1 + rings.length * NA, tc = rb + NA; for (let k = 0; k < NA; k++) c.idx.push(tc, rb + ((k + 1) % NA), rb + k); }
       for (let k = 0; k < NA; k++) c.idx.push(base, base + 1 + k, base + 1 + ((k + 1) % NA));
       for (let j = 0; j < rings.length; j++) for (let k = 0; k < NA; k++) {
         const a = base + 1 + j * NA + k, b = base + 1 + j * NA + ((k + 1) % NA), a2 = a + NA, b2 = b + NA;

@@ -15,16 +15,19 @@
     poisson: ['Banc de morues polaires', 'Boreogadus saida', 'Elles vivent sous la glace et nourrissent presque tout le monde ici.', 100],
     meduse: ['Méduse', 'Cyanea', 'Ni cerveau ni cœur, et pourtant elle nage depuis cinq cents millions d’années.', 150],
     rorqual: ['Rorqual bleu', 'Balaenoptera musculus', 'Le plus grand animal qui ait jamais vécu : près de trente mètres. Son cœur pèse autant qu’une petite voiture.', 600],
+    surface: ['L’archipel sous l’aurore', '', 'Le village, ses fenêtres allumées, le grand sapin… et l’aurore par-dessus. Vu d’ici, on comprend que les éclats soient tombés à la mer.', 200],
     carillon: ['Le carillon englouti', '', 'Les cloches du vieux village, coulées avec la banquise. Leurs guirlandes ne se sont jamais éteintes : frôle-les, elles sonnent encore.', 500],
     pieuvre: ['Le Kraken', '', 'Une pieuvre comme personne n’en a jamais mesuré. Son œil est plus grand que ton sous-marin, et il te suit.', 1000],
     cheminees: ['Cheminées des abysses', '', 'L’eau en sort à plus de 300 °C. Toute une vie s’y passe de soleil.', 300],
     squelette: ['Squelette de baleine', '', 'Tombée au fond, une baleine nourrit les abysses pendant des dizaines d’années.', 300],
   };
   const DUREE = 300, ID = Q.get('id') || 'abysses', NB = Object.keys(FICHES).length, JOUR = 0.6;
+  let subD = 0; try { subD = +(Q.get('sub') || localStorage.getItem('30years:abysses:sub') || 0); } catch (e) { subD = +(Q.get('sub') || 0); }
   let E, W, G, FA, MV, S, state = 'titre', frozen = false, time = 0, lastHud = 0;
 
   /* ---------- le sous-marin « La Bulle » ---------- */
   function buildSub() {
+    const D = subD; if (D >= 1 && AB.subs && AB.subs[D - 1]) return AB.subs[D - 1]();      // les autres modèles : a7-sousmarins.js
     const g = new T.Group(), std = (c, r, m) => new T.MeshStandardMaterial({ color: c, roughness: r === undefined ? 0.45 : r, metalness: m || 0.1 });
     const jaune = std(0xd9980f, 0.5, 0.15), gris = std(0x2c3238, 0.5, 0.5), blanc = std(0xe8eef2, 0.5);
     const pts = []; for (let i = 0; i <= 22; i++) { const t = i / 22, z = -2.5 + t * 4.2; const r = t < 0.25 ? 0.25 + 0.83 * Math.sin((t / 0.25) * 1.5708) : t < 0.72 ? 1.08 : 1.08 * Math.sqrt(Math.max(0, 1 - Math.pow((t - 0.72) / 0.28, 2))) * 0.985 + 0.02; pts.push(new T.Vector2(Math.max(0.02, r), z)); }
@@ -114,6 +117,7 @@
       bergs: [{ x: 96, z: 30, rx: 30, ry: 44, rz: 26, cy: -16, seed: 3 }, { x: -120, z: -40, rx: 40, ry: 52, rz: 34, cy: -20, seed: 11 }, { x: -40, z: 230, rx: 26, ry: 38, rz: 30, cy: -13, seed: 23 }, { x: 210, z: 150, rx: 46, ry: 60, rz: 38, cy: -24, seed: 37 }, { x: 40, z: -150, rx: 34, ry: 30, rz: 40, cy: -10, seed: 51 }] });
     G = AB.buildSeabed(E, W); FA = AB.buildFauna(E, W, G); MV = AB.buildMerveilles(E);
     FA.targets.push({ id: 'carillon', r: 62, get: (o) => o.p.copy(MV.centre) });
+    FA.targets.push({ id: 'surface', r: 1500, cond: () => P.surf, get: (o) => o.p.copy(MV.isle) });
     S = buildSub(); E.scene.add(S.g);
     resize(); addEventListener('resize', resize);
     controls(); ui();
@@ -160,6 +164,9 @@
   function toast(txt, dur) { const t = $('toast'); t.textContent = txt; t.classList.add('on'); toastT = time + (dur || 4); }
   function ui() {
     if (AB.mobile) $('aide').textContent = 'Manette à gauche : avancer et tourner · à droite : monter, descendre, turbo, phares · glisse le doigt sur l’image pour regarder autour';
+    // le choix du sous-marin, sur l'écran d'accueil
+    const noms = ['La Bulle'].concat(AB.subNoms || []), box = $('choixSub');
+    noms.forEach((n, i) => { const b = document.createElement('button'); b.className = 'pill' + (i === subD ? ' or' : ''); b.textContent = n; b.addEventListener('click', () => { subD = i; try { localStorage.setItem('30years:abysses:sub', String(i)); } catch (e) { /* sans mémoire */ } E.scene.remove(S.g); S = buildSub(); E.scene.add(S.g); box.querySelectorAll('button').forEach((x, k) => x.classList.toggle('or', k === i)); }); box.appendChild(b); });
     $('bPlonger').addEventListener('click', () => start(false)); $('bBalade').addEventListener('click', () => start(true));
     $('bRejouer').addEventListener('click', () => start(false)); $('bLibre').addEventListener('click', () => start(true));
     $('bCarnet').addEventListener('click', () => carnet(true)); $('bFermer').addEventListener('click', () => carnet(false));
@@ -204,7 +211,8 @@
     P.pos.addScaledVector(P.vel, dt);
     // obstacles : le fond, la glace, les icebergs, les rochers, les cheminées, le bord du monde
     const gy = AB.groundY(P.pos.x, P.pos.z) + 1.7; if (P.pos.y < gy) { P.pos.y = gy; if (P.vel.y < 0) P.vel.y *= -0.2; }
-    const top = -1.6 - W.iceDraft(P.pos.x, P.pos.z); if (P.pos.y > top) { P.pos.y = top; if (P.vel.y > 0) P.vel.y *= -0.2; }
+    const dra = W.iceDraft(P.pos.x, P.pos.z), top = dra > 0 ? -1.6 - dra : -0.15 + Math.sin(t * 1.3) * 0.06;      // sous la glace on bute dessous ; en eau libre on fait surface
+    if (P.pos.y > top) { P.pos.y = top; if (P.vel.y > 0) P.vel.y *= dra > 0 ? -0.2 : 0; }
     const push = (x, z, r, cond) => { const dx = P.pos.x - x, dz = P.pos.z - z, d = Math.hypot(dx, dz); if (d < r && cond) { const k = (r - d) / (d || 1); P.pos.x += dx * k; P.pos.z += dz * k; P.vel.multiplyScalar(0.9); } };
     for (const b of W.bergs) push(b.x, b.z, b.r * (1 - AB.clamp((-P.pos.y) / (-b.bottom), 0, 1) * 0.6) + 1.5, P.pos.y > b.bottom);
     for (const r of G.rocks) { const d = tmp.set(r.x, r.y, r.z).distanceTo(P.pos); if (d < r.r + 1.4) { tmp2.copy(P.pos).sub(tmp).normalize(); P.pos.copy(tmp).addScaledVector(tmp2, r.r + 1.4); } }
@@ -229,7 +237,9 @@
     if (!In.drag) { In.cy *= Math.exp(-dt * 1.6); In.cp *= Math.exp(-dt * 1.6); }
     const cyaw = P.yaw + In.cy, cpit = 0.20 + In.cp + P.pitch * 0.4, dist = innerHeight > innerWidth ? 12.5 : 10.5;
     tmp.set(-Math.sin(cyaw) * Math.cos(cpit) * dist, Math.sin(cpit) * dist + 0.9, -Math.cos(cyaw) * Math.cos(cpit) * dist).add(P.pos);
-    tmp.y = Math.min(tmp.y, -0.9 - W.iceDraft(tmp.x, tmp.z)); tmp.y = Math.max(tmp.y, AB.groundY(tmp.x, tmp.z) + 1.1);
+    P.surf = P.pos.y > -1.2 && W.iceDraft(tmp.x, tmp.z) === 0;       // en surface, la caméra sort de l'eau
+    if (P.surf) tmp.y = Math.max(tmp.y, 1.9); else tmp.y = Math.min(tmp.y, -0.9 - W.iceDraft(tmp.x, tmp.z));
+    tmp.y = Math.max(tmp.y, AB.groundY(tmp.x, tmp.z) + 1.1);
     cam.pos.lerp(tmp, state === 'titre' ? 1 : 1 - Math.exp(-dt * 6)); E.camera.position.copy(cam.pos);
     tmp.copy(P.pos).addScaledVector(f, 5.5 * Math.cos(In.cy)).add(tmp2.set(0, 2.6 - In.cp * 3 - P.pitch * 4, 0)); cam.look.lerp(tmp, 1 - Math.exp(-dt * 8)); E.camera.lookAt(cam.look);
     // l'œil s'habitue au noir, mais pas tout à fait
@@ -256,7 +266,7 @@
     // observation : la cible la plus proche, à portée et en face
     E.camera.getWorldDirection(tmp2); let best = null, bd = 1e9;
     for (const g of FA.targets) {
-      if (Sc.vus[g.id]) continue; g.get(tgt); const d = tgt.p.distanceTo(P.pos); if (d > g.r) { Sc.prog[g.id] = Math.max(0, (Sc.prog[g.id] || 0) - dt * 0.4); continue; }
+      if (Sc.vus[g.id] || (g.cond && !g.cond())) continue; g.get(tgt); const d = tgt.p.distanceTo(P.pos); if (d > g.r) { Sc.prog[g.id] = Math.max(0, (Sc.prog[g.id] || 0) - dt * 0.4); continue; }
       tmp.copy(tgt.p).sub(E.camera.position).normalize(); if (tmp.dot(tmp2) < 0.78) continue;
       if (d / g.r < bd) { bd = d / g.r; best = g; }
     }
@@ -273,7 +283,7 @@
     if (t > chantT) { chantT = t + 5 + Math.random() * 6; for (const a of FA.animals) if (a.nom === 'baleine' && a.piv.position.distanceTo(P.pos) < 150) { Son.chant(); break; } }
     // affichage (dix fois par seconde)
     if (t - lastHud < 0.1) return; lastHud = t;
-    $('prof').firstChild.nodeValue = Math.round(depth); $('zone').textContent = depth < 32 ? 'La lumière' : depth < 105 ? 'Le crépuscule' : 'Les abysses';
+    $('prof').firstChild.nodeValue = Math.round(depth); $('zone').textContent = depth < 1 ? 'En surface' : depth < 32 ? 'La lumière' : depth < 105 ? 'Le crépuscule' : 'Les abysses';
     $('jauge').firstElementChild.style.top = Math.min(93, (depth / 320) * 93) + 'px';
     const s = Math.ceil(Sc.air); $('temps').textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); $('temps').style.color = s <= 30 ? '#ff8a7a' : '';
     $('ecl').textContent = `✦ ${Sc.eclats}/12`; $('bCarnet').textContent = `Carnet ${Sc.nvus}/${NB}`;
@@ -295,7 +305,7 @@
   window.abysses = {
     state: () => ({ state, pos: P.pos.toArray().map((v) => +v.toFixed(1)), depth: +(-P.pos.y).toFixed(1), yaw: +P.yaw.toFixed(2), lamp: P.lamp, score: total(), vus: Object.keys(Sc.vus), eclats: Sc.eclats, air: +Sc.air.toFixed(1), scale: E && E.scale, prog: Sc.prog }),
     goto(x, y, z, yaw) { P.pos.set(x, y, z); P.vel.set(0, 0, 0); if (yaw !== undefined) P.yaw = yaw; f.set(Math.sin(P.yaw), 0, Math.cos(P.yaw)); cam.pos.copy(P.pos).addScaledVector(f, -9).setY(y + 3); cam.look.copy(P.pos); },
-    start, finish, lampe, freeze: (b) => (frozen = b), key: (k, d) => (In.keys[k] = d), look: (y, p) => { In.cy = y; In.cp = p; In.drag = true; },
+    start, finish, lampe, freeze: (b) => (frozen = b), sub: (n) => { subD = n; E.scene.remove(S.g); S = buildSub(); E.scene.add(S.g); }, key: (k, d) => (In.keys[k] = d), look: (y, p) => { In.cy = y; In.cp = p; In.drag = true; },
     step(n, dt) { for (let i = 0; i < n; i++) tick(dt || 1 / 30, i === n - 1); }, get E() { return E; }, get FA() { return FA; }, get MV() { return MV; }, get G() { return G; }, get W() { return W; }, Sc, P,
   };
   setTimeout(boot, 30);

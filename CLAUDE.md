@@ -444,7 +444,7 @@ Ce fichier donne le contexte du projet à Claude Code. Le reste de la doc est da
   pas encore placé dans le calendrier ni dans les menus, adresse directe `/jeux/abysses.html`, `?q=haut|bas` pour forcer la qualité).
   Exploration sous-marine en 3D réaliste (three.js r149 du site, aucun modèle ni texture importés, rien de repris d'un jeu existant : seulement le principe
   d'une plongée d'exploration). On pilote « La Bulle » (sous-marin jaune, un manchot en bonnet rouge aux commandes) de la surface (−0 m) aux abysses (−320 m) :
-  observer 12 choses (rester à portée, bien en face, 1,8 s : fiche + points), retrouver les 12 éclats, descendre le plus bas possible ; 5 min d'air,
+  observer 13 choses (rester à portée, bien en face, 1,8 s : fiche + points), retrouver les 12 éclats, descendre le plus bas possible ; 5 min d'air,
   ou « Balade libre ». Ambiance voulue par le commanditaire (12/12) : sombre, et tout ce qui luit ressort (`JOUR` = 0,6 dans `a5-jeu.js` : jour bas de nuit polaire ;
   noir vers 130 m), créatures spectaculaires. Score = observations (100 à 1 000) + éclats (150, 200 sous 150 m) + 2 par mètre de profondeur ; `postMessage` `30years:start` / `30years:score` (`?id=`).
   Scripts, dans l'ordre : `a1-moteur.js` (le modèle de l'eau branché dans le « brouillard » de three.js : `fogColor` = (jour, caustiques, libre), `fogDensity` = le temps ;
@@ -456,8 +456,12 @@ Ce fichier donne le contexte du projet à Claude Code. Le reste de la doc est da
   (`F.oeil` : iris doré et pupille en barre calculés dans le shader, paupières) s'ouvre à moins de 200 m, cligne, suit le sous-marin et se rétracte sous les phares ;
   le fond s'aplanit autour de son antre (`calm` dans `AB.depthAt`) pour qu'on le voie de loin ; leurs trajets : `buildFauna`) ; `a4-fonds.js` (relief `AB.depthAt`, rochers, varech, anémones, lampes des abysses,
   cheminées, squelette de baleine, éclats) ; `a6-merveilles.js` (le carillon englouti : 11 grandes cloches gravées de flocons qui luisent, suspendues à des arches
-  enguirlandées dans le canyon vers −60 à −120 m, elles sonnent quand on les frôle ; poussières d'or ; chaînes de salpes lumineuses en pleine eau) ; `a5-jeu.js` (sous-marin, phares, commandes clavier / souris / tactile, carnet, score, son synthétisé) ; `a9-studio.js`
+  enguirlandées dans le canyon vers −60 à −120 m, elles sonnent quand on les frôle ; poussières d'or ; chaînes de salpes lumineuses en pleine eau) ; `a7-sousmarins.js` (trois autres sous-marins proposés le 12/12, le commanditaire n'aimant pas « La Bulle » : L'Orque, La Raie, Le Scaphandre ;
+  choix sur l'écran d'accueil, retenu dans `30years:abysses:sub`, ou `?sub=1|2|3` ; phares communs : `AB.subEquip`) ; `a5-jeu.js` (sous-marin, phares, commandes clavier / souris / tactile, carnet, score, son synthétisé) ; `a9-studio.js`
   (`?studio=baleine|cachalot|orque|narval|manchot|poisson|pieuvre&cam=x,y,z,tx,ty,tz&w=lacet,tangage,roulis` : un animal seul, image fixe).
+  On peut faire surface en eau libre (demande du commanditaire, 12/12) : le sous-marin flotte à −0,15 m, la caméra sort de l'eau (`P.surf`), et quand `cameraPosition.y > 0`
+  tout passe en « air » (brume légère dans `fog_fragment`, ciel `skyAir` de `a2-eau.js` : braise à l'horizon, étoiles, aurore ; mer qui reflète le ciel ; dessus enneigé des plaques ;
+  îles de l'archipel, fenêtres allumées et grand sapin à l'Étoile dans `a6-merveilles.js`) ; 13e observation « L'archipel sous l'aurore », seulement en surface (`cond`).
   Les données lourdes d'un animal sont dans `objet.ab` (jamais dans `userData`, que `clone()` recopie en JSON). Console `window.abysses` : `state()`, `goto(x, y, z, cap)`,
   `start(libre)`, `finish()`, `lampe(oui)`, `freeze(true)` + `step(n, dt)` (avancer sans la boucle d'affichage), `key('av'|'ar'|'g'|'d'|'h'|'b'|'t', vrai)`.
   Tests en image : `python3 -m http.server 8941` dans `public/`, puis `tools/abysses/shot.cjs` (une vue), `tour.cjs` (plusieurs vues), `jeu.cjs` (partie pilotée + téléphone).
