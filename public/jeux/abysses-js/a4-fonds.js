@@ -68,7 +68,7 @@
     }), { aniso: 8 });
     const relief = AB.tex(AB.normalMap(512, (u, v) => tile(u, v, 1.4, 5, 9) * 1.0 + 0.16 * Math.sin((u * 9 + tile(u, v, 0.8, 2, 21) * 1.5) * 6.2832) + tile(u, v, 5, 3, 30) * 0.25, 4.5), { data: true, aniso: 8 });
     const ground = new T.Mesh(tg, new T.MeshStandardMaterial({ vertexColors: true, map: grain, normalMap: relief, normalScale: new T.Vector2(0.7, 0.7), roughness: 0.95, metalness: 0 }));
-    ground.frustumCulled = false; scene.add(ground); G.ground = ground;
+    ground.frustumCulled = false; ground.receiveShadow = true; scene.add(ground); G.ground = ground;
 
     /* ----- semis d'objets en grand nombre ----- */
     const dummy = new T.Object3D(), c3 = new T.Color();
@@ -107,7 +107,7 @@
         if (n < 0.42 && !big) return null;
         return { s, sy: s * (0.6 + rnd() * 0.9), ry: rnd() * 6.28, rx: rnd() * 0.5, y: -d + s * 0.15, tone: 0.16 + rnd() * 0.18 - AB.smooth(120, 260, d) * 0.07 };
       });
-      inst(rockGeo(k * 7 + 2, 1.5 + k), rockMat, list, (o, c) => c.setRGB(o.tone, o.tone * 1.02, o.tone * 1.08));
+      const rk = inst(rockGeo(k * 7 + 2, 1.5 + k), rockMat, list, (o, c) => c.setRGB(o.tone, o.tone * 1.02, o.tone * 1.08)); if (rk) rk.receiveShadow = true;
       for (const o of list) if (o.s > 3) G.rocks.push({ x: o.x, y: o.y, z: o.z, r: o.s * 0.85 });
     }
 
@@ -161,12 +161,13 @@
     {
       const list = scatter(hi ? 1500 : 650, (x, z, d) => {
         if (d < 58 || AB.noise(x * 0.018 + 3, z * 0.018 + 33) < 0.38) return null;
+        if (z > 215 && z < 425 && Math.abs(x - M.canyon(z)) < 62) return null;          // pas dans l'allée du carillon : là, seule la lumière chaude des cloches
         const h = 0.8 + rnd() * rnd() * 5.5, hue = rnd();
         return { s: 1, h, lean: (rnd() - 0.5) * 0.5, ry: rnd() * 6.28, col: hue < 0.5 ? [0.15, 1.0, 0.95] : hue < 0.8 ? [0.45, 0.4, 1.0] : [0.5, 1.0, 0.35], k: 1.6 + rnd() * 2.6 };
       });
       const stalk = new T.CylinderGeometry(0.03, 0.07, 1, 5).translate(0, 0.5, 0);
       inst(stalk, new T.MeshStandardMaterial({ color: 0x1a2226, roughness: 0.8 }), list.map((o) => ({ x: o.x, y: o.y - 0.1, z: o.z, sx: 1, sy: o.h, sz: 1, rz: o.lean, ry: o.ry })));
-      inst(new T.SphereGeometry(0.27, 10, 8), new T.MeshBasicMaterial({ color: 0xffffff }), list.map((o) => {
+      inst(new T.SphereGeometry(0.13, 7, 5), new T.MeshBasicMaterial({ color: 0xffffff }), list.map((o) => {
         const tx = -Math.sin(o.lean) * o.h, ty = Math.cos(o.lean) * o.h;
         return { x: o.x + tx * Math.cos(o.ry), y: o.y - 0.1 + ty, z: o.z - tx * Math.sin(o.ry), sx: 1, sy: 1.25, sz: 1, col: o.col, k: o.k };
       }), (o, c) => c.setRGB(o.col[0] * o.k, o.col[1] * o.k, o.col[2] * o.k));

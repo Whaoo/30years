@@ -71,8 +71,8 @@
     });
     for (const sd of [1, -1]) {
       const l = new T.Mesh(new T.CircleGeometry(0.17, 14), new T.MeshBasicMaterial({ color: 0x222222 })); l.position.set(sd * 0.82, -0.72, 1.41); g.add(l); lens.push(l);
-      const sp = new T.SpotLight(0xe8f4ff, 0, 150, 0.78, 0.6, 1.0); sp.position.set(sd * 0.82, -0.72, 1.4); sp.target.position.set(sd * 2.0, -9, 42); g.add(sp, sp.target); spots.push(sp);
-      const c = new T.Mesh(new T.ConeGeometry(17, 30, 26, 1, true).translate(0, -15, 0).rotateX(-Math.PI / 2), coneMat); c.position.copy(sp.position); c.lookAt(sp.target.position); c.frustumCulled = false; c.renderOrder = 8; g.add(c); cones.push(c);
+      const sp = new T.SpotLight(0xe8f4ff, 0, 150, 0.78, 0.6, 1.0); sp.position.set(sd * 0.82, -0.72, 1.4); sp.target.position.set(sd * 2.0, -9, 42); sp.castShadow = AB.quality === 'haut' && sd > 0; sp.shadow.mapSize.set(1024, 1024); sp.shadow.bias = -0.0006; sp.shadow.normalBias = 0.05; sp.shadow.camera.near = 1.2;  g.add(sp, sp.target); spots.push(sp);
+      const c = new T.Mesh(new T.ConeGeometry(17, 30, 26, 1, true).translate(0, -15, 0).rotateX(-Math.PI / 2), coneMat); c.position.copy(sp.position); c.lookAt(sp.target.position); c.frustumCulled = false; c.renderOrder = 8; c.visible = false; g.add(c); cones.push(c);
     }
     const self = new T.PointLight(0xbfe0ff, 0, 11, 1.4); self.position.set(0, 3, -1.5); g.add(self);
     return { g, props, lens, spots, coneMat, self, feu };
@@ -268,6 +268,7 @@
     for (const r of G.rocks) boule(tmp.set(r.x, r.y, r.z), r.r + 1.4);
     for (const v of G.vents) push(v.x, v.z, v.r + 1.5, P.pos.y < v.y + 1);
     for (const b of MV.bells) boule(tmp.set(b.x, b.y + b.H * 0.14, b.z), b.H * 0.22 + 1.0, 0.25);
+    for (const q of MV.piers) boule(tmp.set(q.x, q.y, q.z), q.r + 1.2);
     for (const a of FA.animals) { if (a.piv.position.distanceTo(P.pos) > a.L) continue; qv.set(0, 0, 1).applyQuaternion(a.piv.quaternion); for (let k = -1; k <= 1; k++) boule(tmp.copy(a.piv.position).addScaledVector(qv, k * a.L * 0.3), a.L * (k ? 0.085 : 0.125) + 1.2, 0.18); }
     boule(FA.oct.localToWorld(tmp.set(0, 6, -5)), 25);
     const dr = Math.hypot(P.pos.x - M.cx, P.pos.z - M.cz); if (dr > M.R) { const k = (dr - M.R) * 0.4 * dt; P.vel.x -= ((P.pos.x - M.cx) / dr) * k * 20; P.vel.z -= ((P.pos.z - M.cz) / dr) * k * 20; if (play && t > toastT) toast('Le courant devient trop fort par ici : demi-tour.', 3); }
@@ -286,9 +287,10 @@
     // phares : ils s'allument seuls une fois quand le jour s'éteint ; éteints, il ne reste presque rien
     if (play && P.lampAuto && depth > 30 && !P.lamp) { lampe(true); P.lampAuto = false; toast('Il fait sombre ici : phares allumés. (L, ou le bouton Phares, pour les éteindre.)', 5); }
     const dark = AB.smooth(6, 80, depth), lk = P.lamp ? 1 : 0;
-    for (const s of S.spots) s.intensity = lk * (1.3 + 1.1 * dark);
+    for (const s of S.spots) s.intensity = lk * (2.2 + 2.6 * dark); E.spots = S.spots;
     for (const l of S.lens) l.material.color.setRGB(0.1 + lk * 6, 0.1 + lk * 6.5, 0.1 + lk * 7);
-    S.coneMat.uniforms.uK.value = lk * (0.03 + 0.13 * dark); S.self.intensity = (0.03 + 0.07 * lk) + (0.12 + 0.68 * lk) * dark;
+    S.coneMat.uniforms.uK.value = 0;        // les faisceaux sont maintenant calculés dans l'eau elle-même (a1-moteur.js)
+    S.self.intensity = (0.03 + 0.07 * lk) + (0.12 + 0.68 * lk) * dark;
     if (S.trait) { const k = lk ? 1 : 0.22; S.trait.color.setRGB(0.25 * k, 1.9 * k, 2.1 * k); }
     S.g.updateMatrixWorld(true);
     AB.U.uLampPos.value.copy(S.spots[0].position).setX(0).applyMatrix4(S.g.matrixWorld); AB.U.uLampDir.value.set(0, -0.1, 1).transformDirection(S.g.matrixWorld); AB.U.uLampOn.value = lk;
@@ -364,7 +366,10 @@
   function loop(now) {
     requestAnimationFrame(loop); if (frozen) return;
     const dt = Math.min(0.05, (now - last) / 1000 || 0.016); last = now; tick(dt, true);
-    if (dt > 0.03) { if (++slow > 50 && E.scale > 0.5) { E.scale *= 0.85; slow = 0; resize(); } } else slow = Math.max(0, slow - 1);
+    // l'ordinateur peine : d'abord on allège la lumière (ombres des phares, flou du lointain, moins de lueurs à la fois), ensuite seulement la définition
+    if (dt > 0.03) {
+      if (++slow > 50) { slow = 0; if (!E.leger) { E.leger = true; E.soft = 0; AB.LUM.max = Math.min(AB.LUM.max, 8); for (const s of S.spots) s.castShadow = false; } else if (E.scale > 0.5) { E.scale *= 0.85; resize(); } }
+    } else slow = Math.max(0, slow - 1);
   }
 
   window.abysses = {

@@ -168,12 +168,12 @@
   /* =====================  LE POISSON DES BANCS (morue polaire)  ===================== */
   F.poisson = function () {
     return F.cetace({
-      L: 0.42, amp: 0.11, lateral: true, bump: 0.002, rough: 0.32, metal: 0.35, nu: 16, nv: 10, tw: 128, th: 64,
+      L: 0.42, amp: 0.11, lateral: true, bump: 0.002, rough: 0.32, metal: 0.35, nu: 10, nv: 8, tw: 128, th: 64,        // 960 poissons à l'écran : un maillage léger
       sections: [S(0, 0.006, 0.006, 0.006), S(0.08, 0.06, 0.06, 0.04), S(0.3, 0.11, 0.12, 0.062), S(0.55, 0.095, 0.10, 0.05), S(0.8, 0.04, 0.04, 0.02), S(0.93, 0.022, 0.022, 0.01), S(1, 0.004, 0.004, 0.003)],
       skin: (u, a, out) => { const k = AB.smooth(0.25, 0.5, a), n = AB.noise(u * 30, a * 12); out[0] = 60 + 150 * k + 20 * n; out[1] = 84 + 140 * k + 20 * n; out[2] = 104 + 126 * k + 20 * n; out[3] = 128; },
       fins: [
-        { fluke: true, vertical: true, x: 0.09, span: 0.13, thick: 0.05, uv: [0.9, 0.05], chord: (t) => 0.11 * (1 - 0.6 * t), sweep: (t) => 0.10 * t },
-        { u: 0.42, v: 0, span: 0.09, thick: 0.05, uv: [0.5, 0.02], dir: [-0.5, 1, 0], chord: (t) => 0.16 * (1 - t), sweep: (t) => 0.05 * t },
+        { fluke: true, vertical: true, n: 3, x: 0.09, span: 0.13, thick: 0.05, uv: [0.9, 0.05], chord: (t) => 0.11 * (1 - 0.6 * t), sweep: (t) => 0.10 * t },
+        { u: 0.42, v: 0, n: 3, span: 0.09, thick: 0.05, uv: [0.5, 0.02], dir: [-0.5, 1, 0], chord: (t) => 0.16 * (1 - t), sweep: (t) => 0.05 * t },
       ],
     });
   };

@@ -22,7 +22,8 @@ Ce fichier donne le contexte du projet à Claude Code. Le reste de la doc est da
 ## Branches et mise en ligne (Cloudflare Pages, offre gratuite, site statique)
 
 - `main` = production, publiée sur https://30years.pages.dev
-- `dev` = travail en cours, publiée en prévisualisation sur https://dev.30years.pages.dev
+- `dev` = travail en cours. Pas de mise en ligne automatique de `dev` (dit par le commanditaire, 12/12) : https://dev.30years.pages.dev
+  ne suit pas chaque envoi, ce n'est pas une panne. Seul `main` a un contrôle « Cloudflare Pages ».
 - Travailler sur `dev`. Pour publier : `git checkout main && git merge dev && git push && git checkout dev`.
 - Presque aucun serveur : tout tourne dans le navigateur, records personnels dans le `localStorage` (`30years:best:<id>`).
   Seule exception : les classements en ligne (voir « Classements en ligne » plus bas), servis sous `/api/` par Pages Functions + D1, offre gratuite.
@@ -455,8 +456,8 @@ Ce fichier donne le contexte du projet à Claude Code. Le reste de la doc est da
   rorqual bleu de 28 m, méduses géantes, et le Kraken : une pieuvre à l'échelle 3,2 (bras de 110 m animés dans le shader, ventouses qui luisent) dont l'œil de 11 m
   (`F.oeil` : iris doré et pupille en barre calculés dans le shader, paupières) s'ouvre à moins de 200 m, cligne, suit le sous-marin et se rétracte sous les phares ;
   le fond s'aplanit autour de son antre (`calm` dans `AB.depthAt`) pour qu'on le voie de loin ; leurs trajets : `buildFauna`) ; `a4-fonds.js` (relief `AB.depthAt`, rochers, varech, anémones, lampes des abysses,
-  cheminées, squelette de baleine, éclats) ; `a6-merveilles.js` (le carillon englouti : 11 grandes cloches gravées de flocons qui luisent, suspendues à des arches
-  enguirlandées dans le canyon vers −60 à −120 m, elles sonnent quand on les frôle ; poussières d'or ; chaînes de salpes lumineuses en pleine eau) ; `a7-sousmarins.js` (trois autres sous-marins proposés le 12/12, le commanditaire n'aimant pas « La Bulle » : L'Orque, La Raie, Le Scaphandre ;
+  cheminées, squelette de baleine, éclats) ; `a6a-carillon.js` (le carillon englouti, voir « Rendu réaliste » plus bas) ; `a6-merveilles.js` (poussières d'or du carillon, chaînes de salpes
+  lumineuses en pleine eau, archipel vu de la surface, balancement et sonnerie des cloches) ; `a7-sousmarins.js` (trois autres sous-marins proposés le 12/12, le commanditaire n'aimant pas « La Bulle » : L'Orque, La Raie, Le Scaphandre ;
   il a choisi L'Orque, modèle par défaut ; `?sub=0|2|3` pour les autres ; phares communs : `AB.subEquip` ; le pilote `pilote()` est Flocon, bonnet à pompon,
   écharpe, ailerons sur le volant, habitacle éclairé : on le voit de face sur l'écran d'accueil) ; `a5-jeu.js` (sous-marin, phares, commandes clavier / souris / tactile, carnet, score, son synthétisé) ; `a9-studio.js`
   (`?studio=baleine|cachalot|orque|narval|manchot|poisson|pieuvre&cam=x,y,z,tx,ty,tz&w=lacet,tangage,roulis` : un animal seul, image fixe).
@@ -471,7 +472,29 @@ Ce fichier donne le contexte du projet à Claude Code. Le reste de la doc est da
   `W.floeAt`), icebergs, rochers, cheminées, cloches, grands animaux (trois boules le long du corps), manteau du Kraken. Bulles (`bulles()`) : sillage et purge des ballasts.
   Les données lourdes d'un animal sont dans `objet.ab` (jamais dans `userData`, que `clone()` recopie en JSON). Console `window.abysses` : `state()`, `goto(x, y, z, cap)`,
   `start(libre)`, `finish()`, `lampe(oui)`, `freeze(true)` + `step(n, dt)` (avancer sans la boucle d'affichage), `key('av'|'ar'|'g'|'d'|'h'|'b'|'t', vrai)`.
-  Tests en image : `python3 -m http.server 8941` dans `public/`, puis `tools/abysses/shot.cjs` (une vue), `tour.cjs` (plusieurs vues), `jeu.cjs` (partie pilotée + téléphone).
+  Tests en image : `python3 -m http.server 8941` dans `public/`, puis `tools/abysses/shot.cjs` (une vue), `tour.cjs` (plusieurs vues), `jeu.cjs` (partie pilotée + téléphone),
+  `cam.cjs` (vues libres : sous-marin posé, caméra et cible au choix, sans l'interface ; `HUD=1` la garde, `QS='q=bas'` la qualité basse).
+  `python3 tools/abysses/unique.py <sortie.html>` assemble le jeu en un seul fichier (page d'essai hors du site).
+  **Rendu réaliste** (choix du commanditaire, 12/12 : « réaliste », après avoir trouvé le premier rendu « très AI slop » ; scène témoin = la vallée du carillon) :
+  - Le carillon (`a6a-carillon.js`) : une allée de 11 arches qui descend le canyon (z 244 à 394), de plus en plus hautes jusqu'à la grande arche de 42 m
+    plantée au milieu, tournées vers qui arrive d'en haut. Arches en pierre de taille montées bloc par bloc (`block` : boîte aux arêtes adoucies et ébréchées,
+    joints sombres et dépôt clair en couleurs de sommets ; piliers en assises, arc brisé de 2 × 8 claveaux, mur éboulé au-dessus, pierres tombées ;
+    ~1 400 blocs, un seul maillage). Posée sur le plus haut de ses trois appuis (le pilier d'aval descend plus bas ; un pilier plus haut que
+    la naissance de l'arc donnait des blocs à l'envers et un pixel noir). Cloches de bronze au vrai profil (robe épaisse, filets, anses, battant), textures
+    calculées (vert-de-gris en coulures, croûte, frise de flocons gravée qui luit), intérieur éclairé par le battant ; deux festons de lampions par arche
+    (« les guirlandes ne se sont jamais éteintes »). Collisions : cloches (`MV.bells`) et piliers (`MV.piers`).
+  - Les lumières du fond (`AB.LUM` dans `a1-moteur.js`) : jusqu'à 16 sources à la fois (7 en qualité basse), les plus proches de la caméra, envoyées à toutes
+    les matières (`abLocal` dans `lights_fragment_begin`, nombre dans `fogColor.z`). `AB.LUM.add({ p, c, r, a + cos | src })` : une cloche éclaire sous son bord
+    (abat-jour : axe + cosinus), une guirlande partout (`src` = taille de la source, pas de point brûlant). Lumière chaude éteinte par `abExtL` (elle reste dorée :
+    parti pris) ; matières qui luisent chaud : `material.defines = { AB_WARM: 1 }` (pas dans le constructeur, three.js l'ignore).
+  - La lumière dans l'eau (`mVol`, demi-définition, tiers en qualité basse) : pour chaque pixel, la lumière renvoyée par l'eau entre la caméra et le premier objet,
+    en forme fermée (source en 1/d², partie du rayon dans le cône de la source) : lueur des cloches et des guirlandes, faisceaux des phares (`E.spots`).
+    Elle a besoin de la profondeur (`depthTexture` de la cible principale) ; remontée en pleine définition par profondeurs voisines (`volUp`, sinon frange autour
+    des silhouettes). Les anciens cônes des phares sont masqués. Ne jamais multiplier une valeur douteuse par 0 pour la « couper » : NaN × 0 = NaN, et le flou l'étale en losange noir.
+  - Phares : affaiblis par l'eau (`abExt`) et par le carré de la distance ; ombres portées d'un seul phare (qualité haute, `PCFShadowMap` 1024) sur le terrain,
+    la pierre, les cloches et les rochers. Lointain adouci par l'eau (`mSoft`, mélangé selon la distance). Rayons du jour estompés au-delà de 40 m.
+  - Coût : ~2,1 M de triangles par image en qualité haute (poissons, lampes des abysses et cloches allégés). Si l'ordinateur peine (`loop` dans `a5-jeu.js`) :
+    d'abord `E.leger` (plus d'ombres ni de flou, 8 lumières), ensuite seulement la définition. Les rendus de test forcent `E.scale = 1` (sinon la baisse automatique fausse l'image).
 
 ## Classements en ligne (Cloudflare Pages Functions + D1, gratuits)
 
