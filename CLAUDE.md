@@ -440,6 +440,23 @@ Ce fichier donne le contexte du projet à Claude Code. Le reste de la doc est da
 - La cave d'Halloween (« L'Envers », `src/envers/`) : plus de passage par la molette depuis le 30/11, mais elle est revenue le 1/12 dans le menu
   « Plus » du téléphone et dans la liste « Novembre et bonus » (ordinateur et téléphone, `ENVERS_ENTRY` daté du 12/11) (entrée « L’Envers, la cave » : `envers` dans `App.jsx`, `EnversGame` chargé à la demande, styles `.envers` en fin
   d'`app.css`) ; une victoire envoie le temps au classement `envers` (`ENVERS_BOARD`, aussi dans le bouton « Classements » en décembre).
+- « Sous la banquise » (`public/jeux/abysses.html` + `public/jeux/abysses/`, demande du commanditaire, 12/12 : un jeu au rendu jamais fait ici ;
+  pas encore placé dans le calendrier ni dans les menus, adresse directe `/jeux/abysses.html`, `?q=haut|bas` pour forcer la qualité).
+  Exploration sous-marine en 3D réaliste (three.js r149 du site, aucun modèle ni texture importés, rien de repris d'un jeu existant : seulement le principe
+  d'une plongée d'exploration). On pilote « La Bulle » (sous-marin jaune, un manchot en bonnet rouge aux commandes) de la surface (−0 m) aux abysses (−320 m) :
+  observer 10 choses (rester à portée, bien en face, 1,8 s : fiche + points), retrouver les 12 éclats, descendre le plus bas possible ; 5 min d'air,
+  ou « Balade libre ». Score = observations (100 à 800) + éclats (150, 200 sous 150 m) + 2 par mètre de profondeur ; `postMessage` `30years:start` / `30years:score` (`?id=`).
+  Scripts, dans l'ordre : `a1-moteur.js` (le modèle de l'eau branché dans le « brouillard » de three.js : `fogColor` = (jour, caustiques, libre), `fogDensity` = le temps ;
+  absorption rouge → vert → bleu avec la profondeur (`abAbsorb`), couleur de l'eau selon la direction (`abWater`), caustiques sur tout ce que le soleil éclaire (`abSun`),
+  image en haute dynamique, halo, tons ACES) ; `a2-eau.js` (surface vue du dessous avec réfraction et réflexion totale, plaques de banquise et icebergs qui laissent
+  passer le jour (`aGlow`), rayons de lumière entre les plaques, poussières éclairées par le jour puis par les phares) ; `a3-faune.js` (outils : corps en sections `profile`/`loft`,
+  nageoires `fin`, peau peinte point par point `skin`, nage dans le shader `swim` ; la baleine à bosse) ; `a3b-especes.js` (cachalot, orque, narval, manchot, poisson, méduses,
+  pieuvre géante aux bras animés dans le shader, et leurs trajets : `buildFauna`) ; `a4-fonds.js` (relief `AB.depthAt`, rochers, varech, anémones, lampes des abysses,
+  cheminées, squelette de baleine, éclats) ; `a5-jeu.js` (sous-marin, phares, commandes clavier / souris / tactile, carnet, score, son synthétisé) ; `a9-studio.js`
+  (`?studio=baleine|cachalot|orque|narval|manchot|poisson|pieuvre&cam=x,y,z,tx,ty,tz&w=lacet,tangage,roulis` : un animal seul, image fixe).
+  Les données lourdes d'un animal sont dans `objet.ab` (jamais dans `userData`, que `clone()` recopie en JSON). Console `window.abysses` : `state()`, `goto(x, y, z, cap)`,
+  `start(libre)`, `finish()`, `lampe(oui)`, `freeze(true)` + `step(n, dt)` (avancer sans la boucle d'affichage), `key('av'|'ar'|'g'|'d'|'h'|'b'|'t', vrai)`.
+  Tests en image : `python3 -m http.server 8941` dans `public/`, puis `tools/abysses/shot.cjs` (une vue), `tour.cjs` (plusieurs vues), `jeu.cjs` (partie pilotée + téléphone).
 
 ## Classements en ligne (Cloudflare Pages Functions + D1, gratuits)
 
