@@ -65,6 +65,8 @@
     }
     // ce que l'eau éteint sur la distance dist
     vec3 abExt(float dist) { return exp(-dist * vec3(0.036, 0.0165, 0.013)); }
+    // la lumière chaude des cloches porte un peu plus loin, et reste dorée (parti pris d'image : sinon elle vire au vert en quelques mètres)
+    vec3 abExtL(float dist) { return exp(-dist * vec3(0.020, 0.0215, 0.038)); }
     float abCaustic(vec2 uv, float t) {
       vec2 p = mod(uv * 6.2831853, 6.2831853) - 250.0;
       vec2 i = p; float c = 1.0;
@@ -90,11 +92,32 @@
       return abAbsorb(d) * fogColor.x * (0.62 + c * 3.4);
     }
     vec3 abAmb(vec3 wp) { return abAbsorb(-wp.y * 0.9) * fogColor.x; }
+    // les lumières du fond (cloches, lanternes) : fogColor.z en donne le nombre ; chacune éclaire sous son abat-jour (axe, cosinus)
+    uniform vec4 abLP[16]; uniform vec3 abLC[16]; uniform vec4 abLA[16];
+    vec3 abLocal(vec3 wp, vec3 wn) {
+      vec3 s = vec3(0.0); int n = int(fogColor.z + 0.5);
+      for (int i = 0; i < 16; i++) {
+        if (i >= n) break;
+        vec3 L = abLP[i].xyz - wp; float d2 = dot(L, L), r2 = abLP[i].w * abLP[i].w;
+        if (d2 > r2) continue;
+        float d = sqrt(d2); vec3 l = L / max(d, 1e-3);
+        float nl = max(dot(wn, l) * 0.82 + 0.18, 0.0), sh = smoothstep(abLA[i].w - 0.25, abLA[i].w + 0.25, dot(-l, abLA[i].xyz)), w = 1.0 - d2 / r2;
+        float sr = abLA[i].w < -0.5 ? abLA[i].x : 1.2;                 // une source étendue (guirlande) n'a pas de point brûlant
+        s += abLC[i] * abExtL(d) * (nl * sh * w * w / (d2 + sr * sr));
+      }
+      return s;
+    }
   \n#endif`;
   C.fog_fragment = `#ifdef USE_FOG
     { vec3 abV = vFogWorld - cameraPosition; float abD = length(abV);
       if (cameraPosition.y > 0.0) gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(0.07, 0.10, 0.20) * fogColor.x, 1.0 - exp(-abD * 0.0007));      // caméra sortie de l'eau : une simple brume d'air
-      else { vec3 abE = abExt(abD); gl_FragColor.rgb = gl_FragColor.rgb * abE + abWater(abV / max(abD, 1e-4), cameraPosition.y, fogColor.x) * (1.0 - abE); } }
+      else {
+        #ifdef AB_WARM
+          vec3 abE = abExtL(abD);            // lampions et braises : leur lumière chaude reste chaude de loin
+        #else
+          vec3 abE = abExt(abD);
+        #endif
+        gl_FragColor.rgb = gl_FragColor.rgb * abE + abWater(abV / max(abD, 1e-4), cameraPosition.y, fogColor.x) * (1.0 - abE); } }
   #endif`;
   const rep = (name, a, b) => {
     if (C[name].indexOf(a) < 0) console.error('abysses : morceau de shader introuvable', name, a);
@@ -104,6 +127,26 @@
     'getDirectionalLightInfo( directionalLight, geometry, directLight );\n#ifdef USE_FOG\n directLight.color *= abSun(vFogWorld);\n#endif');
   rep('lights_fragment_begin', 'irradiance += getHemisphereLightIrradiance( hemisphereLights[ i ], geometry.normal );',
     'irradiance += getHemisphereLightIrradiance( hemisphereLights[ i ], geometry.normal )\n#ifdef USE_FOG\n * abAmb(vFogWorld)\n#endif\n;');
+  rep('lights_fragment_begin', 'vec3 irradiance = getAmbientLightIrradiance( ambientLightColor );',
+    'vec3 irradiance = getAmbientLightIrradiance( ambientLightColor );\n#ifdef USE_FOG\n irradiance += abLocal(vFogWorld, inverseTransformDirection(geometry.normal, viewMatrix));\n#endif');
+  // l'eau éteint aussi la lumière des phares et des lampes : le rouge d'abord ; les phares faiblissent comme le carré de la distance
+  rep('lights_fragment_begin', 'getSpotLightInfo( spotLight, geometry, directLight );',
+    'getSpotLightInfo( spotLight, geometry, directLight );\n#ifdef USE_FOG\n { float abd = length(spotLight.position - geometry.position); directLight.color *= abExt(abd) / (1.0 + abd * abd * 0.02); }\n#endif');
+  rep('lights_fragment_begin', 'getPointLightInfo( pointLight, geometry, directLight );',
+    'getPointLightInfo( pointLight, geometry, directLight );\n#ifdef USE_FOG\n directLight.color *= abExt(length(pointLight.position - geometry.position));\n#endif');
+
+  /* ---------- les lumières du fond : jusqu'à 16 à la fois (les plus proches de la caméra), pour toutes les matières et pour l'eau ---------- */
+  const NL = 16, LUM = (AB.LUM = { list: [], P: [], C: [], A: [], n: 0, max: AB.quality === 'haut' ? NL : 7 });
+  for (let i = 0; i < NL; i++) { LUM.P.push(new T.Vector4()); LUM.C.push(new T.Vector3()); LUM.A.push(new T.Vector4(0, -1, 0, -1)); }
+  for (const k in T.ShaderLib) { const u = T.ShaderLib[k].uniforms; if (u && u.fogColor) { u.abLP = { value: LUM.P }; u.abLC = { value: LUM.C }; u.abLA = { value: LUM.A }; } }
+  // o = { p: Vector3 (monde), c: [r, v, b] (peut dépasser 1), r: portée en mètres, k: 0 à 1, et soit a: [x, y, z] + cos (axe et demi-angle de l'abat-jour), soit src (taille d'une source qui éclaire partout) }
+  LUM.add = function (o) { o.k = o.k === undefined ? 1 : o.k; LUM.list.push(o); return o; };
+  LUM.update = function (cam) {
+    const L = LUM.list; for (const o of L) o.s = o.k > 0 ? o.p.distanceTo(cam) - o.r : 1e9;
+    L.sort((a, b) => a.s - b.s); let n = 0;
+    for (; n < L.length && n < LUM.max && L[n].s < 420; n++) { const o = L[n]; LUM.P[n].set(o.p.x, o.p.y, o.p.z, o.r); LUM.C[n].set(o.c[0] * o.k, o.c[1] * o.k, o.c[2] * o.k); if (o.a) LUM.A[n].set(o.a[0], o.a[1], o.a[2], o.cos); else LUM.A[n].set(o.src || 1.2, 0, 0, -1); }
+    LUM.n = n;
+  };
 
   /* ---------- petites aides ---------- */
   AB.canvas = function (w, h, draw) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); return c; };
@@ -149,12 +192,69 @@
     const camera = new T.PerspectiveCamera(58, 1, 0.3, 1400);
     const hdr = R.capabilities.isWebGL2 && (R.extensions.has('EXT_color_buffer_float') || R.extensions.has('EXT_color_buffer_half_float'));
     const type = hdr ? T.HalfFloatType : T.UnsignedByteType;
-    const E = { R, scene, camera, exposure: 1, bloom: 0.55, scale: 1, W: 2, H: 2, hdr };
+    const hi = AB.quality === 'haut';
+    R.shadowMap.enabled = hi; R.shadowMap.type = T.PCFShadowMap;       // ombres portées des phares (qualité haute)
+    const E = { R, scene, camera, exposure: 1, bloom: 0.55, scale: 1, W: 2, H: 2, hdr, vol: 1, soft: hi ? 1 : 0, spots: [] };
 
     const quad = new T.Mesh(new T.PlaneGeometry(2, 2)), ocam = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1), qscene = new T.Scene();
     qscene.add(quad); quad.frustumCulled = false;
     const VS = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }';
     const mat = (fs, u) => new T.ShaderMaterial({ vertexShader: VS, fragmentShader: fs, uniforms: u, depthTest: false, depthWrite: false, fog: false });
+    const DEPTH = 'uniform sampler2D tD; uniform float uNear, uFar; float abLin(vec2 uv){ float z = texture2D(tD, uv).x * 2.0 - 1.0; return 2.0 * uNear * uFar / (uFar + uNear - z * (uFar - uNear)); }';
+    /* La lumière que l'eau renvoie vers l'œil autour de chaque source : calculée exactement (pas de particules ni d'images plaquées).
+       Le long du rayon de chaque pixel, de la caméra jusqu'au premier objet, une source en p éclaire l'eau en 1/d² : la somme a une
+       forme fermée (deux arcs tangents). Les cloches n'éclairent que sous leur bord, les phares dans leur cône : on ne garde que
+       la partie du rayon qui traverse ce cône. Ce que cache un objet (rayon plus court) disparaît tout seul. */
+    const mVol = new T.ShaderMaterial({ depthTest: false, depthWrite: false, fog: false,
+      uniforms: { tD: { value: null }, uNear: { value: 0.3 }, uFar: { value: 1400 }, uIP: { value: new T.Matrix4() }, uCW: { value: new T.Matrix4() }, uN: { value: 0 }, uK: { value: 1 },
+        abLP: { value: LUM.P }, abLC: { value: LUM.C }, abLA: { value: LUM.A },
+        uSP: { value: [new T.Vector3(), new T.Vector3()] }, uSA: { value: [new T.Vector3(0, 0, 1), new T.Vector3(0, 0, 1)] }, uSC: { value: new T.Vector3() } },
+      vertexShader: 'uniform mat4 uIP, uCW; varying vec2 vUv; varying vec3 vRay; void main(){ vUv = uv; vec4 q = uIP * vec4(position.xy, 1.0, 1.0); vRay = mat3(uCW) * (q.xyz / -q.z); gl_Position = vec4(position.xy, 0.0, 1.0); }',
+      fragmentShader: DEPTH + AB.GLSL + `
+        uniform mat4 uCW; uniform int uN; uniform float uK; uniform vec4 abLP[16]; uniform vec3 abLC[16]; uniform vec4 abLA[16]; uniform vec3 uSP[2], uSA[2], uSC;
+        varying vec2 vUv; varying vec3 vRay;
+        // partie [t0, t1] du rayon co + t d (t de 0 à T) à l'intérieur du cône de sommet 0, d'axe a, de cosinus c (c < -0.5 : pas de cône)
+        bool cone(vec3 co, vec3 d, vec3 a, float c, float T, out float t0, out float t1) {
+          t0 = 0.0; t1 = T; if (c < -0.5) return T > 0.0;
+          float da = dot(d, a), ca = dot(co, a), dc = dot(d, co), cc = dot(co, co), c2 = c * c;
+          float A = da * da - c2, B = 2.0 * (da * ca - c2 * dc), C = ca * ca - c2 * cc;
+          if (abs(A) < 1e-5) A = 1e-5;
+          float disc = B * B - 4.0 * A * C, r1 = 0.0, r2 = 0.0;
+          if (disc > 0.0) { float s = sqrt(disc); r1 = (-B - s) / (2.0 * A); r2 = (-B + s) / (2.0 * A); if (r1 > r2) { float x = r1; r1 = r2; r2 = x; } }
+          r1 = clamp(r1, 0.0, T); r2 = clamp(r2, 0.0, T); t0 = 1e9; t1 = -1e9; vec3 v;
+          v = co + d * (0.5 * r1); if (r1 > 1e-3 && dot(v, a) >= c * length(v)) { t0 = 0.0; t1 = r1; }
+          v = co + d * (0.5 * (r1 + r2)); if (r2 - r1 > 1e-3 && dot(v, a) >= c * length(v)) { t0 = min(t0, r1); t1 = max(t1, r2); }
+          v = co + d * (0.5 * (r2 + T)); if (T - r2 > 1e-3 && dot(v, a) >= c * length(v)) { t0 = min(t0, r2); t1 = max(t1, T); }
+          return t1 > t0;
+        }
+        // src : taille de la source (adoucit le cœur) ; g : part de lumière renvoyée vers l'avant (0 = dans toutes les directions)
+        vec3 halo(vec3 p, vec3 a, float c, float range, vec3 col, vec3 o, vec3 d, float T, float src, float g) {
+          bool warm = g <= 0.0;
+          vec3 co = o - p; float tc = -dot(co, d), h2 = max(dot(co, co) - tc * tc, 0.0);
+          if (h2 > range * range || tc < -range) return vec3(0.0);
+          float t0, t1; if (!cone(co, d, a, c, min(T, tc + range), t0, t1)) return vec3(0.0);
+          t0 = max(t0, tc - range); if (t1 <= t0) return vec3(0.0);
+          float h = sqrt(h2 + src * src), I = (atan((t1 - tc) / h) - atan((t0 - tc) / h)) / h;
+          float tm = clamp(tc, t0, t1), rm = sqrt(h2 + (tm - tc) * (tm - tc)), w = 1.0 - h2 / (range * range), ph = 1.0;
+          if (g > 0.0) { float cs = dot(normalize(co + d * tm + vec3(1e-3, 2e-3, 1e-3)), -d); ph = pow((1.0 + g * g) / (1.0 + g * g - 2.0 * g * cs), 1.5); }
+          return col * (warm ? abExtL(rm + tm) : abExt(rm + tm)) * (I * w * w * ph);
+        }
+        void main(){
+          float lin = abLin(vUv), len = length(vRay), T = lin * len; vec3 d = vRay / len, o = uCW[3].xyz, s = vec3(0.0);
+          if (o.y < 0.5) {
+            for (int i = 0; i < 16; i++) { if (i >= uN) break; s += halo(abLP[i].xyz, abLA[i].xyz, abLA[i].w, abLP[i].w, abLC[i], o, d, T, abLA[i].w < -0.5 ? abLA[i].x : 1.0 + abLP[i].w * 0.03, 0.0); }
+            s *= 0.0013;
+            if (uSC.x + uSC.y + uSC.z > 0.0) for (int i = 0; i < 2; i++) {      // les phares : un cœur étroit et une nappe plus large
+              s += halo(uSP[i], uSA[i], 0.955, 75.0, uSC, o, d, T, 1.1, 0.55) * 0.0030 + halo(uSP[i], uSA[i], 0.86, 60.0, uSC, o, d, T, 1.6, 0.55) * 0.0012;
+            }
+          }
+          gl_FragColor = vec4(s * uK, lin);          // la profondeur est gardée à côté : elle sert à remonter proprement en pleine définition
+        }` });
+    const mSoft = mat(`uniform sampler2D t; uniform vec2 px; varying vec2 vUv;
+      void main(){ vec3 c = texture2D(t, vUv).rgb * 0.25; vec2 a = px * 1.6, b = px * 3.2;
+        c += (texture2D(t, vUv + vec2(a.x, a.y)).rgb + texture2D(t, vUv + vec2(-a.x, a.y)).rgb + texture2D(t, vUv + vec2(a.x, -a.y)).rgb + texture2D(t, vUv - a).rgb) * 0.125;
+        c += (texture2D(t, vUv + vec2(b.x, 0.0)).rgb + texture2D(t, vUv - vec2(b.x, 0.0)).rgb + texture2D(t, vUv + vec2(0.0, b.y)).rgb + texture2D(t, vUv - vec2(0.0, b.y)).rgb) * 0.0625;
+        gl_FragColor = vec4(c, 1.0); }`, { t: { value: null }, px: { value: new T.Vector2() } });
     const mBright = mat(`uniform sampler2D t; uniform vec2 px; varying vec2 vUv;
       void main(){ vec3 c = (texture2D(t, vUv + px * vec2(-1.0, -1.0)).rgb + texture2D(t, vUv + px * vec2(1.0, -1.0)).rgb + texture2D(t, vUv + px * vec2(-1.0, 1.0)).rgb + texture2D(t, vUv + px).rgb) * 0.25;
         float b = max(c.r, max(c.g, c.b)); float k = clamp((b - 0.8) / 1.4, 0.0, 1.0);
@@ -166,28 +266,42 @@
         s += (texture2D(t, vUv + px * vec2(1.0, 0.0)).rgb + texture2D(t, vUv - px * vec2(1.0, 0.0)).rgb + texture2D(t, vUv + px * vec2(0.0, 1.0)).rgb + texture2D(t, vUv - px * vec2(0.0, 1.0)).rgb) * 2.0;
         s += texture2D(t, vUv + px).rgb + texture2D(t, vUv - px).rgb + texture2D(t, vUv + px * vec2(1.0, -1.0)).rgb + texture2D(t, vUv + px * vec2(-1.0, 1.0)).rgb;
         gl_FragColor = vec4(s / 16.0 + texture2D(a, vUv).rgb, 1.0); }`, { t: { value: null }, a: { value: null }, px: { value: new T.Vector2() } });
-    const mFinal = mat(`uniform sampler2D t, b; uniform float exposure, bloom, time, dark; varying vec2 vUv;
+    const mFinal = mat(DEPTH + `uniform sampler2D t, b, v, sf; uniform float exposure, bloom, time, dark, soft; uniform vec2 vsz; varying vec2 vUv;
+      // la lumière de l'eau est calculée en demi-définition : chaque pixel reprend celle de ses voisins qui sont à la même profondeur (pas de frange autour des silhouettes)
+      vec3 volUp(vec2 uv, float dz) {
+        vec2 p = uv * vsz - 0.5, f = fract(p), q = (floor(p) + 0.5) / vsz, e = 1.0 / vsz;
+        vec4 a = texture2D(v, q), b2 = texture2D(v, q + vec2(e.x, 0.0)), c = texture2D(v, q + vec2(0.0, e.y)), d = texture2D(v, q + e);
+        vec4 w = vec4((1.0 - f.x) * (1.0 - f.y), f.x * (1.0 - f.y), (1.0 - f.x) * f.y, f.x * f.y) + 0.02;
+        w /= 0.03 * dz + abs(vec4(a.a, b2.a, c.a, d.a) - dz) + 0.01;
+        return (a.rgb * w.x + b2.rgb * w.y + c.rgb * w.z + d.rgb * w.w) / (w.x + w.y + w.z + w.w);
+      }
       vec3 aces(vec3 x){ return clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0); }
       float hash(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
       void main(){
         vec2 d = vUv - 0.5; float r2 = dot(d, d);
         // très légère aberration du hublot vers les bords
         vec3 c = vec3(texture2D(t, clamp(vUv - d * r2 * 0.012, 0.002, 0.998)).r, texture2D(t, vUv).g, texture2D(t, clamp(vUv + d * r2 * 0.012, 0.002, 0.998)).b);
+        // l'eau trouble le lointain : plus c'est loin, plus l'image est douce (seul le premier plan reste net)
+        float dz = abLin(vUv);
+        if (soft > 0.0) c = mix(c, texture2D(sf, vUv).rgb, soft * smoothstep(14.0, 120.0, dz) * 0.9);
+        c += volUp(vUv, dz);
         c += texture2D(b, vUv).rgb * bloom;
         c *= exposure * (1.0 - r2 * (0.85 + dark * 0.5));
         c = aces(c);
         c = pow(c, vec3(1.0 / 2.2));
         c = mix(c, c * c * (3.0 - 2.0 * c), 0.25);
         c += (hash(vUv * 917.0 + time) - 0.5) * 0.018;
-        gl_FragColor = vec4(c, 1.0); }`, { t: { value: null }, b: { value: null }, exposure: { value: 1 }, bloom: { value: 0.5 }, time: { value: 0 }, dark: { value: 0 } });
+        gl_FragColor = vec4(c, 1.0); }`, { t: { value: null }, b: { value: null }, v: { value: null }, sf: { value: null }, tD: { value: null }, uNear: { value: 0.3 }, uFar: { value: 1400 }, soft: { value: 0 }, vsz: { value: new T.Vector2(2, 2) }, exposure: { value: 1 }, bloom: { value: 0.5 }, time: { value: 0 }, dark: { value: 0 } });
 
-    let rtScene = null, downs = [], ups = [];
+    let rtScene = null, rtVol = null, rtSoft = null, downs = [], ups = [];
     const mk = (w, h, o) => new T.WebGLRenderTarget(Math.max(2, w | 0), Math.max(2, h | 0), Object.assign({ type, minFilter: T.LinearFilter, magFilter: T.LinearFilter, depthBuffer: false, stencilBuffer: false }, o || {}));
     E.resize = function (w, h, pr) {
       const s = E.scale * (pr || 1); E.W = Math.max(2, Math.round(w * s)); E.H = Math.max(2, Math.round(h * s));
       R.setPixelRatio(1); R.setSize(w * (pr || 1), h * (pr || 1), false);
-      [rtScene].concat(downs, ups).forEach((r) => r && r.dispose());
-      rtScene = mk(E.W, E.H, { depthBuffer: true, samples: AB.quality === 'haut' && hdr ? 4 : 0 });
+      [rtScene, rtVol, rtSoft].concat(downs, ups).forEach((r) => r && r.dispose()); if (rtScene && rtScene.depthTexture) rtScene.depthTexture.dispose();
+      rtScene = mk(E.W, E.H, { depthBuffer: true, samples: hi && hdr ? 4 : 0, depthTexture: R.capabilities.isWebGL2 ? new T.DepthTexture(E.W, E.H) : undefined });
+      if (rtScene.depthTexture) { rtScene.depthTexture.minFilter = rtScene.depthTexture.magFilter = T.NearestFilter; }
+      const vs = hi ? 2 : 3; rtVol = mk(E.W / vs, E.H / vs); rtSoft = hi ? mk(E.W / 2, E.H / 2) : null;
       downs = []; ups = [];
       let bw = E.W / 2, bh = E.H / 2;
       for (let i = 0; i < 5; i++) { downs.push(mk(bw, bh)); if (i < 4) ups.push(mk(bw, bh)); bw /= 2; bh /= 2; }
@@ -196,12 +310,22 @@
     };
     const pass = (m, target) => { quad.material = m; R.setRenderTarget(target); R.render(qscene, ocam); };
     E.render = function () {
+      LUM.update(camera.position); scene.fog.color.b = LUM.n;
       R.setRenderTarget(rtScene); R.render(scene, camera);
+      const dT = rtScene.depthTexture;
+      if (dT) {
+        const u = mVol.uniforms; u.tD.value = dT; u.uNear.value = camera.near; u.uFar.value = camera.far; u.uIP.value.copy(camera.projectionMatrixInverse); u.uCW.value.copy(camera.matrixWorld); u.uN.value = LUM.n; u.uK.value = E.vol;
+        u.uSC.value.set(0, 0, 0);
+        for (let i = 0; i < 2 && i < E.spots.length; i++) { const sp = E.spots[i]; sp.getWorldPosition(u.uSP.value[i]); sp.target.getWorldPosition(u.uSA.value[i]).sub(u.uSP.value[i]).normalize(); if (i === 0) u.uSC.value.set(0.91, 0.96, 1.0).multiplyScalar(sp.intensity * 50 * (E.spotK || 1)); }
+        pass(mVol, rtVol);
+        if (rtSoft) { mSoft.uniforms.t.value = rtScene.texture; mSoft.uniforms.px.value.set(1 / rtSoft.width, 1 / rtSoft.height); pass(mSoft, rtSoft); }
+      }
       mBright.uniforms.t.value = rtScene.texture; mBright.uniforms.px.value.set(0.5 / downs[0].width, 0.5 / downs[0].height); pass(mBright, downs[0]);
       for (let i = 1; i < downs.length; i++) { mDown.uniforms.t.value = downs[i - 1].texture; mDown.uniforms.px.value.set(0.5 / downs[i].width, 0.5 / downs[i].height); pass(mDown, downs[i]); }
       let prev = downs[downs.length - 1];
       for (let i = ups.length - 1; i >= 0; i--) { mUp.uniforms.t.value = prev.texture; mUp.uniforms.a.value = downs[i].texture; mUp.uniforms.px.value.set(1 / prev.width, 1 / prev.height); pass(mUp, ups[i]); prev = ups[i]; }
-      mFinal.uniforms.t.value = rtScene.texture; mFinal.uniforms.b.value = prev.texture;
+      mFinal.uniforms.t.value = rtScene.texture; mFinal.uniforms.b.value = prev.texture; mFinal.uniforms.v.value = dT ? rtVol.texture : null; mFinal.uniforms.sf.value = rtSoft ? rtSoft.texture : null;
+      mFinal.uniforms.vsz.value.set(rtVol.width, rtVol.height); mFinal.uniforms.tD.value = dT || null; mFinal.uniforms.uNear.value = camera.near; mFinal.uniforms.uFar.value = camera.far; mFinal.uniforms.soft.value = dT && rtSoft ? E.soft : 0;
       mFinal.uniforms.exposure.value = E.exposure; mFinal.uniforms.bloom.value = E.bloom; mFinal.uniforms.time.value = AB.U.uTime.value % 10; mFinal.uniforms.dark.value = E.dark || 0;
       pass(mFinal, null);
     };

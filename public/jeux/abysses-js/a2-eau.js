@@ -224,6 +224,7 @@ ${SKY}
           float d = -vW.y, dep = exp(-d / 24.0) * smoothstep(0.0, 1.2, d) * (1.0 - smoothstep(0.82, 1.0, vQ.y));
           float fl = 0.72 + 0.28 * sin(uTime * 0.7 + vI.x * 12.0), dist = length(vW - cameraPosition);
           float a = e * st * dep * fl * vI.y * smoothstep(2.0, 16.0, dist) * exp(-dist * 0.013) * 0.95;
+          a *= mix(1.0, 0.25, smoothstep(40.0, 95.0, -cameraPosition.y));        // vus du fond, les rayons ne sont plus qu'un souvenir
           gl_FragColor = vec4(vec3(0.50, 0.92, 0.95) * a * (0.35 + uDay), 1.0); }`,
     });
     const shafts = new T.Mesh(sg, shaftMat); shafts.frustumCulled = false; shafts.renderOrder = 6; scene.add(shafts); W.shafts = shafts;

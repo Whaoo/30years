@@ -45,8 +45,8 @@
     });
     for (const p of lamps) {
       const sd = Math.sign(p[0]) || 1; lens.push(add(g, new T.CircleGeometry(0.17, 14), new T.MeshBasicMaterial({ color: 0x222222 }), p[0], p[1], p[2] + 0.02));
-      const sp = new T.SpotLight(0xe8f4ff, 0, 150, 0.78, 0.6, 1.0); sp.position.set(p[0], p[1], p[2]); sp.target.position.set(sd * 2.0, -9, 42); g.add(sp, sp.target); spots.push(sp);
-      const c = new T.Mesh(new T.ConeGeometry(17, 30, 26, 1, true).translate(0, -15, 0).rotateX(-Math.PI / 2), coneMat); c.position.copy(sp.position); c.lookAt(sp.target.position); c.frustumCulled = false; c.renderOrder = 8; g.add(c);
+      const sp = new T.SpotLight(0xe8f4ff, 0, 150, 0.78, 0.6, 1.0); sp.position.set(p[0], p[1], p[2]); sp.target.position.set(sd * 2.0, -9, 42); sp.castShadow = AB.quality === 'haut' && sd > 0; sp.shadow.mapSize.set(1024, 1024); sp.shadow.bias = -0.0006; sp.shadow.normalBias = 0.05; sp.shadow.camera.near = 1.2;  g.add(sp, sp.target); spots.push(sp);
+      const c = new T.Mesh(new T.ConeGeometry(17, 30, 26, 1, true).translate(0, -15, 0).rotateX(-Math.PI / 2), coneMat); c.position.copy(sp.position); c.lookAt(sp.target.position); c.frustumCulled = false; c.renderOrder = 8; c.visible = false; g.add(c);
     }
     const self = new T.PointLight(0xbfe0ff, 0, 11, 1.4); self.position.set(0, 3, -1.5); g.add(self);
     return { lens, spots, coneMat, self };
