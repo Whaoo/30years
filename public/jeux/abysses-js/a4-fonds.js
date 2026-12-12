@@ -15,11 +15,12 @@
     const M = AB.MAP, w = (AB.fbm(x * 0.004 + 7, z * 0.004 + 3, 3) - 0.5) * 2;
     const q = z * 0.92 + x * 0.22 + 70 * w, s = AB.smooth(80, 640, q);
     let d = 27 + 258 * s * s * (3 - 2 * s) * 0.55 + 258 * s * 0.45;
-    d += (AB.fbm(x * 0.011 + 31, z * 0.011 + 5, 5) - 0.5) * (16 + d * 0.24);
+    const a = Math.hypot(x - M.antre[0], z - M.antre[2]), calm = 1 - 0.92 * Math.exp(-(a * a) / (175 * 175));      // autour de l'antre, le fond s'aplanit : on voit le kraken de loin
+    d += (AB.fbm(x * 0.011 + 31, z * 0.011 + 5, 5) - 0.5) * (16 + d * 0.15) * calm;
     const rg = 1 - Math.abs(2 * AB.noise(x * 0.021 + 13, z * 0.021 + 40) - 1);
-    d -= Math.pow(rg, 3.2) * (9 + d * 0.16) * AB.smooth(0.25, 0.6, AB.noise(x * 0.006 + 80, z * 0.006 + 2));
+    d -= Math.pow(rg, 3.2) * (9 + d * 0.16) * AB.smooth(0.25, 0.6, AB.noise(x * 0.006 + 80, z * 0.006 + 2)) * calm;
     const dc = (x - M.canyon(z)) / 30; d += 38 * Math.exp(-dc * dc) * AB.smooth(70, 230, z);
-    const a = Math.hypot(x - M.antre[0], z - M.antre[2]); d += 32 * Math.exp(-(a * a) / (85 * 85));
+    d += 30 * Math.exp(-(a * a) / (150 * 150));
     const st = Math.hypot(x, z); d = AB.lerp(Math.max(d, 30), d, AB.smooth(25, 70, st));   // un creux de sable sous le point de départ
     return Math.max(14, d);
   };
@@ -66,7 +67,7 @@
       g.putImageData(im, 0, 0);
     }), { aniso: 8 });
     const relief = AB.tex(AB.normalMap(512, (u, v) => tile(u, v, 1.4, 5, 9) * 1.0 + 0.16 * Math.sin((u * 9 + tile(u, v, 0.8, 2, 21) * 1.5) * 6.2832) + tile(u, v, 5, 3, 30) * 0.25, 4.5), { data: true, aniso: 8 });
-    const ground = new T.Mesh(tg, new T.MeshStandardMaterial({ vertexColors: true, map: grain, normalMap: relief, normalScale: new T.Vector2(1.1, 1.1), roughness: 0.95, metalness: 0 }));
+    const ground = new T.Mesh(tg, new T.MeshStandardMaterial({ vertexColors: true, map: grain, normalMap: relief, normalScale: new T.Vector2(0.7, 0.7), roughness: 0.95, metalness: 0 }));
     ground.frustumCulled = false; scene.add(ground); G.ground = ground;
 
     /* ----- semis d'objets en grand nombre ----- */
@@ -158,8 +159,8 @@
 
     /* ----- les lampes des abysses : des tiges sombres au bout qui luit ----- */
     {
-      const list = scatter(hi ? 900 : 420, (x, z, d) => {
-        if (d < 110 || AB.noise(x * 0.018 + 3, z * 0.018 + 33) < 0.40) return null;
+      const list = scatter(hi ? 1500 : 650, (x, z, d) => {
+        if (d < 58 || AB.noise(x * 0.018 + 3, z * 0.018 + 33) < 0.38) return null;
         const h = 0.8 + rnd() * rnd() * 5.5, hue = rnd();
         return { s: 1, h, lean: (rnd() - 0.5) * 0.5, ry: rnd() * 6.28, col: hue < 0.5 ? [0.15, 1.0, 0.95] : hue < 0.8 ? [0.45, 0.4, 1.0] : [0.5, 1.0, 0.35], k: 1.6 + rnd() * 2.6 };
       });
@@ -225,7 +226,7 @@
     {
       const halo = AB.tex(AB.canvas(128, 128, (g) => { const gr = g.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, 'rgba(255,240,200,1)'); gr.addColorStop(0.25, 'rgba(255,200,90,0.45)'); gr.addColorStop(1, 'rgba(255,170,40,0)'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); }), { clamp: true });
       const eg = new T.OctahedronGeometry(0.55).scale(1, 1.7, 1), em = new T.MeshBasicMaterial({ color: new T.Color(3.4, 2.5, 0.9) });
-      const spots = [[34, -40, 5], [-52, 30, 6], [70, 95, 5], [-108, 150, 7], [-60, 250, 9], [60, 235, 6], [-96, 355, 10], [120, 380, 7], [-20, 470, 6], [-150, 585, 9], [78, 528, 5], [190, 655, 7]];
+      const spots = [[34, -40, 5], [-52, 30, 6], [70, 95, 5], [-108, 150, 7], [-60, 250, 9], [60, 235, 6], [-96, 355, 10], [120, 380, 7], [-20, 470, 6], [-150, 585, 9], [78, 528, 5], [162, 612, 9]];
       spots.forEach((s, i) => {
         const y = AB.groundY(s[0], s[1]) + s[2], m = new T.Mesh(eg, em); m.position.set(s[0], y, s[1]);
         const h = new T.Sprite(new T.SpriteMaterial({ map: halo, blending: T.AdditiveBlending, depthWrite: false, transparent: true, fog: false, color: new T.Color(1.6, 1.3, 0.8) })); h.scale.setScalar(7); m.add(h);

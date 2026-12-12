@@ -53,12 +53,12 @@
     #define AB_SUN_UP vec3(${(-AB.SUN.x).toFixed(4)}, ${(-AB.SUN.y).toFixed(4)}, ${(-AB.SUN.z).toFixed(4)})
     #define AB_SLOPE vec2(${SL[0].toFixed(4)}, ${SL[1].toFixed(4)})
     // ce qu'il reste de la lumière du jour à la profondeur d : le rouge part d'abord, le bleu en dernier
-    vec3 abAbsorb(float d) { return exp(-max(d, 0.0) * vec3(0.085, 0.034, 0.0215)); }
+    vec3 abAbsorb(float d) { return exp(-max(d, 0.0) * vec3(0.11, 0.050, 0.032)); }
     // couleur de l'eau quand on regarde dans la direction dir depuis la hauteur camY
     vec3 abWater(vec3 dir, float camY, float day) {
       float d = max(-camY, 0.0);
       float de = max(d - dir.y * 34.0, 0.0);
-      vec3 c = vec3(0.016, 0.30, 0.47) * abAbsorb(de);
+      vec3 c = vec3(0.008, 0.21, 0.42) * abAbsorb(de);
       float s = max(dot(dir, AB_SUN_UP), 0.0);
       c += vec3(0.08, 0.36, 0.42) * (pow(s, 5.0) * 0.8 + pow(s, 40.0) * 1.2) * abAbsorb(d * 1.15);
       return c * day;
@@ -156,7 +156,7 @@
     const mat = (fs, u) => new T.ShaderMaterial({ vertexShader: VS, fragmentShader: fs, uniforms: u, depthTest: false, depthWrite: false, fog: false });
     const mBright = mat(`uniform sampler2D t; uniform vec2 px; varying vec2 vUv;
       void main(){ vec3 c = (texture2D(t, vUv + px * vec2(-1.0, -1.0)).rgb + texture2D(t, vUv + px * vec2(1.0, -1.0)).rgb + texture2D(t, vUv + px * vec2(-1.0, 1.0)).rgb + texture2D(t, vUv + px).rgb) * 0.25;
-        float b = max(c.r, max(c.g, c.b)); float k = clamp((b - 1.0) / 1.7, 0.0, 1.0);
+        float b = max(c.r, max(c.g, c.b)); float k = clamp((b - 0.8) / 1.4, 0.0, 1.0);
         gl_FragColor = vec4(min(c * k * k * (3.0 - 2.0 * k), vec3(24.0)), 1.0); }`, { t: { value: null }, px: { value: new T.Vector2() } });
     const mDown = mat(`uniform sampler2D t; uniform vec2 px; varying vec2 vUv;
       void main(){ gl_FragColor = vec4((texture2D(t, vUv + px * vec2(-1.0, -1.0)).rgb + texture2D(t, vUv + px * vec2(1.0, -1.0)).rgb + texture2D(t, vUv + px * vec2(-1.0, 1.0)).rgb + texture2D(t, vUv + px).rgb) * 0.25, 1.0); }`, { t: { value: null }, px: { value: new T.Vector2() } });
@@ -171,7 +171,7 @@
       void main(){
         vec2 d = vUv - 0.5; float r2 = dot(d, d);
         // très légère aberration du hublot vers les bords
-        vec3 c = vec3(texture2D(t, vUv - d * r2 * 0.012).r, texture2D(t, vUv).g, texture2D(t, vUv + d * r2 * 0.012).b);
+        vec3 c = vec3(texture2D(t, clamp(vUv - d * r2 * 0.012, 0.002, 0.998)).r, texture2D(t, vUv).g, texture2D(t, clamp(vUv + d * r2 * 0.012, 0.002, 0.998)).b);
         c += texture2D(b, vUv).rgb * bloom;
         c *= exposure * (1.0 - r2 * (0.85 + dark * 0.5));
         c = aces(c);
