@@ -86,14 +86,15 @@
   C.fog_pars_fragment = '#ifdef USE_FOG\n uniform vec3 fogColor; uniform float fogDensity; varying float vFogDepth; varying vec3 vFogWorld;\n' + AB.GLSL + `
     vec3 abSun(vec3 wp) {
       float d = -wp.y; float c = 0.0;
-      if (d < 75.0 && fogColor.y > 0.0) { vec2 q = wp.xz + wp.y * AB_SLOPE; c = (abCaustic(q * 0.23, fogDensity * 0.45) + 0.6 * abCaustic(q * 0.11 + 0.37, fogDensity * 0.33)) * exp(-d / 26.0) * fogColor.y; }
+      if (d > 0.0 && d < 75.0 && fogColor.y > 0.0) { vec2 q = wp.xz + wp.y * AB_SLOPE; c = (abCaustic(q * 0.23, fogDensity * 0.45) + 0.6 * abCaustic(q * 0.11 + 0.37, fogDensity * 0.33)) * exp(-d / 26.0) * fogColor.y; }
       return abAbsorb(d) * fogColor.x * (0.62 + c * 3.4);
     }
     vec3 abAmb(vec3 wp) { return abAbsorb(-wp.y * 0.9) * fogColor.x; }
   \n#endif`;
   C.fog_fragment = `#ifdef USE_FOG
-    { vec3 abV = vFogWorld - cameraPosition; float abD = length(abV); vec3 abE = abExt(abD);
-      gl_FragColor.rgb = gl_FragColor.rgb * abE + abWater(abV / max(abD, 1e-4), cameraPosition.y, fogColor.x) * (1.0 - abE); }
+    { vec3 abV = vFogWorld - cameraPosition; float abD = length(abV);
+      if (cameraPosition.y > 0.0) gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(0.07, 0.10, 0.20) * fogColor.x, 1.0 - exp(-abD * 0.0007));      // caméra sortie de l'eau : une simple brume d'air
+      else { vec3 abE = abExt(abD); gl_FragColor.rgb = gl_FragColor.rgb * abE + abWater(abV / max(abD, 1e-4), cameraPosition.y, fogColor.x) * (1.0 - abE); } }
   #endif`;
   const rep = (name, a, b) => {
     if (C[name].indexOf(a) < 0) console.error('abysses : morceau de shader introuvable', name, a);

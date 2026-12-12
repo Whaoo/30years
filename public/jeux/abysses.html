@@ -49,6 +49,7 @@
   table.sc { margin: 4px auto 12px; border-collapse: collapse; font-size: 15.5px; min-width: min(380px, 100%); } table.sc td { padding: 6px 8px; text-align: left; border-bottom: 1px solid rgba(223, 243, 255, 0.14); } table.sc td:last-child { text-align: right; font-weight: 600; }
   table.sc tr.tot td { border: 0; font: 700 24px Fraunces, serif; color: var(--or); }
   #liste { text-align: left; display: grid; gap: 7px; margin: 0 0 14px; } #liste div { background: rgba(223, 243, 255, 0.07); border-radius: 12px; padding: 9px 13px; font-size: 14px; line-height: 1.4; } #liste div.non { opacity: 0.5; font-style: italic; } #liste b { color: var(--or); }
+  #choixSub { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 0 0 10px; }
   @media (pointer: fine) { .tac { display: none; } }
   @media (max-width: 560px) { #prof { font-size: 27px; } .pill { padding: 6px 10px; font-size: 13px; } #cap { bottom: 160px; } }
 </style>
@@ -57,7 +58,7 @@
 <canvas id="c"></canvas>
 <div id="hud" hidden>
   <div class="tl"><div id="prof">0<small>m</small></div><div id="zone">La lumière</div><div id="jauge"><i></i></div></div>
-  <div class="tr"><span class="pill" id="temps">5:00</span><span class="pill or" id="ecl">✦ 0/12</span><button class="pill" id="bCarnet">Carnet 0/12</button></div>
+  <div class="tr"><span class="pill" id="temps">5:00</span><span class="pill or" id="ecl">✦ 0/12</span><button class="pill" id="bCarnet">Carnet 0/13</button></div>
   <div id="scan" hidden><svg viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="42"/><circle id="scanArc" cx="50" cy="50" r="42"/></svg><div id="scanNom"></div></div>
   <div id="fiche" hidden></div>
   <div id="toast"></div>
@@ -70,6 +71,7 @@
   <p class="it">Une plongée sous la nuit polaire, des derniers rayons jusqu'au noir des abysses.</p>
   <p>Observe ce qui vit et ce qui luit (approche-toi, garde-le bien en face), retrouve les 12 éclats tombés à la mer, cherche le carillon englouti… et ce qui dort tout en bas. Tu as 5 minutes d'air.</p>
   <p class="touches" id="aide">Flèches ou ZQSD : avancer et tourner · Espace : monter · C : descendre · Maj : turbo · L : phares · souris : regarder autour</p>
+  <p class="touches" style="margin-bottom:6px">Ton sous-marin :</p><div id="choixSub"></div>
   <button class="go" id="bPlonger" disabled>Préparation de la plongée…</button><button class="go alt" id="bBalade" hidden>Balade libre, sans chrono</button>
 </div></div>
 <div id="fin" class="ecran" hidden><div class="carte">
@@ -85,6 +87,7 @@
 <script src="abysses-js/a3b-especes.js"></script>
 <script src="abysses-js/a4-fonds.js"></script>
 <script src="abysses-js/a6-merveilles.js"></script>
+<script src="abysses-js/a7-sousmarins.js"></script>
 <script src="abysses-js/a5-jeu.js"></script>
 <script src="abysses-js/a9-studio.js"></script>
 </body>

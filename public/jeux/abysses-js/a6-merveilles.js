@@ -87,6 +87,23 @@
       fragmentShader: 'varying vec3 vC; void main(){ float a = 1.0 - smoothstep(0.05, 0.5, length(gl_PointCoord - 0.5)); gl_FragColor = vec4(vC * a, 1.0); }',
     })); salps.frustumCulled = false; salps.renderOrder = 7; scene.add(salps);
 
+    /* ----- au-dessus de l'eau : l'archipel au loin, ses fenêtres allumées, le grand sapin et son Étoile ----- */
+    {
+      const neige = new T.MeshStandardMaterial({ color: 0xc9d8ea, roughness: 0.9 }), lum = [], d2 = new T.Object3D();
+      const isles = [[120, -790, 230, 96], [-300, -660, 150, 58], [560, -540, 130, 50], [-650, -330, 110, 40], [-760, 420, 140, 62]];
+      isles.forEach((q, n) => {
+        const g = new T.SphereGeometry(1, 40, 14, 0, 6.2832, 0, 1.5708), p = g.attributes.position;
+        for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), k = 0.7 + 0.6 * AB.noise3(x * 2.1 + n * 7, y * 2.1, z * 2.1 + 3) ; p.setXYZ(i, x * q[2] * (0.8 + 0.3 * k), Math.pow(Math.max(0, y), 1.6) * q[3] * k * 1.3 - 1.5, z * q[2] * (0.8 + 0.3 * k)); }
+        const m = new T.Mesh(AB.weld(g), neige); m.position.set(q[0], 0, q[1]); scene.add(m);
+        const nl = n === 0 ? 70 : 14; for (let i = 0; i < nl; i++) { const a = rnd() * 6.2832, r = q[2] * (0.35 + rnd() * 0.5); lum.push({ x: q[0] + Math.cos(a) * r, y: 3 + rnd() * q[3] * 0.28, z: q[1] + Math.sin(a) * r, s: 0.9 + rnd() * 1.3 }); }
+      });
+      const li = new T.InstancedMesh(new T.SphereGeometry(1, 6, 5), new T.MeshBasicMaterial({ color: new T.Color(5.0, 2.8, 0.9) }), lum.length);
+      lum.forEach((b, i) => { d2.position.set(b.x, b.y, b.z); d2.scale.setScalar(b.s); d2.updateMatrix(); li.setMatrixAt(i, d2.matrix); }); li.frustumCulled = false; scene.add(li);
+      const q = isles[0], ty = q[3] * 1.05, sap = new T.Mesh(new T.ConeGeometry(17, 62, 12), new T.MeshStandardMaterial({ color: 0x12301f, roughness: 0.9 })); sap.position.set(q[0], ty + 28, q[1]); scene.add(sap);
+      const et = new T.Sprite(new T.SpriteMaterial({ map: halo, blending: T.AdditiveBlending, depthWrite: false, transparent: true, fog: false, color: new T.Color(3.2, 2.6, 1.6) })); et.scale.setScalar(70); et.position.set(q[0], ty + 62, q[1]); scene.add(et);
+      Wd.isle = new T.Vector3(q[0], ty + 40, q[1]);
+    }
+
     const tmp = new T.Vector3();
     // renvoie la cloche que le sous-marin vient de frôler (pour la faire sonner), sinon rien
     Wd.update = function (dt, t, sub) {
