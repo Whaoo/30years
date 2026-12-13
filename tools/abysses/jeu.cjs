@@ -20,9 +20,9 @@ const { chromium } = require('playwright');
     return out;
   });
   console.log(JSON.stringify(r));
-  await p.screenshot({ path: 'out/j-hud.jpg', type: 'jpeg', quality: 86 });
+  await p.screenshot({ path: 'out/j-hud.jpg', type: 'jpeg', quality: 86, timeout: 150000 });       // le rendu logiciel a plusieurs images en file : laisser le temps
   console.log(JSON.stringify(await p.evaluate(() => { const a = window.abysses; a.Sc.air = 0.04; a.step(2, 1 / 20); return { state: a.state().state, fin: document.getElementById('finTable').innerText.replace(/\s+/g, ' ') }; })));
-  await p.screenshot({ path: 'out/j-fin.jpg', type: 'jpeg', quality: 86 });
+  await p.screenshot({ path: 'out/j-fin.jpg', type: 'jpeg', quality: 86, timeout: 150000 });
   await p.close();
   p = await open(390, 844, '', true);
   console.log('mobile', JSON.stringify(await p.evaluate(() => { const a = window.abysses; a.freeze(true); a.start(false); a.step(30, 1 / 20); return { q: AB.quality, mobile: AB.mobile, s: a.state().state }; })));

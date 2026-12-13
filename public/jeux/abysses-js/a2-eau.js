@@ -228,6 +228,14 @@ ${SKY}
           gl_FragColor = vec4(vec3(0.50, 0.92, 0.95) * a * (0.35 + uDay), 1.0); }`,
     });
     const shafts = new T.Mesh(sg, shaftMat); shafts.frustumCulled = false; shafts.renderOrder = 6; scene.add(shafts); W.shafts = shafts;
+    // La glace vue du dessus (plaques et icebergs), en image : c'est elle qui découpe les vrais rayons du jour, calculés dans l'eau
+    // par a1-moteur.js. Les anciens rayons (des bandes plaquées) ne servent plus que sans tampon de profondeur.
+    { const S = 1024, HS = 720, M = AB.MAP || { cx: 0, cz: 240 }, k = S / (2 * HS), c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d');
+      g.fillStyle = '#000'; g.fillRect(0, 0, S, S);
+      for (const f of W.floes) { const x = (f.x - M.cx + HS) * k, y = (f.z - M.cz + HS) * k, r = f.r * k * 1.05, gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, '#fff'); gr.addColorStop(0.8, 'rgba(255,255,255,0.9)'); gr.addColorStop(0.93, 'rgba(255,255,255,0.6)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }
+      g.fillStyle = '#fff'; for (const b of W.bergs) { g.beginPath(); g.arc((b.x - M.cx + HS) * k, (b.z - M.cz + HS) * k, b.r * k, 0, 7); g.fill(); }
+      const t = new T.CanvasTexture(c); t.flipY = false; t.generateMipmaps = false; t.minFilter = t.magFilter = T.LinearFilter; t.needsUpdate = true;
+      E.ice = { tex: t, cx: M.cx, cz: M.cz, k: 1 / (2 * HS) }; shafts.visible = !E.R.capabilities.isWebGL2; }
     const sx = new Float32Array(NS).fill(1e9), sz = new Float32Array(NS).fill(1e9);
     const place = (i, cx, cz, R0) => {
       for (let k = 0; k < 14; k++) {
