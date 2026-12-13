@@ -288,10 +288,11 @@
     if (play && P.lampAuto && depth > 30 && !P.lamp) { lampe(true); P.lampAuto = false; toast('Il fait sombre ici : phares allumés. (L, ou le bouton Phares, pour les éteindre.)', 5); }
     const dark = AB.smooth(6, 80, depth), lk = P.lamp ? 1 : 0;
     for (const s of S.spots) s.intensity = lk * (2.2 + 2.6 * dark); E.spots = S.spots;
-    for (const l of S.lens) l.material.color.setRGB(0.1 + lk * 6, 0.1 + lk * 6.5, 0.1 + lk * 7);
+    for (const l of S.lens) l.material.color.setRGB(0.1 + lk * 3.0, 0.1 + lk * 3.3, 0.1 + lk * 3.6);
     S.coneMat.uniforms.uK.value = 0;        // les faisceaux sont maintenant calculés dans l'eau elle-même (a1-moteur.js)
     S.self.intensity = (0.03 + 0.07 * lk) + (0.12 + 0.68 * lk) * dark;
     if (S.trait) { const k = lk ? 1 : 0.22; S.trait.color.setRGB(0.25 * k, 1.9 * k, 2.1 * k); }
+    if (S.envMats) { const ek = AB.U.uDay.value * Math.exp(-depth / 38) * 1.7 + 0.03 + 0.05 * lk; for (const m of S.envMats) m.envMapIntensity = m.userData.e0 * ek; }       // les reflets suivent la lumière du jour qui reste
     S.g.updateMatrixWorld(true);
     AB.U.uLampPos.value.copy(S.spots[0].position).setX(0).applyMatrix4(S.g.matrixWorld); AB.U.uLampDir.value.set(0, -0.1, 1).transformDirection(S.g.matrixWorld); AB.U.uLampOn.value = lk;
     // la caméra : derrière le sous-marin ; en coulée elle passe au-dessus et regarde vers le fond, en remontée dessous, vers la surface

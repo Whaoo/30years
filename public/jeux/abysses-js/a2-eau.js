@@ -47,9 +47,9 @@
         float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(hsh(i), hsh(i + vec2(1.0, 0.0)), f.x), mix(hsh(i + vec2(0.0, 1.0)), hsh(i + vec2(1.0, 1.0)), f.x), f.y); }
         vec3 sky(vec3 d) {
           float h = clamp(d.y, 0.0, 1.0);
-          vec3 c = mix(vec3(1.25, 0.86, 0.56), vec3(0.20, 0.36, 0.86), pow(h, 0.55)) * 1.25;
+          vec3 c = mix(vec3(0.56, 0.56, 0.54), vec3(0.20, 0.36, 0.86), pow(h, 0.5));          // l'horizon clair, vu au bord de la fenêtre de la surface, sans brûler l'image
           float s = max(dot(d, SUN_AIR), 0.0);
-          return c + vec3(1.0, 0.80, 0.52) * (pow(s, 900.0) * 110.0 + pow(s, 60.0) * 5.0 + pow(s, 6.0) * 1.0);
+          return c + vec3(1.0, 0.80, 0.52) * (pow(s, 2600.0) * 26.0 + pow(s, 240.0) * 1.0 + pow(s, 40.0) * 0.5 + pow(s, 6.0) * 0.3);       // le soleil bas, brisé par les vagues : une tache qui danse, pas des confettis blancs
         }
         vec3 skyAir(vec3 d, float t) {
           float h = clamp(d.y, 0.0, 1.0), az = 0.5 + 0.5 * dot(normalize(d.xz + vec2(1e-5)), normalize(SUN_AIR.xz));
@@ -228,6 +228,14 @@ ${SKY}
           gl_FragColor = vec4(vec3(0.50, 0.92, 0.95) * a * (0.35 + uDay), 1.0); }`,
     });
     const shafts = new T.Mesh(sg, shaftMat); shafts.frustumCulled = false; shafts.renderOrder = 6; scene.add(shafts); W.shafts = shafts;
+    // La glace vue du dessus (plaques et icebergs), en image : c'est elle qui découpe les vrais rayons du jour, calculés dans l'eau
+    // par a1-moteur.js. Les anciens rayons (des bandes plaquées) ne servent plus que sans tampon de profondeur.
+    { const S = 1024, HS = 720, M = AB.MAP || { cx: 0, cz: 240 }, k = S / (2 * HS), c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d');
+      g.fillStyle = '#000'; g.fillRect(0, 0, S, S);
+      for (const f of W.floes) { const x = (f.x - M.cx + HS) * k, y = (f.z - M.cz + HS) * k, r = f.r * k * 1.05, gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, '#fff'); gr.addColorStop(0.8, 'rgba(255,255,255,0.9)'); gr.addColorStop(0.93, 'rgba(255,255,255,0.6)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }
+      g.fillStyle = '#fff'; for (const b of W.bergs) { g.beginPath(); g.arc((b.x - M.cx + HS) * k, (b.z - M.cz + HS) * k, b.r * k, 0, 7); g.fill(); }
+      const t = new T.CanvasTexture(c); t.flipY = false; t.generateMipmaps = false; t.minFilter = t.magFilter = T.LinearFilter; t.needsUpdate = true;
+      E.ice = { tex: t, cx: M.cx, cz: M.cz, k: 1 / (2 * HS) }; shafts.visible = !E.R.capabilities.isWebGL2; }
     const sx = new Float32Array(NS).fill(1e9), sz = new Float32Array(NS).fill(1e9);
     const place = (i, cx, cz, R0) => {
       for (let k = 0; k < 14; k++) {

@@ -444,7 +444,7 @@ Ce fichier donne le contexte du projet à Claude Code. Le reste de la doc est da
 - « Sous la banquise » (`public/jeux/abysses.html` + `public/jeux/abysses-js/` (les scripts ; pas le même nom que la page : Cloudflare sert la page à l'adresse `/jeux/abysses`), demande du commanditaire, 12/12 : un jeu au rendu jamais fait ici ;
   pas encore placé dans le calendrier ni dans les menus, adresse directe `/jeux/abysses.html`, `?q=haut|bas` pour forcer la qualité).
   Exploration sous-marine en 3D réaliste (three.js r149 du site, aucun modèle ni texture importés, rien de repris d'un jeu existant : seulement le principe
-  d'une plongée d'exploration). On pilote « La Bulle » (sous-marin jaune, un manchot en bonnet rouge aux commandes) de la surface (−0 m) aux abysses (−320 m) :
+  d'une plongée d'exploration). On pilote « L'Orque » (petit sous-marin d'exploration à la livrée d'orque, Flocon aux commandes ; « La Bulle » jaune du début reste en `?sub=0`) de la surface (−0 m) aux abysses (−320 m) :
   observer 13 choses (rester à portée, bien en face, 1,8 s : fiche + points), retrouver les 12 éclats, descendre le plus bas possible ; 5 min d'air,
   ou « Balade libre ». Ambiance voulue par le commanditaire (12/12) : sombre, et tout ce qui luit ressort (`JOUR` = 0,6 dans `a5-jeu.js` : jour bas de nuit polaire ;
   noir vers 130 m), créatures spectaculaires. Score = observations (100 à 1 000) + éclats (150, 200 sous 150 m) + 2 par mètre de profondeur ; `postMessage` `30years:start` / `30years:score` (`?id=`).
@@ -472,7 +472,7 @@ Ce fichier donne le contexte du projet à Claude Code. Le reste de la doc est da
   `W.floeAt`), icebergs, rochers, cheminées, cloches, grands animaux (trois boules le long du corps), manteau du Kraken. Bulles (`bulles()`) : sillage et purge des ballasts.
   Les données lourdes d'un animal sont dans `objet.ab` (jamais dans `userData`, que `clone()` recopie en JSON). Console `window.abysses` : `state()`, `goto(x, y, z, cap)`,
   `start(libre)`, `finish()`, `lampe(oui)`, `freeze(true)` + `step(n, dt)` (avancer sans la boucle d'affichage), `key('av'|'ar'|'g'|'d'|'h'|'b'|'t', vrai)`.
-  Tests en image : `python3 -m http.server 8941` dans `public/`, puis `tools/abysses/shot.cjs` (une vue), `tour.cjs` (plusieurs vues), `jeu.cjs` (partie pilotée + téléphone),
+  Tests en image : `python3 -m http.server 8941` dans `public/`, puis `tools/abysses/shot.cjs` (une vue), `tour.cjs` (plusieurs vues), `jeu.cjs` (partie pilotée + téléphone ; en rendu logiciel les images s'empilent, d'où les longs délais des captures),
   `cam.cjs` (vues libres : sous-marin posé, caméra et cible au choix, sans l'interface ; `HUD=1` la garde, `QS='q=bas'` la qualité basse).
   `python3 tools/abysses/unique.py <sortie.html>` assemble le jeu en un seul fichier (page d'essai hors du site).
   **Rendu réaliste** (choix du commanditaire, 12/12 : « réaliste », après avoir trouvé le premier rendu « très AI slop » ; scène témoin = la vallée du carillon) :
@@ -493,6 +493,17 @@ Ce fichier donne le contexte du projet à Claude Code. Le reste de la doc est da
     des silhouettes). Les anciens cônes des phares sont masqués. Ne jamais multiplier une valeur douteuse par 0 pour la « couper » : NaN × 0 = NaN, et le flou l'étale en losange noir.
   - Phares : affaiblis par l'eau (`abExt`) et par le carré de la distance ; ombres portées d'un seul phare (qualité haute, `PCFShadowMap` 1024) sur le terrain,
     la pierre, les cloches et les rochers. Lointain adouci par l'eau (`mSoft`, mélangé selon la distance). Rayons du jour estompés au-delà de 40 m.
+  - Le sous-marin (`orque()` dans `a7-sousmarins.js`, refait le 13/12 : « plus réaliste ») : un vrai petit sous-marin d'exploration à la livrée d'orque.
+    Coque à sections (`HULL`, `hullGeo` ; `hullX(z, y)` donne sa demi-largeur), peinture calculée une fois (`hullPaint` : dos noir, ventre blanc, tache derrière
+    la bulle, joints, rivets, trappes, « L'ORQUE » sur les deux flancs, coulures, rayures ; couleur + relief + brillance), aileron-kiosque, plans avant, empennage
+    (`aile` : profil d'aile tendu entre deux points), tuyères profilées à hélice cinq pales, ballasts, patins, mains courantes, rampe de phares, bras, feux de bord.
+    Pièces fusionnées par matière (`put`). Bulle : bride boulonnée, un voile teinté et une coque additive qui ne garde que les reflets (`AB_ADD` : l'eau l'éteint
+    sans y remettre sa couleur). Reflets d'environnement `AB.env` (petite scène rendue une fois dans `AB.engine`), dosés par la profondeur
+    (`S.envMats`, `envMapIntensity` dans `a5-jeu.js`). Peinture peu brillante exprès : sous l'eau, un reflet net du soleil fait une tache blanche avec le halo.
+  - Les rayons du jour (13/12, à la place des bandes plaquées, qui faisaient faux) : calculés dans `mVol`. Le long du regard, dans la tranche 0 à −78 m,
+    on additionne la lumière entrée par la surface dans l'axe du soleil : la carte de la glace vue du dessus (`E.ice`, dessinée dans `a2-eau.js`) fait l'ombre
+    des plaques, deux bruits en crêtes qui défilent (`ridges`) font les nappes sous les vagues. 16 pas (7 en qualité basse), départ tiré au sort par pixel puis lissé
+    par profondeurs voisines (`mVolB`, sinon une trame se voit). Éteints au-delà de 70 à 125 m et caméra hors de l'eau.
   - Coût : ~2,1 M de triangles par image en qualité haute (poissons, lampes des abysses et cloches allégés). Si l'ordinateur peine (`loop` dans `a5-jeu.js`) :
     d'abord `E.leger` (plus d'ombres ni de flou, 8 lumières), ensuite seulement la définition. Les rendus de test forcent `E.scale = 1` (sinon la baisse automatique fausse l'image).
 
