@@ -47,9 +47,9 @@
         float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(hsh(i), hsh(i + vec2(1.0, 0.0)), f.x), mix(hsh(i + vec2(0.0, 1.0)), hsh(i + vec2(1.0, 1.0)), f.x), f.y); }
         vec3 sky(vec3 d) {
           float h = clamp(d.y, 0.0, 1.0);
-          vec3 c = mix(vec3(1.25, 0.86, 0.56), vec3(0.20, 0.36, 0.86), pow(h, 0.55)) * 1.25;
+          vec3 c = mix(vec3(0.56, 0.56, 0.54), vec3(0.20, 0.36, 0.86), pow(h, 0.5));          // l'horizon clair, vu au bord de la fenêtre de la surface, sans brûler l'image
           float s = max(dot(d, SUN_AIR), 0.0);
-          return c + vec3(1.0, 0.80, 0.52) * (pow(s, 900.0) * 110.0 + pow(s, 60.0) * 5.0 + pow(s, 6.0) * 1.0);
+          return c + vec3(1.0, 0.80, 0.52) * (pow(s, 2600.0) * 26.0 + pow(s, 240.0) * 1.0 + pow(s, 40.0) * 0.5 + pow(s, 6.0) * 0.3);       // le soleil bas, brisé par les vagues : une tache qui danse, pas des confettis blancs
         }
         vec3 skyAir(vec3 d, float t) {
           float h = clamp(d.y, 0.0, 1.0), az = 0.5 + 0.5 * dot(normalize(d.xz + vec2(1e-5)), normalize(SUN_AIR.xz));

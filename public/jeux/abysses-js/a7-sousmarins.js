@@ -134,7 +134,7 @@
       coque: pm(new T.MeshPhysicalMaterial(Object.assign({ roughness: 1, metalness: 0, clearcoat: 0.15, clearcoatRoughness: 0.5, specularIntensity: 0.6, normalScale: new T.Vector2(0.9, 0.9), side: T.DoubleSide }, paint))),
       noirp: pm(new T.MeshPhysicalMaterial({ color: 0x12181e, roughness: 0.5, metalness: 0, clearcoat: 0.22, clearcoatRoughness: 0.5, side: T.DoubleSide })),
       blanc: pm(new T.MeshPhysicalMaterial({ color: 0xc9d1d5, roughness: 0.52, clearcoat: 0.2, clearcoatRoughness: 0.5, side: T.DoubleSide })),
-      metal: pm(std(0x8a9197, 0.36, 0.92, { side: T.DoubleSide })), bronze: pm(std(0xb9824a, 0.32, 1.0, { side: T.DoubleSide })),
+      metal: pm(std(0x8a9197, 0.36, 0.92, { side: T.DoubleSide })), bronze: pm(std(0xb9824a, 0.48, 1.0, { side: T.DoubleSide })),
       jaune: pm(std(0xd09a12, 0.5, 0.1, { side: T.DoubleSide })), gomme: std(0x0b0d0f, 0.75, 0, { side: T.DoubleSide }),
     };
     const tube = (pts, rad, seg) => new T.TubeGeometry(new T.CatmullRomCurve3(pts.map((p) => new T.Vector3(p[0], p[1], p[2])), false, 'catmullrom', 0.3), seg || 24, rad, 8);
