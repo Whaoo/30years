@@ -458,8 +458,7 @@ Ce fichier donne le contexte du projet à Claude Code. Le reste de la doc est da
   le fond s'aplanit autour de son antre (`calm` dans `AB.depthAt`) pour qu'on le voie de loin ; leurs trajets : `buildFauna`) ; `a4-fonds.js` (relief `AB.depthAt`, rochers, varech, anémones, lampes des abysses,
   cheminées, squelette de baleine, éclats) ; `a6a-carillon.js` (le carillon englouti, voir « Rendu réaliste » plus bas) ; `a6-merveilles.js` (poussières d'or du carillon, chaînes de salpes
   lumineuses en pleine eau, archipel vu de la surface, balancement et sonnerie des cloches) ; `a7-sousmarins.js` (trois autres sous-marins proposés le 12/12, le commanditaire n'aimant pas « La Bulle » : L'Orque, La Raie, Le Scaphandre ;
-  il a choisi L'Orque, modèle par défaut ; `?sub=0|2|3` pour les autres ; phares communs : `AB.subEquip` ; le pilote `pilote()` est Flocon, bonnet à pompon,
-  écharpe, ailerons sur le volant, habitacle éclairé : on le voit de face sur l'écran d'accueil) ; `a5-jeu.js` (sous-marin, phares, commandes clavier / souris / tactile, carnet, score, son synthétisé) ; `a9-studio.js`
+  il a choisi L'Orque, modèle par défaut ; `?sub=0|2|3` pour les autres ; phares communs : `AB.subEquip` ; le pilote `pilote()` est Flocon, en vrai manchot depuis le 14/12, voir « Rendu réaliste » : on le voit de face sur l'écran d'accueil) ; `a5-jeu.js` (sous-marin, phares, commandes clavier / souris / tactile, carnet, score, son synthétisé) ; `a9-studio.js`
   (`?studio=baleine|cachalot|orque|narval|manchot|poisson|pieuvre&cam=x,y,z,tx,ty,tz&w=lacet,tangage,roulis` : un animal seul, image fixe).
   On peut faire surface en eau libre (demande du commanditaire, 12/12) : le sous-marin flotte à −0,15 m, la caméra sort de l'eau (`P.surf`), et quand `cameraPosition.y > 0`
   tout passe en « air » (brume légère dans `fog_fragment`, ciel `skyAir` de `a2-eau.js` : braise à l'horizon, étoiles, aurore ; mer qui reflète le ciel ; dessus enneigé des plaques ;
@@ -485,7 +484,7 @@ Ce fichier donne le contexte du projet à Claude Code. Le reste de la doc est da
     (« les guirlandes ne se sont jamais éteintes »). Collisions : cloches (`MV.bells`) et piliers (`MV.piers`).
   - Les lumières du fond (`AB.LUM` dans `a1-moteur.js`) : jusqu'à 16 sources à la fois (7 en qualité basse), les plus proches de la caméra, envoyées à toutes
     les matières (`abLocal` dans `lights_fragment_begin`, nombre dans `fogColor.z`). `AB.LUM.add({ p, c, r, a + cos | src })` : une cloche éclaire sous son bord
-    (abat-jour : axe + cosinus), une guirlande partout (`src` = taille de la source, pas de point brûlant). Lumière chaude éteinte par `abExtL` (elle reste dorée :
+    (abat-jour : axe + cosinus), une guirlande partout (`src` = taille de la source, pas de point brûlant ; jusqu'au 14/12 l'abat-jour s'appliquait aussi à ces sources et n'en éclairait qu'un côté). Lumière chaude éteinte par `abExtL` (elle reste dorée :
     parti pris) ; matières qui luisent chaud : `material.defines = { AB_WARM: 1 }` (pas dans le constructeur, three.js l'ignore).
   - La lumière dans l'eau (`mVol`, demi-définition, tiers en qualité basse) : pour chaque pixel, la lumière renvoyée par l'eau entre la caméra et le premier objet,
     en forme fermée (source en 1/d², partie du rayon dans le cône de la source) : lueur des cloches et des guirlandes, faisceaux des phares (`E.spots`).
@@ -500,6 +499,13 @@ Ce fichier donne le contexte du projet à Claude Code. Le reste de la doc est da
     Pièces fusionnées par matière (`put`). Bulle : bride boulonnée, un voile teinté et une coque additive qui ne garde que les reflets (`AB_ADD` : l'eau l'éteint
     sans y remettre sa couleur). Reflets d'environnement `AB.env` (petite scène rendue une fois dans `AB.engine`), dosés par la profondeur
     (`S.envMats`, `envMapIntensity` dans `a5-jeu.js`). Peinture peu brillante exprès : sous l'eau, un reflet net du soleil fait une tache blanche avec le halo.
+  - Flocon, le pilote (`pilotKit` + `pilote` dans `a7-sousmarins.js`, refait le 14/12 : « réaliste dans ce contexte de jeu sous-marin ») : un vrai manchot
+    (corps en sections au plumage peint : dos noir bleuté, ventre blanc, joues blanches, peau sombre autour de l'œil ; tête modelée, yeux bruns, bec sombre à dessous
+    orangé, ailerons en lame à face intérieure blanche) qui garde ce qui le fait reconnaître : bonnet rouge tricoté à revers clair et pompon de brins, écharpe.
+    Personnage original (ne rien reprendre d'un manchot connu). Autour de lui : siège baquet, harnais, casque radio, deux manettes, pupitre et écrans.
+    Textures et maillages faits une fois (`PIL`), partagés par les trois sous-marins. La lampe du poste est une lumière du fond (`AB.cabLum`, suivie par
+    `S.cabA` dans `a5-jeu.js`) : une vraie lampe faisait une tache blanche sur la bulle, devant le pilote. Piège rencontré : un maillage tourné à l'envers
+    montre son intérieur (le dos noir vu à la place du ventre) ; et `pow` d'un nombre à peine négatif donne un pixel noir (bec).
   - Les rayons du jour (13/12, à la place des bandes plaquées, qui faisaient faux) : calculés dans `mVol`. Le long du regard, dans la tranche 0 à −78 m,
     on additionne la lumière entrée par la surface dans l'axe du soleil : la carte de la glace vue du dessus (`E.ice`, dessinée dans `a2-eau.js`) fait l'ombre
     des plaques, deux bruits en crêtes qui défilent (`ridges`) font les nappes sous les vagues. 16 pas (7 en qualité basse), départ tiré au sort par pixel puis lissé

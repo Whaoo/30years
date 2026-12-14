@@ -101,7 +101,7 @@
         vec3 L = abLP[i].xyz - wp; float d2 = dot(L, L), r2 = abLP[i].w * abLP[i].w;
         if (d2 > r2) continue;
         float d = sqrt(d2); vec3 l = L / max(d, 1e-3);
-        float nl = max(dot(wn, l) * 0.82 + 0.18, 0.0), sh = smoothstep(abLA[i].w - 0.25, abLA[i].w + 0.25, dot(-l, abLA[i].xyz)), w = 1.0 - d2 / r2;
+        float nl = max(dot(wn, l) * 0.82 + 0.18, 0.0), sh = abLA[i].w < -0.5 ? 1.0 : smoothstep(abLA[i].w - 0.25, abLA[i].w + 0.25, dot(-l, abLA[i].xyz)), w = 1.0 - d2 / r2;       // sans abat-jour, la source éclaire partout (abLA.x porte alors sa taille, pas un axe)
         float sr = abLA[i].w < -0.5 ? abLA[i].x : 1.2;                 // une source étendue (guirlande) n'a pas de point brûlant
         s += abLC[i] * abExtL(d) * (nl * sh * w * w / (d2 + sr * sr));
       }
