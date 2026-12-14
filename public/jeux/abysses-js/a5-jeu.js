@@ -294,6 +294,7 @@
     if (S.trait) { const k = lk ? 1 : 0.22; S.trait.color.setRGB(0.25 * k, 1.9 * k, 2.1 * k); }
     if (S.envMats) { const ek = AB.U.uDay.value * Math.exp(-depth / 38) * 1.7 + 0.03 + 0.05 * lk; for (const m of S.envMats) m.envMapIntensity = m.userData.e0 * ek; }       // les reflets suivent la lumière du jour qui reste
     S.g.updateMatrixWorld(true);
+    if (AB.cabLum) { AB.cabLum.k = S.cabA ? 1 : 0; if (S.cabA) S.cabA.getWorldPosition(AB.cabLum.p); }       // la lampe du poste suit le sous-marin
     AB.U.uLampPos.value.copy(S.spots[0].position).setX(0).applyMatrix4(S.g.matrixWorld); AB.U.uLampDir.value.set(0, -0.1, 1).transformDirection(S.g.matrixWorld); AB.U.uLampOn.value = lk;
     // la caméra : derrière le sous-marin ; en coulée elle passe au-dessus et regarde vers le fond, en remontée dessous, vers la surface
     P.vs += (AB.clamp(P.vel.y / 6, -1, 1) - P.vs) * Math.min(1, dt * 2.2);
