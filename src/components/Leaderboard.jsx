@@ -230,7 +230,7 @@ function Leaderboard({ game, fin, onClose, choix = null }) {
             <div className="lb__head">
                 <h3 className="lb__title"><Icon name="trophy" size={18} /> Classement</h3>
                 <div className="lb__tabs" role="group" aria-label="Période">
-                    {game.december && <button type="button" aria-pressed={portee === 'officiel'} onClick={() => changerPortee('officiel')} title={`Le meilleur de tes ${game.tries} premiers essais (toute partie commencée compte, même quittée avant la fin) : c’est lui qui compte pour la quête`}>Officiel</button>}
+                    {game.december && <button type="button" aria-pressed={portee === 'officiel'} onClick={() => changerPortee('officiel')} title={`Le meilleur de tes ${game.tries} premiers essais${game.bonus ? ` et de tes ${game.bonus.n} essais bonus` : ''} (toute partie commencée compte, même quittée avant la fin) : c’est lui qui compte pour la quête`}>Officiel</button>}
                     <button type="button" aria-pressed={portee === 'tout'} onClick={() => changerPortee('tout')}>Toujours</button>
                     <button type="button" aria-pressed={portee === 'jour'} onClick={() => changerPortee('jour')}>Aujourd’hui</button>
                 </div>
@@ -324,7 +324,7 @@ function Leaderboard({ game, fin, onClose, choix = null }) {
             {board && board.total > 0 && (
                 <p className="lb__pied">
                     <span className={`lb__direct${direct ? ' is-on' : ''}`} title={direct ? 'Mis à jour toutes les 20 secondes' : 'Mise à jour en pause : reviens sur l’onglet pour la relancer'}>{direct ? 'En direct' : 'En pause'}</span>
-                    {board.total} joueur{board.total > 1 ? 's' : ''}{portee === 'jour' ? ' aujourd’hui' : portee === 'officiel' ? ` · ${game.tries} essais officiels` : ''}{joueur ? ` · tu joues en tant que ${joueur.pseudo}` : ''}
+                    {board.total} joueur{board.total > 1 ? 's' : ''}{portee === 'jour' ? ' aujourd’hui' : portee === 'officiel' ? ` · ${game.tries} essais officiels${game.bonus ? ` + ${game.bonus.n} bonus` : ''}` : ''}{joueur ? ` · tu joues en tant que ${joueur.pseudo}` : ''}
                 </p>
             )}
         </aside>

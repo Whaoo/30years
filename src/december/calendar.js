@@ -39,7 +39,7 @@ export const DOORS = [
         pitch: 'Depuis que la Grande Trieuse s’est emballée, le relais colis du port croule sous les paquets : servir tout le monde avant la fermeture rapporte l’éclat du jour.' },
     { d: 16, title: 'Le village en devinettes', game: 'enigmes', tries: 2, shards: 1, island: 'port', kind: 'Énigmes',
         pitch: 'La Grande Trieuse a emballé un éclat dans un colis, et au village du port on ne répond plus que par devinettes : Mamie mène l’enquête.' },
-    { d: 17, title: 'La farandole des quais', game: 'farandole', tries: 6, shards: 1, island: 'port', kind: 'Adresse',
+    { d: 17, title: 'La farandole des quais', game: 'farandole', tries: 4, bonus: { n: 2, depuis: '2026-12-17T10:45:00Z' }, shards: 1, island: 'port', kind: 'Adresse',
         pitch: 'Pour fêter le port remis d’aplomb, Flocon mène la farandole sur la banquise ; l’éclat attend sous l’arche de glace.' },
     { d: 18, title: 'La grande tournée', game: 'chrono', tries: 2, shards: 1, island: 'port', kind: 'Grand jeu',
         pitch: 'Avant Noël, tout le réseau de l’archipel doit tourner : à toi de remettre la tournée en marche.' },
@@ -53,6 +53,24 @@ export const DOORS = [
         pitch: 'Face au Golem : le dernier éclat est dans son cœur.' }
 ];
 export const SHARDS_TOTAL = DOORS.reduce((n, p) => n + p.shards, 0); // 24
+
+// Essais bonus (demande du commanditaire, 17/12, porte 17 : « 2 de plus pour tout le monde, même ceux qui en ont joué 50 ») :
+// en plus de ses N premières parties, chacun a B parties officielles de plus : les B premières commencées après `depuis`,
+// au-delà des N (avant = ses parties commencées avant `depuis`). Le serveur des classements applique la même règle (sqlEssais).
+export const bonusActif = (p, now = Date.now()) => !!(p && p.bonus && +now >= Date.parse(p.bonus.depuis));
+// les places officielles d'un joueur : les N premières, puis B à partir de S = max(N, avant)
+export function places(p, avant) {
+    const N = p ? p.tries : 1;
+    if (!p || !p.bonus || avant == null) return { N, B: 0, S: N };
+    return { N, B: p.bonus.n, S: Math.max(N, avant) };
+}
+// rang officiel (1 à N + B) de la partie d'indice i (0 = la première), ou null si elle ne compte pas
+export const rangOfficiel = (pl, i) => (i < pl.N ? i + 1 : i >= pl.S && i < pl.S + pl.B ? pl.N + i - pl.S + 1 : null);
+// « essai bonus k sur B » : seulement pour qui avait dépassé ses N essais (sinon ce sont simplement ses essais N + 1, N + 2…)
+export const rangBonus = (pl, i) => (pl.S > pl.N && i >= pl.S && i < pl.S + pl.B ? i - pl.S + 1 : null);
+export const essaisTexte = (p) => `${p.tries} essais officiels${p.bonus ? ` + ${p.bonus.n} bonus` : ''}`;
+// l'heure de départ des bonus, pour les textes (« après 11 h 45 »)
+export const bonusHeure = (p) => (p && p.bonus ? new Date(p.bonus.depuis).toLocaleTimeString('fr-FR', { hour: 'numeric', minute: '2-digit', timeZone: 'Europe/Paris' }).replace(':', ' h ') : '');
 
 // Le 25 : le film final (l'Étoile reconstituée sur le grand sapin) et l'archipel en visite libre, sans score
 export const FINAL_DAY = day(25);

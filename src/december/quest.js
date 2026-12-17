@@ -1,4 +1,4 @@
-import { DOORS, SHARDS_TOTAL, day, doorByGame } from './calendar';
+import { DOORS, SHARDS_TOTAL, bonusActif, day, doorByGame, places, rangBonus, rangOfficiel } from './calendar';
 import { hash32 } from './seed';
 
 // Progression de la quête, gardée dans ce navigateur (localStorage `30years:quest`).
@@ -15,9 +15,9 @@ export const SKIP_AFTER_FAILS = 3;
 export function loadQuest() {
     try {
         const raw = JSON.parse(window.localStorage.getItem(KEY) || '{}');
-        return { done: raw.done || {}, fails: raw.fails || {}, skipped: raw.skipped || {}, tries: raw.tries || {}, encours: raw.encours || {}, films: raw.films || {}, eps: raw.eps || {} };
+        return { done: raw.done || {}, fails: raw.fails || {}, skipped: raw.skipped || {}, tries: raw.tries || {}, encours: raw.encours || {}, avant: raw.avant || {}, films: raw.films || {}, eps: raw.eps || {} };
     } catch {
-        return { done: {}, fails: {}, skipped: {}, tries: {}, encours: {}, films: {}, eps: {} };
+        return { done: {}, fails: {}, skipped: {}, tries: {}, encours: {}, avant: {}, films: {}, eps: {} };
     }
 }
 
@@ -39,6 +39,8 @@ export function isCleared(q, id) {
 export function startTry(id) {
     const q = loadQuest();
     const list = q.tries[id] || (q.tries[id] = []);
+    // essais bonus : on retient combien de parties avaient été commencées avant leur heure (le serveur peut corriger : setAvant)
+    if (bonusActif(doorByGame(id)) && q.avant[id] == null) q.avant[id] = list.length;
     list.push(null);
     q.encours[id] = list.length - 1;
     saveQuest(q);
@@ -50,9 +52,10 @@ export function startTry(id) {
 export function abandonTry(id) {
     const q = loadQuest();
     if (q.encours[id] == null) return null;
+    const k = q.encours[id];
     delete q.encours[id];
     saveQuest(q);
-    return officialOf(id, q);
+    return { ...officialOf(id, q), dernier: k };
 }
 
 // Au chargement du site : une partie restée « en cours » (onglet fermé en pleine partie) devient un abandon
@@ -69,6 +72,7 @@ export function recordTry(id, score, lowerIsBetter = false) {
     const q = loadQuest();
     const list = q.tries[id] || (q.tries[id] = []);
     const k = q.encours[id];
+    const dernier = k != null && list[k] === null ? k : list.length;
     if (k != null && list[k] === null) list[k] = Math.round(score);
     else list.push(Math.round(score));
     delete q.encours[id];
@@ -76,23 +80,42 @@ export function recordTry(id, score, lowerIsBetter = false) {
     const better = best == null || (lowerIsBetter ? score < best : score > best);
     if (better) q.done[id] = { score: Math.round(score), at: Date.now() };
     saveQuest(q);
-    return officialOf(id, q);
+    return { ...officialOf(id, q), dernier };
 }
 
-// Score officiel : le meilleur des N premiers essais (N = tries de la porte)
+// Le serveur sait combien de parties ce joueur avait commencées avant l'heure des bonus (toutes ses parties, sur tous ses appareils)
+export function setAvant(id, n) {
+    const q = loadQuest();
+    if (q.avant[id] === n) return false;
+    q.avant[id] = n;
+    saveQuest(q);
+    return true;
+}
+
+// Score officiel : le meilleur des essais officiels (les N premiers, plus les essais bonus d'une porte qui en a : voir places)
 export function officialOf(id, q = loadQuest(), lowerIsBetter = false) {
     const p = doorByGame(id);
-    const n = p ? p.tries : 1;
     const all = q.tries[id] || [];
-    const list = all.slice(0, n);
-    const scores = list.filter((v) => v != null);
+    // enCours : une partie est en train de se jouer ; abandons : parties fermées avant la fin (sans score)
+    const enCours = q.encours?.[id] != null;
+    const avant = bonusActif(p) ? (q.avant?.[id] ?? all.length - (enCours ? 1 : 0)) : null;
+    const pl = places(p, avant);
+    const max = pl.N + pl.B;
+    const rangs = all.map((v, i) => rangOfficiel(pl, i));
+    const used = rangs.filter((r) => r != null).length;
+    const scores = all.filter((v, i) => v != null && rangs[i] != null);
     const lower = lowerIsBetter || !!LOWER[id];
     const best = scores.length ? (lower ? Math.min(...scores) : Math.max(...scores)) : null;
-    // total : toutes les parties commencées (au-delà de n, elles ne comptent plus pour le classement) ;
-    // abandons : parties fermées avant la fin (sans score) ; enCours : une partie est en train de se jouer
-    const enCours = q.encours?.[id] != null;
     const abandons = all.filter((v, i) => v == null && !(enCours && i === q.encours[id])).length;
-    return { used: Math.min(list.length, n), max: n, score: best, left: Math.max(0, n - list.length), total: all.length, abandons, enCours };
+    const k = enCours ? q.encours[id] : null;
+    return {
+        used, max, score: best, left: max - used, total: all.length, abandons, enCours,
+        base: pl.N, bonus: pl.B, decale: pl.S > pl.N, // decale : le joueur avait dépassé ses N essais, ses bonus viennent après
+        places: Array.from({ length: max }, (_, j) => (j < pl.N ? j : pl.S + j - pl.N)), // indice de partie de chaque place officielle
+        courant: k != null ? rangOfficiel(pl, k) : null, courantBonus: k != null ? rangBonus(pl, k) : null,
+        prochain: rangOfficiel(pl, all.length), prochainBonus: rangBonus(pl, all.length),
+        rangDe: (i) => rangOfficiel(pl, i), bonusDe: (i) => rangBonus(pl, i)
+    };
 }
 // jeux de porte où le plus petit score gagne (chronos en centièmes)
 const LOWER = { 'circuit-lac': 1, 'circuit-golem': 1 };
@@ -171,9 +194,9 @@ export function redeemCode(code) {
 export function firstTryOfDay(gameId, dayKey, score) {
     const q = loadQuest();
     const p = doorByGame(gameId);
-    const n = p ? p.tries : 1;
-    // la partie qui se termine est déjà comptée (commencée) : on ne regarde que les essais d'avant
+    // la partie qui se termine est déjà comptée (commencée) : son indice = le nombre d'essais d'avant
     const avant = (q.tries[gameId] || []).length - (q.encours?.[gameId] != null ? 1 : 0);
-    if (avant >= n) return { score: officialOf(gameId, q).score ?? score, isFirst: false };
+    const off = officialOf(gameId, q);
+    if (off.rangDe(avant) == null) return { score: off.score ?? score, isFirst: false };
     return { score, isFirst: avant === 0 };
 }

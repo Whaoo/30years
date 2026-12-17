@@ -238,9 +238,12 @@ function App() {
     const closeGame = useCallback(() => {
         // Fermé pendant une partie d'une porte : l'essai reste compté, sans score (toute partie commencée compte)
         const ab = gameIdRef.current ? abandonTry(gameIdRef.current) : null;
-        if (ab) pendingToast.current = ab.total > ab.max
-            ? 'Partie abandonnée (hors classement : tes essais officiels étaient déjà joués)'
-            : `Partie abandonnée : elle compte comme l’essai officiel ${ab.total}/${ab.max}, sans score`;
+        if (ab) {
+            const r = ab.rangDe(ab.dernier), b = ab.bonusDe(ab.dernier);
+            pendingToast.current = r == null
+                ? 'Partie abandonnée (hors classement : tes essais officiels étaient déjà joués)'
+                : `Partie abandonnée : elle compte comme ${b ? `l’essai bonus ${b}/${ab.bonus}` : `l’essai officiel ${r}/${ab.max}`}, sans score`;
+        }
         setGameId(null);
         if (pendingToast.current) {
             flash(pendingToast.current);
@@ -276,11 +279,14 @@ function App() {
             const first = !isCleared(loadQuest(), id);
             const off = recordTry(id, score, g?.lowerIsBetter);
             // Le message dit toujours où on en est des essais officiels : seuls les N premiers comptent pour le classement
-            const essais = off.total > off.max
-                ? `Partie hors classement : tes ${off.max} essais officiels sont déjà joués`
-                : off.total === off.max
-                    ? `Dernier essai officiel joué (${off.max}/${off.max}) : les parties suivantes ne compteront plus pour le classement`
-                    : `Essai officiel ${off.total}/${off.max} : encore ${off.max - off.total} qui compte${off.max - off.total > 1 ? 'nt' : ''} pour le classement`;
+            // essais bonus (porte 17) : 2 parties de plus pour tout le monde, au-delà des N premières (voir calendar.js)
+            const r = off.rangDe(off.dernier), b = off.bonusDe(off.dernier);
+            const tous = `tes ${off.base} essais officiels${off.bonus ? ` et tes ${off.bonus} essais bonus` : ''}`;
+            const essais = r == null
+                ? `Partie hors classement : ${tous} sont déjà joués`
+                : off.left === 0
+                    ? `Dernier essai officiel joué (${b ? `bonus ${b}/${off.bonus}` : `${r}/${off.max}`}) : les parties suivantes ne compteront plus pour le classement`
+                    : `${b ? `Essai bonus ${b}/${off.bonus}` : `Essai officiel ${r}/${off.max}`} : encore ${off.left} qui compte${off.left > 1 ? 'nt' : ''} pour le classement`;
             pendingToast.current = first ? `Porte ${p.d} : ${p.shards > 1 ? `${p.shards} éclats rapportés` : 'éclat rapporté'} ! ${essais}.` : `${essais}.`;
         }
         const record = saveScore(id, score, g?.lowerIsBetter);
