@@ -5,7 +5,7 @@ import { Candle, Snow } from './NoelDecor';
 import { SHORT_MONTHS, formatDay, joinNames } from '../utils/birthdayLogic';
 import { teaserFor } from '../utils/advent';
 import { themeStyle } from '../utils/theme';
-import { episodeNumber } from '../december/calendar';
+import { episodeNumber, essaisTexte } from '../december/calendar';
 import { decemberDays, decemberToday, lastOpenDoor } from '../december/pellicule';
 import { FINAL_EP, episodePoster } from '../december/episodes';
 import { loadQuest, officialOf, shardCount, shardTotal } from '../december/quest';
@@ -114,7 +114,7 @@ function DialNoel({ sorted, now }) {
         poster = episodePoster(j.ep);
         lines = [
             { icon: 'film', text: `Épisode ${j.ep} à 9 h` },
-            { icon: 'gamepad', text: `${p.kind} · ${p.tries} essais officiels` }
+            { icon: 'gamepad', text: `${p.kind} · ${essaisTexte(p)}` }
         ];
     } else if (p) {
         const g = getGame(p.game);

@@ -235,8 +235,7 @@ Ce fichier donne le contexte du projet à Claude Code. Le reste de la doc est da
     `relais.last`), `simulate(n, niveau)` (parties sans affichage), `jump(k)` (service k), `skip()`, `start()`, `state()`.
     Calibrage hors navigateur : `simulate(createSim, jour, niveau)` de `bot.js` tourne aussi sous Node.
   - `FARANDOLE` (« La Farandole de Flocon », `src/games/farandole/`, identifiant `farandole`) : mini-jeu façon « Snake » de la porte 17
-    (« La farandole des quais », 6 essais : 4 au départ, 2 ajoutés le jour même, le 17/12, demande du commanditaire ;
-    les parties 5 et 6 déjà jouées ce jour-là sont devenues officielles). `/farandole` l'ouvre à tout moment. Une partie jouée par le robot n'est jamais envoyée (`botPlayed`).
+    (« La farandole des quais », 4 essais + 2 essais bonus : voir « Essais bonus » plus bas). `/farandole` l'ouvre à tout moment. Une partie jouée par le robot n'est jamais envoyée (`botPlayed`).
     Flocon mène une farandole de manchots sur une banquise de 15 × 15 cases (la même grille sur ordinateur et téléphone) : la file avance
     toute seule, on choisit où elle tourne (flèches, ZQSD ; téléphone : glisser le doigt, virages enchaînés sans le lever, ou la croix ;
     2 virages en attente au plus). Chaque chose ramassée ajoute un manchot au bout ; au moindre choc (obstacle, bord, eau, sa propre file)
@@ -258,7 +257,8 @@ Ce fichier donne le contexte du projet à Claude Code. Le reste de la doc est da
     `engine.js` = la logique pure (Node), `bot.js` = le robot (`simulate(jour, { profile })`), `art.js` = tous les dessins peints une fois
     hors écran (ciel, banquise de chaque manche, manchots en 4 vues × 6 couleurs, objets, arche, eau), `FarandoleGame.jsx` = la coquille
     (paysage 800 × 450 avec panneaux à gauche et à droite, bulles d'aide dans le panneau de gauche ; portrait 480 × hauteur de l'écran sur
-    téléphone tenu droit : plateau en haut, bulles dessous, grosse croix en bas). Console `window.farandole` : `state()`, `ascii()`,
+    téléphone tenu droit : plateau en haut, bulles dessous, grosse croix en bas ; bouton Pause dans le bandeau du haut, `PAUSE`, via `api.pause()` :
+    plus de bouton sous le jeu, option `pauseInside` de `GameCanvas`). Console `window.farandole` : `state()`, `ascii()`,
     `manche(n)`, `turn('haut')`, `bot({ profile, seed })` (partie entière d'un coup : score, mention, durée, détail), `bot({ live: true,
     manche, speed })` (le regarder jouer), `stop()`, `newDay('2026-12-09')`, `pad()`. Calibrage : `node tools/farandole/calibrer.mjs`
     (`ARENES=1` : vérifie aussi 200 jours d'arènes).
@@ -563,6 +563,16 @@ Ce fichier donne le contexte du projet à Claude Code. Le reste de la doc est da
   `window.petards` (Pétards de neige : `bot()`, `verify()`) et `window.mings` (À la queue leu leu : `bot()`, `level(n)`, `solve()`).
 - Calendrier : les week-ends n'ont pas de porte (texte « Pas de porte aujourd’hui » dans `src/utils/advent.js`), le 25 = film final.
 - Ne pas committer `preview-local/`, `design demos/` ni `Claude outputs/`.
+- **Essais bonus** (porte 17, demande du commanditaire le 17/12 : « 2 de plus pour tout le monde, même ceux qui en ont joué 50 ») :
+  `bonus: { n: 2, depuis }` dans `DOORS` ; les places officielles d'un joueur = ses N premières parties, puis les B premières commencées
+  après `depuis` (11 h 45) au-delà des N (`places`, `rangOfficiel`, `rangBonus` dans `calendar.js`). Serveur : colonne `m` de `sqlEssais`
+  (parties commencées après l'heure, jusqu'à celle du score) et `sqlCompte` / `compte` ; `GET /api/essais?jeu=` donne au site le nombre
+  de parties commencées avant l'heure (`avant`, tous appareils), gardé dans `30years:quest` (`avant`, `setAvant`). Bandeau, messages
+  de fin et d'abandon : « essai bonus 1/2 » pour qui avait dépassé ses N essais ; pour les autres, simplement « 6 premiers essais ».
+  Le matin même, la porte était passée de 4 à 6 essais (11 h 34) : ça rendait officielles les parties 5 et 6 déjà jouées, d'où les bonus.
+  Tests : `node tools/classement/test.mjs` (joueurs à 2, 5 et 50 parties avant l'heure).
+- Fenêtre des jeux de porte sur téléphone (≤ 760 px, `game-panel.is-porte`, 17/12 : « le rendu mobile est moche ») : bandeau des essais
+  sur une ligne (`game-essais__court`, la règle reste écrite), sans sur-titre ni paragraphe d'aide (chaque jeu montre ses règles).
 - `GET /api/quete` : classement de la quête (points de place cumulés sur les portes ouvertes : round(100 × (N − place + 1) / N)).
 - `POST /api/depart { jeu }` + jeton : une partie d'une porte ouverte commence (table `departs`, créée par l'API : `apres` = plus grand id
   de `scores` à ce moment). Classement « Officiel » et quête : le rang d'essai d'un score = parties commencées avant lui + scores arrivés

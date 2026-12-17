@@ -15,7 +15,8 @@ const BLOCKED_KEYS = new Set(['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'Arr
 const STEP = 1 / 120;
 const MAX_PIXELS = 2.1e6;
 
-export default function GameCanvas({ create, onScore, onStart, width = 800, height = 450, controls = null, label = 'Mini-jeu', pausable = false, fixedStep = false }) {
+// pauseInside : le jeu dessine son propre bouton Pause et appelle api.pause() (pas de rangée de boutons sous le canvas : plus de place sur téléphone)
+export default function GameCanvas({ create, onScore, onStart, width = 800, height = 450, controls = null, label = 'Mini-jeu', pausable = false, fixedStep = false, pauseInside = false }) {
     const wrapRef = useRef(null);
     const canvasRef = useRef(null);
     const controlsRef = useRef(null);
@@ -55,6 +56,8 @@ export default function GameCanvas({ create, onScore, onStart, width = 800, heig
             if (on && game.blur) game.blur();
         };
         pauseRef.current = () => setUserPaused(!userPaused);
+        api.pause = () => setUserPaused(true);
+        const coarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
 
         const resize = () => {
             const ctrlH = controlsRef.current ? controlsRef.current.offsetHeight + 10 : 0;
@@ -103,7 +106,7 @@ export default function GameCanvas({ create, onScore, onStart, width = 800, heig
             }
             ctx.setTransform(canvas.width / width, 0, 0, canvas.height / height, 0, 0);
             game.render(ctx);
-            if (userPaused) drawOverlay(ctx, width, height, 'Pause', ['Appuie sur P ou clique pour reprendre.']);
+            if (userPaused) drawOverlay(ctx, width, height, 'Pause', [coarse ? 'Touche l’écran pour reprendre.' : 'Appuie sur P ou clique pour reprendre.'], Math.min(500, width - 40));
         };
         raf = requestAnimationFrame(frame);
 
@@ -194,8 +197,9 @@ export default function GameCanvas({ create, onScore, onStart, width = 800, heig
         if (down && game.keyDown) game.keyDown(code, false);
         if (!down && game.keyUp) game.keyUp(code);
     };
-    const buttons = controls || pausable
-        ? [...(controls || []), ...(pausable ? [{ code: 'KeyP', text: 'Pause', label: 'Mettre en pause' }] : [])]
+    const avecPause = pausable && !pauseInside;
+    const buttons = (controls && controls.length) || avecPause
+        ? [...(controls || []), ...(avecPause ? [{ code: 'KeyP', text: 'Pause', label: 'Mettre en pause' }] : [])]
         : null;
 
     return (

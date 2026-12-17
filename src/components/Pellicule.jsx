@@ -3,7 +3,7 @@ import Icon from './Icons';
 import Penguin from './Penguin';
 import { GamesMenu } from './Header';
 import { Candle, Garland, Snow } from './NoelDecor';
-import { DOORS } from '../december/calendar';
+import { DOORS, essaisTexte } from '../december/calendar';
 import { ISLANDS, decemberDays, decemberToday, lastOpenDoor, longDate } from '../december/pellicule';
 import { FINAL_EP, episodePoster } from '../december/episodes';
 import { loadQuest, officialOf, shardCount, shardTotal } from '../december/quest';
@@ -278,7 +278,7 @@ function Une({ j, now, q, today, days, podium, shards, general, onGeneral, onPla
                 <Kicker><span>{date}</span><span>Épisode {j.ep}</span><span>{p.kind}</span></Kicker>
                 <h1 className="noel-titre">Prochainement</h1>
                 <p className="noel-pitch">Le titre et l’épisode se dévoilent {j.time === 'jour' ? 'aujourd’hui' : date} à 9 h, heure de Paris. {p.shards > 1 ? `${p.shards} éclats` : 'Un éclat'} à rapporter.</p>
-                <p className="noel-note">{p.kind} · {p.tries} essais officiels · {island}</p>
+                <p className="noel-note">{p.kind} · {essaisTexte(p)} · {island}</p>
                 {general.etat === 'pret' && general.top.length > 0 && onGeneral && <p className="noel-note"><GeneralLink general={general} onOpen={onGeneral} /></p>}
             </>
         );
@@ -297,7 +297,8 @@ function Une({ j, now, q, today, days, podium, shards, general, onGeneral, onPla
     else if (j.done) gameTxt = 'Éclat rapporté.';
     // bien en vue : seuls les N premiers essais comptent pour le classement, et toute partie commencée en est un (même quittée)
     const fini = off.used >= off.max;
-    const essais = fini ? `${off.max}/${off.max} essais utilisés : les parties suivantes ne comptent plus` : `Seuls tes ${off.max} premiers essais comptent : toute partie commencée en est un`;
+    const essais = fini ? `${off.max}/${off.max} essais utilisés : les parties suivantes ne comptent plus`
+        : off.decale ? `${off.bonus} essais bonus pour toi : toute partie commencée en est un` : `Seuls tes ${off.max} premiers essais comptent : toute partie commencée en est un`;
     return (
         <>
             <Kicker>

@@ -156,7 +156,7 @@ const porteLabel = (d) => day(d).toLocaleDateString('fr-FR', { weekday: 'short',
 function porte(game) {
     const p = doorByGame(game.id);
     if (!p) return game;
-    return { ...game, door: p.d, from: day(p.d), december: true, tries: p.tries, eyebrow: `Porte ${p.d} · ${porteLabel(p.d)}` };
+    return { ...game, door: p.d, from: day(p.d), december: true, tries: p.tries, bonus: p.bonus || null, eyebrow: `Porte ${p.d} · ${porteLabel(p.d)}` };
 }
 export const MONTS = porte({
     id: 'monts',
@@ -257,7 +257,7 @@ export const RELAIS = porte({
     component: lazy(() => import('./relais/RelaisGame'))
 });
 
-// « La Farandole de Flocon » (src/games/farandole/) : mini-jeu façon « Snake » de la porte 17 (6 essais : 4 au départ, 2 ajoutés le 17/12) ; /farandole l'ouvre pour tester.
+// « La Farandole de Flocon » (src/games/farandole/) : mini-jeu façon « Snake » de la porte 17 (4 essais + 2 essais bonus, ajoutés le 17/12 : voir bonus dans calendar.js) ; /farandole l'ouvre pour tester.
 export const FARANDOLE = porte({
     id: 'farandole',
     quest: 'farandole',

@@ -146,6 +146,13 @@ export function envoyerDepart(jeu) {
     return api('depart', { methode: 'POST', corps: { jeu }, jeton: j.jeton }).catch(() => null);
 }
 
+// Porte à essais bonus : combien de parties ce joueur avait commencées avant leur heure (le serveur compte tous ses appareils)
+export function essaisAvant(jeu) {
+    const j = moi();
+    if (!j) return Promise.resolve(null);
+    return api('essais?' + new URLSearchParams({ jeu }), { jeton: j.jeton }).catch(() => null);
+}
+
 // réponse à une question posée avant un jeu (src/utils/avis.js)
 export function envoyerAvis(corps) {
     const j = moi();
