@@ -85,6 +85,8 @@ function createFarandole(api, props) {
     const bx = portrait ? 15 : Math.round((W - N * cs) / 2);
     const by = portrait ? 128 : 20;
     const BS = N * cs;
+    // portrait : le bouton Pause du bandeau du haut (on le touche largement : rayon de prise 30)
+    const PAUSE = portrait ? { x: W - 38, y: 44, r: 22, hit: 32 } : null;
     // la croix directionnelle : sous le plateau (portrait : grosses touches, gauche et droite sur toute la hauteur,
     // haut et bas l'un sur l'autre au milieu), dans le panneau de droite (paysage sur écran tactile). 4 rectangles { d, x, y, w, h }.
     const PAD = portrait
@@ -701,8 +703,14 @@ function createFarandole(api, props) {
         text(ctx, `MANCHE ${w.m + 1} / ${MANCHES.length}`, 24, 32, { size: 14, weight: 800, color: '#ffd36e' });
         text(ctx, M.name, 24, 58, { size: 21, weight: 800, font: DISPLAY });
         const sc = scoreOf(w);
-        text(ctx, 'Score', W - 24, 32, { size: 13, weight: 700, color: 'rgba(255,255,255,0.65)', align: 'right' });
-        text(ctx, nf(sc.total), W - 24, 60, { size: 26, weight: 800, font: DISPLAY, align: 'right' });
+        text(ctx, 'Score', W - 74, 32, { size: 13, weight: 700, color: 'rgba(255,255,255,0.65)', align: 'right' });
+        text(ctx, nf(sc.total), W - 74, 60, { size: 26, weight: 800, font: DISPLAY, align: 'right' });
+        // le bouton Pause, dans le bandeau (sur téléphone, il n'y a plus de bouton sous le jeu)
+        const pz = PAUSE;
+        ctx.beginPath(); ctx.arc(pz.x, pz.y, pz.r, 0, Math.PI * 2);
+        ctx.fillStyle = s.padHit && s.padHit.d === 'pause' && s.t - s.padHit.t < 0.2 ? 'rgba(255,214,110,0.55)' : 'rgba(255,255,255,0.16)'; ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.lineWidth = 1.5; ctx.stroke();
+        ctx.fillStyle = '#ffffff'; ctx.fillRect(pz.x - 7, pz.y - 8, 5, 16); ctx.fillRect(pz.x + 2, pz.y - 8, 5, 16);
         // chrono, farandole, objets
         const left = timeLeft(w);
         const urgent = left < 10 && s.phase === 'play';
@@ -994,6 +1002,12 @@ function createFarandole(api, props) {
                 if (s.phase !== 'results' || s.phaseT > 0.8) press(b.id);
                 return;
             }
+            if (PAUSE && (s.phase === 'play' || s.phase === 'ready') && Math.hypot(x - PAUSE.x, y - PAUSE.y) < PAUSE.hit) {
+                s.padHit = { d: 'pause', t: s.t };
+                s.swipe = {};
+                if (api.pause) api.pause();
+                return;
+            }
             if (s.phase === 'play' || s.phase === 'ready') {
                 const d = padDir(x, y);
                 if (d >= 0) {
@@ -1118,14 +1132,14 @@ export default function FarandoleGame({ onScore, onStart, now, onExit }) {
     // téléphone tenu droit : portrait (plateau en haut, croix en bas), à la hauteur que laisse l'écran ; sinon paysage
     const [dims] = useState(() => {
         if (typeof window === 'undefined' || window.innerHeight <= window.innerWidth * 1.1) return { w: 800, h: 450 };
-        // la place laissée par la fenêtre du jeu (moins le bouton Pause en dessous)
+        // la place laissée par la fenêtre du jeu (le bouton Pause est dans le jeu : rien en dessous)
         const st = document.querySelector('.game-stage');
         const aw = st && st.clientWidth > 100 ? st.clientWidth : window.innerWidth - 38;
-        const ah = st && st.clientHeight > 100 ? st.clientHeight - 58 : window.innerHeight - 283;
+        const ah = st && st.clientHeight > 100 ? st.clientHeight : window.innerHeight - 190;
         return { w: 480, h: Math.round(clamp((480 * ah) / Math.max(200, aw), 760, 900)) };
     });
     const exitRef = useRef(onExit);
     exitRef.current = onExit;
     const create = useCallback((api) => createFarandole(api, { now: start, onExit: () => exitRef.current && exitRef.current() }), [start]);
-    return <GameCanvas pausable fixedStep width={dims.w} height={dims.h} create={create} onScore={onScore} onStart={onStart} label="La Farandole de Flocon" />;
+    return <GameCanvas pausable pauseInside={dims.h > dims.w} fixedStep width={dims.w} height={dims.h} create={create} onScore={onScore} onStart={onStart} label="La Farandole de Flocon" />;
 }

@@ -671,6 +671,7 @@ html, body, #root { height: 100%; }
 .game-essais p { margin: 0; font-size: clamp(14px, 1.9vh, 16px); line-height: 1.35; }
 .game-essais strong { display: inline-block; margin-right: 6px; color: #ffd772; font-size: clamp(16px, 2.2vh, 19px); font-weight: 800; }
 .game-essais__pips { flex: none; display: flex; gap: 6px; }
+.game-essais__court { display: none; }
 .game-essais__pips i { width: 16px; height: 16px; border-radius: 50%; border: 2px solid #f2c14e; }
 .game-essais__pips i.is-joue { background: #f2c14e; }
 .game-essais__pips i.is-abandon { border-style: dashed; background: rgba(255, 255, 255, 0.12); }
@@ -1384,6 +1385,15 @@ html, body, #root { height: 100%; }
   .game-essais strong { font-size: 14px; }
   .game-essais__pips { flex-direction: column; gap: 3px; }
   .game-essais__pips i { width: 10px; height: 10px; }
+  /* jeux de porte : le bandeau des essais sur une ligne, sans le sur-titre ni l'aide (chaque jeu montre ses règles) : le jeu prend la place */
+  .game-panel.is-porte { gap: 6px; }
+  .game-panel.is-porte .game-head__title .eyebrow, .game-panel.is-porte .game-help { display: none; }
+  .game-panel.is-porte .game-essais { gap: 8px; padding: 6px 10px; border-width: 1.5px; }
+  .game-panel.is-porte .game-essais__long { display: none; }
+  .game-panel.is-porte .game-essais__court { display: block; font-size: 12.5px; line-height: 1.25; }
+  .game-panel.is-porte .game-essais__court strong { font-size: 13px; margin-right: 4px; }
+  .game-panel.is-porte .game-essais__pips { flex-direction: row; flex-wrap: wrap; max-width: 52px; gap: 3px; }
+  .game-panel.is-porte .game-essais__pips i { width: 9px; height: 9px; border-width: 1.5px; }
 }
 /* très petits téléphones : l'en-tête tient sur une ligne */
 @media (max-width: 400px) {

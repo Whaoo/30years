@@ -24,7 +24,8 @@ function EssaisBandeau({ game, now }) {
         return (
             <div className="game-essais is-avant" role="note">
                 <Icon name="lock" size={18} />
-                <p><strong>Entraînement</strong> La porte {p.d} ouvre {JOURS[day(p.d).getDay()]} {p.d} décembre à 9 h : cette partie ne compte pas pour le classement.</p>
+                <p className="game-essais__long"><strong>Entraînement</strong> La porte {p.d} ouvre {JOURS[day(p.d).getDay()]} {p.d} décembre à 9 h : cette partie ne compte pas pour le classement.</p>
+                <p className="game-essais__court"><strong>Entraînement</strong> hors classement, la porte ouvre le {p.d} à 9 h</p>
             </div>
         );
     }
@@ -34,6 +35,7 @@ function EssaisBandeau({ game, now }) {
     const enCoursOfficiel = off.enCours && off.total <= n;
     const fini = off.enCours ? off.total > n : off.total >= n;
     const meilleur = off.score != null ? ` Ton score officiel : ${formatScore(game, off.score)}.` : '';
+    const officiel = off.score != null ? ` · officiel : ${formatScore(game, off.score)}` : '';
     const abandons = off.abandons ? ` (${off.abandons} abandonné${off.abandons > 1 ? 's' : ''})` : '';
     return (
         <div className={`game-essais${fini ? ' is-fini' : ''}`} role="note" aria-live="polite">
@@ -44,12 +46,18 @@ function EssaisBandeau({ game, now }) {
                     return <i key={k} className={cls} />;
                 })}
             </span>
+            {/* téléphone : la même chose sur une ligne (la règle reste écrite : seuls les N premiers essais comptent) */}
+            <p className="game-essais__court">
+                {fini ? <><strong>Hors classement</strong> tes {n} essais officiels sont joués{officiel}</>
+                    : enCoursOfficiel ? <><strong>Essai {off.total}/{n} en cours</strong> il compte même quitté{officiel}</>
+                        : <><strong>Seuls tes {n} premiers essais comptent</strong> prochain : {off.total + 1}/{n}{officiel}</>}
+            </p>
             {fini ? (
-                <p><strong>Hors classement</strong> Tes {n} essais officiels sont joués{abandons} : les parties suivantes ne comptent plus pour le classement, seulement pour ton record.{meilleur}</p>
+                <p className="game-essais__long"><strong>Hors classement</strong> Tes {n} essais officiels sont joués{abandons} : les parties suivantes ne comptent plus pour le classement, seulement pour ton record.{meilleur}</p>
             ) : enCoursOfficiel ? (
-                <p><strong>Essai officiel {off.total} sur {n} en cours</strong> Il compte même si tu quittes avant la fin. Seuls tes {n} premiers essais comptent pour le classement.{meilleur}</p>
+                <p className="game-essais__long"><strong>Essai officiel {off.total} sur {n} en cours</strong> Il compte même si tu quittes avant la fin. Seuls tes {n} premiers essais comptent pour le classement.{meilleur}</p>
             ) : (
-                <p><strong>Seuls tes {n} premiers essais comptent</strong> pour le classement · prochaine partie : essai officiel {off.total + 1} sur {n}{abandons}. Une partie compte dès qu’elle commence, même quittée avant la fin.{meilleur}</p>
+                <p className="game-essais__long"><strong>Seuls tes {n} premiers essais comptent</strong> pour le classement · prochaine partie : essai officiel {off.total + 1} sur {n}{abandons}. Une partie compte dès qu’elle commence, même quittée avant la fin.{meilleur}</p>
             )}
         </div>
     );
@@ -127,7 +135,7 @@ export default function GameModal({ game, best, onScore, onStart, onClose, gameP
             aria-labelledby="game-title"
             onWheel={(e) => e.stopPropagation()}
         >
-            <div className="game-panel glass">
+            <div className={`game-panel glass${game.december ? ' is-porte' : ''}`}>
                 <header className="game-head">
                     <div className="game-head__title">
                         <span className="eyebrow">{game.eyebrow || `Mini-jeu · porte ${game.door}`}</span>
