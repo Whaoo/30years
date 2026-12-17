@@ -1,12 +1,12 @@
 import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
 import Icon from './Icons';
 import { formatScore } from '../games';
-import { config, moi } from '../utils/leaderboard';
+import { config, essaisAvant, moi } from '../utils/leaderboard';
 import { questionPour } from '../utils/avis';
 import AvisPopup from './AvisPopup';
 import PseudoGate, { pseudoPlusTard } from './PseudoGate';
-import { QUEST_UNTIL, day, doorByGame } from '../december/calendar';
-import { loadQuest, officialOf } from '../december/quest';
+import { QUEST_UNTIL, bonusActif, bonusHeure, day, doorByGame } from '../december/calendar';
+import { loadQuest, officialOf, setAvant } from '../december/quest';
 
 const Leaderboard = lazy(() => import('./Leaderboard'));
 
@@ -32,32 +32,40 @@ function EssaisBandeau({ game, now }) {
     const q = loadQuest();
     const off = officialOf(game.id, q, game.lowerIsBetter);
     const essais = q.tries[game.id] || [];
-    const enCoursOfficiel = off.enCours && off.total <= n;
-    const fini = off.enCours ? off.total > n : off.total >= n;
+    const max = off.max;
+    const enCoursOfficiel = off.enCours && off.courant != null;
+    const fini = off.enCours ? off.courant == null : off.prochain == null;
+    // essais bonus (porte 17) : pour qui avait dépassé ses N essais, 2 parties de plus, commencées après l'heure des bonus
+    const regle = off.decale ? `Tes ${n} premiers essais et ${off.bonus} essais bonus comptent` : `Seuls tes ${max} premiers essais comptent`;
+    const tous = `Tes ${n} essais officiels${off.bonus ? ` et tes ${off.bonus} essais bonus` : ''}`;
+    const prochainTxt = off.prochainBonus ? `essai bonus ${off.prochainBonus} sur ${off.bonus}` : `essai officiel ${off.prochain} sur ${max}`;
+    const courantTxt = off.courantBonus ? `Essai bonus ${off.courantBonus} sur ${off.bonus} en cours` : `Essai officiel ${off.courant} sur ${max} en cours`;
+    const heure = off.bonus ? ` (bonus : parties commencées après ${bonusHeure(p)})` : '';
     const meilleur = off.score != null ? ` Ton score officiel : ${formatScore(game, off.score)}.` : '';
     const officiel = off.score != null ? ` · officiel : ${formatScore(game, off.score)}` : '';
     const abandons = off.abandons ? ` (${off.abandons} abandonné${off.abandons > 1 ? 's' : ''})` : '';
     return (
         <div className={`game-essais${fini ? ' is-fini' : ''}`} role="note" aria-live="polite">
             <span className="game-essais__pips" aria-hidden="true">
-                {Array.from({ length: n }, (_, k) => {
-                    const encours = off.enCours && k === q.encours[game.id];
-                    const cls = k >= essais.length ? '' : encours ? 'is-encours' : essais[k] == null ? 'is-abandon' : 'is-joue';
-                    return <i key={k} className={cls} />;
+                {off.places.map((idx, k) => {
+                    const encours = off.enCours && idx === q.encours[game.id];
+                    const cls = idx >= essais.length ? '' : encours ? 'is-encours' : essais[idx] == null ? 'is-abandon' : 'is-joue';
+                    return <i key={k} className={`${cls}${off.decale && k >= n ? ' is-bonus' : ''}`} />;
                 })}
             </span>
             {/* téléphone : la même chose sur une ligne (la règle reste écrite : seuls les N premiers essais comptent) */}
             <p className="game-essais__court">
-                {fini ? <><strong>Hors classement</strong> tes {n} essais officiels sont joués{officiel}</>
-                    : enCoursOfficiel ? <><strong>Essai {off.total}/{n} en cours</strong> il compte même quitté{officiel}</>
-                        : <><strong>Seuls tes {n} premiers essais comptent</strong> prochain : {off.total + 1}/{n}{officiel}</>}
+                {fini ? <><strong>Hors classement</strong> {off.bonus ? 'essais et bonus joués' : `tes ${n} essais officiels sont joués`}{officiel}</>
+                    : enCoursOfficiel ? <><strong>{off.courantBonus ? `Essai bonus ${off.courantBonus}/${off.bonus}` : `Essai ${off.courant}/${max}`} en cours</strong> il compte même quitté{officiel}</>
+                        : off.prochainBonus ? <><strong>Essai bonus {off.prochainBonus}/{off.bonus}</strong> il compte pour le classement{officiel}</>
+                            : <><strong>Seuls tes {max} premiers essais comptent</strong> prochain : {off.prochain}/{max}{officiel}</>}
             </p>
             {fini ? (
-                <p className="game-essais__long"><strong>Hors classement</strong> Tes {n} essais officiels sont joués{abandons} : les parties suivantes ne comptent plus pour le classement, seulement pour ton record.{meilleur}</p>
+                <p className="game-essais__long"><strong>Hors classement</strong> {tous} sont joués{abandons} : les parties suivantes ne comptent plus pour le classement, seulement pour ton record.{meilleur}</p>
             ) : enCoursOfficiel ? (
-                <p className="game-essais__long"><strong>Essai officiel {off.total} sur {n} en cours</strong> Il compte même si tu quittes avant la fin. Seuls tes {n} premiers essais comptent pour le classement.{meilleur}</p>
+                <p className="game-essais__long"><strong>{courantTxt}</strong> Il compte même si tu quittes avant la fin. {regle} pour le classement{heure}.{meilleur}</p>
             ) : (
-                <p className="game-essais__long"><strong>Seuls tes {n} premiers essais comptent</strong> pour le classement · prochaine partie : essai officiel {off.total + 1} sur {n}{abandons}. Une partie compte dès qu’elle commence, même quittée avant la fin.{meilleur}</p>
+                <p className="game-essais__long"><strong>{regle}</strong> pour le classement{heure} · prochaine partie : {prochainTxt}{abandons}. Une partie compte dès qu’elle commence, même quittée avant la fin.{meilleur}</p>
             )}
         </div>
     );
@@ -110,6 +118,13 @@ export default function GameModal({ game, best, onScore, onStart, onClose, gameP
 
     // Fin de partie : record local comme avant (classement principal seulement), puis le classement s'ouvre avec ce score
     const [, setEssai] = useState(0); // redessine le bandeau des essais après chaque partie commencée ou finie
+    useEffect(() => {
+        const p = game.december ? doorByGame(game.id) : null;
+        if (!bonusActif(p)) return;
+        let vivant = true;
+        essaisAvant(game.id).then((r) => { if (vivant && r && Number.isInteger(r.avant) && setAvant(game.id, r.avant)) setEssai((k) => k + 1); });
+        return () => { vivant = false; };
+    }, [game.december, game.id]);
     // Le jeu signale le début d'une partie (jeux de porte) : elle compte tout de suite comme un essai officiel
     const handleStart = useCallback((jeu) => {
         if (jeu && jeu !== game.id) return;

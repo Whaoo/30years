@@ -672,6 +672,8 @@ html, body, #root { height: 100%; }
 .game-essais strong { display: inline-block; margin-right: 6px; color: #ffd772; font-size: clamp(16px, 2.2vh, 19px); font-weight: 800; }
 .game-essais__pips { flex: none; display: flex; gap: 6px; }
 .game-essais__court { display: none; }
+.game-essais__pips i.is-bonus { border-color: #9fd8ff; }
+.game-essais__pips i.is-bonus.is-joue, .game-essais__pips i.is-bonus.is-encours { background: #9fd8ff; }
 .game-essais__pips i { width: 16px; height: 16px; border-radius: 50%; border: 2px solid #f2c14e; }
 .game-essais__pips i.is-joue { background: #f2c14e; }
 .game-essais__pips i.is-abandon { border-style: dashed; background: rgba(255, 255, 255, 0.12); }

@@ -195,6 +195,46 @@ assert.deepEqual(r.data.top.slice(0, 2).map((t) => [t.pseudo, t.score]), [['Cid'
 const q2 = Object.fromEntries((await (await quete(env, new Date('2026-12-05T10:00:00+01:00'))).json()).joueurs.map((j) => [j.pseudo, j.points]));
 assert.equal(q2.Cid, 100); assert.equal(q2.Abi, 50);
 
+// essais bonus (porte 17, 17/12) : 4 essais, puis 2 de plus pour tout le monde, les 2 premières parties commencées après
+// 11 h 45 (10:45 UTC) au-delà des 4, même pour qui en avait déjà joué 50 ; ce qui a été joué avant reste comme avant
+env.MAINTENANT = '2026-12-17T12:00:00Z';
+const heure = async (joueur, cree) => { // date les parties d'un joueur pas encore datées (le serveur met l'heure réelle)
+    await env.DB.prepare('UPDATE departs SET cree = ?1 WHERE joueur = ?2 AND jeu = ?3 AND cree NOT LIKE ?4').bind(cree, joueur, 'farandole', '2026-12-17 0%').run();
+    await env.DB.prepare('UPDATE scores SET cree = ?1 WHERE joueur = ?2 AND jeu = ?3 AND cree NOT LIKE ?4').bind(cree, joueur, 'farandole', '2026-12-17 0%').run();
+};
+const idJ = async (pseudo) => (await env.DB.prepare('SELECT id FROM joueurs WHERE pseudo = ?').bind(pseudo).first()).id;
+const fara = async (j, score) => {
+    assert.deepEqual((await appel('POST', 'depart', { jeu: 'farandole' }, j.jeton)).data, { compte: true });
+    if (score != null) assert.equal((await appel('POST', 'score', { jeu: 'farandole', score }, j.jeton)).status, 200);
+};
+const lea = (await appel('POST', 'pseudo', { pseudo: 'Léa' })).data;   // 50 parties avant 11 h 45
+const tom = (await appel('POST', 'pseudo', { pseudo: 'Tom' })).data;   // 2 parties avant
+const noe = (await appel('POST', 'pseudo', { pseudo: 'Noé' })).data;   // 5 parties avant, la 5e hors classement
+// les parties d'avant 11 h 45, écrites directement (au-delà de 20 parties en 10 min, le serveur refuserait : garde-fou)
+const avant1145 = async (pseudo, scores) => {
+    const id = await idJ(pseudo);
+    for (const sc of scores) {
+        await env.DB.prepare("INSERT INTO departs (joueur, jeu, jour, apres, cree) VALUES (?1, 'farandole', '2026-12-17', (SELECT COALESCE(MAX(id), 0) FROM scores), '2026-12-17 09:30:00')").bind(id).run();
+        await env.DB.prepare("INSERT INTO scores (joueur, jeu, score, jour, cree) VALUES (?1, 'farandole', ?2, '2026-12-17', '2026-12-17 09:30:00')").bind(id, sc).run();
+    }
+};
+await avant1145('Léa', Array.from({ length: 50 }, (_, i) => 100 + i));
+await avant1145('Tom', [100, 200]);
+await avant1145('Noé', [300, 310, 320, 330, 7900]);
+assert.deepEqual((await appel('GET', 'essais?jeu=farandole', null, lea.jeton)).data, { avant: 50, depuis: '2026-12-17 10:45:00' });
+assert.equal((await appel('GET', 'essais?jeu=farandole', null, tom.jeton)).data.avant, 2);
+assert.equal((await appel('GET', 'essais?jeu=farandole', null, noe.jeton)).data.avant, 5);
+assert.deepEqual((await appel('GET', 'essais?jeu=course', null, lea.jeton)).data, { avant: null }, 'pas de bonus sur les autres portes');
+assert.equal((await appel('GET', 'essais?jeu=farandole')).status, 401);
+await fara(lea, 900); await fara(lea, null); await fara(lea, 5000);          // 51e : bonus 1 ; 52e abandonnée : bonus 2 ; 53e : hors classement
+for (const s of [300, 400, 1500, 2500, 7000]) await fara(tom, s);             // 3e, 4e, puis 5e et 6e (ses 2 bonus) ; 7e : hors classement
+await fara(noe, 600); await fara(noe, 700); await fara(noe, 7500);            // 6e et 7e : ses 2 bonus ; 8e : hors classement
+for (const p of ['Léa', 'Tom', 'Noé']) await heure(await idJ(p), '2026-12-17 11:00:00');
+r = await appel('GET', 'classement?jeu=farandole&portee=officiel', null, lea.jeton);
+assert.deepEqual(r.data.top.filter((t) => ['Léa', 'Tom', 'Noé'].includes(t.pseudo)).map((t) => [t.pseudo, t.score]), [['Tom', 2500], ['Léa', 900], ['Noé', 700]], 'essais bonus : 4 + 2 pour chacun');
+const q3 = Object.fromEntries((await (await quete(env, new Date('2026-12-17T12:00:00+01:00'))).json()).joueurs.map((j) => [j.pseudo, j.points]));
+assert.ok(q3.Tom > q3['Léa'] && q3['Léa'] > q3['Noé'], 'le classement général suit les mêmes essais');
+
 // sans base : message clair
 const sansBase = await onRequest({ request: new Request('https://x/api/config'), env: {} });
 assert.equal(sansBase.status, 503);
