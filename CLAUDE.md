@@ -235,7 +235,8 @@ Ce fichier donne le contexte du projet à Claude Code. Le reste de la doc est da
     `relais.last`), `simulate(n, niveau)` (parties sans affichage), `jump(k)` (service k), `skip()`, `start()`, `state()`.
     Calibrage hors navigateur : `simulate(createSim, jour, niveau)` de `bot.js` tourne aussi sous Node.
   - `FARANDOLE` (« La Farandole de Flocon », `src/games/farandole/`, identifiant `farandole`) : mini-jeu façon « Snake » de la porte 17
-    (« La farandole des quais », 4 essais). `/farandole` l'ouvre à tout moment. Une partie jouée par le robot n'est jamais envoyée (`botPlayed`).
+    (« La farandole des quais », 6 essais : 4 au départ, 2 ajoutés le jour même, le 17/12, demande du commanditaire ;
+    les parties 5 et 6 déjà jouées ce jour-là sont devenues officielles). `/farandole` l'ouvre à tout moment. Une partie jouée par le robot n'est jamais envoyée (`botPlayed`).
     Flocon mène une farandole de manchots sur une banquise de 15 × 15 cases (la même grille sur ordinateur et téléphone) : la file avance
     toute seule, on choisit où elle tourne (flèches, ZQSD ; téléphone : glisser le doigt, virages enchaînés sans le lever, ou la croix ;
     2 virages en attente au plus). Chaque chose ramassée ajoute un manchot au bout ; au moindre choc (obstacle, bord, eau, sa propre file)

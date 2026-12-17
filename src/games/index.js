@@ -257,7 +257,7 @@ export const RELAIS = porte({
     component: lazy(() => import('./relais/RelaisGame'))
 });
 
-// « La Farandole de Flocon » (src/games/farandole/) : mini-jeu façon « Snake » de la porte 17 (4 essais) ; /farandole l'ouvre pour tester.
+// « La Farandole de Flocon » (src/games/farandole/) : mini-jeu façon « Snake » de la porte 17 (6 essais : 4 au départ, 2 ajoutés le 17/12) ; /farandole l'ouvre pour tester.
 export const FARANDOLE = porte({
     id: 'farandole',
     quest: 'farandole',

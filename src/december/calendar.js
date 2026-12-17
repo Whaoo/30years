@@ -39,7 +39,7 @@ export const DOORS = [
         pitch: 'Depuis que la Grande Trieuse s’est emballée, le relais colis du port croule sous les paquets : servir tout le monde avant la fermeture rapporte l’éclat du jour.' },
     { d: 16, title: 'Le village en devinettes', game: 'enigmes', tries: 2, shards: 1, island: 'port', kind: 'Énigmes',
         pitch: 'La Grande Trieuse a emballé un éclat dans un colis, et au village du port on ne répond plus que par devinettes : Mamie mène l’enquête.' },
-    { d: 17, title: 'La farandole des quais', game: 'farandole', tries: 4, shards: 1, island: 'port', kind: 'Adresse',
+    { d: 17, title: 'La farandole des quais', game: 'farandole', tries: 6, shards: 1, island: 'port', kind: 'Adresse',
         pitch: 'Pour fêter le port remis d’aplomb, Flocon mène la farandole sur la banquise ; l’éclat attend sous l’arche de glace.' },
     { d: 18, title: 'La grande tournée', game: 'chrono', tries: 2, shards: 1, island: 'port', kind: 'Grand jeu',
         pitch: 'Avant Noël, tout le réseau de l’archipel doit tourner : à toi de remettre la tournée en marche.' },
