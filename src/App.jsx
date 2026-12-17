@@ -25,7 +25,7 @@ import { useWeather } from './hooks/useWeather';
 import { DATE_PARAM, nowWithOffset, useNow } from './hooks/useNow';
 import { useDialMode } from './hooks/useDialMode';
 import { usePenguinPlay } from './hooks/usePenguinPlay';
-import { config as classementEnLigne, envoyerDepart, importerSiBesoin } from './utils/leaderboard';
+import { config as classementEnLigne, envoyerDepart, importerSiBesoin, viderAttente } from './utils/leaderboard';
 import { recapDu } from './utils/recap';
 import GamesNews from './components/GamesNews';
 import { ENVERS_BOARD, ENVERS_FROM, formatTime } from './envers/config';
@@ -189,6 +189,10 @@ function App() {
     useEffect(() => {
         classementEnLigne().then((c) => setEnLigne(!!c));
         importerSiBesoin(); // anciens records de ce navigateur, pour ceux qui ont déjà un pseudo
+        // parties et scores gardés pendant une coupure du classement : renvoyés au chargement, puis toutes les 2 minutes
+        viderAttente();
+        const t = setInterval(() => { if (document.visibilityState === 'visible') viderAttente(); }, 120000);
+        return () => clearInterval(t);
     }, []);
 
     const gameOpen = useRef(false);

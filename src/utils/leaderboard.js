@@ -125,15 +125,61 @@ export function proposerFantome(jeu, score, data) {
         .then(() => fantomeEnvoye(jeu, score), (e) => { if (e.status === 400 || e.status === 409) fantomeEnvoye(jeu, score); });
 }
 
+// File d'attente (17/12 : quota gratuit de la base dépassé, classement coupé jusqu'à minuit UTC) : un départ ou un score
+// qui ne passe pas (pas de réseau, serveur indisponible, trop d'envois d'un coup) est gardé dans ce navigateur et renvoyé
+// plus tard, dans l'ordre (le serveur compte les essais officiels dans l'ordre des parties). Tant que la file n'est pas vide,
+// tout passe par elle. Vidée au chargement du site et toutes les 2 minutes (App.jsx), gardée 4 jours au plus.
+const ATTENTE = '30years:attente';
+const ATTENTE_MSG = 'Le classement ne répond pas pour l’instant : ton score est gardé et partira tout seul dès qu’il répond.';
+const enAttente = (status) => Object.assign(new ErreurClassement(ATTENTE_MSG, status || 503), { enAttente: true });
+function lireAttente() {
+    try { const a = JSON.parse(localStorage.getItem(ATTENTE) || '[]'); return Array.isArray(a) ? a : []; } catch { return []; }
+}
+function ecrireAttente(a) {
+    try { if (a.length) localStorage.setItem(ATTENTE, JSON.stringify(a.slice(-300))); else localStorage.removeItem(ATTENTE); } catch { /* stockage plein ou bloqué */ }
+}
+const ajouterAttente = (x) => ecrireAttente([...lireAttente(), { ...x, id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, t: Date.now() }]);
+// à garder pour plus tard : pas de réseau, serveur indisponible, trop d'envois d'un coup ; un refus (score impossible…) est abandonné
+const aGarder = (e) => !e || !e.status || e.status >= 500 || e.status === 429;
+export const attenteEnCours = () => lireAttente().length;
+let vidage = null;
+export function viderAttente() {
+    if (vidage) return vidage;
+    vidage = (async () => {
+        const j = moi();
+        if (!j) return lireAttente().length;
+        ecrireAttente(lireAttente().filter((x) => Date.now() - x.t < 4 * 86400000));
+        for (let a = lireAttente(); a.length; a = lireAttente()) {
+            const x = a[0];
+            try {
+                if (x.type === 'depart') await api('depart', { methode: 'POST', corps: { jeu: x.jeu }, jeton: j.jeton });
+                else await api('score', { methode: 'POST', corps: { jeu: x.jeu, score: x.score, portee: x.portee || 'tout' }, jeton: j.jeton });
+            } catch (e) {
+                if (aGarder(e)) return a.length; // toujours rien : on réessaiera
+                if (e.status === 401) { oublier(); return a.length; }
+            }
+            ecrireAttente(lireAttente().filter((y) => y.id !== x.id)); // relu à chaque tour : un envoi a pu s'ajouter entre-temps
+        }
+        return 0;
+    })().finally(() => { vidage = null; });
+    return vidage;
+}
+
 export async function envoyerScore(jeu, score, portee = 'tout') {
     const j = moi();
     if (!j) throw new ErreurClassement('Choisis un pseudo pour entrer au classement.', 401);
+    if (lireAttente().length) { // des parties attendent déjà : celle-ci passe après elles
+        ajouterAttente({ type: 'score', jeu, score, portee });
+        viderAttente();
+        throw enAttente(503);
+    }
     try {
         const r = await api('score', { methode: 'POST', corps: { jeu, score, portee }, jeton: j.jeton });
         if (r && r.meilleur === score) envoyerFantome(jeu, score, j.jeton);
         return r;
     } catch (e) {
         if (e.status === 401) oublier(); // pseudo effacé côté serveur : on le redemandera
+        else if (aGarder(e)) { ajouterAttente({ type: 'score', jeu, score, portee }); throw enAttente(e.status); }
         throw e;
     }
 }
@@ -143,7 +189,8 @@ export async function envoyerScore(jeu, score, portee = 'tout') {
 export function envoyerDepart(jeu) {
     const j = moi();
     if (!j) return Promise.resolve(null);
-    return api('depart', { methode: 'POST', corps: { jeu }, jeton: j.jeton }).catch(() => null);
+    if (lireAttente().length) { ajouterAttente({ type: 'depart', jeu }); viderAttente(); return Promise.resolve(null); }
+    return api('depart', { methode: 'POST', corps: { jeu }, jeton: j.jeton }).catch((e) => { if (aGarder(e)) ajouterAttente({ type: 'depart', jeu }); return null; });
 }
 
 // Porte à essais bonus : combien de parties ce joueur avait commencées avant leur heure (le serveur compte tous ses appareils)

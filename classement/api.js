@@ -115,25 +115,57 @@ const compte = (o, n, m) => n <= o.essais || (!!o.bonus && m > 0 && n - 1 >= Mat
 // partie d'une porte (table `departs`). Le rang d'essai d'un score = les parties commencées avant lui (`apres` < id du score :
 // il appartient à la dernière) + les scores arrivés sans départ (avant ce changement, ou envoi du départ raté), lui compris.
 // Une partie fermée avant la fin a son départ sans score : elle prend une place parmi les N essais, sans rien rapporter.
-function sqlEssais(filtre, depuis, partition, bonus = "'9999'") {
-    return `SELECT s.*, k + SUM(CASE WHEN k = 0 THEN 1 ELSE 0 END) OVER (PARTITION BY ${partition} ORDER BY s.id ROWS UNBOUNDED PRECEDING) AS n FROM (
-        SELECT s.id, s.jeu, s.joueur, s.score, s.jour,
-            (SELECT COUNT(*) FROM departs d WHERE d.joueur = s.joueur AND d.jeu = s.jeu AND d.jour >= ${depuis} AND d.apres < s.id) AS k,
-            (SELECT COUNT(*) FROM departs d WHERE d.joueur = s.joueur AND d.jeu = s.jeu AND d.jour >= ${depuis} AND d.apres < s.id AND d.cree >= ${bonus}) AS m
-        FROM scores s WHERE ${filtre}) s`;
+// Une seule lecture des scores et des départs (jamais de sous-requête par score : le 17/12, un recomptage des départs
+// pour chaque score, multiplié par les rechargements du classement toutes les 20 s, a dépassé le quota gratuit de D1,
+// 5 millions de lignes lues par jour). Scores et départs sont rangés ensemble dans l'ordre où ils sont arrivés :
+// un départ (apres = plus grand id de score à ce moment) passe avant tout score d'id plus grand (clés 2 × id et 2 × apres + 1).
+// Pour chaque score : k = départs du joueur sur ce jeu avant lui, m = ceux d'après l'heure des essais bonus,
+// n = son rang d'essai (k, plus les scores arrivés sans aucun départ avant eux : avant le 3/12, ou envoi raté).
+// jeux(a) : condition SQL sur la table d'alias a (jeu et ouverture de la porte) ; bonus(a) : heure des essais bonus.
+function sqlEssais(jeux, bonus = () => "'9999'") {
+    return `SELECT e.*, e.k + SUM(CASE WHEN e.k = 0 THEN 1 ELSE 0 END) OVER (PARTITION BY e.jeu, e.joueur ORDER BY e.id ROWS UNBOUNDED PRECEDING) AS n FROM (
+        SELECT v.*, SUM(v.dep) OVER w AS k, SUM(v.depb) OVER w AS m FROM (
+            SELECT s.id, s.jeu, s.joueur, s.score, s.jour, s.id * 2 AS cle, 0 AS dep, 0 AS depb FROM scores s WHERE ${jeux('s')}
+            UNION ALL
+            SELECT NULL, d.jeu, d.joueur, NULL, d.jour, d.apres * 2 + 1, 1, CASE WHEN d.cree >= ${bonus('d')} THEN 1 ELSE 0 END FROM departs d WHERE ${jeux('d')}
+        ) v WINDOW w AS (PARTITION BY v.jeu, v.joueur ORDER BY v.cle ROWS UNBOUNDED PRECEDING)
+    ) e WHERE e.dep = 0`;
 }
 function sqlOfficiel(jeu) {
     const o = OFFICIEL[jeu];
-    return `SELECT joueur, ${auMoins(jeu) ? 'MIN' : 'MAX'}(score) AS score FROM (${sqlEssais(`s.jeu = ?1 AND s.jour >= '${o.depuis}'`, `'${o.depuis}'`, 'joueur', o.bonus ? `'${o.bonus.depuis}'` : undefined)}) WHERE ${sqlCompte(o)} GROUP BY joueur`;
+    return `SELECT joueur, ${auMoins(jeu) ? 'MIN' : 'MAX'}(score) AS score FROM (${sqlEssais((a) => `${a}.jeu = ?1 AND ${a}.jour >= '${o.depuis}'`, () => (o.bonus ? `'${o.bonus.depuis}'` : "'9999'"))}) WHERE ${sqlCompte(o)} GROUP BY joueur`;
 }
 const SQL_DEPARTS = `CREATE TABLE IF NOT EXISTS departs (
     id INTEGER PRIMARY KEY, joueur INTEGER NOT NULL REFERENCES joueurs(id) ON DELETE CASCADE, jeu TEXT NOT NULL,
     jour TEXT NOT NULL, apres INTEGER NOT NULL, cree TEXT NOT NULL DEFAULT (datetime('now')))`;
 // La table se crée toute seule (rien à coller dans la console D1), une fois par instance du serveur
 let departsPrets = null;
+// Une petite mémoire dans le serveur (l'isolat qui répond) : les rechargements des classements de tous les joueurs se partagent
+// un même calcul pendant quelques secondes. Un score qui arrive efface ce qui le concerne (oublierMemo). CACHE_MS = 0 : sans mémoire.
+const MEMO = new Map();
+async function memo(env, cle, ms, calcul) {
+    const duree = env.CACHE_MS != null ? Number(env.CACHE_MS) : ms;
+    const h = MEMO.get(cle), t = Date.now();
+    if (duree > 0 && h && h.db === env.DB && t - h.t < duree) return h.v;
+    const v = await calcul();
+    if (duree > 0) { if (MEMO.size > 200) MEMO.clear(); MEMO.set(cle, { t, v, db: env.DB }); }
+    return v;
+}
+const oublierMemo = (jeu) => { for (const k of MEMO.keys()) if (k.startsWith('quete|') || k.startsWith(`liste|${jeu}|`)) MEMO.delete(k); };
+// La liste d'un onglet (officiel ou du jour) : chaque joueur une fois, du meilleur au moins bon, avec son pseudo
+function listePortee(env, jeu, portee, jour) {
+    return memo(env, `liste|${jeu}|${portee}|${portee === 'officiel' ? '' : jour}`, 20000, async () => {
+        const q = env.DB.prepare(`SELECT d.joueur, d.score, j.pseudo FROM (${sqlPortee(jeu, portee)}) d JOIN joueurs j ON j.id = d.joueur ORDER BY d.score ${sens(jeu)}`);
+        return (await (portee === 'officiel' ? q.bind(jeu) : q.bind(jeu, jour)).all()).results;
+    });
+}
+// rang qu'aurait un score dans une liste (1 + ceux qui font mieux)
+const rangDans = (jeu, liste, score) => 1 + liste.filter((t) => estMieux(jeu, t.score, score)).length;
+
 async function tableDeparts(env) {
     if (departsPrets === env.DB) return;
-    await env.DB.batch([env.DB.prepare(SQL_DEPARTS), env.DB.prepare('CREATE INDEX IF NOT EXISTS departs_jeu ON departs (jeu, joueur)')]);
+    await env.DB.batch([env.DB.prepare(SQL_DEPARTS), env.DB.prepare('CREATE INDEX IF NOT EXISTS departs_jeu ON departs (jeu, joueur)'),
+        env.DB.prepare('CREATE INDEX IF NOT EXISTS departs_joueur ON departs (joueur, cree)')]); // le rythme des départs, sans lire toute la table
     departsPrets = env.DB;
 }
 async function depart(env, request) {
@@ -327,19 +359,18 @@ async function envoyerScore(env, request, url) {
             .bind(jeu, joueur.id, score));
     }
     await env.DB.batch(ecritures);
+    oublierMemo(jeu);
     const meilleur = record ? score : avant.score;
-    // une seule requête pour les deux rangs (toujours / aujourd'hui)
     const m = mieux(jeu);
     const portee = porteeDe(jeu, corps.portee);
-    const r = await env.DB.prepare(`WITH d AS (${sqlPortee(jeu, portee)})
-        SELECT (SELECT COUNT(*) FROM records WHERE jeu = ?1 AND score ${m} ?4) + 1 AS rang,
-               (SELECT COUNT(*) FROM records WHERE jeu = ?1) AS total,
-               (SELECT score FROM d WHERE joueur = ?3) AS jscore,
-               (SELECT COUNT(*) FROM d) AS jtotal,
-               (SELECT COUNT(*) FROM d WHERE score ${m} (SELECT score FROM d WHERE joueur = ?3)) + 1 AS jrang`)
-        .bind(jeu, jour, joueur.id, meilleur).first();
+    // le rang « Toujours » (records, indexés) ; l'onglet de la porte ou du jour : sa liste, calculée une fois
+    const r = await env.DB.prepare(`SELECT (SELECT COUNT(*) FROM records WHERE jeu = ?1 AND score ${m} ?2) + 1 AS rang, (SELECT COUNT(*) FROM records WHERE jeu = ?1) AS total`)
+        .bind(jeu, meilleur).first();
+    const liste = portee === 'tout' ? null : await listePortee(env, jeu, portee, jour);
+    const mien = liste ? liste.find((t) => t.joueur === joueur.id) : null;
+    if (liste) { r.jscore = mien ? mien.score : null; r.jtotal = liste.length; r.jrang = mien ? rangDans(jeu, liste, mien.score) : liste.length + 1; }
     // et le classement à afficher tout de suite, pour éviter un deuxième appel
-    const top = await topListe(env, jeu, portee, jour, joueur.id);
+    const top = liste ? liste.slice(0, TOP).map((t, i) => ({ rang: i + 1, pseudo: t.pseudo, score: t.score, moi: t.joueur === joueur.id })) : await topListe(env, jeu, portee, jour, joueur.id);
     const moi = portee === 'tout' ? { pseudo: joueur.pseudo, score: meilleur, rang: r.rang } : { pseudo: joueur.pseudo, score: r.jscore ?? score, rang: r.jrang };
     return json({
         pseudo: joueur.pseudo, score, record, meilleur, rang: r.rang, total: r.total,
@@ -383,10 +414,18 @@ async function classement(env, request, url) {
     const portee = porteeDe(jeu, url.searchParams.get('portee'));
     const jour = parisJour();
     const joueur = await joueurDuJeton(env, request);
-    const top = await topListe(env, jeu, portee, jour, joueur ? joueur.id : null);
-    // une seule requête pour le total, ma place et la place qu'aurait un score pas encore envoyé (« tu serais 3e »)
     const brut = Math.round(Number(url.searchParams.get('score')));
     const essai = scoreValide(jeu, brut) ? brut : null;
+    if (portee !== 'tout') {
+        // onglets officiel et du jour : la liste est calculée une fois (et partagée quelques secondes), tout le reste s'en déduit
+        const liste = await listePortee(env, jeu, portee, jour);
+        const mien = joueur ? liste.find((t) => t.joueur === joueur.id) : null;
+        const top = liste.slice(0, TOP).map((t, i) => ({ rang: i + 1, pseudo: t.pseudo, score: t.score, moi: !!joueur && t.joueur === joueur.id }));
+        const moi = mien ? { pseudo: joueur.pseudo, score: mien.score, rang: rangDans(jeu, liste, mien.score) } : null;
+        return json({ jeu, portee, jour, top, total: liste.length, moi, potentiel: essai == null ? null : rangDans(jeu, liste, essai) });
+    }
+    const top = await topListe(env, jeu, portee, jour, joueur ? joueur.id : null);
+    // une seule requête pour le total, ma place et la place qu'aurait un score pas encore envoyé (« tu serais 3e »)
     const m = mieux(jeu);
     const source = portee === 'tout' ? 'SELECT joueur, score FROM records WHERE jeu = ?1' : sqlPortee(jeu, portee);
     const r = await env.DB.prepare(`WITH d AS (${source})
@@ -433,10 +472,11 @@ export async function quete(env, now = new Date()) {
     await tableDeparts(env);
     const ids = portes.map((p) => `'${p.game}'`).join(', ');
     // l'ouverture de chaque porte (les essais ne comptent qu'à partir d'elle) ; n = rang d'essai (voir sqlEssais)
-    const depuis = `CASE s.jeu ${portes.map((p) => `WHEN '${p.game}' THEN '${OFFICIEL[p.game].depuis}'`).join(' ')} END`;
-    const bonus = `CASE s.jeu ${portes.map((p) => `WHEN '${p.game}' THEN '${OFFICIEL[p.game].bonus ? OFFICIEL[p.game].bonus.depuis : '9999'}'`).join(' ')} END`;
-    const r = await env.DB.prepare(`SELECT e.jeu, e.joueur, e.score, e.jour, e.n, e.m, j.pseudo FROM (${sqlEssais(`s.jeu IN (${ids}) AND s.jour >= ${depuis}`, depuis, 's.jeu, s.joueur', bonus)}) e
-        JOIN joueurs j ON j.id = e.joueur ORDER BY e.id`).all();
+    const depuis = (a) => `CASE ${a}.jeu ${portes.map((p) => `WHEN '${p.game}' THEN '${OFFICIEL[p.game].depuis}'`).join(' ')} END`;
+    const bonus = (a) => `CASE ${a}.jeu ${portes.map((p) => `WHEN '${p.game}' THEN '${OFFICIEL[p.game].bonus ? OFFICIEL[p.game].bonus.depuis : '9999'}'`).join(' ')} END`;
+    // tous les joueurs se partagent ce calcul pendant 30 s (refait dès qu'un score d'une porte arrive : voir envoyerScore)
+    const r = await memo(env, `quete|${portes.map((p) => p.d).join(',')}`, 30000, async () => (await env.DB.prepare(`SELECT e.jeu, e.joueur, e.score, e.jour, e.n, e.m, j.pseudo
+        FROM (${sqlEssais((a) => `${a}.jeu IN (${ids}) AND ${a}.jour >= ${depuis(a)}`, bonus)}) e JOIN joueurs j ON j.id = e.joueur ORDER BY e.id`).all()));
     const par = new Map(); // jeu → (joueur → scores de ses essais officiels)
     const pseudos = new Map();
     for (const t of r.results) {

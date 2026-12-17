@@ -40,6 +40,7 @@ CREATE TABLE IF NOT EXISTS departs (
     cree TEXT NOT NULL DEFAULT (datetime('now'))
 );
 CREATE INDEX IF NOT EXISTS departs_jeu ON departs (jeu, joueur);
+CREATE INDEX IF NOT EXISTS departs_joueur ON departs (joueur, cree);
 
 -- Le meilleur score de chaque joueur pour chaque jeu : c'est le classement « de tous les temps », très peu coûteux à lire
 CREATE TABLE IF NOT EXISTS records (
