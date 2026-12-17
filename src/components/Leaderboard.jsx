@@ -94,6 +94,7 @@ function Leaderboard({ game, fin, onClose, choix = null }) {
             if (r.classement) { setBoard(r.classement); setEtat('pret'); } else await charger(portee);
         } catch (e) {
             if (e.status === 401) { setJoueur(null); setAttente(score); await charger(portee, score); return; }
+            if (e.enAttente) { setEtat('erreur'); setMessage(e.message); return; } // gardé dans le navigateur : ce message-là reste affiché
             setMessage(e.message);
             await charger(portee);
         }

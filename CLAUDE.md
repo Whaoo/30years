@@ -573,6 +573,15 @@ Ce fichier donne le contexte du projet à Claude Code. Le reste de la doc est da
   Tests : `node tools/classement/test.mjs` (joueurs à 2, 5 et 50 parties avant l'heure).
 - Fenêtre des jeux de porte sur téléphone (≤ 760 px, `game-panel.is-porte`, 17/12 : « le rendu mobile est moche ») : bandeau des essais
   sur une ligne (`game-essais__court`, la règle reste écrite), sans sur-titre ni paragraphe d'aide (chaque jeu montre ses règles).
+- **Quota de la base** (17/12 vers 15 h : « D1 row read requests are temporarily blocked », limite gratuite de 5 millions de lignes lues
+  par jour, coupure jusqu'à minuit UTC) : le comptage des essais faisait une sous-requête par score (coût en carré du nombre de parties),
+  recalculée environ 6 fois par affichage du classement, toutes les 20 s par panneau ouvert. Depuis : `sqlEssais` lit scores et départs une seule fois
+  (fonctions de fenêtre, clés 2 × id et 2 × apres + 1) ; la liste d'un onglet (`listePortee`) et le classement général sont calculés
+  une fois et partagés 20 s / 30 s dans l'isolat (`memo`, effacé par chaque score : `oublierMemo` ; `CACHE_MS` = 0 pour s'en passer) ;
+  index `departs_joueur` pour le rythme des départs. Mesuré sur 1 900 scores et 2 100 départs : officiel de la Farandole ~27 700 → ~800
+  lignes lues, général ~52 000 → ~4 000. Le site garde les départs et les scores qui ne passent pas (`30years:attente`, `viderAttente`
+  au chargement et toutes les 2 min, dans l'ordre, 4 jours au plus) et le dit au joueur (« ton score est gardé »).
+  Passer le compte Cloudflare en Workers Paid (5 $ par mois) lève la limite en quelques minutes : décision du commanditaire.
 - `GET /api/quete` : classement de la quête (points de place cumulés sur les portes ouvertes : round(100 × (N − place + 1) / N)).
 - `POST /api/depart { jeu }` + jeton : une partie d'une porte ouverte commence (table `departs`, créée par l'API : `apres` = plus grand id
   de `scores` à ce moment). Classement « Officiel » et quête : le rang d'essai d'un score = parties commencées avant lui + scores arrivés
