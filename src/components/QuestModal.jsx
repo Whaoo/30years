@@ -118,7 +118,7 @@ export default function QuestModal({ now, onPlay, onEpisode, onClose }) {
                                         <span className="qdoor__txt">
                                             <b>{p.title}</b>
                                             <span>
-                                                {s === 'locked' ? `${p.kind} · ouverture à 9 h` : `${p.kind} · essais officiels ${off.used}/${off.max}`}
+                                                {s === 'locked' ? `${p.kind} · ouverture à 9 h` : off.max === 1 ? `${p.kind} · ${off.used ? 'partie officielle jouée' : 'une seule partie officielle'}` : `${p.kind} · essais officiels ${off.used}/${off.max}`}
                                                 {off && off.score != null && getGame(p.game) && ` · ${formatScore(getGame(p.game), off.score)}`}
                                             </span>
                                         </span>

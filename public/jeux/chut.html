@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Chut, le Golem dort</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #060a14; overflow: hidden; touch-action: none; -webkit-user-select: none; user-select: none; font-family: Inter, system-ui, sans-serif; }
+  canvas { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: block; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+// « Chut, le Golem dort » : porte 22 de décembre 2026 (demande du commanditaire, 20/12 : pas une deuxième course).
+// Jeu d'infiltration original, vu de dessus : traverser quatre salles du fort de glace jusqu'à l'éclat sans réveiller le Golem.
+// Il ronfle : on avance. Il ouvre un œil : on se fige, ou on reste dans l'ombre d'un bloc de glace. Les petits veilleurs, eux, voient même les immobiles.
+// Salles du jour tirées de la date de Paris. Le site reçoit `30years:start` au début et `30years:score` à la fin (?id=).
+(() => {
+  'use strict';
+  const Q = new URLSearchParams(location.search), ID = Q.get('id') || 'chut';
+  const W = 432, H = 768, COLS = 9, ROWS = 13, T = 46, OX = 9, OY = 152, DT = 1 / 120;
+  const cv = document.getElementById('c'), g = cv.getContext('2d');
+  let DPR = 1;
+  function fit() { const s = Math.min(innerWidth / W, innerHeight / H); DPR = Math.min(2, (window.devicePixelRatio || 1) * Math.max(1, s)); cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR); cv.style.width = W * s + 'px'; cv.style.height = H * s + 'px'; cv._s = s; }
+  addEventListener('resize', fit); fit();
+
+  // ---------- le hasard du jour
+  const hash = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
+  const rng = (seed) => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  function parisDay() { const d = Q.get('date') ? new Date(Q.get('date')) : new Date(); const p = new Intl.DateTimeFormat('fr-CA', { timeZone: 'Europe/Paris', year: 'numeric', month: '2-digit', day: '2-digit' }).format(isNaN(d) ? new Date() : d); return p; }
+  let DAY = Q.get('seed') || parisDay();
+  const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, t) => a + (b - a) * t, sm = (a, b, x) => { const t = cl((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+
+  // ---------- les salles
+  const NOMS = ['Le vestibule', 'La salle des veilleurs', 'La glace qui craque', 'Sous la main du Golem'];
+  const AIDE = ['Allume les dalles de givre, puis prends l’éclat. Il ouvre un œil : fige-toi, ou reste dans l’ombre.', 'Les petits veilleurs voient même les immobiles : évite leur lueur.', 'La glace fendue craque : chaque pas dessus écourte son sommeil.', 'Tout à la fois. L’éclat est au creux de sa main.'];
+  const EYE = [COLS / 2, -1.15], START = [4, 12], GOAL = [4, 0];
+  function path(solid, from, to) { const seen = new Set([from[0] + ',' + from[1]]), q = [from]; while (q.length) { const [c, r] = q.shift(); if (c === to[0] && r === to[1]) return true; for (const [dc, dr] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const x = c + dc, y = r + dr, k = x + ',' + y; if (x < 0 || y < 0 || x >= COLS || y >= ROWS || solid[y][x] || seen.has(k)) continue; seen.add(k); q.push([x, y]); } } return false; }
+  function makeRoom(i) {
+    const R = rng(hash(DAY + '|' + ID + '|v1|salle' + i)), solid = Array.from({ length: ROWS }, () => Array(COLS).fill(0));
+    const libre = (c, r) => c >= 0 && r >= 0 && c < COLS && r < ROWS && !solid[r][c];
+    let n = 0, tries = 0; const want = 9 + i;
+    while (n < want && tries++ < 400) { const w = R() < 0.4 ? 2 : 1, c = Math.floor(R() * (COLS - w + 1)), r = 1 + Math.floor(R() * 10); const cells = []; for (let k = 0; k < w; k++) cells.push([c + k, r]);
+      if (cells.some(([x, y]) => solid[y][x] || (x === 4 && y <= 1) || (Math.abs(x - START[0]) <= 1 && y >= 11))) continue;
+      // jamais deux blocs collés en diagonale ou côte à côte (pas de mur, pas de couloir bouché)
+      if (cells.some(([x, y]) => [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, 1], [1, -1], [-1, -1]].some(([a, b]) => !cells.some(([u, v]) => u === x + a && v === y + b) && x + a >= 0 && x + a < COLS && y + b >= 0 && y + b < ROWS && solid[y + b][x + a]))) continue;
+      cells.forEach(([x, y]) => { solid[y][x] = 1; }); if (!path(solid, START, GOAL)) { cells.forEach(([x, y]) => { solid[y][x] = 0; }); continue; } n++; }
+    const pris = new Set(), cle = (c, r) => c + ',' + r, tire = (ok) => { for (let k = 0; k < 200; k++) { const c = Math.floor(R() * COLS), r = 1 + Math.floor(R() * 10); if (libre(c, r) && !pris.has(cle(c, r)) && ok(c, r)) { pris.add(cle(c, r)); return [c, r]; } } return null; };
+    // les dalles de givre : à allumer toutes pour libérer l'éclat ; d'un côté puis de l'autre, en bas puis en haut
+    const runes = []; const nr = [2, 2, 3, 3][i]; for (let k = 0; k < nr; k++) { const gauche = (k + i) % 2 === 0, bas = k === 0 ? [7, 10] : k === 1 ? [2, 5] : [4, 8]; const p = tire((c, r) => (gauche ? c <= 1 : c >= 7) && r >= bas[0] && r <= bas[1]) || tire((c) => Math.abs(c - 4) >= 2); if (p) runes.push({ c: p[0], r: p[1], on: false }); }
+    const paillettes = []; for (let k = 0; k < 4; k++) { const p = tire((c) => Math.abs(c - 4) >= 2); if (p) paillettes.push({ c: p[0], r: p[1], pris: false }); }
+    const craque = new Set(); if (i >= 2) for (let k = 0; k < 7 + i; k++) { const p = tire((c, r) => r <= 10); if (p) craque.add(cle(p[0], p[1])); }
+    // les veilleurs : un aller-retour le long d'une rangée dégagée
+    const veilleurs = [], nb = [0, 1, 2, 2][i], rangs = [];
+    for (let r = 2; r <= 9; r++) { let best = null, a = -1; for (let c = 0; c <= COLS; c++) { if (c < COLS && !solid[r][c]) { if (a < 0) a = c; } else { if (a >= 0 && c - a >= 5 && (!best || c - a > best[1] - best[0])) best = [a, c - 1]; a = -1; } } if (best) rangs.push([r, best]); }
+    for (let k = 0; k < nb && rangs.length; k++) { let j = Math.floor(R() * rangs.length); const [r, [a, b]] = rangs.splice(j, 1)[0]; for (let q = rangs.length - 1; q >= 0; q--) if (Math.abs(rangs[q][0] - r) < 3) rangs.splice(q, 1);
+      veilleurs.push({ r, a: a + 0.5, b: b + 0.5, x: lerp(a + 0.5, b + 0.5, R()), y: r + 0.5, dir: R() < 0.5 ? 1 : -1, v: 1.15 + 0.2 * i + 0.2 * R(), halte: 0, tour: 0 }); }
+    const cyc = []; for (let k = 0; k < 80; k++) cyc.push([[2.9, 2.6, 2.4, 2.2][i] + R() * 1.4, [1.6, 1.8, 2.0, 2.2][i] + R() * 0.9]);
+    return { i, solid, runes, paillettes, craque, veilleurs, cyc, deco: Array.from({ length: 40 }, () => [R(), R(), R()]) };
+  }
+
+  // ---------- l'état
+  const S = { ecran: 'titre', t: 0 }; let room = null, P = null, GO = null, fx = [], floorCv = null, lightCv = document.createElement('canvas'), botOn = false, frozen = false;
+  function reset() { Object.assign(S, { ecran: 'titre', t: 0, salle: 0, coeurs: 3, temps: 0, score: 0, detail: null, pail: 0, vu: [false, false, false, false], finies: 0, carte: 0, msg: '', msgT: 0, msgOk: '', msgOkT: 0 }); }
+  function enter(i) { room = makeRoom(i); P = { x: START[0] + 0.5, y: START[1] + 0.5, vx: 0, vy: 0, face: 0, pas: 0, bouge: false, tuile: '' }; GO = { phase: 'dort', t: room.cyc[0][0], k: 0, oeil: 0 }; S.alerte = 0; S.salle = i; S.carte = 2.2; fx = []; paintFloor(); }
+  function start() { reset(); S.ecran = 'jeu'; enter(0); try { if (window.parent !== window) window.parent.postMessage({ type: '30years:start', game: ID }, '*'); } catch (e) { /* hors du site */ } }
+  const solidAt = (x, y) => { const c = Math.floor(x), r = Math.floor(y); return c < 0 || c >= COLS || r >= ROWS || r < 0 || room.solid[r][c]; };
+  function ray(x0, y0, x1, y1) { const d = Math.hypot(x1 - x0, y1 - y0), n = Math.ceil(d / 0.12); for (let k = 1; k < n; k++) { const x = lerp(x0, x1, k / n), y = lerp(y0, y1, k / n); if (y >= 0 && solidAt(x, y)) return false; } return true; }
+  const eclaire = (x, y) => ray(EYE[0], EYE[1], x, y);
+  function vuPar(v, x, y) { const dx = x - v.x, dy = y - v.y, d = Math.hypot(dx, dy); if (d > 2.9 || d < 0.01) return d < 0.4; const a = Math.abs(Math.atan2(dy, dx * v.dir)); return a < 0.5 && ray(v.x, v.y, x, y); }
+
+  // ---------- les commandes
+  const K = {}, joy = { on: false, id: -1, x0: 0, y0: 0, x: 0, y: 0 };
+  const CODES = { ArrowLeft: 'g', KeyA: 'g', ArrowRight: 'd', KeyD: 'd', ArrowUp: 'h', KeyW: 'h', ArrowDown: 'b', KeyS: 'b' };
+  addEventListener('keydown', (e) => { if (CODES[e.code]) { K[CODES[e.code]] = true; e.preventDefault(); } if ((e.code === 'Space' || e.code === 'Enter') && S.ecran !== 'jeu') { start(); e.preventDefault(); } });
+  addEventListener('keyup', (e) => { if (CODES[e.code]) K[CODES[e.code]] = false; });
+  const pt = (e) => { const b = cv.getBoundingClientRect(); return [(e.clientX - b.left) / b.width * W, (e.clientY - b.top) / b.height * H]; };
+  cv.addEventListener('pointerdown', (e) => { const [x, y] = pt(e); if (S.ecran !== 'jeu') { if (S.t > 0.6) start(); return; } joy.on = true; joy.id = e.pointerId; joy.x0 = joy.x = x; joy.y0 = joy.y = y; try { cv.setPointerCapture(e.pointerId); } catch (er) { /* rien */ } });
+  cv.addEventListener('pointermove', (e) => { if (joy.on && e.pointerId === joy.id) [joy.x, joy.y] = pt(e); });
+  const fin = (e) => { if (e.pointerId === joy.id) joy.on = false; }; cv.addEventListener('pointerup', fin); cv.addEventListener('pointercancel', fin);
+  function vouloir() { let x = (K.d ? 1 : 0) - (K.g ? 1 : 0), y = (K.b ? 1 : 0) - (K.h ? 1 : 0); if (joy.on) { const dx = joy.x - joy.x0, dy = joy.y - joy.y0, d = Math.hypot(dx, dy); if (d > 10) { x = dx / Math.max(d, 44); y = dy / Math.max(d, 44); } } if (botOn) [x, y] = bot(); const l = Math.hypot(x, y); return l > 1 ? [x / l, y / l] : [x, y]; }
+
+  // ---------- le son (synthétisé)
+  let AC = null; const son = (f, d, type = 'sine', vol = 0.08, glide = 0) => { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); const o = AC.createOscillator(), a = AC.createGain(); o.type = type; o.frequency.setValueAtTime(f, AC.currentTime); if (glide) o.frequency.exponentialRampToValueAtTime(Math.max(20, f * glide), AC.currentTime + d); a.gain.setValueAtTime(vol, AC.currentTime); a.gain.exponentialRampToValueAtTime(0.0001, AC.currentTime + d); o.connect(a).connect(AC.destination); o.start(); o.stop(AC.currentTime + d); } catch (e) { /* sans son */ } };
+
+  // ---------- une avancée d'un pas de temps
+  function pris() { S.coeurs--; S.vu[S.salle] = true; son(110, 0.6, 'sawtooth', 0.1, 0.4); fx.push({ k: 'flash', t: 0.5 });
+    S.msg = 'Le Golem t’a vu ! Retour à l’entrée.'; S.msgT = 2.2; P.x = START[0] + 0.5; P.y = START[1] + 0.5; S.alerte = 0; GO.phase = 'dort'; GO.k++; GO.t = room.cyc[GO.k % 80][0]; }
+  function step() {
+    S.t += DT; if (S.ecran !== 'jeu') return; if (S.carte > 0) { S.carte -= DT; return; }
+    S.temps += DT; if (S.msgT > 0) S.msgT -= DT;
+    // le Golem : il dort, il remue, il veille
+    GO.t -= DT; if (GO.t <= 0) { if (GO.phase === 'dort') { GO.phase = 'remue'; GO.t = 0.75; son(70, 0.5, 'triangle', 0.09, 1.6); } else if (GO.phase === 'remue') { GO.phase = 'veille'; GO.t = room.cyc[GO.k % 80][1]; } else { GO.phase = 'dort'; GO.k++; GO.t = room.cyc[GO.k % 80][0]; } }
+    GO.oeil = cl(GO.oeil + (GO.phase === 'veille' ? 7 : -5) * DT);
+    // Flocon
+    const [wx, wy] = vouloir(), sp = 2.5; P.bouge = Math.hypot(wx, wy) > 0.15; const r = 0.28;
+    if (P.bouge) { let nx = P.x + wx * sp * DT, ny = P.y + wy * sp * DT; P.face = Math.atan2(wy, wx); P.pas += DT * 11;
+      if (!(solidAt(nx - r, P.y - r) || solidAt(nx + r, P.y - r) || solidAt(nx - r, P.y + r) || solidAt(nx + r, P.y + r))) P.x = cl(nx, r, COLS - r);
+      if (!(solidAt(P.x - r, ny - r) || solidAt(P.x + r, ny - r) || solidAt(P.x - r, ny + r) || solidAt(P.x + r, ny + r)) && ny > r - 0.2) P.y = cl(ny, r, ROWS - r); }
+    // la glace qui craque
+    const tuile = Math.floor(P.x) + ',' + Math.floor(P.y); if (tuile !== P.tuile) { P.tuile = tuile; if (room.craque.has(tuile)) { son(900, 0.12, 'square', 0.05, 0.5); fx.push({ k: 'onde', x: P.x, y: P.y, t: 0.6 }); if (GO.phase === 'dort') GO.t = Math.max(0.15, GO.t - 1.1); for (const v of room.veilleurs) if (Math.hypot(v.x - P.x, v.y - P.y) < 4) { v.dir = P.x > v.x ? 1 : -1; v.halte = 0; } } }
+    // les veilleurs
+    for (const v of room.veilleurs) { if (v.halte > 0) { v.halte -= DT; if (v.halte <= 0) v.dir *= -1; continue; } v.x += v.dir * v.v * DT; if (v.x > v.b) { v.x = v.b; v.halte = 0.7; } if (v.x < v.a) { v.x = v.a; v.halte = 0.7; } v.tour += DT; }
+    // vu ?
+    const parGolem = GO.phase === 'veille' && P.bouge && P.y > 0.6 && eclaire(P.x, P.y), parVeilleur = room.veilleurs.some((v) => vuPar(v, P.x, P.y));
+    S.alerte = cl(S.alerte + (parVeilleur ? 2.6 : parGolem ? 2.1 : -1.4) * DT); S.vuPar = parVeilleur ? 'v' : parGolem ? 'g' : ''; if (S.alerte >= 1) return pris();
+    // les paillettes, l'éclat
+    for (const p of room.paillettes) if (!p.pris && Math.hypot(p.c + 0.5 - P.x, p.r + 0.5 - P.y) < 0.5) { p.pris = true; S.pail++; son(1320, 0.18, 'sine', 0.07, 1.5); fx.push({ k: 'plus', x: p.c + 0.5, y: p.r + 0.5, t: 0.8, txt: '+50' }); }
+    for (const u of room.runes) if (!u.on && Math.hypot(u.c + 0.5 - P.x, u.r + 0.5 - P.y) < 0.45) { u.on = true; son(520 + 140 * room.runes.filter((x) => x.on).length, 0.3, 'triangle', 0.08, 1.5); fx.push({ k: 'onde', x: u.c + 0.5, y: u.r + 0.5, t: 0.6 }); if (room.runes.every((x) => x.on)) { S.msgOk = 'L’éclat est libéré !'; S.msgOkT = 1.8; } }
+    if (S.msgOkT > 0) S.msgOkT -= DT;
+    if (room.runes.every((u) => u.on) && Math.hypot(GOAL[0] + 0.5 - P.x, GOAL[1] + 0.5 - P.y) < 0.55) { S.finies++; son(660, 0.25, 'sine', 0.08, 2); if (S.salle >= 3) return finir(true); enter(S.salle + 1); }
+    for (const f of fx) f.t -= DT; fx = fx.filter((f) => f.t > 0);
+  }
+  function finir(gagne) { const reste = Math.max(0, 300 - S.temps), sansVu = S.vu.slice(0, S.finies).filter((v) => !v).length;
+    const d = [['Salles traversées', S.finies + ' / 4', S.finies * 300], ['Jamais vu', sansVu + ' salle' + (sansVu > 1 ? 's' : ''), sansVu * 150], ['Paillettes', S.pail + ' / 16', S.pail * 50], ['Discrétion', (3 - S.coeurs) ? 'vu ' + (3 - S.coeurs) + ' fois' : 'jamais vu', Math.max(0, 600 - 150 * (3 - S.coeurs))], ['Rapidité', gagne ? Math.floor(reste) + ' s d’avance' : '—', gagne ? Math.floor(reste) * 3 : 0]];
+    S.score = d.reduce((s, x) => s + x[2], 0); S.detail = d; S.gagne = gagne; S.ecran = 'fin'; S.t = 0; S.mention = S.score >= 3500 ? 'S' : S.score >= 2900 ? 'A' : S.score >= 2000 ? 'B' : 'C';
+    if (!botOn) try { if (window.parent !== window) window.parent.postMessage({ type: '30years:score', game: ID, score: S.score }, '*'); } catch (e) { /* hors du site */ } }
+
+  // ---------- le robot (essais et films) : il avance vers l'éclat, se fige quand l'œil s'ouvre s'il est en pleine lumière, attend que les veilleurs passent
+  function bot() { const danger = (x, y) => room.veilleurs.some((v) => { const f = { x: v.x + v.dir * v.v * 0.45, y: v.y, dir: v.dir }; return vuPar(v, x, y) || vuPar(f, x, y) || Math.hypot(v.x - x, v.y - y) < 1.1; });
+    const off = room.runes.filter((u) => !u.on).sort((a, b) => (Math.abs(a.c + 0.5 - P.x) + Math.abs(a.r + 0.5 - P.y)) - (Math.abs(b.c + 0.5 - P.x) + Math.abs(b.r + 0.5 - P.y)))[0], CB = off ? [off.c, off.r] : GOAL;
+    const dist = Array.from({ length: ROWS }, () => Array(COLS).fill(1e9)), q = [[CB[0], CB[1]]]; dist[CB[1]][CB[0]] = 0;
+    while (q.length) { const [c, r] = q.shift(); for (const [dc, dr] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const x = c + dc, y = r + dr; if (x < 0 || y < 0 || x >= COLS || y >= ROWS || room.solid[y][x] || dist[y][x] < 1e9) continue; dist[y][x] = dist[r][c] + 1 + (room.craque.has(x + ',' + y) ? 2 : 0); q.push([x, y]); } }
+    const c = Math.floor(P.x), r = Math.floor(P.y); let best = null, bd = dist[r][c];
+    for (const [dc, dr] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const x = c + dc, y = r + dr; if (x < 0 || y < 0 || x >= COLS || y >= ROWS || room.solid[y][x]) continue; if (dist[y][x] < bd && !danger(x + 0.5, y + 0.5)) { bd = dist[y][x]; best = [x + 0.5, y + 0.5]; } }
+    if (danger(P.x, P.y)) { let alt = null, ad = 1e9; for (const [dc, dr] of [[0, 1], [1, 0], [-1, 0], [0, -1]]) { const x = c + dc, y = r + dr; if (x < 0 || y < 0 || x >= COLS || y >= ROWS || room.solid[y][x] || danger(x + 0.5, y + 0.5)) continue; if (dist[y][x] < ad) { ad = dist[y][x]; alt = [x + 0.5, y + 0.5]; } } if (alt) best = alt; }
+    if (!best) { const dx = (dist[r][c] === 0 ? CB[0] : c) + 0.5 - P.x, dy = (dist[r][c] === 0 ? CB[1] : r) + 0.5 - P.y; return Math.hypot(dx, dy) > 0.08 && !(GO.phase !== 'dort' && eclaire(P.x, P.y)) ? [dx * 6, dy * 6] : [0, 0]; }
+    const veille = GO.phase === 'veille' || (GO.phase === 'remue' && GO.t < 0.3) || (GO.phase === 'dort' && GO.t < 0.12);
+    if (veille && (eclaire(P.x, P.y) || eclaire(best[0], best[1]) || eclaire((P.x + best[0]) / 2, (P.y + best[1]) / 2))) return [0, 0];
+    // d'abord se recentrer dans le couloir, puis avancer
+    const dx = best[0] - P.x, dy = best[1] - P.y; return Math.abs(dx) > Math.abs(dy) ? [Math.sign(dx), cl((r + 0.5 - P.y) * 6, -1, 1)] : [cl((c + 0.5 - P.x) * 6, -1, 1), Math.sign(dy)]; }
+
+  // ---------- les dessins
+  const px = (x) => OX + x * T, py = (y) => OY + y * T;
+  function rr(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+  function paintFloor() { floorCv = document.createElement('canvas'); floorCv.width = W * 2; floorCv.height = H * 2; const c = floorCv.getContext('2d'); c.scale(2, 2);
+    const bg = c.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#0b1730'); bg.addColorStop(0.5, '#0c1a36'); bg.addColorStop(1, '#070d1c'); c.fillStyle = bg; c.fillRect(0, 0, W, H);
+    // le sol de glace : des dalles à peine marquées, des reflets
+    for (let r = 0; r < ROWS; r++) for (let q = 0; q < COLS; q++) { const d = room.deco[(r * COLS + q) % 40], x = px(q), y = py(r); const gr = c.createLinearGradient(x, y, x + T, y + T); const b = 0.08 + 0.05 * d[0] + 0.04 * (1 - r / ROWS); gr.addColorStop(0, `rgba(120,170,225,${b + 0.03})`); gr.addColorStop(1, `rgba(70,115,180,${b})`); c.fillStyle = gr; rr(c, x + 1, y + 1, T - 2, T - 2, 7); c.fill();
+      c.strokeStyle = 'rgba(190,225,255,0.07)'; c.lineWidth = 1; c.beginPath(); c.moveTo(x + 8 + d[1] * 10, y + 9); c.lineTo(x + 18 + d[2] * 14, y + 12 + d[0] * 6); c.stroke(); }
+    // la glace fendue
+    for (const k of room.craque) { const [q, r] = k.split(',').map(Number), x = px(q) + T / 2, y = py(r) + T / 2; c.strokeStyle = 'rgba(210,235,255,0.5)'; c.lineWidth = 1.2; c.lineCap = 'round'; const R = rng(hash(k + DAY));
+      for (let b = 0; b < 5; b++) { let a = R() * 6.28, X = x, Y = y; c.beginPath(); c.moveTo(X, Y); for (let s = 0; s < 3; s++) { a += (R() - 0.5) * 1.2; X += Math.cos(a) * 6; Y += Math.sin(a) * 6; c.lineTo(X, Y); } c.stroke(); } }
+    // le tapis de l'entrée, le socle de l'éclat
+    c.fillStyle = 'rgba(255,205,120,0.10)'; rr(c, px(START[0]) + 3, py(START[1]) + 3, T - 6, T - 6, 9); c.fill();
+    // les blocs de glace : une face, un dessus clair, une ombre portée
+    for (let r = 0; r < ROWS; r++) for (let q = 0; q < COLS; q++) if (room.solid[r][q]) { const x = px(q), y = py(r), joint = q + 1 < COLS && room.solid[r][q + 1], w = T - 4 + (joint ? 4 : 0);
+      c.fillStyle = 'rgba(2,6,16,0.45)'; rr(c, x + 5, y + 10, w, T - 6, 9); c.fill();
+      const f = c.createLinearGradient(0, y, 0, y + T); f.addColorStop(0, '#9fd2f2'); f.addColorStop(0.45, '#5f9fd6'); f.addColorStop(1, '#2c5a98'); c.fillStyle = f; rr(c, x + 2, y - 4, w, T, 9); c.fill();
+      const t = c.createLinearGradient(0, y - 6, 0, y + 16); t.addColorStop(0, '#f1fbff'); t.addColorStop(1, '#bfe4fa'); c.fillStyle = t; rr(c, x + 2, y - 6, w, 20, 9); c.fill();
+      c.fillStyle = 'rgba(255,255,255,0.35)'; rr(c, x + 8, y + 18, 5, 14, 2.5); c.fill(); }
+  }
+  function shadowPoly(c, x, y, w, h) { const pts = [[x, y], [x + w, y], [x + w, y + h], [x, y + h]], ex = px(EYE[0]), ey = py(EYE[1]); for (let i = 0; i < 4; i++) { const a = pts[i], b = pts[(i + 1) % 4], fa = [a[0] + (a[0] - ex) * 30, a[1] + (a[1] - ey) * 30], fb = [b[0] + (b[0] - ex) * 30, b[1] + (b[1] - ey) * 30]; c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.lineTo(fb[0], fb[1]); c.lineTo(fa[0], fa[1]); c.closePath(); c.fill(); } }
+  function drawLight(a, col) { if (lightCv.width !== W) { lightCv.width = W; lightCv.height = H; } const c = lightCv.getContext('2d'); c.globalCompositeOperation = 'source-over'; c.clearRect(0, 0, W, H);
+    const gr = c.createRadialGradient(px(EYE[0]), py(EYE[1]), 10, px(EYE[0]), py(EYE[1]), 700); gr.addColorStop(0, col[0]); gr.addColorStop(1, col[1]); c.fillStyle = gr; c.fillRect(0, OY - 6, W, H);
+    c.globalCompositeOperation = 'destination-out'; c.fillStyle = '#000'; for (let r = 0; r < ROWS; r++) for (let q = 0; q < COLS; q++) if (room.solid[r][q]) shadowPoly(c, px(q) + 3, py(r) + 2, T - 6, T - 6);
+    g.save(); g.globalAlpha = a; g.globalCompositeOperation = 'lighter'; g.drawImage(lightCv, 0, 0); g.restore(); }
+  function penguin(x, y, face, pas, bouge, peur) { g.save(); g.translate(x, y); const wob = bouge ? Math.sin(pas) * 0.13 : 0, hop = bouge ? Math.abs(Math.sin(pas)) * 2.5 : 0;
+    g.fillStyle = 'rgba(0,4,12,0.4)'; g.beginPath(); g.ellipse(0, 13, 12, 5, 0, 0, 7); g.fill(); g.translate(0, -hop); g.rotate(wob);
+    g.fillStyle = '#f0962c'; for (const s of [-1, 1]) { g.beginPath(); g.ellipse(s * 6, 12 + (bouge ? Math.sin(pas + (s > 0 ? 0 : 3.14)) * 2 : 0), 5, 3, 0, 0, 7); g.fill(); }
+    const b = g.createLinearGradient(-12, -14, 12, 12); b.addColorStop(0, '#3f63d6'); b.addColorStop(1, '#1f3486'); g.fillStyle = b; g.beginPath(); g.ellipse(0, 0, 12.5, 15, 0, 0, 7); g.fill();
+    g.fillStyle = '#f6f2e8'; g.beginPath(); g.ellipse(0, 3, 8, 10.5, 0, 0, 7); g.fill();
+    g.fillStyle = '#2a44a8'; for (const s of [-1, 1]) { g.save(); g.translate(s * 12, -1); g.rotate(s * (0.35 + (bouge ? Math.sin(pas * 1 + s) * 0.3 : peur ? -0.9 : 0))); g.beginPath(); g.ellipse(0, 5, 3.6, 8.5, 0, 0, 7); g.fill(); g.restore(); }
+    g.fillStyle = '#f2c230'; rr(g, -10, -9.5, 20, 6, 3); g.fill(); rr(g, -11, -6, 5.5, 11, 2.5); g.fill();           // l'écharpe
+    g.translate(Math.cos(face) * 1.6, Math.sin(face) * 0.8);
+    g.fillStyle = '#16204a'; g.beginPath(); g.arc(-4, -13, 1.9, 0, 7); g.arc(4, -13, 1.9, 0, 7); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(-3.4, -13.6, 0.7, 0, 7); g.arc(4.6, -13.6, 0.7, 0, 7); g.fill();
+    g.fillStyle = '#f0962c'; g.beginPath(); g.moveTo(-3, -10.5); g.lineTo(3, -10.5); g.lineTo(0, -6.5); g.closePath(); g.fill();
+    const k = g.createLinearGradient(0, -24, 0, -14); k.addColorStop(0, '#3fa7ae'); k.addColorStop(1, '#27757c'); g.fillStyle = k; g.beginPath(); g.arc(0, -15.5, 9.5, Math.PI, 0); g.closePath(); g.fill();      // le bonnet
+    g.fillStyle = '#f3efe6'; rr(g, -10.5, -17.5, 21, 4.5, 2.2); g.fill(); g.beginPath(); g.arc(0, -25.5, 3.4, 0, 7); g.fill(); g.restore(); }
+  function veilleur(v) { const x = px(v.x), y = py(v.y);
+    // sa lueur : un cône arrêté par les blocs
+    g.save(); g.globalCompositeOperation = 'lighter'; const gr = g.createRadialGradient(x, y, 4, x, y, 2.9 * T); gr.addColorStop(0, 'rgba(255,190,90,0.42)'); gr.addColorStop(1, 'rgba(255,150,60,0)'); g.fillStyle = gr; g.beginPath(); g.moveTo(x, y);
+    for (let k = 0; k <= 16; k++) { const a = (k / 16 - 0.5) * 1.0, dx = Math.cos(a) * v.dir, dy = Math.sin(a); let d = 0; while (d < 2.9 && !(solidAt(v.x + dx * d, v.y + dy * d))) d += 0.1; g.lineTo(px(v.x + dx * d), py(v.y + dy * d)); } g.closePath(); g.fill(); g.restore();
+    g.save(); g.translate(x, y + Math.sin(v.tour * 6) * 1.5); g.fillStyle = 'rgba(0,4,12,0.4)'; g.beginPath(); g.ellipse(0, 14, 12, 5, 0, 0, 7); g.fill();
+    const b = g.createLinearGradient(-12, -14, 12, 14); b.addColorStop(0, '#d7f0ff'); b.addColorStop(0.5, '#86bfe8'); b.addColorStop(1, '#3f73b4'); g.fillStyle = b; g.beginPath(); g.moveTo(-11, 12); g.lineTo(-13, -2); g.lineTo(-6, -14); g.lineTo(5, -15); g.lineTo(13, -4); g.lineTo(11, 12); g.closePath(); g.fill();
+    g.fillStyle = 'rgba(255,255,255,0.5)'; g.beginPath(); g.moveTo(-6, -14); g.lineTo(5, -15); g.lineTo(0, -6); g.closePath(); g.fill();
+    g.fillStyle = '#ffd36a'; g.shadowColor = '#ffb040'; g.shadowBlur = 8; g.beginPath(); g.arc(v.dir * 3 - 4, -3, 2.4, 0, 7); g.arc(v.dir * 3 + 4, -3, 2.4, 0, 7); g.fill(); g.restore(); }
+  function golem(t) { const cx = W / 2, o = GO.oeil, rem = GO.phase === 'remue' ? Math.sin(t * 40) * 1.5 : 0, resp = GO.phase === 'dort' ? Math.sin(t * 1.9) * 2.5 : 0;
+    g.save(); g.translate(cx + rem, 100 + resp * 0.4);
+    const f = g.createLinearGradient(0, -52, 0, 56); f.addColorStop(0, '#cfeaff'); f.addColorStop(0.5, '#6aa6dc'); f.addColorStop(1, '#27508e');
+    g.fillStyle = 'rgba(0,3,10,0.5)'; g.beginPath(); g.ellipse(0, 50, 150, 14, 0, 0, 7); g.fill();
+    g.fillStyle = f; g.beginPath(); g.moveTo(-150, 50); g.lineTo(-170, 8); g.lineTo(-120, -26); g.lineTo(-70, -18); g.lineTo(-58, -50); g.lineTo(-10, -60); g.lineTo(46, -52); g.lineTo(66, -20); g.lineTo(122, -28); g.lineTo(172, 6); g.lineTo(152, 50); g.closePath(); g.fill();   // les épaules, la tête
+    g.fillStyle = 'rgba(255,255,255,0.28)'; g.beginPath(); g.moveTo(-58, -50); g.lineTo(-10, -60); g.lineTo(46, -52); g.lineTo(10, -34); g.lineTo(-34, -32); g.closePath(); g.fill();
+    g.fillStyle = 'rgba(20,45,95,0.55)'; g.beginPath(); g.moveTo(-50, -8); g.lineTo(50, -8); g.lineTo(40, 30); g.lineTo(-40, 30); g.closePath(); g.fill();   // le visage, dans l'ombre
+    for (const s of [-1, 1]) { const ex = s * 22, ey = 4; g.fillStyle = '#0a1630'; g.beginPath(); g.ellipse(ex, ey, 12, 8, 0, 0, 7); g.fill();
+      if (o > 0.02) { g.save(); g.shadowColor = '#ffd24a'; g.shadowBlur = 22 * o; g.fillStyle = `rgba(255,214,90,${o})`; g.beginPath(); g.ellipse(ex, ey, 10, 7.2 * o, 0, 0, 7); g.fill(); g.fillStyle = `rgba(60,30,0,${o})`; g.beginPath(); g.ellipse(ex + cl((P.x - 4.5) * 1.2, -4, 4), ey + 1, 3, 5 * o, 0, 0, 7); g.fill(); g.restore(); }
+      else { g.strokeStyle = '#bfe2ff'; g.lineWidth = 2.2; g.lineCap = 'round'; g.beginPath(); g.arc(ex, ey - 3, 9, 0.25 * Math.PI, 0.75 * Math.PI); g.stroke(); } }
+    g.strokeStyle = '#0a1630'; g.lineWidth = 3; g.lineCap = 'round'; g.beginPath(); if (GO.phase === 'dort') g.ellipse(0, 22, 6 + resp, 3 + resp * 0.8, 0, 0, 7); else { g.moveTo(-9, 22); g.lineTo(9, 22); } g.stroke(); g.restore();
+    if (GO.phase === 'dort') { g.fillStyle = 'rgba(215,236,255,0.85)'; g.font = '700 15px Inter, system-ui, sans-serif'; for (let k = 0; k < 3; k++) { const u = (t * 0.55 + k / 3) % 1; g.globalAlpha = (1 - u) * 0.9; g.font = `700 ${12 + u * 12}px Inter, system-ui, sans-serif`; g.fillText('z', cx + 64 + u * 34 + Math.sin(u * 6 + k) * 5, 92 - u * 46); } g.globalAlpha = 1; }
+    if (GO.phase === 'remue') { g.fillStyle = '#ffd36a'; g.font = '800 22px Inter, system-ui, sans-serif'; g.textAlign = 'center'; g.fillText('!', cx + 74, 74); g.textAlign = 'left'; } }
+  function text(s, x, y, size, col, al = 'left', w = 700) { g.font = `${w} ${size}px Inter, system-ui, sans-serif`; g.textAlign = al; g.fillStyle = col; g.fillText(s, x, y); g.textAlign = 'left'; }
+  function wrap(s, x, y, maxW, lh, size, col, al = 'center', w = 500) { g.font = `${w} ${size}px Inter, system-ui, sans-serif`; const words = s.split(' '); let line = '', yy = y; for (const wd of words) { if (g.measureText(line + wd).width > maxW && line) { text(line.trim(), x, yy, size, col, al, w); line = ''; yy += lh; } line += wd + ' '; } text(line.trim(), x, yy, size, col, al, w); return yy; }
+  function draw() { g.setTransform(DPR, 0, 0, DPR, 0, 0); const t = S.t;
+    if (S.ecran === 'titre') { const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#0d1c3c'); bg.addColorStop(1, '#060a16'); g.fillStyle = bg; g.fillRect(0, 0, W, H); room = room || makeRoom(0); P = P || { x: 4.5, y: 6, face: 0, pas: 0 }; GO = GO || { phase: 'dort', oeil: 0, t: 9 }; GO.phase = (t % 6) < 3.6 ? 'dort' : (t % 6) < 4.2 ? 'remue' : 'veille'; GO.oeil = cl(GO.oeil + (GO.phase === 'veille' ? 0.12 : -0.08)); golem(t);
+      text('PORTE 22 · LE FORT DU GOLEM', W / 2, 196, 12, '#ffd36a', 'center', 700); text('Chut,', W / 2, 250, 44, '#f4f0e6', 'center', 800); text('le Golem dort', W / 2, 298, 44, '#f4f0e6', 'center', 800);
+      penguin(W / 2, 372, 1.57, t * 9, GO.phase === 'dort', GO.phase !== 'dort');
+      const L = [['Il ronfle', 'allume les dalles de givre, puis prends l’éclat.'], ['Il ouvre un œil', 'fige-toi, ou reste dans l’ombre d’un bloc.'], ['Les petits veilleurs', 'ils voient même les immobiles.'], ['4 salles, une seule partie', 'être vu coûte des points, jamais la partie.']];
+      L.forEach((l, i) => { text(l[0], 52, 448 + i * 50, 15, '#ffd36a', 'left', 700); text(l[1], 52, 468 + i * 50, 13.5, '#c9d6ee', 'left', 500); });
+      text('Flèches ou ZQSD · sur téléphone, glisse le doigt', W / 2, 668, 12.5, '#8fa3c8', 'center', 500);
+      g.fillStyle = '#ffd36a'; rr(g, W / 2 - 96, 692, 192, 50, 25); g.fill(); text('Entrer dans le fort', W / 2, 723, 16, '#1b1405', 'center', 800); return; }
+    g.drawImage(floorCv, 0, 0, W, H);
+    // la lumière de l'œil, avec l'ombre des blocs ; en sommeil, une faible lueur froide
+    drawLight(0.10 + 0.05 * Math.sin(t * 1.9), ['rgba(90,150,255,0.5)', 'rgba(40,80,200,0)']); if (GO.oeil > 0.01) drawLight(0.55 * GO.oeil, ['rgba(255,225,130,0.75)', 'rgba(255,170,60,0.12)']);
+    // l'éclat
+    { const x = px(GOAL[0] + 0.5), y = py(GOAL[1] + 0.5) + Math.sin(t * 2.4) * 3; const gl = g.createRadialGradient(x, y, 2, x, y, 40); gl.addColorStop(0, 'rgba(140,235,255,0.75)'); gl.addColorStop(1, 'rgba(90,200,255,0)'); g.fillStyle = gl; g.fillRect(x - 40, y - 40, 80, 80);
+      g.fillStyle = '#e8fbff'; g.beginPath(); g.moveTo(x, y - 15); g.lineTo(x + 8, y); g.lineTo(x, y + 15); g.lineTo(x - 8, y); g.closePath(); g.fill(); g.fillStyle = '#8fdcff'; g.beginPath(); g.moveTo(x, y - 15); g.lineTo(x + 8, y); g.lineTo(x, y + 3); g.closePath(); g.fill(); }
+    for (const u of room.runes) { const x = px(u.c) + 5, y = py(u.r) + 5, w = T - 10, a = u.on ? 1 : 0.5 + 0.25 * Math.sin(t * 3 + u.c); g.save(); if (u.on) { g.shadowColor = '#7fe6ff'; g.shadowBlur = 16; }
+      g.fillStyle = u.on ? 'rgba(110,225,255,0.5)' : 'rgba(110,160,230,0.14)'; rr(g, x, y, w, w, 9); g.fill(); g.strokeStyle = u.on ? '#d8fbff' : `rgba(170,215,255,${a})`; g.lineWidth = 2; rr(g, x, y, w, w, 9); g.stroke();
+      g.beginPath(); for (let k = 0; k < 6; k++) { const an = k * Math.PI / 3; g.moveTo(x + w / 2, y + w / 2); g.lineTo(x + w / 2 + Math.cos(an) * 10, y + w / 2 + Math.sin(an) * 10); } g.stroke(); g.restore(); }
+    if (!room.runes.every((u) => u.on)) { const x = px(GOAL[0] + 0.5), y = py(GOAL[1] + 0.5); g.strokeStyle = 'rgba(200,235,255,0.75)'; g.lineWidth = 2; g.fillStyle = 'rgba(150,200,255,0.16)'; g.beginPath(); g.arc(x, y, 20, 0, 7); g.fill(); g.stroke(); text(room.runes.filter((u) => u.on).length + '/' + room.runes.length, x + 26, y + 5, 12, '#d8fbff', 'left', 700); }
+    for (const p of room.paillettes) if (!p.pris) { const x = px(p.c + 0.5), y = py(p.r + 0.5), s = 5 + Math.sin(t * 4 + p.c) * 1.2; g.save(); g.shadowColor = '#ffd36a'; g.shadowBlur = 12; g.fillStyle = '#ffe9a6'; g.beginPath(); for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4 + t * 0.6, rr2 = k % 2 ? s * 0.42 : s * 1.5; g.lineTo(x + Math.cos(a) * rr2, y + Math.sin(a) * rr2); } g.closePath(); g.fill(); g.restore(); }
+    for (const v of room.veilleurs) veilleur(v);
+    const peur = GO.phase !== 'dort' && !P.bouge; penguin(px(P.x), py(P.y), P.face, P.pas, P.bouge, peur);
+    // à l'abri ? un petit repère au-dessus de Flocon quand l'œil est ouvert ou va s'ouvrir
+    if (GO.phase !== 'dort') { const abri = !eclaire(P.x, P.y); text(abri ? 'à l’abri' : P.bouge ? 'il te voit !' : 'immobile', px(P.x), py(P.y) - 34, 11, abri ? '#9fe8c0' : P.bouge ? '#ff8a7a' : '#ffe9a6', 'center', 700); }
+    for (const f of fx) { if (f.k === 'onde') { g.strokeStyle = `rgba(220,240,255,${f.t})`; g.lineWidth = 2; g.beginPath(); g.arc(px(f.x), py(f.y), (0.6 - f.t) * 90 + 8, 0, 7); g.stroke(); } if (f.k === 'plus') text(f.txt, px(f.x), py(f.y) - (0.8 - f.t) * 30, 14, `rgba(255,233,166,${cl(f.t * 2)})`, 'center', 800); }
+    golem(t);
+    // le bandeau : la salle, les cœurs, le temps, l'alerte
+    g.fillStyle = 'rgba(4,8,18,0.72)'; g.fillRect(0, 0, W, 44); text(`Salle ${S.salle + 1}/4`, 14, 19, 12, '#8fa3c8', 'left', 700); text(NOMS[S.salle], 14, 36, 14, '#f4f0e6', 'left', 700);
+    { const n = 3 - S.coeurs; text(n ? `vu ${n} fois` : 'jamais vu', W - 14, 20, 12.5, n ? '#ff8f8f' : '#9fe0b0', 'right', 700); }
+    const mm = Math.floor(S.temps / 60), ss = String(Math.floor(S.temps % 60)).padStart(2, '0'); text(`${mm}:${ss}`, W - 14, 38, 13, '#c9d6ee', 'right', 700); text(`✦ ${S.pail}`, W - 62, 38, 13, '#ffe9a6', 'right', 700);
+    if (S.alerte > 0.02) { const w = 150; g.fillStyle = 'rgba(4,8,18,0.7)'; rr(g, W / 2 - w / 2 - 4, 52, w + 8, 16, 8); g.fill(); g.fillStyle = S.alerte > 0.6 ? '#ff6b5a' : '#ffd36a'; rr(g, W / 2 - w / 2, 56, Math.max(8, w * S.alerte), 8, 4); g.fill(); }
+    if (S.msgT > 0) { g.globalAlpha = cl(S.msgT * 2); g.fillStyle = 'rgba(120,20,20,0.85)'; rr(g, 40, H / 2 - 24, W - 80, 48, 14); g.fill(); text(S.msg, W / 2, H / 2 + 5, 14, '#fff', 'center', 700); g.globalAlpha = 1; }
+    if (S.msgOkT > 0) { g.globalAlpha = cl(S.msgOkT * 2); g.fillStyle = 'rgba(20,90,110,0.88)'; rr(g, 70, H / 2 - 22, W - 140, 44, 14); g.fill(); text(S.msgOk, W / 2, H / 2 + 5, 14, '#e8fbff', 'center', 700); g.globalAlpha = 1; }
+    if (fx.some((f) => f.k === 'flash')) { g.fillStyle = `rgba(255,220,120,${fx.find((f) => f.k === 'flash').t})`; g.fillRect(0, 0, W, H); }
+    if (joy.on) { g.strokeStyle = 'rgba(255,255,255,0.25)'; g.lineWidth = 2; g.beginPath(); g.arc(joy.x0, joy.y0, 44, 0, 7); g.stroke(); const dx = joy.x - joy.x0, dy = joy.y - joy.y0, d = Math.max(1, Math.hypot(dx, dy)), k = Math.min(1, 44 / d); g.fillStyle = 'rgba(255,255,255,0.35)'; g.beginPath(); g.arc(joy.x0 + dx * k, joy.y0 + dy * k, 18, 0, 7); g.fill(); }
+    if (S.carte > 0) { const a = cl(S.carte * 1.6) * cl((2.2 - S.carte) * 4); g.globalAlpha = a; g.fillStyle = 'rgba(5,10,24,0.9)'; rr(g, 30, H / 2 - 74, W - 60, 148, 20); g.fill(); text(`SALLE ${S.salle + 1} SUR 4`, W / 2, H / 2 - 40, 12, '#ffd36a', 'center', 700); text(NOMS[S.salle], W / 2, H / 2 - 8, 24, '#f4f0e6', 'center', 800); wrap(AIDE[S.salle], W / 2, H / 2 + 24, W - 110, 19, 13.5, '#c9d6ee'); g.globalAlpha = 1; }
+    if (S.ecran === 'fin') { g.fillStyle = 'rgba(4,8,18,0.9)'; g.fillRect(0, 0, W, H); text(S.gagne ? 'L’ÉCLAT EST À TOI' : 'LE GOLEM S’EST RÉVEILLÉ', W / 2, 150, 13, '#ffd36a', 'center', 700); text(String(S.score), W / 2, 218, 60, '#f4f0e6', 'center', 800); text('points · mention ' + S.mention, W / 2, 246, 14, '#c9d6ee', 'center', 600);
+      S.detail.forEach((d, i) => { const y = 310 + i * 46; g.fillStyle = 'rgba(255,255,255,0.05)'; rr(g, 34, y - 26, W - 68, 38, 10); g.fill(); text(d[0], 50, y - 2, 14, '#f4f0e6', 'left', 600); text(d[1], W - 120, y - 2, 12.5, '#8fa3c8', 'right', 500); text('+' + d[2], W - 50, y - 2, 15, '#ffe9a6', 'right', 800); });
+      text('S 3 500 · A 2 900 · B 2 000', W / 2, 566, 12, '#8fa3c8', 'center', 500);
+      if (S.t > 0.6) { g.fillStyle = '#ffd36a'; rr(g, W / 2 - 80, 600, 160, 48, 24); g.fill(); text('Rejouer', W / 2, 630, 16, '#1b1405', 'center', 800); } }
+  }
+
+  // ---------- la boucle
+  let last = performance.now(), acc = 0;
+  function loop(now) { if (!frozen) { acc += Math.min(0.1, (now - last) / 1000); last = now; while (acc >= DT) { step(); acc -= DT; } draw(); } requestAnimationFrame(loop); }
+  reset(); requestAnimationFrame(loop);
+  window.chut = { state: () => ({ ecran: S.ecran, salle: S.salle, coeurs: S.coeurs, temps: +S.temps.toFixed(1), score: S.score, pail: S.pail, golem: GO && GO.phase, x: P && +P.x.toFixed(2), y: P && +P.y.toFixed(2), detail: S.detail, mention: S.mention }),
+    start, newDay: (d) => { DAY = d; start(); }, salle: (n) => { S.ecran = 'jeu'; enter(n - 1); },
+    freeze: (on) => { frozen = on; }, step: (n) => { for (let i = 0; i < n; i++) step(); draw(); },
+    bot: (o = {}) => { botOn = true; if (o.seed) DAY = o.seed; start(); if (o.live) return 'en direct'; let n = 0; while (S.ecran === 'jeu' && n++ < 120 * 600) step(); botOn = false; draw(); return { score: S.score, mention: S.mention, gagne: S.gagne, temps: +S.temps.toFixed(1), coeurs: S.coeurs, detail: S.detail }; },
+    stop: () => { botOn = false; } };
+})();
+</script>
+</body>
+</html>

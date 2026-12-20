@@ -125,7 +125,7 @@ function DialNoel({ sorted, now }) {
         poster = episodePoster(j.ep);
         lines = [
             { icon: 'film', text: `Épisode ${j.ep} · ${seen ? 'vu' : 'à voir'}`, on: !seen },
-            { icon: 'gamepad', text: `${g ? g.title : p.kind} · ${j.done ? 'éclat rapporté' : `essais ${off.used}/${off.max}`}`, on: !j.done }
+            { icon: 'gamepad', text: `${g ? g.title : p.kind} · ${j.done ? 'éclat rapporté' : off.max === 1 ? (off.used ? 'partie officielle jouée' : 'une seule partie') : `essais ${off.used}/${off.max}`}`, on: !j.done }
         ];
     } else {
         const last = lastOpenDoor(now);
