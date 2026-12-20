@@ -36,10 +36,11 @@ function EssaisBandeau({ game, now }) {
     const enCoursOfficiel = off.enCours && off.courant != null;
     const fini = off.enCours ? off.courant == null : off.prochain == null;
     // essais bonus (porte 17) : pour qui avait dépassé ses N essais, 2 parties de plus, commencées après l'heure des bonus
-    const regle = off.decale ? `Tes ${n} premiers essais et ${off.bonus} essais bonus comptent` : `Seuls tes ${max} premiers essais comptent`;
-    const tous = `Tes ${n} essais officiels${off.bonus ? ` et tes ${off.bonus} essais bonus` : ''}`;
-    const prochainTxt = off.prochainBonus ? `essai bonus ${off.prochainBonus} sur ${off.bonus}` : `essai officiel ${off.prochain} sur ${max}`;
-    const courantTxt = off.courantBonus ? `Essai bonus ${off.courantBonus} sur ${off.bonus} en cours` : `Essai officiel ${off.courant} sur ${max} en cours`;
+    const une = max === 1; // portes à une seule partie officielle (21 à 23)
+    const regle = une ? 'Une seule partie compte' : off.decale ? `Tes ${n} premiers essais et ${off.bonus} essais bonus comptent` : `Seuls tes ${max} premiers essais comptent`;
+    const tous = une ? 'Ta partie officielle' : `Tes ${n} essais officiels${off.bonus ? ` et tes ${off.bonus} essais bonus` : ''}`;
+    const prochainTxt = off.prochainBonus ? `essai bonus ${off.prochainBonus} sur ${off.bonus}` : une ? 'ta partie officielle' : `essai officiel ${off.prochain} sur ${max}`;
+    const courantTxt = off.courantBonus ? `Essai bonus ${off.courantBonus} sur ${off.bonus} en cours` : une ? 'Ta partie officielle est en cours' : `Essai officiel ${off.courant} sur ${max} en cours`;
     const heure = off.bonus ? ` (bonus : parties commencées après ${bonusHeure(p)})` : '';
     const meilleur = off.score != null ? ` Ton score officiel : ${formatScore(game, off.score)}.` : '';
     const officiel = off.score != null ? ` · officiel : ${formatScore(game, off.score)}` : '';
@@ -55,13 +56,14 @@ function EssaisBandeau({ game, now }) {
             </span>
             {/* téléphone : la même chose sur une ligne (la règle reste écrite : seuls les N premiers essais comptent) */}
             <p className="game-essais__court">
-                {fini ? <><strong>Hors classement</strong> {off.bonus ? 'essais et bonus joués' : `tes ${n} essais officiels sont joués`}{officiel}</>
-                    : enCoursOfficiel ? <><strong>{off.courantBonus ? `Essai bonus ${off.courantBonus}/${off.bonus}` : `Essai ${off.courant}/${max}`} en cours</strong> il compte même quitté{officiel}</>
+                {fini ? <><strong>Hors classement</strong> {une ? 'ta partie officielle est jouée' : off.bonus ? 'essais et bonus joués' : `tes ${n} essais officiels sont joués`}{officiel}</>
+                    : enCoursOfficiel ? <><strong>{off.courantBonus ? `Essai bonus ${off.courantBonus}/${off.bonus}` : une ? 'Partie officielle' : `Essai ${off.courant}/${max}`} en cours</strong> il compte même quitté{officiel}</>
                         : off.prochainBonus ? <><strong>Essai bonus {off.prochainBonus}/{off.bonus}</strong> il compte pour le classement{officiel}</>
-                            : <><strong>Seuls tes {max} premiers essais comptent</strong> prochain : {off.prochain}/{max}{officiel}</>}
+                            : une ? <><strong>Une seule partie compte</strong> va jusqu’au bout{officiel}</>
+                                : <><strong>Seuls tes {max} premiers essais comptent</strong> prochain : {off.prochain}/{max}{officiel}</>}
             </p>
             {fini ? (
-                <p className="game-essais__long"><strong>Hors classement</strong> {tous} sont joués{abandons} : les parties suivantes ne comptent plus pour le classement, seulement pour ton record.{meilleur}</p>
+                <p className="game-essais__long"><strong>Hors classement</strong> {tous} {une ? 'est jouée' : 'sont joués'}{abandons} : les parties suivantes ne comptent plus pour le classement, seulement pour ton record.{meilleur}</p>
             ) : enCoursOfficiel ? (
                 <p className="game-essais__long"><strong>{courantTxt}</strong> Il compte même si tu quittes avant la fin. {regle} pour le classement{heure}.{meilleur}</p>
             ) : (
