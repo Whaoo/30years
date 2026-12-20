@@ -1,5 +1,6 @@
 import { lazy } from 'react';
-import { DOORS, day, doorByGame } from '../december/calendar';
+import { DOORS, FINAL_DAY, SHARDS_TOTAL, day, doorByGame } from '../december/calendar';
+import { shardCount } from '../december/quest';
 
 // Les 13 mini-jeux d'origine des portes (la banquise glissante, la tour de bonhommes et le relais express sont devenus des grands jeux : BANQUISE, TOWER, RELAIS) : depuis le calendrier « Les éclats de l'Étoile », ils vivent dans l'Historique
 // (« Novembre et bonus »), ouverts à tout moment, hors classement de la quête.
@@ -582,6 +583,16 @@ export const ENIGMES = frame({
     help: 'Cinq énigmes du port, puis le colis qui cache l’éclat. Chaque erreur baisse la valeur de l’énigme ; les indices coûtent des flocons. Entrée : proposer · H : indice.'
 });
 // (le vol de nuit et les lanternes du fort, prévus aux portes 21 et 23, ont laissé leur place à la Grande Glissade et à « À la queue leu leu »)
+// Le cadeau du 25 décembre (demande du commanditaire, 20/12) : « Sous la banquise », plongée en sous-marin, page autonome.
+// Ouvert le 25 à 9 h (FINAL_DAY) à qui a rapporté les 24 éclats (`needShards`, voir isUnlocked) ; pas une porte : ni essais officiels ni éclats.
+// La « Balade libre » de la page n'envoie pas de score (sans limite d'air, elle finirait toujours au maximum).
+export const ABYSSES = {
+    id: 'abysses', title: 'Sous la banquise', short: 'Plongée', eyebrow: 'Le cadeau des 24 éclats · dès le 25 décembre', icon: 'fish', unit: 'pts',
+    frame: '/jeux/abysses.html?id=abysses', from: FINAL_DAY, needShards: SHARDS_TOTAL,
+    pitch: 'Une plongée en sous-marin, de la banquise aux abysses',
+    // pas de `help` : la page montre elle-même ses commandes, celles du clavier ou celles du téléphone
+    component: lazy(() => import('./FrameGame'))
+};
 // Les 18 jeux des portes, dans l'ordre du calendrier
 const BY_ID = {};
 export function decemberGames() {
@@ -594,7 +605,7 @@ export const DECEMBER_GAMES = [COURSE, CIRCUIT_LAC, STAND, MONTS, LIVRAISONS, TO
     PETARDS, RELAIS, ENIGMES, FARANDOLE, CHRONO, BANQUISE, CIRCUIT_GOLEM, MINGS, GOLEM];
 DECEMBER_GAMES.forEach((g) => { BY_ID[g.id] = g; });
 
-export const ALL_GAMES = [...GAMES, QUIZ, ...FREE_GAMES, CANDLES, ...DECEMBER_GAMES, ADVENTURE, CHOEUR, PAPI];
+export const ALL_GAMES = [...GAMES, QUIZ, ...FREE_GAMES, CANDLES, ...DECEMBER_GAMES, ADVENTURE, CHOEUR, PAPI, ABYSSES];
 
 export function getGame(id) {
     return ALL_GAMES.find((g) => g.id === id) || null;
@@ -604,6 +615,7 @@ export function isUnlocked(game, advent, now = new Date(), ctx = {}) {
     if (!game) return false;
     if (game.always) return true;
     if (game.birthdayOnly) return !!ctx.isBirthday;
+    if (game.needShards && (ctx.shards ?? shardCount()) < game.needShards) return false; // la plongée du 25 : les 24 éclats rapportés
     if (game.from) return now >= game.from;
     return false;
 }

@@ -7,8 +7,8 @@ import UpcomingList from './components/UpcomingList';
 import GameTiles from './components/GameTiles';
 import GamesList from './components/GamesList';
 import GameModal from './components/GameModal';
-import { ADVENTURE, ALL_GAMES, CANDLES, CULTURE, DECEMBER_GAMES, FREE_GAMES, GAMES, GEO, MONTS, PAPI, QUIZ, dailyGames, getGame, isUnlocked } from './games';
-import { abandonAll, abandonTry, isCleared, loadQuest, recordTry, startTry } from './december/quest';
+import { ABYSSES, ADVENTURE, ALL_GAMES, CANDLES, CULTURE, DECEMBER_GAMES, FREE_GAMES, GAMES, GEO, MONTS, PAPI, QUIZ, dailyGames, getGame, isUnlocked } from './games';
+import { abandonAll, abandonTry, isCleared, loadQuest, recordTry, shardCount, shardTotal, startTry } from './december/quest';
 import { parisDay } from './december/seed';
 import { DOORS as DOORS_BY_EP, FINAL_DAY, QUEST_UNTIL, currentDoor, day, doorByGame, episodeNumber, isQuestSeason } from './december/calendar';
 import { clearBests, loadBests, saveScore } from './games/scores';
@@ -349,7 +349,8 @@ function App() {
     // rangés en rubriques dans la fenêtre « Classements » (BoardModal.jsx) : trop de pastilles d'un coup sinon
     const boardGroups = enLigne
         ? [
-            { id: 'decembre', title: 'Décembre', games: [...general, ...doorBoards] },
+            // la plongée du 25 : son classement se voit dès le 25, même sans les 24 éclats
+            { id: 'decembre', title: 'Décembre', games: [...general, ...(now >= FINAL_DAY ? [ABYSSES] : []), ...doorBoards] },
             { id: 'novembre', title: 'Novembre', games: [...todays, ...freeGames.filter((g) => !todays.includes(g)), ENVERS_BOARD] },
             { id: 'bonus', title: 'Bonus', games: advent.isDecember ? [QUIZ, CANDLES, ...bonusGames] : [QUIZ, CANDLES] },
         ].filter((gr) => gr.games.length)
@@ -443,6 +444,11 @@ function App() {
         if (!__TEST_MODE__ && !isUnlocked(g, advent, now, { isBirthday: isToday })) {
             if (g.door) {
                 flash(`${g.title} : porte du ${g.door} décembre, ouverture à 9 h.`);
+                return;
+            }
+            if (g.needShards && now >= g.from) {
+                const manque = g.needShards - shardCount();
+                flash(`${g.title} : rapporte les ${g.needShards} éclats pour plonger (il t’en manque ${manque}).`);
                 return;
             }
             flash(g.birthdayOnly ? 'Ce jeu n’apparaît que le jour d’un anniversaire.'
@@ -719,6 +725,13 @@ function App() {
                         onClose={() => {
                             setFilmOpen(null);
                             setPromoHidden(true);
+                        }}
+                        // le film final : la plongée sous la banquise, pour qui a les 24 éclats (sinon, combien il en manque)
+                        dive={film.final ? { ok: shardCount() >= shardTotal, manque: shardTotal - shardCount() } : null}
+                        onDive={() => {
+                            setFilmOpen(null);
+                            setPromoHidden(true);
+                            openGame(ABYSSES.id);
                         }}
                         onPlay={() => {
                             setFilmOpen(null);

@@ -188,7 +188,7 @@ export default function GameModal({ game, best, onScore, onStart, onClose, gameP
                         </Suspense>
                     )}
                 </div>
-                <p className="game-help">{game.help}</p>
+                {game.help && <p className="game-help">{game.help}</p>}
             </div>
         </div>
     );

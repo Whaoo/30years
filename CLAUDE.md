@@ -79,7 +79,11 @@ Ce fichier donne le contexte du projet à Claude Code. Le reste de la doc est da
   montage en six plans (`epkit.py` : île, histoire, titre, règles sur les vraies images du jour, dialogue, jeu), musique VSCO 2 CE sans harpe
   (`orch.py`, `score.py`, réglée à -16,7 LUFS), un `epNN.py` + `epNNm.py` par épisode. Le film final du 25 (`ep19.py`, 1 min 18, 1,05 Mb/s pour
   rester sous 12 Mo) : les 24 éclats volent vers le village, l'Étoile se reconstitue sur le grand sapin, Mamie et Flocon, les dix-huit portes,
-  « Merci à toute l'équipe ! » avec les prénoms de `birthdayLogic.js` (sans « Noël »), puis le village étoilé.
+  « Merci à toute l'équipe ! » sans prénoms (demande du commanditaire, 20/12 ; avant : ceux de `birthdayLogic.js`), un petit smiley doré en bonnet
+  qui fait un clin d'œil (`smiley_layer`), « Merci d'avoir joué ! », « Joyeuses fêtes à tous. », « On se voit en 2027 ! », puis le village étoilé
+  et la plongée annoncée (« Avec les vingt-quatre éclats, une dernière plongée t'attend sous la banquise… »). Rendu : `DEBIT=1050k python3 ep19.py render`
+  (`epkit.py` lit `DEBIT`, 1650k par défaut). Voix du Père Noël prévue sur le plan des remerciements (53 → 68 s) : générée par le commanditaire
+  avec ElevenLabs (offre gratuite : usage non commercial, citer ElevenLabs dans le film), à mêler à `music.wav` (flûte du thème baissée dessous).
   Un épisode n'est visible qu'à partir de son jour (9 h, heure de Paris ; `?date=` pour tester) et se revoit ensuite sans limite :
   depuis sa porte (« Revoir l'épisode »), la carte de la quête, ou la liste « Les épisodes » (`EpisodesList.jsx`, avec le teaser en tête :
   lien « Tous les épisodes » de la porte, menu « Plus » du téléphone).
@@ -443,7 +447,12 @@ Ce fichier donne le contexte du projet à Claude Code. Le reste de la doc est da
   « Plus » du téléphone et dans la liste « Novembre et bonus » (ordinateur et téléphone, `ENVERS_ENTRY` daté du 12/11) (entrée « L’Envers, la cave » : `envers` dans `App.jsx`, `EnversGame` chargé à la demande, styles `.envers` en fin
   d'`app.css`) ; une victoire envoie le temps au classement `envers` (`ENVERS_BOARD`, aussi dans le bouton « Classements » en décembre).
 - « Sous la banquise » (`public/jeux/abysses.html` + `public/jeux/abysses-js/` (les scripts ; pas le même nom que la page : Cloudflare sert la page à l'adresse `/jeux/abysses`), demande du commanditaire, 12/12 : un jeu au rendu jamais fait ici ;
-  pas encore placé dans le calendrier ni dans les menus, adresse directe `/jeux/abysses.html`, `?q=haut|bas` pour forcer la qualité).
+  adresse directe `/jeux/abysses.html`, `?q=haut|bas` pour forcer la qualité).
+  **Le cadeau du 25 décembre** (demande du commanditaire, 20/12) : ouvert le 25 à 9 h à qui a rapporté les 24 éclats (`ABYSSES` dans `src/games/index.js`,
+  `needShards` vérifié par `isUnlocked` ; avant, `openGame` dit combien il en manque). Où : talon « Le cadeau des 24 éclats » du jour 25 de l'accueil
+  (sinon « Il t'en manque N » et la carte de la quête), bouton « Plonger sous la banquise » à la fin du film final (`dive` / `onDive` de `FilmPlayer.jsx`),
+  classement dans la rubrique « Décembre » dès le 25, même sans les éclats (`JEUX.abysses` = 7 800). Pas une porte : ni essais officiels ni éclats.
+  La « Balade libre » n'envoie pas de score (sans limite d'air, elle finirait au maximum). Verrou côté site seulement : l'adresse directe reste ouverte.
   Exploration sous-marine en 3D réaliste (three.js r149 du site, aucun modèle ni texture importés, rien de repris d'un jeu existant : seulement le principe
   d'une plongée d'exploration). On pilote « L'Orque » (petit sous-marin d'exploration à la livrée d'orque, Flocon aux commandes ; « La Bulle » jaune du début reste en `?sub=0`) de la surface (−0 m) aux abysses (−320 m) :
   observer 13 choses (rester à portée, bien en face, 1,8 s : fiche + points), retrouver les 12 éclats, descendre le plus bas possible ; 5 min d'air,
