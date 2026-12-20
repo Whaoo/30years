@@ -326,6 +326,15 @@ Ce fichier donne le contexte du projet à Claude Code. Le reste de la doc est da
     `/mings` l'ouvre ; console `window.mings` : `bot({ profile: 'expert'|'bon'|'moyen'|'debutant', live })` (partie entière, score, durée,
     détail), `level(n)` (grotte 1 à 6), `solve()` (la solution de la grotte, jouée à l'écran), `state()`, `give(i, rôle)`, `pause()`,
     `speed(k)`, `ring()`, `screenOf(i)`, `newDay('2026-12-07')`, `plan`, `stop()`.
+  - `CHUT` (« Chut, le Golem dort », porte 22, 4 essais) : `public/jeux/chut.html?id=chut`, page autonome en hauteur (432 × 768). Le 20/12, le commanditaire
+    n'a pas voulu d'une deuxième course (la piste du Golem, `circuit-golem`, qui reste dans le code sans porte). Infiltration vue de dessus, jeu original :
+    quatre salles du fort (9 × 13 cases, tirées de la date de Paris, chemin vérifié), allumer les dalles de givre (2, 2, 3, 3) puis prendre l'éclat.
+    Le Golem dort, remue 0,75 s, puis ouvre un œil : bouger en pleine lumière remplit l'alerte ; immobile, ou dans l'ombre portée d'un bloc (`eclaire`,
+    ombres dessinées depuis l'œil), on ne risque rien. Veilleurs dès la salle 2 (aller-retour, cône de lueur arrêté par les blocs : ils voient même les
+    immobiles), glace fendue dès la salle 3 (un pas dessus écourte le sommeil de 1,1 s et attire les veilleurs). 3 cœurs ; pris : retour à l'entrée de la salle.
+    Score = 300 par salle + 150 par salle sans être pris + 50 par paillette (16) + 200 par cœur + 3 par seconde sous 5 min (ces deux-là si l'éclat final est pris) ;
+    mentions S 3 500, A 2 900, B 2 000 ; `JEUX.chut` = 5 000. Le robot (`chut.bot({ seed })`) finit en 60 à 90 s sans paillettes (~3 300) : compter 2 à 3 min
+    pour un joueur. Console `window.chut` : `state()`, `start()`, `salle(n)`, `newDay(jour)`, `freeze(true)` + `step(n)`, `bot({ seed, live })`.
   - `ADVENTURE` (« L'aventure de Flocon », `src/games/adventure/`) : l'aventure complète, hors quête (la porte 24 joue `GOLEM`, qui commence face au Golem). 6 vagues au nombre de monstres fini,
     puis le Golem (au plus 12 mini-golems), graine du jour, bonus de temps, écran de fin commun, « Reprendre la vague » après un K.O.
   - `QUIZ` (« Qui fête quand ? », `always`) : ouvert toute l'année depuis la liste des anniversaires.
