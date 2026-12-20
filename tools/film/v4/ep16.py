@@ -1,88 +1,96 @@
-# Épisode 16 · La descente du fort (porte du mardi 22 décembre, la piste du Golem, circuit n° 4) — 46,5 s
-# Le fort du Golem sous l'aurore et la route de glace qui dévale la montagne ; la pente, le vent ; le titre ;
-# les règles (les vraies images de la piste) ; Mamie et Flocon au départ ; la course.
+# Épisode 16 · Chut, le Golem dort (porte du mardi 22 décembre, infiltration dans le fort) — 46,5 s
+# Le fort du Golem sous l'aurore ; le Golem qui dort, l'éclat au creux de sa main, puis l'œil qui s'ouvre (les vraies images du jeu) ;
+# le titre ; les règles ; Mamie et Flocon au pied du fort ; la partie. Le jeu est en hauteur : posé sur son propre reflet flouté.
 import sys; sys.path.insert(0, '/home/claude/films')
 from epkit import *
 
-HERE = FILMS + 'ep16/'; DUR = 46.5
-ROSE = (255, 150, 170)
+HERE = FILMS + 'ep16/'; DUR = 46.5; SRC = HERE + 'chut/'
+BLEU = (150, 200, 255)
+def gf(i): return load_rgb(SRC + f'f{i:04d}.jpg')                     # une image du jeu, 864 × 1536
 
-# ---------------------------------------------------------------- S1 · la route de glace qui dévale depuis le fort
+def wide(im):
+    """l'image en hauteur dans un cadre 16:9 : elle-même agrandie et floutée derrière, une ombre, l'image nette au milieu"""
+    q = cv2.resize(im, (320, 568), interpolation=cv2.INTER_AREA)[194:374]            # bande 320 × 180 du milieu, au quart
+    bg = cv2.resize(cv2.GaussianBlur(q, (0, 0), 7), (W, H), interpolation=cv2.INTER_LINEAR)
+    bg = cv2.convertScaleAbs(bg, alpha=0.5); g = cv2.resize(im, (405, 720), interpolation=cv2.INTER_AREA); x0 = (W - 405) // 2
+    bg[:, x0 - 14:x0] = (bg[:, x0 - 14:x0] * np.linspace(1, 0.35, 14)[None, :, None]).astype(np.uint8)
+    bg[:, x0 + 405:x0 + 419] = (bg[:, x0 + 405:x0 + 419] * np.linspace(0.35, 1, 14)[None, :, None]).astype(np.uint8)
+    bg[:, x0:x0 + 405] = g; return bg
+
+XY = [l.split(',')[4:6] for l in open(SRC + 'etat_xy.txt').read().split('\n')]          # où est Flocon à chaque image (cases)
+ZM = rounded(540, 540, 18)
+def duo(k, cam):
+    """le plan de jeu : à gauche toute la salle, à droite un gros plan qui suit Flocon (repéré par un cadre sur la salle)"""
+    im = gf(k); q = cv2.resize(im, (320, 568), interpolation=cv2.INTER_AREA)[194:374]
+    bg = cv2.convertScaleAbs(cv2.resize(cv2.GaussianBlur(q, (0, 0), 7), (W, H), interpolation=cv2.INTER_LINEAR), alpha=0.42)
+    fx, fy = (9 + float(XY[k][0]) * 46) * 2, (152 + float(XY[k][1]) * 46) * 2
+    cam[0] += (fx - cam[0]) * 0.07; cam[1] += (fy - 30 - cam[1]) * 0.07
+    cx = int(min(max(cam[0], 240), 864 - 240)); cy = int(min(max(cam[1], 240 + 84), 1536 - 240))
+    x0 = 132; g = cv2.resize(im, (405, 720), interpolation=cv2.INTER_AREA)
+    s = 405 / 864; cv2.rectangle(g, (int((cx - 240) * s), int((cy - 240) * s)), (int((cx + 240) * s), int((cy + 240) * s)), (255, 226, 150), 1, cv2.LINE_AA)
+    bg[:, x0 - 14:x0] = (bg[:, x0 - 14:x0] * np.linspace(1, 0.35, 14)[None, :, None]).astype(np.uint8)
+    bg[:, x0 + 405:x0 + 419] = (bg[:, x0 + 405:x0 + 419] * np.linspace(0.35, 1, 14)[None, :, None]).astype(np.uint8)
+    bg[:, x0:x0 + 405] = g
+    z = cv2.resize(im[cy - 240:cy + 240, cx - 240:cx + 240], (540, 540), interpolation=cv2.INTER_CUBIC).astype(np.float32)
+    X, Y = 607, 90; roi = bg[Y:Y + 540, X:X + 540]; roi[:] = (z * ZM + roi * (1 - ZM)).astype(np.uint8)
+    return bg
+
+# ---------------------------------------------------------------- S1 · le fort, tout en haut de l'île : une lueur qui respire
 A = plate('s7', 'nuit', 200, 0.45)
-ROAD = np.array([(960, 250), (1120, 330), (880, 410), (1130, 500), (900, 590), (1080, 680), (980, 760)], np.float32)
-def road_pts(n=200):
-    seg = np.hypot(*np.diff(ROAD, axis=0).T); L = np.concatenate([[0], np.cumsum(seg)]); d = np.linspace(0, L[-1], n)
-    return np.stack([np.interp(d, L, ROAD[:, 0]), np.interp(d, L, ROAD[:, 1])], 1)
-RP = road_pts()
-def road(x, M, t, s):
-    u = clamp((t - 1.0) / 2.6); n = max(2, int(len(RP) * u)); Q = np.array([tf(M, *p) for p in RP[:n]], np.float32)
-    lay = np.zeros_like(x)
-    for k in range(0, n - 1, 2): cv2.line(lay, tuple((Q[k] * 16).astype(int)), tuple((Q[k + 1] * 16).astype(int)), (190, 230, 255), 2, cv2.LINE_AA, 4)
-    add(x, cv2.GaussianBlur(lay, (0, 0), 3), 1.1); add(x, lay, 0.9)
-    X, Y = tf(M, 960, 230); add(x, glow_pts([(X, Y, 26, (140, 200, 255), 0.5 + 0.15 * math.sin(t * 3))], x.shape[1], x.shape[0], sigma=12), 1.0)   # le fort, lueur froide
-    if t > 3.4:                                                       # un feu rouge qui dévale : la voiture de Flocon
-        v = ((t - 3.4) / 2.4) % 1; P = Q[min(len(Q) - 1, int(v * (len(Q) - 1)))]
-        add(x, glow_pts([(P[0], P[1], 8, (255, 70, 60), 1.0), (P[0], P[1], 3, (255, 220, 200), 1.0)], x.shape[1], x.shape[0], sigma=4), 1.4)
-S1 = plate_shot(A, 'La route du fort du Golem n’est qu’une longue descente de glace.', z=(1.0, 1.12), center=(980, 420), fx=road, fade_in=1.0, cap=(1.2, 0.5), snow=(60, 91, 0.3))
+def breath(x, M, t, s):
+    X, Y = tf(M, 960, 232); k = 0.5 + 0.5 * math.sin(t * 1.5 - 1.2)                   # un souffle lent : il dort
+    add(x, glow_pts([(X, Y, 30 + 10 * k, (140, 200, 255), 0.35 + 0.3 * k), (X, Y, 7, (230, 245, 255), 0.5 + 0.3 * k)], x.shape[1], x.shape[0], sigma=14), 1.0)
+S1 = plate_shot(A, 'Tout en haut de l’île, dans son fort de glace, le Golem s’est endormi.', z=(1.0, 1.14), center=(960, 300), fx=breath, fade_in=1.0, cap=(1.2, 0.5), snow=(60, 91, 0.3))
 
-# ---------------------------------------------------------------- S2 · la pente et le vent (rafales de neige)
-B3 = plate('s3', 'nuit', 200, 0.45)
-def wind(x, M, t, s):
-    lay = np.zeros_like(x); r = np.random.default_rng(3)
-    for k in range(70):
-        x0, y0, v, ln = r.uniform(-300, 1500), r.uniform(-50, 600), r.uniform(500, 900), r.uniform(20, 60)
-        px = (x0 + v * t) % 1600 - 200; py = y0 + 0.35 * ((x0 + v * t) % 1600 - 200) * 0.25
-        c = int(r.uniform(120, 230)); cv2.line(lay, (int(px * 16), int(py * 16)), (int((px - ln) * 16), int((py - ln * 0.09) * 16)), (c, c, c), 1, cv2.LINE_AA, 4)
-    add(x, cv2.GaussianBlur(lay, (0, 0), 0.8), 0.9)
-    u = ((t - 0.8) / 3.2)                                              # la voiture passe en contrebas, phares et feu rouge
-    if 0 < u < 1:
-        X, Y = tf(M, 200 + 1500 * u, 640 + 60 * math.sin(u * 3)); add(x, glow_pts([(X, Y, 30, (255, 240, 210), 0.7), (X - 30, Y + 4, 8, (255, 60, 50), 0.9)], sigma=8), 1.2)
-S2 = plate_shot(B3, 'Du vent, de la pente, et des pics de glace au bord de la route.', z=(1.0, 1.05), center=(960, 420), fx=wind)
+# ---------------------------------------------------------------- S2 · il dort, l'éclat dans sa main… puis un œil s'ouvre (images du jeu)
+def gol(i): return cv2.resize(gf(i)[76:438], (1920, 804), interpolation=cv2.INTER_CUBIC)
+def s2(t, D, i):
+    k = int(120 + t * 11) if t < 3.3 else int(min(214, 156 + (t - 3.3) * 20))        # il ronfle, puis remue et ouvre un œil
+    img = gol(k); zz = 1.0 + 0.1 * ease(t / D); M = push_matrix(1920, 804, W, CH, zz, 960, 380, ox=640, oy=CH * 380 / 804)
+    x = warp(img, M); X, Y = tf(M, 956, 609); eclat(x, X, Y, t, k=0.9 * (1 - 0.5 * clamp((t - 4.4) / 0.8)), size=1.1, col=BLEU)
+    x = (x * VIG).astype(np.uint8)
+    cap = 'Au creux de sa main brille un éclat de l’Étoile. Il dort.' if t < 4.3 else 'Pour l’instant.'
+    a = fade(t, 0.5, 3.9, 0.4) if t < 4.3 else fade(t - 4.3, 0.25, D - 4.3 - 0.3, 0.3)
+    return frame_out(x, cap, capa=a, italic=True, i=i)
 
 # ---------------------------------------------------------------- S3 · titre
-S3 = title_shot('La descente du fort', 'ÉPISODE 16   ·   MARDI 22 DÉCEMBRE', ROSE)
+S3 = title_shot('Chut, le Golem dort', 'ÉPISODE 16   ·   MARDI 22 DÉCEMBRE', BLEU)
 
-# ---------------------------------------------------------------- S4 · les règles, sur les vraies images de la piste
-TL = HERE + 'tl/'
-cards = [(load_rgb(TL + 'f0000.jpg'), 0.3, 'La route de glace, au pied du fort'), (load_rgb(TL + 'f0003.jpg'), 2.6, 'La porte de pointage'),
-         (load_rgb(TL + 'f0005.jpg'), 4.9, 'Une épingle : on dérape'), (load_rgb(TL + 'f0008.jpg'), 7.2, 'La descente, à toute allure')]
-S4 = rules_shot('LA PISTE DU GOLEM   ·   CIRCUIT N° 4', 'Trois tours : le meilleur temps gagne.',
-                [('La route grimpe jusqu’au fort, puis redescend à toute allure.', 1.0, None),
-                 ('Sur la neige et la glace, la voiture glisse davantage.', 2.4, None),
-                 ('Gare aux pics de glace au bord de la route.', 3.8, (232, 170, 140)),
-                 ('Seuls tes quatre premiers essais comptent pour le classement.', 5.4, (250, 214, 120))],
-                [('Flèches gauche et droite · diriger', 0.6, (205, 210, 220)), ('Espace · déraper, et remplir le turbo', 2.9, (150, 200, 250)),
-                 ('Maj ou F · turbo, plus 24 % pendant 1,8 s', 5.2, (255, 150, 90)), ('Flèche du bas · freiner', 7.0, (214, 78, 64))],
-                'SCORE :  TON TEMPS SUR LES TROIS TOURS, AU CENTIÈME  ·  LE PLUS COURT GAGNE', cards, eye_col=(255, 160, 180), legend_y=312)
+# ---------------------------------------------------------------- S4 · les règles, sur les vraies images du jeu
+cards = [(gf(240)[70:556], 0.3, 'Il ronfle : on avance'), (wide(gf(510)), 2.6, 'Il ouvre un œil : à l’abri derrière un bloc'),
+         (gf(125)[1010:1496], 5.0, 'Les dalles de givre, à allumer'), (gf(480)[620:1106], 7.2, 'Les veilleurs voient même les immobiles')]
+S4 = rules_shot('CHUT, LE GOLEM DORT   ·   INFILTRATION', 'Traverser le fort sans le réveiller.',
+                [('Tant qu’il ronfle, on avance sur la pointe des pattes.', 1.0, None),
+                 ('Il ouvre un œil ? On se fige, ou on reste à l’ombre d’un bloc.', 2.4, None),
+                 ('Les petits veilleurs, eux, voient même les immobiles.', 3.8, (232, 190, 140)),
+                 ('Une seule partie officielle : va jusqu’au bout.', 5.4, (250, 214, 120))],
+                [('Flèches ou ZQSD · se déplacer', 0.6, (205, 210, 220)), ('Sur téléphone · glisser le doigt', 2.9, (150, 200, 250)),
+                 ('Dalles de givre · les allumer toutes', 5.2, (120, 220, 235)), ('Puis l’éclat · au pied du Golem', 7.0, (255, 214, 120))],
+                'SCORE :  SALLES TRAVERSÉES  ·  DISCRÉTION  ·  PAILLETTES  ·  RAPIDITÉ', cards, eye_col=(160, 200, 255), legend_y=312)
 
-# ---------------------------------------------------------------- S5 · Mamie et Flocon au départ
+# ---------------------------------------------------------------- S5 · Mamie et Flocon au pied du fort
 B6 = plate('s6', 'nuit', 200, 0.45)
-def flag(k=2):
-    s, c = surface(70 * k, 90 * k); c.scale(k, k)
-    c.rectangle(6, 4, 3.5, 84); rgb(c, (90, 70, 50)); c.fill()
-    for i in range(4):
-        for j in range(3): c.rectangle(10 + i * 13, 6 + j * 11, 13, 11); rgb(c, (20, 20, 24) if (i + j) % 2 else (245, 245, 245)); c.fill()
-    return cv2.resize(from_cairo(s), (70, 90), interpolation=cv2.INTER_AREA)
-FLAG = flag(); MX, FX, FEET = 520, 770, 490
-def props(x, M, t, z, layer):
-    if layer != 'avant': return
-    X, Y = tf(M, FX + 50, FEET - 150); fz = cv2.resize(FLAG, None, fx=z * 1.2, fy=z * 1.2)
-    rot = cv2.getRotationMatrix2D((6, fz.shape[0] - 4), 8 * math.sin(t * 2.4), 1.0); fz = cv2.warpAffine(fz, rot, (fz.shape[1], fz.shape[0]))
-    over(x, fz, X - 6, Y)
-S5 = dialog_shot(B6, '— Doucement dans les virages, mon grand.',
+MX, FX, FEET = 520, 770, 490
+S5 = dialog_shot(B6, '— Sur la pointe des pattes, mon grand. Et pas un bruit.',
                  [dict(sprite='mamie', h=270, x=MX, feet=FEET, amb=(0.68, 0.74, 0.95), rim=(170, 255, 210), side=1, talk=True, rimk=0.6),
                   dict(sprite='flocon', h=196, x=FX, feet=FEET + 6, amb=(0.68, 0.74, 0.95), rim=(170, 255, 210), side=-1, rimk=0.5)],
-                 center=(640, 320), blur=1.6, dim=0.85, props=props, snow=(70, 92, 0.4))
+                 center=(640, 320), blur=1.6, dim=0.85, snow=(70, 92, 0.4))
 
-# ---------------------------------------------------------------- S6 · la course
-S6 = game_shot(HERE + 'clip', 'La piste du Golem  ·  circuit n° 4  ·  4 essais officiels')
+# ---------------------------------------------------------------- S6 · la partie (la salle des veilleurs), puis « À toi de jouer »
+os.makedirs(HERE + 'clip', exist_ok=True)
+S6 = game_shot(HERE + 'clip', nmax=330, line='Chut, le Golem dort  ·  infiltration  ·  une seule partie officielle')
 
-CUTS = [(S1, 0.0, 6.5), (S2, 6.5, 13.0), (S3, 13.0, 18.0), (S4, 18.0, 28.0), (S5, 28.0, 36.0), (S6, 36.0, DUR)]
+CUTS = [(S1, 0.0, 6.5), (s2, 6.5, 13.0), (S3, 13.0, 18.0), (S4, 18.0, 28.0), (S5, 28.0, 36.0), (S6, 36.0, DUR)]
+
+def clip():
+    os.makedirs(HERE + 'clip', exist_ok=True); cam = [(9 + float(XY[398][0]) * 46) * 2, (152 + float(XY[398][1]) * 46) * 2 - 30]
+    for k in range(330): cv2.imwrite(HERE + f'clip/f{k:04d}.jpg', cv2.cvtColor(duo(398 + k, cam), cv2.COLOR_RGB2BGR), [cv2.IMWRITE_JPEG_QUALITY, 93])
 
 def poster():
-    big = cv2.resize(A, (int(1920 * 720 / 804), 720), interpolation=cv2.INTER_AREA)
-    ox = 220; x = big[:, ox:ox + W].copy(); s = 720 / 804
-    M = np.float32([[s, 0, -ox], [0, s, 0]]); road(x, M, 4.6, s)
+    x = cv2.resize(gf(240)[96:582], (W, H), interpolation=cv2.INTER_CUBIC)
+    eclat(x, 430 * W / 864, (350 - 96) * H / 486, 0.6, k=1.0, size=1.5, col=BLEU)
     x = (x * vignette(W, H, 0.35)).astype(np.uint8); return grain(x, 3)
 
-if __name__ == '__main__': main(CUTS, DUR, HERE, 'ep16', poster)
+if __name__ == '__main__':
+    if sys.argv[1] == 'clip': clip()
+    else: main(CUTS, DUR, HERE, 'ep16', poster)
