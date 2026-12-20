@@ -73,15 +73,16 @@ function povBody(o = {}) { const p = penguin({ h: o.h || 0.62, head: false }); p
 // ailerons « vus de ses yeux » : épais, arrondis, face intérieure claire, bord sombre. Leur pivot est un peu devant l'œil
 // (tricherie de caméra : les vrais ailerons du modèle sont derrière lui et n'entrent jamais dans le cadre).
 let POVFG = null, POVFM = null;
-function povFlipGeo() { if (POVFG) return POVFG; const g = new T.SphereGeometry(1, 48, 32), p = g.attributes.position, c = [], L = 0.46, W = 0.13, TK = 0.08;
-  const dark = col(0.03, 0.04, 0.08), light = col(0.86, 0.85, 0.83), tmp = new T.Color();
+function povFlipGeo() { if (POVFG) return POVFG; const g = new T.SphereGeometry(1, 48, 32), p = g.attributes.position, c = [], L = 0.48, W = 0.19, TK = 0.075;
+  // forme de nageoire : large et arrondie à la base, effilée au bout, un peu courbe ; dessus noir bleuté, dessous blanc, liseré sombre
+  const dark = col(0.018, 0.024, 0.05), light = col(0.93, 0.93, 0.91), tmp = new T.Color();
   for (let i = 0; i < p.count; i++) { const y = p.getY(i), r = Math.sqrt(Math.max(1e-9, 1 - y * y)), cx = r < 1e-4 ? 0 : p.getX(i) / r, cz = r < 1e-4 ? 0 : p.getZ(i) / r, u = (1 + y) / 2, s = Math.sqrt(Math.sin(Math.PI * u));
-    const w = W * s * (1 - 0.3 * u) * (0.8 + 0.2 * Math.min(1, u * 4)), th = TK * s * (1 - 0.5 * u);
-    p.setXYZ(i, cx * w + 0.06 * u * u, u * L, cz * th + 0.05 * u * u - 0.03 * cx * cx);
-    const k = sm(-0.45, 0.3, cz), e = Math.max(sm(0.6, 0.92, Math.abs(cx)), sm(0.8, 0.97, u)) * (1 - k); tmp.copy(light).lerp(dark, Math.max(k, 0.85 * e)); c.push(tmp.r, tmp.g, tmp.b); }
+    const w = W * s * (1 - 0.75 * u), th = TK * s * (1 - 0.6 * u);
+    p.setXYZ(i, cx * w + 0.09 * u * u, u * L, cz * th + 0.05 * u * u - 0.025 * cx * cx);
+    const k = sm(-0.4, 0.2, cz), e = Math.max(sm(0.72, 0.95, Math.abs(cx)), sm(0.86, 0.98, u)) * (1 - k); tmp.copy(light).lerp(dark, Math.max(k, 0.8 * e)); c.push(tmp.r, tmp.g, tmp.b); }
   g.setAttribute('color', new T.Float32BufferAttribute(c, 3)); g.computeVertexNormals(); return (POVFG = g); }
 function povFlippers(p) { p.fl.visible = false; p.fr.visible = false;
-  const mat = POVFM || (POVFM = rimmed(matte(col(1, 1, 1), 0.72, { vertexColors: true, envMapIntensity: 0.35 }), [0.1, 0.17, 0.32], 2.5));
+  const mat = POVFM || (POVFM = matte(col(1, 1, 1), 0.88, { vertexColors: true, envMapIntensity: 0.12 }));   // mat, opaque
   return [1, -1].map((s) => { const A = new T.Group(), B = new T.Group(), M = new T.Mesh(povFlipGeo(), mat); A.position.set(s * 0.27, 0.6, 0.34); A.add(B); B.add(M); p.add(A); M.castShadow = true;
     M.scale.x = s;   // côté droit en miroir
     // raise : 0 = vers le haut, π/2 = droit devant, π = pendant ; yaw : vers l'intérieur ; roll : rotation autour de l'aileron
@@ -97,7 +98,7 @@ function footprints(pts, hf, size = 0.11) { const m = new T.MeshStandardMaterial
 function povCam(p, yaw, pitch, o = {}) { const h = p.scale.x, e = new T.Vector3(0, 0.95 * h + (o.bob || 0), (o.ez || 0.27) * h).applyAxisAngle(new T.Vector3(0, 1, 0), p.rotation.y).add(p.position); cam.position.copy(e); const a = p.rotation.y + yaw; cam.up.set(Math.sin(o.roll || 0) * Math.cos(a), Math.cos(o.roll || 0), -Math.sin(o.roll || 0) * Math.sin(a)); cam.lookAt(e.x + Math.sin(a) * Math.cos(pitch), e.y + Math.sin(pitch), e.z + Math.cos(a) * Math.cos(pitch)); cam.fov = o.fov || 74; cam.near = 0.02; }
 PLANS.p04 = { dur: 6, fadeIn: 0, fadeOut: 0, build() { this.sky = makeSky({ au: 0.8 }); scene.fog = new T.FogExp2(col(0.035, 0.07, 0.13), 0.012);
     const hf = (x, z) => 0.5 * fbm(x * 0.06 + 3, z * 0.06, 4) + 0.1 * fbm(x * 0.4, z * 0.4, 3) + 0.025 * fbm(x * 2.2, z * 2.2, 3) - 0.3; this.hf = hf; terrain(240, 300, hf, snowMat(70)); mountains({ r: 300, h: 70, seed: 2, mask: (a) => 0.25 + 0.75 * sm(0.6, 1, Math.abs(Math.cos(a))) });
-    const L = moon([10, 14, 24], 1.1); this.p = povBody(); this.p.rotation.y = Math.PI; this.p.position.set(0, hf(0, 0) - 0.01, 0); this.fl = povFlippers(this.p);
+    const L = moon([10, 14, 24], 1.1); this.p = povBody(); this.p.rotation.y = Math.PI; this.p.position.set(0, hf(0, 0) - 0.01, 0); this.fl = povFlippers(this.p); this.fl.forEach((f) => f.A.position.set(f.s * 0.3, 0.6, 0.18));
     // ses traces : il est arrivé par la droite en arrondi, puis s'est tourné vers la lueur
     const tr = []; for (let i = 0; i < 26; i++) { const u = 1 - i / 25, x = -3.2 * Math.pow(u, 1.4), z = -1.1 * Math.sin(Math.PI * u * 0.9) * u + 0.05, dx = -3.2 * 1.4 * Math.pow(u + 0.01, 0.4), dz = -1.1 * (Math.sin(Math.PI * u * 0.9) + Math.PI * 0.9 * u * Math.cos(Math.PI * u * 0.9)), a = Math.atan2(dx, dz), sd = i % 2 ? 1 : -1;
       if (i < 25) tr.push([x + Math.cos(a) * 0.055 * sd, z - Math.sin(a) * 0.055 * sd, a + Math.PI]); } footprints(tr, hf);
@@ -106,21 +107,24 @@ PLANS.p04 = { dur: 6, fadeIn: 0, fadeOut: 0, build() { this.sky = makeSky({ au: 
   update(t) { this.sky.uniforms.t.value = t; const p = this.p, br = Math.sin(t * 1.6);
     // il baisse les yeux (ventre, pattes), lève lentement ses deux ailerons devant lui, les tourne un peu, puis relève la tête vers la lueur
     const dn = sm(0.15, 1.3, t) * (1 - sm(3.9, 5.2, t)), up = sm(0.8, 2.9, t) * (1 - 0.6 * sm(4.0, 5.6, t));
-    this.fl.forEach((f, i) => { const tw = Math.sin(Math.PI * sm(2.5 + 0.2 * i, 4.0 + 0.2 * i, t)); f.set(lerp(Math.PI - 0.12, 1.22, up) + 0.03 * Math.sin(t * 1.4 + i * 2), lerp(0.05, 0.26, up), lerp(0.35, -0.15, up) + 1.05 * tw); });
-    p.rotation.z = 0.02 * Math.sin(t * 1.1); povCam(p, 0.1 * Math.sin(2 * Math.PI * sm(2.4, 4.1, t)), lerp(0.03, -0.9, dn) + 0.42 * up * dn + 0.015 * Math.sin(t * 1.3), { fov: 76, bob: 0.004 * br, ez: 0.3 }); this.snow.tick(t, cam.position); } };
+    this.fl.forEach((f, i) => { const tw = Math.sin(Math.PI * sm(2.5 + 0.2 * i, 4.0 + 0.2 * i, t)); f.set(lerp(Math.PI - 0.12, 1.22, up) + 0.03 * Math.sin(t * 1.4 + i * 2), lerp(0.05, 0.26, up), lerp(Math.PI - 0.3, Math.PI + 0.2, up) - 1.5 * tw); });   // dessus noir en montant, puis il les tourne : le dessous blanc
+    p.rotation.z = 0.02 * Math.sin(t * 1.1); povCam(p, 0.1 * Math.sin(2 * Math.PI * sm(2.4, 4.1, t)), lerp(0.03, -0.9, dn) + 0.42 * up * dn + 0.015 * Math.sin(t * 1.3), { fov: 76, bob: 0.004 * br, ez: 0.05 }); this.snow.tick(t, cam.position); } };
 
 // p05 : les portes de neuf heures : une file d'arches de glace dans la neige, la première s'ouvre sur une lumière dorée
 PLANS.p05 = { dur: 6, fadeIn: 0, fadeOut: 0, halo: 1.0, build() { this.sky = makeSky({ au: 0.6 }); scene.fog = new T.FogExp2(col(0.035, 0.07, 0.13), 0.014);
     const hf = (x, z) => 0.35 * fbm(x * 0.06 + 9, z * 0.06, 4) - 0.2 + 0.02 * Math.abs(x) * sm(2, 10, Math.abs(x)); terrain(240, 220, hf, snowMat(60)); mountains({ r: 300, h: 70, seed: 7 }); moon([-16, 12, -26], 1.7);
     const ice = iceMat(2, { color: col(0.1, 0.25, 0.4), rough: 0.2 }), arch = sweep([[-1.15, 0, 0], [-1.2, 1.5, 0], [-0.8, 2.5, 0], [0, 2.95, 0], [0.8, 2.5, 0], [1.2, 1.5, 0], [1.15, 0, 0]], (u) => 0.17 + 0.012 * Math.sin(u * 23), { n: 60, m: 14 });
-    this.doors = []; for (let i = 0; i < 18; i++) { const z = -9 - i * 7.5, x = i * 1.25 + 0.04 * i * i, y = hf(x, z) - 0.1; const a = new T.Mesh(arch, ice); a.position.set(x, y, z); a.castShadow = true; scene.add(a);
-      const pm = new T.MeshBasicMaterial({ color: col(1.7, 1.05, 0.38), transparent: true, opacity: 0, side: T.DoubleSide, fog: false }); const sh = new T.Shape(); sh.moveTo(-1.0, 0); sh.lineTo(-1.02, 1.5); sh.quadraticCurveTo(-0.9, 2.65, 0, 2.72); sh.quadraticCurveTo(0.9, 2.65, 1.02, 1.5); sh.lineTo(1.0, 0); const pl = new T.Mesh(new T.ShapeGeometry(sh, 16), pm); pl.position.set(x, y, z); scene.add(pl);
-      const g = glow(col(1, 0.66, 0.25), 5, 0.7); g.position.set(x, y + 1.5, z + 0.2); scene.add(g); const l = i < 3 ? new T.PointLight(col(1, 0.6, 0.22), 0, 22, 2) : null; if (l) { l.position.set(x, y + 1.4, z + 1.2); scene.add(l); } this.doors.push({ pm, g, l, i }); }
+    // la file des 18 arches suit un grand arc qui tourne vers la gauche : arrivé en diagonale par la droite, on la voit s'enfoncer dans la brume
+    this.doors = []; for (let i = 0; i < 18; i++) { const th = i * 0.09, x = -60 + 60 * Math.cos(th), z = -9 - 60 * Math.sin(th), y = hf(x, z) - 0.1, fx = Math.sin(th), fz = Math.cos(th); const a = new T.Mesh(arch, ice); a.position.set(x, y, z); a.rotation.y = th; a.castShadow = true; scene.add(a);
+      const pm = new T.MeshBasicMaterial({ color: col(1.3, 0.8, 0.3), transparent: true, opacity: 0, side: T.DoubleSide, fog: false, blending: T.AdditiveBlending, depthWrite: false });   // un voile de lumière : on voit la file à travers const sh = new T.Shape(); sh.moveTo(-1.0, 0); sh.lineTo(-1.02, 1.5); sh.quadraticCurveTo(-0.9, 2.65, 0, 2.72); sh.quadraticCurveTo(0.9, 2.65, 1.02, 1.5); sh.lineTo(1.0, 0); const pl = new T.Mesh(new T.ShapeGeometry(sh, 16), pm); pl.position.set(x, y, z); pl.rotation.y = th; scene.add(pl);
+      const g = glow(col(1, 0.66, 0.25), 5, 0.7); g.position.set(x + 0.2 * fx, y + 1.5, z + 0.2 * fz); scene.add(g); const l = i < 3 ? new T.PointLight(col(1, 0.6, 0.22), 0, 22, 2) : null; if (l) { l.position.set(x + 1.2 * fx, y + 1.4, z + 1.2 * fz); scene.add(l); } this.doors.push({ pm, g, l, i }); }
     this.p = povBody(); this.p.rotation.y = Math.PI; this.hf = hf; this.snow = snowfall(900, [30, 12, 30], { size: 0.07 }); },
-  white(t) { return sm(5.2, 6, t); },
-  update(t) { this.sky.uniforms.t.value = t; for (const d of this.doors) { const o = sm(0.6 + d.i * 0.13, 1.5 + d.i * 0.13, t) * (d.i === 0 ? 1 : 0.55); d.pm.opacity = o; d.g.material.opacity = o; if (d.l) d.l.intensity = o * 3.5; }
-    const z = -1 - sm(0, 6, t) * 7.6 - t * 0.25, ph = t * 6.2; this.p.position.set(0, this.hf(0, z) - 0.01, z); pengWalk(this.p, ph, 0.9); this.p.fl.rotation.x -= 0.35; this.p.fr.rotation.x -= 0.35;
-    povCam(this.p, 0.03 * Math.sin(ph), 0.1 + 0.02 * Math.sin(ph * 2), { fov: 70, bob: 0.02 * Math.abs(Math.sin(ph)), roll: 0.025 * Math.sin(ph) }); this.snow.tick(t, cam.position); } };
+  white(t) { return sm(4.2, 5.2, t); },   // le blanc monte pendant qu'il traverse la première arche (vers 4,9 s)
+  update(t) { this.sky.uniforms.t.value = t; for (const d of this.doors) { const o = sm(0.6 + d.i * 0.13, 1.5 + d.i * 0.13, t) * (d.i === 0 ? 1 : 0.55); d.pm.opacity = o * 0.5; d.g.material.opacity = o; if (d.l) d.l.intensity = o * 3.5; }
+    // il arrive en diagonale par la droite et entre dans la première arche (courbe de Bézier, tangente = direction du regard)
+    const u = t / 5.4, P = [[3.2, -1.5], [0.9, -5.5], [-0.25, -9.7]], bz = (k) => (1 - u) * (1 - u) * P[0][k] + 2 * u * (1 - u) * P[1][k] + u * u * P[2][k], tg = (k) => 2 * (1 - u) * (P[1][k] - P[0][k]) + 2 * u * (P[2][k] - P[1][k]);
+    const x = bz(0), z = bz(1), ph = t * 6.2; this.p.position.set(x, this.hf(x, z) - 0.01, z); this.p.rotation.y = Math.atan2(tg(0), tg(1)); pengWalk(this.p, ph, 0.9); this.p.fl.rotation.x -= 0.35; this.p.fr.rotation.x -= 0.35;
+    povCam(this.p, 0.22 * (1 - sm(1.5, 4.2, t)) + 0.03 * Math.sin(ph), 0.08 + 0.02 * Math.sin(ph * 2), { fov: 70, bob: 0.02 * Math.abs(Math.sin(ph)), roll: 0.025 * Math.sin(ph) }); this.snow.tick(t, cam.position); } };
 
 // p06 : le lac gelé, le bec dans le vent : le bobsleigh, par les yeux de Flocon
 PLANS.p06 = { dur: 6, fadeIn: 0, fadeOut: 0, blur: 16, shutter: 1 / 20, halo: 0.7, expo: 0.8, build() { this.sky = makeSky({ au: 0.7 }); scene.fog = new T.FogExp2(col(0.035, 0.07, 0.13), 0.009);
@@ -324,10 +328,11 @@ PLANS.p13 = { dur: 8, fadeIn: 0, fadeOut: 0, halo: 0.9, build() { this.sky = mak
   update(t) { this.sky.uniforms.t.value = t; const u = sm(0, 8, t), lift = sm(2.5, 4.5, t), bow = sm(4.5, 7.5, t), br = Math.sin(t * 0.9);
     const G = this.g; G.rotation.x = 0; G.torso.rotation.x = 0.16 + 0.1 * bow + 0.01 * br; G.torso.scale.set(1, 1 + 0.006 * br, 1);
     G.head.rotation.set(0.32 + 0.22 * bow - 0.08 * lift * (1 - bow), 0, 0.2 * bow); G.arms.forEach((a, i) => { a.rotation.x = -0.05 * bow; a.rotation.z = (i ? 1 : -1) * 0.02 * br; });
-    G.eyes.forEach((e) => e.material.color.setRGB(lerp(0.35, 1.7, bow), lerp(0.75, 1.05, bow), lerp(1.5, 0.3, bow)));
+    G.eyes.forEach((e) => e.material.color.setRGB(lerp(0.15, 1.7, bow), lerp(0.45, 1.05, bow), lerp(1.4, 0.3, bow)));
     this.p.fr.rotation.set(0, 0, 0.4 + 2.3 * lift); this.p.fl.rotation.z = -0.4; const hp = new T.Vector3(0.35 + 0.19, this.p.position.y + 0.62 * (0.64 + 0.42 * lift), -0.02); this.sh.position.copy(hp); this.sh.rotation.y = t * 2; this.sg.position.copy(hp); this.sl.position.copy(hp); this.sl.intensity = 1 + 5 * lift;
     look(lerp(1.5, 1.1, u), 0.18, lerp(2.9, 2.3, u), -0.1, lerp(5.0, 6.0, u), -8, 52);
-    golemCore(G, new T.Color(1.0, 0.52, 0.16).multiplyScalar(0.4 + 0.25 * lift + 0.55 * bow + 0.06 * br), lerp(2.1, 2.9, bow), 0.6 + 0.4 * bow); this.snow.tick(t, cam.position, [0.6, -0.8, 0.2]); } };
+    const hb = t % 1.6, beat = Math.exp(-Math.pow((hb - 0.15) / 0.09, 2)) + 0.6 * Math.exp(-Math.pow((hb - 0.42) / 0.1, 2));   // la lueur bat lentement, comme un cœur
+    golemCore(G, new T.Color(1.0, 0.52, 0.16).multiplyScalar((0.4 + 0.25 * lift + 0.55 * bow) * (0.8 + 0.35 * beat)), lerp(2.1, 2.9, bow), 0.6 + 0.4 * bow); this.snow.tick(t, cam.position, [0.6, -0.8, 0.2]); } };
 
 // p14 : une place à table. La grande tablée sous les lanternes, le Golem assis au bout, tout le village autour.
 PLANS.p14 = { dur: 6, fadeIn: 0, fadeOut: 0, halo: 1.0, build() { this.sky = makeSky({ au: 0.7 }); scene.fog = new T.FogExp2(col(0.035, 0.065, 0.12), 0.018);
