@@ -1,0 +1,169 @@
+// Kit commun du film du 25 : rendu hors ligne image par image (film.frame(t)). Rien ne tourne tout seul.
+const T = THREE, W = innerWidth, H = innerHeight;
+const lerp = (a, b, t) => a + (b - a) * t, cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), sm = (a, b, x) => { const t = cl((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+const h2 = (x, y) => { const n = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return n - Math.floor(n); };
+const vn = (x, y) => { const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi, u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf); return lerp(lerp(h2(xi, yi), h2(xi + 1, yi), u), lerp(h2(xi, yi + 1), h2(xi + 1, yi + 1), u), v); };
+const fbm = (x, y, o = 4) => { let s = 0, a = 0.5; for (let i = 0; i < o; i++) { s += a * vn(x, y); x *= 2.03; y *= 2.03; a *= 0.5; } return s; };
+function rng(seed) { let s = seed >>> 0; return () => { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+const col = (r, g, b) => new T.Color(r, g, b);
+
+const R = new T.WebGLRenderer({ antialias: false, preserveDrawingBuffer: true }); R.setSize(W, H); R.setPixelRatio(1); document.body.appendChild(R.domElement);
+R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap; R.toneMapping = T.NoToneMapping; R.outputEncoding = T.LinearEncoding;
+const scene = new T.Scene(), cam = new T.PerspectiveCamera(50, W / H, 0.05, 9000);
+
+// ---------- textures calculées
+function nmap(n, hf, k, rx = 1, ry = 1) { const d = new Uint8Array(n * n * 4), hh = new Float32Array(n * n); for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) hh[y * n + x] = hf(x / n, y / n);
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const dx = (hh[y * n + (x + 1) % n] - hh[y * n + (x + n - 1) % n]) * k, dy = (hh[((y + 1) % n) * n + x] - hh[((y + n - 1) % n) * n + x]) * k, l = Math.hypot(dx, dy, 1), i = (y * n + x) * 4; d[i] = (-dx / l * 0.5 + 0.5) * 255; d[i + 1] = (-dy / l * 0.5 + 0.5) * 255; d[i + 2] = (1 / l * 0.5 + 0.5) * 255; d[i + 3] = 255; }
+  const t = new T.DataTexture(d, n, n); t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(rx, ry); t.magFilter = T.LinearFilter; t.minFilter = T.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 8; t.needsUpdate = true; return t; }
+const tile = (f) => (x, y) => { const a = f(x, y), b = f(x - 1, y), c = f(x, y - 1), d = f(x - 1, y - 1); return lerp(lerp(a, b, x), lerp(c, d, x), y); };
+function glowTex() { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), gr = g.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.18, 'rgba(255,255,255,.55)'); gr.addColorStop(0.45, 'rgba(255,255,255,.13)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); return new T.CanvasTexture(c); }
+const GLOW = glowTex();
+function glow(color, size, power = 1) { const s = new T.Sprite(new T.SpriteMaterial({ map: GLOW, color: col(color.r * power, color.g * power, color.b * power), blending: T.AdditiveBlending, depthWrite: false, fog: true, toneMapped: false })); s.scale.setScalar(size); return s; }
+
+// ---------- le ciel : heure bleue polaire, étoiles, aurore (au = force de l'aurore, braise = lueur à l'horizon nord)
+function makeSky(o = {}) { const m = new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, fog: false, uniforms: { t: { value: 0 }, au: { value: o.au ?? 1 }, braise: { value: o.braise ?? 1 }, lum: { value: o.lum ?? 1 }, hor: { value: o.hor || col(0.05, 0.105, 0.19) } }, vertexShader: 'varying vec3 d; void main(){ d = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
+  fragmentShader: `varying vec3 d; uniform float t, au, braise, lum; uniform vec3 hor;
+  float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+  float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }
+  float fb(vec2 p){ float s = 0., a = .5; for (int i = 0; i < 5; i++){ s += a * n(p); p *= 2.03; a *= .5; } return s; }
+  void main(){ vec3 v = normalize(d); float y = max(v.y, 0.);
+    vec3 c = mix(hor, vec3(.004, .008, .022), pow(y, .42));
+    c += braise * vec3(.2, .085, .035) * exp(-y * 8.) * (0.4 + 0.6 * smoothstep(-.2, .9, -v.z));
+    vec2 sp = v.xz / (abs(v.y) + .35) * 240.; vec2 ci = floor(sp); float st = h(ci);
+    float r = length(fract(sp) - .5 - (vec2(h(ci + 3.), h(ci + 7.)) - .5) * .6); c += smoothstep(.11, .0, r) * step(.955, st) * (0.6 + 2.4 * h(ci + 11.)) * smoothstep(.02, .3, y) * vec3(.9, .95, 1.);
+    vec2 a = v.xz / (y + .22);
+    float band = 0.; for (int k = 0; k < 3; k++){ float fk = float(k); float w = a.x * (1.3 + fk * .5) + fb(a * (.8 + fk * .4) + vec2(t * .03, fk * 7.)) * 3.2; band += pow(.5 + .5 * sin(w * 2.1 + fk * 2.), 22.) * (.5 + .5 * fb(a * 3. + fk)); }
+    float ray = .25 + .75 * pow(n(vec2(a.x * 34. + fb(a * 2.) * 6., t * .12)), 1.6);
+    float aur = band * ray * smoothstep(.04, .32, y) * smoothstep(1., .35, y) * smoothstep(.35, -.75, v.z);
+    c += au * aur * mix(vec3(.05, .95, .42), vec3(.32, .2, .9), smoothstep(.25, .8, y)) * 0.42;
+    gl_FragColor = vec4(c * lum, 1.); }` });
+  const sky = new T.Mesh(new T.SphereGeometry(6000, 48, 24), m); scene.add(sky);
+  const pm = new T.PMREMGenerator(R), es = new T.Scene(); es.add(new T.Mesh(sky.geometry, m)); scene.environment = pm.fromScene(es, 0.03).texture; return m; }
+
+// ---------- matières
+const SNOW_N = nmap(256, tile((x, y) => fbm(x * 7, y * 7, 5) + 0.25 * fbm(x * 40, y * 40, 2)), 5, 1, 1);
+const ICE_N = nmap(256, tile((x, y) => 0.6 * fbm(x * 3, y * 3, 3) + 0.4 * Math.pow(Math.abs(Math.sin((x * 9 + fbm(x * 4, y * 4) * 2) * 3.14)), 24)), 1.6, 1, 1);
+function snowMat(rep = 30, o = {}) { const n = SNOW_N.clone(); n.needsUpdate = true; n.repeat.set(rep, rep); return new T.MeshStandardMaterial({ color: o.color || col(0.78, 0.84, 0.96), roughness: 0.92, metalness: 0, normalMap: n, normalScale: new T.Vector2(0.55, 0.55), envMapIntensity: 0.9, vertexColors: !!o.vc }); }
+function iceMat(rep = 8, o = {}) { const n = ICE_N.clone(); n.needsUpdate = true; n.repeat.set(rep, rep); return new T.MeshPhysicalMaterial({ color: o.color || col(0.05, 0.14, 0.24), roughness: o.rough ?? 0.13, metalness: 0, normalMap: n, normalScale: new T.Vector2(0.25, 0.25), envMapIntensity: o.env ?? 2.2, clearcoat: 0.6, clearcoatRoughness: 0.2, vertexColors: !!o.vc }); }
+const matte = (c, rough = 0.85, o = {}) => new T.MeshStandardMaterial(Object.assign({ color: c, roughness: rough, metalness: 0, envMapIntensity: 0.6 }, o));
+
+// liseré : un contre-jour bleuté sur les bords de la forme (lit les silhouettes sombres dans la nuit)
+function rimmed(m, c = [0.25, 0.42, 0.8], pw = 3.0) { m.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <dithering_fragment>', `gl_FragColor.rgb += vec3(${c.map((v) => v.toFixed(3)).join(',')}) * pow(1. - clamp(dot(normalize(vNormal), normalize(vViewPosition)), 0., 1.), ${pw.toFixed(1)}) * (0.35 + 0.65 * clamp(normalize(vNormal).y * .5 + .6, 0., 1.));\n#include <dithering_fragment>`); }; return m; }
+// ---------- formes lissées
+// cr : courbe de Catmull-Rom sur une liste de sections { y, rx, rz, cx, cz } -> n sections régulières
+function crSecs(ctrl, n) { const keys = ['y', 'rx', 'rz', 'cx', 'cz'], P = ctrl.map((c) => ({ y: c.y, rx: c.rx, rz: c.rz ?? c.rx, cx: c.cx || 0, cz: c.cz || 0 })), out = [];
+  for (let i = 0; i < n; i++) { const u = i / (n - 1) * (P.length - 1), k = Math.min(P.length - 2, Math.floor(u)), f = u - k, p0 = P[Math.max(0, k - 1)], p1 = P[k], p2 = P[k + 1], p3 = P[Math.min(P.length - 1, k + 2)], s = {};
+    for (const q of keys) s[q] = 0.5 * ((2 * p1[q]) + (-p0[q] + p2[q]) * f + (2 * p0[q] - 5 * p1[q] + 4 * p2[q] - p3[q]) * f * f + (-p0[q] + 3 * p1[q] - 3 * p2[q] + p3[q]) * f * f * f);
+    s.rx = Math.max(0, s.rx); s.rz = Math.max(0, s.rz); out.push(s); } return out; }
+// loft : peau fermée sur des sections elliptiques empilées ; colorFn(a, v, x, y, z) -> [r, g, b] ; l'avant est +z (a = 0)
+function loft(ctrl, o = {}) { const n = o.n || 40, M = o.m || 40, S = crSecs(ctrl, n), pos = [], colr = [], idx = [], shape = o.shape || (() => 1);
+  for (let i = 0; i < n; i++) for (let j = 0; j < M; j++) { const a = j / M * Math.PI * 2, s = S[i], k = shape(a, i / (n - 1)), x = s.cx + s.rx * Math.sin(a) * k, z = s.cz + s.rz * Math.cos(a) * k; pos.push(x, s.y, z); if (o.color) colr.push(...o.color(a > Math.PI ? a - Math.PI * 2 : a, i / (n - 1), x, s.y, z)); }
+  for (let i = 0; i < n - 1; i++) for (let j = 0; j < M; j++) { const a = i * M + j, b = i * M + (j + 1) % M, c = a + M, d = b + M; idx.push(a, b, c, b, d, c); }
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); if (o.color) g.setAttribute('color', new T.Float32BufferAttribute(colr, 3)); g.setIndex(idx); g.computeVertexNormals(); return g; }
+// balayage : un tube lisse le long de points 3D, rayon variable, aplati (flat = rapport d'épaisseur)
+function sweep(pts, rad, o = {}) { const curve = new T.CatmullRomCurve3(pts.map((p) => new T.Vector3(...p))), n = o.n || 32, M = o.m || 14, fr = curve.computeFrenetFrames(n, false), pos = [], idx = [], colr = [];
+  for (let i = 0; i <= n; i++) { const u = i / n, p = curve.getPointAt(u), N = fr.normals[i], B = fr.binormals[i], r = rad(u), fl = o.flat ? o.flat(u) : 1;
+    for (let j = 0; j < M; j++) { const a = j / M * Math.PI * 2, cx = Math.cos(a) * r, cy = Math.sin(a) * r * fl; pos.push(p.x + N.x * cx + B.x * cy, p.y + N.y * cx + B.y * cy, p.z + N.z * cx + B.z * cy); if (o.color) colr.push(...o.color(u, a)); } }
+  for (let i = 0; i < n; i++) for (let j = 0; j < M; j++) { const a = i * M + j, b = i * M + (j + 1) % M, c = a + M, d = b + M; idx.push(a, c, b, b, c, d); }
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); if (o.color) g.setAttribute('color', new T.Float32BufferAttribute(colr, 3)); g.setIndex(idx); g.computeVertexNormals(); return g; }
+function blob(r, detail, amp, freq, seed = 0, sq = [1, 1, 1]) { const g = new T.IcosahedronGeometry(r, detail), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), l = Math.hypot(x, y, z), k = 1 + amp * (fbm(x / r * freq + seed, y / r * freq + z / r * freq * 1.3 + seed * 2, 3) - 0.5) * 2; p.setXYZ(i, x * k * sq[0], y * k * sq[1], z * k * sq[2]); } const m = T.BufferGeometryUtils ? T.BufferGeometryUtils.mergeVertices(g) : g; m.computeVertexNormals(); return m; }
+function weld(g) { // icosaèdre sans index : on soude les sommets pour un lissage continu
+  const p = g.attributes.position, map = new Map(), np = [], idx = []; for (let i = 0; i < p.count; i++) { const k = [p.getX(i), p.getY(i), p.getZ(i)].map((v) => Math.round(v * 1e4)).join(','); if (!map.has(k)) { map.set(k, np.length / 3); np.push(p.getX(i), p.getY(i), p.getZ(i)); } idx.push(map.get(k)); }
+  const o = new T.BufferGeometry(); o.setAttribute('position', new T.Float32BufferAttribute(np, 3)); o.setIndex(idx); o.computeVertexNormals(); return o; }
+function lump(r, detail, amp, freq, seed = 0, sq = [1, 1, 1]) { const g = weld(new T.IcosahedronGeometry(r, detail)), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), k = 1 + amp * (fbm(x / r * freq + seed, y / r * freq + z / r * freq * 1.3 + seed * 2, 3) - 0.5) * 2; p.setXYZ(i, x * k * sq[0], y * k * sq[1], z * k * sq[2]); } g.computeVertexNormals(); return g; }
+
+// ---------- le terrain : une nappe de neige au relief doux
+function terrain(size, seg, hf, mat) { const g = new T.PlaneGeometry(size, size, seg, seg); g.rotateX(-Math.PI / 2); const p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setY(i, hf(p.getX(i), p.getZ(i))); g.computeVertexNormals(); const m = new T.Mesh(g, mat || snowMat(size / 6)); m.receiveShadow = true; scene.add(m); return m; }
+
+// ---------- Flocon : un manchot au corps d'une seule peau lissée, bonnet turquoise à pompon, écharpe moutarde
+const NAVY = [0.035, 0.05, 0.085], WHITE = [0.9, 0.92, 0.95], ORANGE = col(0.95, 0.42, 0.06), TEAL = col(0.04, 0.42, 0.42), MUST = col(0.95, 0.6, 0.1);
+const BODY = [{ y: 0, rx: 0.02 }, { y: 0.02, rx: 0.2, rz: 0.19 }, { y: 0.1, rx: 0.3, rz: 0.29 }, { y: 0.26, rx: 0.345, rz: 0.34, cz: 0.012 }, { y: 0.42, rx: 0.335, rz: 0.33, cz: 0.012 }, { y: 0.56, rx: 0.29, rz: 0.285 }, { y: 0.66, rx: 0.25, rz: 0.245 }, { y: 0.74, rx: 0.245, rz: 0.24 }, { y: 0.84, rx: 0.255, rz: 0.25 }, { y: 0.93, rx: 0.225, rz: 0.225 }, { y: 1.0, rx: 0.13, rz: 0.13 }, { y: 1.025, rx: 0.01 }];
+function bodyColor(a, v, x, y, z) { const aa = Math.abs(a); // ventre blanc en amande, masque blanc du visage, joues roses
+  let w = sm(1.05, 0.8, aa * (1 + 0.5 * sm(0.45, 0.68, y))) * sm(0.03, 0.12, y) * sm(0.7, 0.62, y);
+  const face = sm(1.25, 1.0, aa) * sm(0.7, 0.75, y) * sm(0.965, 0.9, y - 0.03 * Math.cos(a * 2.2)); w = Math.max(w, face);
+  const blush = Math.exp(-((aa - 0.78) ** 2) / 0.02 - ((y - 0.8) ** 2) / 0.0012) * 0.55;
+  return [lerp(NAVY[0], WHITE[0], w) + blush * 0.25, lerp(NAVY[1], WHITE[1], w) - blush * 0.18, lerp(NAVY[2], WHITE[2], w) - blush * 0.15]; }
+let PENG = null;
+function pengKit() { if (PENG) return PENG; const K = {};
+  K.body = loft(BODY, { n: 48, m: 48, color: bodyColor }); K.bodyM = rimmed(matte(col(1, 1, 1), 0.62, { vertexColors: true }));
+  K.flip = sweep([[0, 0, 0], [0.05, -0.12, 0], [0.085, -0.27, 0.01], [0.07, -0.4, 0.02]], (u) => 0.012 + 0.085 * Math.sin(Math.PI * Math.pow(u, 0.62)) * (1 - 0.35 * u), { n: 20, m: 16, flat: () => 0.3, color: (u, a) => (Math.cos(a) < -0.25 ? WHITE.map((c) => c * 0.9) : NAVY) });
+  K.beak = loft([{ y: 0, rx: 0.062, rz: 0.04 }, { y: 0.05, rx: 0.05, rz: 0.033 }, { y: 0.1, rx: 0.022, rz: 0.016 }, { y: 0.122, rx: 0.002 }], { n: 14, m: 20 }); K.beak.rotateX(Math.PI / 2);
+  K.foot = lump(0.1, 3, 0.05, 2, 3, [1, 0.32, 1.45]);
+  K.hat = loft([{ y: 0, rx: 0.262, rz: 0.258 }, { y: 0.05, rx: 0.255, rz: 0.25 }, { y: 0.13, rx: 0.2, rz: 0.2, cz: -0.02 }, { y: 0.2, rx: 0.12, rz: 0.12, cz: -0.05 }, { y: 0.245, rx: 0.045, rz: 0.045, cz: -0.08 }, { y: 0.255, rx: 0.003, cz: -0.085 }], { n: 24, m: 48, shape: (a) => 1 + 0.012 * Math.sin(a * 24) });
+  K.rim = new T.TorusGeometry(0.255, 0.042, 14, 48); K.rim.rotateX(Math.PI / 2); K.pom = lump(0.075, 3, 0.16, 5, 9);
+  K.scarf = new T.TorusGeometry(0.262, 0.052, 14, 48); K.scarf.rotateX(Math.PI / 2); K.scarf.scale(1, 1.25, 1);
+  { const c = [], p = K.scarf.attributes.position; for (let i = 0; i < p.count; i++) { const a = Math.atan2(p.getX(i), p.getZ(i)), s = Math.sin(a * 9) > 0.55 ? 0.72 : 1; c.push(MUST.r * s, MUST.g * s, MUST.b * s * (s < 1 ? 2.2 : 1)); } K.scarf.setAttribute('color', new T.Float32BufferAttribute(c, 3)); }
+  K.tail = sweep([[0, 0, 0], [0.02, -0.1, 0.03], [0.03, -0.24, 0.04], [0.025, -0.36, 0.035]], () => 0.058, { n: 16, m: 12, flat: () => 0.28, color: (u) => { const s = Math.sin(u * 22) > 0.4 ? 0.72 : 1; return [MUST.r * s, MUST.g * s, MUST.b * s * (s < 1 ? 2.2 : 1)]; } });
+  K.eye = new T.SphereGeometry(0.03, 16, 12); K.spark = new T.SphereGeometry(0.009, 8, 6);
+  K.orange = matte(ORANGE, 0.55); K.teal = matte(TEAL, 0.95); K.white = matte(col(0.92, 0.94, 0.97), 0.95); K.must = matte(col(1, 1, 1), 0.95, { vertexColors: true }); K.vc = rimmed(matte(col(1, 1, 1), 0.62, { vertexColors: true, side: T.DoubleSide }));
+  K.eyeM = new T.MeshStandardMaterial({ color: col(0.01, 0.01, 0.015), roughness: 0.08, envMapIntensity: 2 }); K.sparkM = new T.MeshBasicMaterial({ color: col(2, 2, 2) });
+  return (PENG = K); }
+// penguin({ h, head: false -> sans tête (vue subjective) }) ; hauteur 1 par défaut, pieds à y = 0, il regarde +z
+function penguin(o = {}) { const K = pengKit(), g = new T.Group(), add = (geo, mat, x = 0, y = 0, z = 0, par = g) => { const m = new T.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; par.add(m); return m; };
+  g.body = add(K.body, K.bodyM);
+  g.fl = new T.Group(); g.fl.position.set(-0.262, 0.64, 0.0); g.add(g.fl); const l = add(K.flip, K.vc, 0, 0, 0, g.fl); l.scale.x = -1; g.fr = new T.Group(); g.fr.position.set(0.262, 0.64, 0.0); g.add(g.fr); add(K.flip, K.vc, 0, 0, 0, g.fr);
+  g.footL = add(K.foot, K.orange, -0.14, 0.025, 0.1); g.footR = add(K.foot, K.orange, 0.14, 0.025, 0.1);
+  g.scarf = add(K.scarf, K.must, 0, 0.7, 0.004); g.tail = add(K.tail, K.must, 0.16, 0.69, 0.2);
+  g.headG = new T.Group(); g.add(g.headG);
+  add(K.beak, K.orange, 0, 0.815, 0.235, g.headG); for (const s of [-1, 1]) { add(K.eye, K.eyeM, s * 0.105, 0.875, 0.212, g.headG); add(K.spark, K.sparkM, s * 0.097, 0.887, 0.238, g.headG); }
+  const hat = add(K.hat, K.teal, 0, 0.9, -0.005, g.headG); hat.rotation.x = -0.12; const rim = add(K.rim, K.white, 0, 0.905, -0.004, g.headG); rim.rotation.x = -0.12; add(K.pom, K.white, 0, 1.165, -0.13, g.headG);
+  if (o.head === false) g.headG.visible = false; g.scale.setScalar(o.h || 1); return g; }
+// la pose de marche ou de course : balancement, ailerons, pieds (ph = phase, k = ampleur)
+function pengWalk(p, ph, k = 1) { p.rotation.z = Math.sin(ph) * 0.11 * k; p.fl.rotation.z = -0.25 - Math.max(0, Math.sin(ph)) * 0.5 * k - 0.15 * k; p.fr.rotation.z = 0.25 + Math.max(0, -Math.sin(ph)) * 0.5 * k + 0.15 * k; p.fl.rotation.x = Math.sin(ph) * 0.5 * k; p.fr.rotation.x = -Math.sin(ph) * 0.5 * k; p.footL.position.z = 0.1 + Math.sin(ph) * 0.09 * k; p.footR.position.z = 0.1 - Math.sin(ph) * 0.09 * k; p.footL.position.y = 0.025 + Math.max(0, Math.cos(ph)) * 0.05 * k; p.footR.position.y = 0.025 + Math.max(0, -Math.cos(ph)) * 0.05 * k; }
+
+// ---------- un sapin : des jupes de branches qui ploient, bord festonné, neige sur le dessus
+function firGeo(seed = 1, tiers = 7) { const rd = rng(seed), parts = [], cols = [];
+  const trunk = loft([{ y: 0, rx: 0.07 }, { y: 0.5, rx: 0.05 }, { y: 1, rx: 0.01 }], { n: 6, m: 10 }); parts.push(trunk); for (let i = 0; i < trunk.attributes.position.count; i++) cols.push(0.05, 0.035, 0.03);
+  for (let k = 0; k < tiers; k++) { const u = k / (tiers - 1), y0 = lerp(0.16, 0.84, u), r = lerp(0.36, 0.07, Math.pow(u, 0.85)) * (0.9 + 0.2 * rd()), hgt = lerp(0.24, 0.15, u), ph = rd() * 6.28, lob = 7 + Math.floor(rd() * 4);
+    const g = loft([{ y: y0 - hgt * 0.42, rx: r * 0.97 }, { y: y0 - hgt * 0.36, rx: r * 1.03 }, { y: y0 - hgt * 0.1, rx: r * 0.78 }, { y: y0 + hgt * 0.3, rx: r * 0.4 }, { y: y0 + hgt * 0.62, rx: r * 0.14 }, { y: y0 + hgt * 0.7, rx: 0.004 }], { n: 14, m: 44, shape: (a, v) => 1 + (0.16 * Math.sin(a * lob + ph) + 0.07 * Math.sin(a * lob * 2.3 + ph * 2)) * (1 - v) });
+    const p = g.attributes.position, nn = g.attributes.normal; for (let i = 0; i < p.count; i++) { const a = Math.atan2(p.getX(i), p.getZ(i)), rr = Math.hypot(p.getX(i), p.getZ(i)); p.setY(i, p.getY(i) - 0.5 * rr * rr / (r + 0.01) * (0.7 + 0.5 * Math.sin(a * lob + ph)));
+      const sn = sm(0.28, 0.6, nn.getY(i) + 0.25 * fbm(a * 3 + k, rr * 9, 2)); cols.push(lerp(0.02, 0.8, sn), lerp(0.075, 0.86, sn), lerp(0.06, 0.97, sn)); } g.computeVertexNormals(); parts.push(g); }
+  let n = 0, ni = 0; for (const g of parts) { n += g.attributes.position.count; ni += g.index.count; } const pos = new Float32Array(n * 3), idx = new Uint32Array(ni); let o = 0, oi = 0;
+  for (const g of parts) { pos.set(g.attributes.position.array, o * 3); for (let i = 0; i < g.index.count; i++) idx[oi + i] = g.index.array[i] + o; o += g.attributes.position.count; oi += g.index.count; }
+  const G = new T.BufferGeometry(); G.setAttribute('position', new T.BufferAttribute(pos, 3)); G.setAttribute('color', new T.Float32BufferAttribute(cols, 3)); G.setIndex(new T.BufferAttribute(idx, 1)); G.computeVertexNormals(); return G; }
+const FIRS = []; const FIRM = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, envMapIntensity: 0.7 });
+// forêt : liste de [x, y, z, hauteur] -> maillages instanciés (3 modèles)
+function forest(list) { if (!FIRS.length) for (let i = 0; i < 3; i++) FIRS.push(firGeo(11 + i * 7, 6 + i)); const by = [[], [], []]; list.forEach((f, i) => by[i % 3].push(f)); const d = new T.Object3D();
+  by.forEach((l, k) => { if (!l.length) return; const m = new T.InstancedMesh(FIRS[k], FIRM, l.length); l.forEach((f, i) => { d.position.set(f[0], f[1] - 0.15, f[2]); d.rotation.set(0, h2(i, k) * 6.28, 0); d.scale.set(f[3] * (0.9 + 0.3 * h2(i, 5)), f[3], f[3] * (0.9 + 0.3 * h2(i, 6))); d.updateMatrix(); m.setMatrixAt(i, d.matrix); }); m.castShadow = true; m.receiveShadow = true; scene.add(m); }); }
+
+// ---------- les montagnes au loin : un anneau de crêtes enneigées que la brume efface
+function mountains(o = {}) { const r0 = o.r || 420, n = 220, rows = 14, hmax = o.h || 90, pos = [], colr = [], idx = [], seed = o.seed || 0;
+  for (let j = 0; j <= rows; j++) for (let i = 0; i <= n; i++) { const a = i / n * Math.PI * 2, v = j / rows, r = r0 + v * 260, rid = 1 - Math.abs(2 * fbm(Math.cos(a) * 3.1 + seed, Math.sin(a) * 3.1 + v * 1.4, 5) - 1), prof = Math.sin(Math.PI * Math.min(1, v * 1.15)) , hh = hmax * Math.pow(rid, 1.7) * prof * (o.mask ? o.mask(a) : 1) - 4;
+    pos.push(Math.sin(a) * r, hh, Math.cos(a) * r); const sn = sm(0.12, 0.5, hh / hmax + 0.2 * fbm(a * 30, v * 9, 2)); colr.push(lerp(0.05, 0.62, sn), lerp(0.08, 0.7, sn), lerp(0.14, 0.85, sn)); }
+  for (let j = 0; j < rows; j++) for (let i = 0; i < n; i++) { const a = j * (n + 1) + i, b = a + 1, c = a + n + 1, d = c + 1; idx.push(a, c, b, b, c, d); }
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new T.Float32BufferAttribute(colr, 3)); g.setIndex(idx); g.computeVertexNormals(); const m = new T.Mesh(g, new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, side: T.DoubleSide, envMapIntensity: 0.5 })); scene.add(m); return m; }
+// étoile à cinq branches, bombée
+function starGeo(r = 1) { const sh = new T.Shape(); for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2 + Math.PI / 2, rr = i % 2 ? r * 0.45 : r; i ? sh.lineTo(Math.cos(a) * rr, Math.sin(a) * rr) : sh.moveTo(Math.cos(a) * rr, Math.sin(a) * rr); } const g = new T.ExtrudeGeometry(sh, { depth: r * 0.12, bevelEnabled: true, bevelThickness: r * 0.16, bevelSize: r * 0.12, bevelSegments: 4 }); g.center(); return g; }
+const GOLD = col(1.0, 0.72, 0.25);
+function goldMat(power = 3) { return new T.MeshStandardMaterial({ color: col(1, 0.75, 0.3), emissive: GOLD, emissiveIntensity: power, roughness: 0.35, metalness: 0.2 }); }
+// un éclat de l'Étoile : un cristal doré allongé
+function shardGeo(r = 0.2) { const g = new T.OctahedronGeometry(r, 0); g.scale(0.45, 1.5, 0.45); return g; }
+
+// ---------- la neige qui tombe (points doux ; le flou de bougé l'étire)
+function snowfall(n, box, o = {}) { const p = new Float32Array(n * 3), rd = rng(o.seed || 5); for (let i = 0; i < n; i++) { p[i * 3] = (rd() - 0.5) * box[0]; p[i * 3 + 1] = rd() * box[1]; p[i * 3 + 2] = (rd() - 0.5) * box[2]; }
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(p, 3)); const m = new T.PointsMaterial({ map: GLOW, size: o.size || 0.09, color: o.color || col(1.4, 1.5, 1.7), transparent: true, depthWrite: false, blending: T.AdditiveBlending, opacity: o.op ?? 0.8 }); const pts = new T.Points(g, m); pts.frustumCulled = false; scene.add(pts);
+  const base = p.slice(); pts.tick = (t, c, wind = [0.4, -1.1, 0.2]) => { for (let i = 0; i < n; i++) { const w = (v, s, off) => ((v - off) % s + s * 1.5) % s - s / 2 + off; p[i * 3] = w(base[i * 3] + wind[0] * t + Math.sin(t * 0.7 + i) * 0.15, box[0], c.x); p[i * 3 + 1] = ((base[i * 3 + 1] + wind[1] * t) % box[1] + box[1]) % box[1] + (o.y0 || 0); p[i * 3 + 2] = w(base[i * 3 + 2] + wind[2] * t, box[2], c.z); } g.attributes.position.needsUpdate = true; }; return pts; }
+
+// ---------- lumières habituelles : lune froide en contre-jour, ciel, appoint
+function moon(dir, power = 1.6, o = {}) { const l = new T.DirectionalLight(o.color || col(0.55, 0.7, 1), power); l.position.set(...dir); l.castShadow = true; l.shadow.mapSize.set(2048, 2048); const s = o.size || 14; Object.assign(l.shadow.camera, { left: -s, right: s, top: s, bottom: -s, near: 1, far: 200 }); l.shadow.bias = -0.0006; l.shadow.normalBias = 0.03; l.shadow.radius = 5; scene.add(l); scene.add(l.target); scene.add(new T.HemisphereLight(o.sky || col(0.2, 0.32, 0.6), o.ground || col(0.04, 0.05, 0.09), o.amb ?? 0.55)); return l; }
+function lamp(x, y, z, color, power, dist = 12, size = 1.2) { const l = new T.PointLight(color, power, dist, 2); l.position.set(x, y, z); scene.add(l); const g = glow(color, size, 1.6); g.position.set(x, y, z); scene.add(g); return l; }
+
+// ---------- l'image : accumulation (flou de bougé), halo, tons ACES, vignette, grain
+const mk = (mip) => new T.WebGLRenderTarget(W, H, { type: T.HalfFloatType, minFilter: mip ? T.LinearMipmapLinearFilter : T.LinearFilter, magFilter: T.LinearFilter, generateMipmaps: !!mip, depthBuffer: !mip });
+const rtA = mk(false), rtAcc = mk(true), oc = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1), quad = new T.PlaneGeometry(2, 2);
+const accS = new T.Scene(), accM = new T.MeshBasicMaterial({ map: rtA.texture, transparent: true, blending: T.AdditiveBlending, depthTest: false, depthWrite: false, toneMapped: false, fog: false }); accS.add(new T.Mesh(quad, accM));
+const postM = new T.ShaderMaterial({ depthTest: false, uniforms: { tex: { value: rtAcc.texture }, t: { value: 0 }, fade: { value: 1 }, expo: { value: 1 }, halo: { value: 0.7 }, white: { value: 0 } }, vertexShader: 'varying vec2 u; void main(){ u = uv; gl_Position = vec4(position.xy, 0., 1.); }',
+  fragmentShader: `varying vec2 u; uniform sampler2D tex; uniform float t, fade, expo, halo, white;
+  vec3 aces(vec3 x){ return clamp((x * (2.51 * x + .03)) / (x * (2.43 * x + .59) + .14), 0., 1.); }
+  float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233)) + t * 37.) * 43758.5453); }
+  void main(){ vec2 d = u - .5; float r2 = dot(d, d);
+    vec3 c = vec3(texture2D(tex, u + d * r2 * .010).r, texture2D(tex, u).g, texture2D(tex, u - d * r2 * .010).b);
+    vec3 b = vec3(0.); for (int i = 3; i < 8; i++) b += max(texture2D(tex, u, float(i)).rgb - 1.0, 0.) * (i < 5 ? .16 : .1); c += b * halo;
+    c *= expo; c = aces(c); c = pow(c, vec3(.93, .96, 1.02)); c = pow(c, vec3(1. / 2.2));
+    c *= 1. - .6 * smoothstep(.12, .62, r2); c += (h(gl_FragCoord.xy) - .5) * .03; c = mix(c * fade, vec3(1., .97, .9), white); gl_FragColor = vec4(c, 1.); }` });
+const postS = new T.Scene(); postS.add(new T.Mesh(quad, postM));
+const PLANS = {}; let PLAN = null;
+window.film = { plans: PLANS, frame(t, N = 6) { const P = PLAN, sh = P.shutter ?? 1 / 48; R.setRenderTarget(rtAcc); R.setClearColor(0, 1); R.clear(); accM.opacity = 1 / N;
+    for (let i = 0; i < N; i++) { P.update(t + ((i + 0.5) / N - 0.5) * sh); cam.updateProjectionMatrix(); cam.setViewOffset(W, H, (h2(i, 91) - 0.5), (h2(i, 92) - 0.5), W, H); R.setRenderTarget(rtA); R.autoClear = true; R.render(scene, cam); R.setRenderTarget(rtAcc); R.autoClear = false; R.render(accS, oc); R.autoClear = true; }
+    R.setRenderTarget(null); const u = postM.uniforms; u.t.value = t; u.expo.value = P.expo ?? 1; u.halo.value = P.halo ?? 0.7; u.white.value = P.white ? P.white(t) : 0; u.fade.value = Math.min(1, P.fadeIn === 0 ? 1 : t / (P.fadeIn || 0.4), P.fadeOut === 0 ? 1 : (P.dur - t) / (P.fadeOut || 0.35)); R.render(postS, oc); return true; } };
+function startPlan() { const id = new URLSearchParams(location.search).get('plan') || 'p03'; PLAN = PLANS[id]; PLAN.build(); window.film.dur = PLAN.dur; console.log('pret', id, performance.now() | 0); window.povReady = true; }
