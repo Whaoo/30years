@@ -46,6 +46,7 @@ const JEUX = {
     livraisons: 8000, blindtest: 5000, 'train-tri': 8000, 'regate-colis': 90000, 'vol-nord': 20000, 'lanternes-fort': 3000, golem: 200000,
     // porte 16, « Le village en devinettes » : 1 000 (énigmes) + 125 (flocons gardés) + 360 (chrono) au plus
     enigmes: 1600,
+    chut: 5000, // Chut, le Golem dort : 4 salles (1 200) + jamais vu (600) + 16 paillettes (800) + 3 cœurs (600) + 3 par seconde sous 5 min
     // « Relais Express », grand jeu de décembre (jour à choisir) : le robot expert fait ~10 000 à 12 000 (tous les clients,
     // avis plein × 1,30) ; même en servant tout le monde avec pourboire et en vidant la liste de Mamie, on reste sous 20 000
     relais: 25000,

@@ -43,11 +43,12 @@ export const DOORS = [
         pitch: 'Pour fêter le port remis d’aplomb, Flocon mène la farandole sur la banquise ; l’éclat attend sous l’arche de glace.' },
     { d: 18, title: 'La grande tournée', game: 'chrono', tries: 2, shards: 1, island: 'port', kind: 'Grand jeu',
         pitch: 'Avant Noël, tout le réseau de l’archipel doit tourner : à toi de remettre la tournée en marche.' },
-    { d: 21, title: 'La Grande Glissade', game: 'slide', tries: 2, shards: 3, island: 'sapins', kind: 'Grand jeu',
+    { d: 21, title: 'La Grande Glissade', game: 'slide', tries: 1, shards: 3, island: 'sapins', kind: 'Grand jeu',
         pitch: 'La plus longue nuit de l’année : trois éclats brillent au nord, de l’autre côté de la banquise. Il faut y glisser, plaque après plaque.' },
-    { d: 22, title: 'La descente du fort', game: 'circuit-golem', tries: 4, shards: 1, island: 'sapins', kind: 'Circuit n° 4',
-        pitch: 'La route du fort du Golem est une longue descente de glace.' },
-    { d: 23, title: 'À la queue leu leu', game: 'mings', tries: 2, shards: 1, island: 'sapins', kind: 'Grand jeu',
+    // (le 20/12, la piste du Golem, une deuxième course après le lac, a laissé sa place à un jeu d'infiltration : demande du commanditaire)
+    { d: 22, title: 'Chut, le Golem dort', game: 'chut', tries: 1, shards: 1, island: 'sapins', kind: 'Infiltration',
+        pitch: 'Un éclat brille au creux de la main du Golem. Il dort. Pour l’instant.' },
+    { d: 23, title: 'À la queue leu leu', game: 'mings', tries: 1, shards: 1, island: 'sapins', kind: 'Grand jeu',
         pitch: 'Sous le fort du Golem, un éclat brille au fond des grottes de glace : les petits de l’école y vont à la queue leu leu, guide-les sans en perdre un.' },
     { d: 24, title: 'La nuit de Noël', game: 'golem', tries: 4, shards: 1, island: 'sapins', kind: 'Final',
         pitch: 'Face au Golem : le dernier éclat est dans son cœur.' }
@@ -68,7 +69,8 @@ export function places(p, avant) {
 export const rangOfficiel = (pl, i) => (i < pl.N ? i + 1 : i >= pl.S && i < pl.S + pl.B ? pl.N + i - pl.S + 1 : null);
 // « essai bonus k sur B » : seulement pour qui avait dépassé ses N essais (sinon ce sont simplement ses essais N + 1, N + 2…)
 export const rangBonus = (pl, i) => (pl.S > pl.N && i >= pl.S && i < pl.S + pl.B ? i - pl.S + 1 : null);
-export const essaisTexte = (p) => `${p.tries} essais officiels${p.bonus ? ` + ${p.bonus.n} bonus` : ''}`;
+// portes 21 à 23 (demande du commanditaire, 20/12) : une seule partie officielle, qu'on joue jusqu'au bout
+export const essaisTexte = (p) => (p.tries === 1 ? 'une seule partie officielle' : `${p.tries} essais officiels${p.bonus ? ` + ${p.bonus.n} bonus` : ''}`);
 // l'heure de départ des bonus, pour les textes (« après 11 h 45 »)
 export const bonusHeure = (p) => (p && p.bonus ? new Date(p.bonus.depuis).toLocaleTimeString('fr-FR', { hour: 'numeric', minute: '2-digit', timeZone: 'Europe/Paris' }).replace(':', ' h ') : '');
 

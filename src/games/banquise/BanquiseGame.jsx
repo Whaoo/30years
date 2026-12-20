@@ -1210,6 +1210,8 @@ function createBanquise(api, props) {
             { id: 'play', label: 'Jouer', primary: true, x: W / 2 - 160, y: yb, w: 150, h: 42 },
             { id: 'tranquil', label: 'Mode tranquille', x: W / 2 + 10, y: yb, w: 150, h: 42 }
         ];
+        // une seule partie officielle (20/12) : pas d'entraînement sur les plaques du jour avant de l'avoir jouée
+        if (!officielJoue()) { btns.pop(); btns[0].x = W / 2 - 75; }
         btns.forEach((b) => drawButton(ctx, b, s.hover === b.id));
         const dd = day.split('-').reverse().slice(0, 2).join('/');
         if (portrait) {
@@ -1269,7 +1271,7 @@ function createBanquise(api, props) {
     // ---------------------------------------------------------------- commandes
     function press(id) {
         if (id === 'play') start(false);
-        else if (id === 'tranquil') start(true);
+        else if (id === 'tranquil' && officielJoue()) start(true);
         else if (id === 'go') closeCard();
         else if (id === 'undo') undo();
         else if (id === 'restart') restart();
@@ -1444,6 +1446,9 @@ function createBanquise(api, props) {
     }
     return game;
 }
+
+// la partie officielle de la porte est-elle déjà jouée (ou commencée) dans ce navigateur ?
+const officielJoue = () => { try { return ((loadQuest().tries || {}).slide || []).length > 0; } catch (e) { return true; } };
 
 export default function BanquiseGame({ onScore, onStart, now, onExit }) {
     // Date figée à l'ouverture : l'horloge du site avance chaque minute, la partie ne doit pas redémarrer
