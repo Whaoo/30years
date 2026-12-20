@@ -45,8 +45,9 @@ export const DOORS = [
         pitch: 'Avant Noël, tout le réseau de l’archipel doit tourner : à toi de remettre la tournée en marche.' },
     { d: 21, title: 'La Grande Glissade', game: 'slide', tries: 2, shards: 3, island: 'sapins', kind: 'Grand jeu',
         pitch: 'La plus longue nuit de l’année : trois éclats brillent au nord, de l’autre côté de la banquise. Il faut y glisser, plaque après plaque.' },
-    { d: 22, title: 'La descente du fort', game: 'circuit-golem', tries: 4, shards: 1, island: 'sapins', kind: 'Circuit n° 4',
-        pitch: 'La route du fort du Golem est une longue descente de glace.' },
+    // (le 20/12, la piste du Golem, une deuxième course après le lac, a laissé sa place à un jeu d'infiltration : demande du commanditaire)
+    { d: 22, title: 'Chut, le Golem dort', game: 'chut', tries: 4, shards: 1, island: 'sapins', kind: 'Infiltration',
+        pitch: 'Un éclat brille au creux de la main du Golem. Il dort. Pour l’instant.' },
     { d: 23, title: 'À la queue leu leu', game: 'mings', tries: 2, shards: 1, island: 'sapins', kind: 'Grand jeu',
         pitch: 'Sous le fort du Golem, un éclat brille au fond des grottes de glace : les petits de l’école y vont à la queue leu leu, guide-les sans en perdre un.' },
     { d: 24, title: 'La nuit de Noël', game: 'golem', tries: 4, shards: 1, island: 'sapins', kind: 'Final',
