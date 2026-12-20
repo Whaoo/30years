@@ -226,7 +226,7 @@
     $('finTitre').textContent = Sc.nvus >= NB && Sc.eclats >= 12 ? 'Tout vu, tout rapporté !' : 'Retour à la surface';
     $('finTable').innerHTML = `<tr><td>Observations</td><td>${Sc.nvus}/${NB}</td><td>${obs}</td></tr><tr><td>Éclats rapportés</td><td>${Sc.eclats}/12</td><td>${ec}</td></tr><tr><td>Profondeur atteinte</td><td>${Math.round(Sc.prof)} m</td><td>${pr}</td></tr><tr class="tot"><td>Score</td><td></td><td>${total()}</td></tr>`;
     $('fin').hidden = false;
-    if (window.parent !== window) try { window.parent.postMessage({ type: '30years:score', game: ID, score: total() }, '*'); } catch (e) { /* hors du site */ }
+    if (!Sc.libre && window.parent !== window) try { window.parent.postMessage({ type: '30years:score', game: ID, score: total() }, '*'); } catch (e) { /* hors du site ; la balade libre ne compte pas */ }
   }
 
   /* ---------- une image du jeu ---------- */

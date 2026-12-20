@@ -46,6 +46,7 @@ const JEUX = {
     livraisons: 8000, blindtest: 5000, 'train-tri': 8000, 'regate-colis': 90000, 'vol-nord': 20000, 'lanternes-fort': 3000, golem: 200000,
     // porte 16, « Le village en devinettes » : 1 000 (énigmes) + 125 (flocons gardés) + 360 (chrono) au plus
     enigmes: 1600,
+    abysses: 7800, // Sous la banquise : 13 observations (4 700) + 12 éclats (2 400) + 2 par mètre jusqu'à 320 m
     // « Relais Express », grand jeu de décembre (jour à choisir) : le robot expert fait ~10 000 à 12 000 (tous les clients,
     // avis plein × 1,30) ; même en servant tout le monde avec pourboire et en vidant la liste de Mamie, on reste sous 20 000
     relais: 25000,

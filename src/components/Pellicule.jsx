@@ -7,7 +7,7 @@ import { DOORS, essaisTexte } from '../december/calendar';
 import { ISLANDS, decemberDays, decemberToday, lastOpenDoor, longDate } from '../december/pellicule';
 import { FINAL_EP, episodePoster } from '../december/episodes';
 import { loadQuest, officialOf, shardCount, shardTotal } from '../december/quest';
-import { formatScore, getGame } from '../games';
+import { ABYSSES, formatScore, getGame } from '../games';
 import { usePodium } from '../hooks/usePodium';
 import { MONTHS, WEEKDAYS, formatDay } from '../utils/birthdayLogic';
 import { getWeatherDescription, getWeatherIcon } from '../utils/weather';
@@ -24,7 +24,7 @@ const names = (list) => list.join(' et ');
 const plural = (n, w) => `${n} ${w}${n > 1 ? 's' : ''}`;
 const shardsTxt = (n) => (n > 1 ? `${n} éclats` : 'un éclat');
 
-const FINAL_TEXT = 'Les 24 éclats sont réunis : l’Étoile se reconstitue au sommet du grand sapin. Le film final, puis l’archipel en fête, à visiter librement.';
+const FINAL_TEXT = 'Les 24 éclats sont réunis : l’Étoile se reconstitue au sommet du grand sapin. Le film final, puis, pour qui a rapporté ses 24 éclats, une plongée sous la banquise.';
 
 // l'affiche du jour choisi : son épisode, sinon (jour sans porte) celle de la dernière porte ouverte
 function posterOf(j, now) {
@@ -229,15 +229,24 @@ function Une({ j, now, q, today, days, podium, shards, general, onGeneral, onPla
                             <small>{seen ? 'Déjà vu : à revoir quand tu veux.' : 'Toute l’histoire se termine ici.'}</small>
                             <span className="noel-talon__go"><Icon name="play" size={13} /> {seen ? 'Revoir' : 'Regarder'}</span>
                         </button>
-                        <Talon onClick={onQuest} cap="La quête">
-                            <strong>{shards} / {shardTotal} éclats</strong>
-                            <small>La carte de l’archipel, tes portes et le classement général.</small>
-                            <span className="noel-talon__go"><Icon name="map" size={13} /> Voir la carte</span>
-                        </Talon>
+                        {/* le cadeau des 24 éclats : la plongée sous la banquise (sinon, ce qui manque, et la carte pour les rattraper) */}
+                        {shards >= shardTotal ? (
+                            <Talon onClick={() => onPlay(ABYSSES.id)} cap="Le cadeau des 24 éclats">
+                                <strong>{ABYSSES.title}</strong>
+                                <small>Une plongée en sous-marin, de la banquise aux abysses.</small>
+                                <span className="noel-talon__go"><Icon name="fish" size={13} /> Plonger</span>
+                            </Talon>
+                        ) : (
+                            <Talon onClick={onQuest} cap="Le cadeau des 24 éclats">
+                                <strong>{shards} / {shardTotal} éclats</strong>
+                                <small>Il t’en manque {shardTotal - shards} pour plonger sous la banquise. Les portes restent ouvertes jusqu’au 8 janvier.</small>
+                                <span className="noel-talon__go"><Icon name="map" size={13} /> Voir la carte</span>
+                            </Talon>
+                        )}
                         <PodiumTalon podium={podium} cap="Le classement de la quête" fmt={(s) => `${s} pts`} onOpen={onQuest} />
                     </div>
                 ) : (
-                    <p className="noel-note">Le 25 décembre à 9 h. {shards < shardTotal ? `Il te reste ${plural(shardTotal - shards, 'éclat')} à rapporter d’ici là.` : 'Tous tes éclats sont rapportés : bravo !'}</p>
+                    <p className="noel-note">Le 25 décembre à 9 h. {shards < shardTotal ? `Il te reste ${plural(shardTotal - shards, 'éclat')} à rapporter : avec les 24, une surprise t’attend.` : 'Tous tes éclats sont rapportés : une surprise t’attend.'}</p>
                 )}
             </>
         );

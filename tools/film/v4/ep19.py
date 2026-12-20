@@ -1,6 +1,7 @@
 # Le film final du 25 décembre · Joyeux Noël (épisode 19) — 78 s
 # Les vingt-quatre éclats volent vers le village ; l'Étoile se reconstitue au sommet du grand sapin ; le titre ;
-# Mamie et Flocon se souhaitent un joyeux Noël ; les dix-huit portes ; merci à toute l'équipe ; le village, l'Étoile allumée.
+# Mamie et Flocon se souhaitent un joyeux Noël ; les dix-huit portes ; merci à toute l'équipe (sans prénoms, un smiley, rendez-vous en 2027) ;
+# le village, l'Étoile allumée, et la plongée sous la banquise annoncée.
 import sys, re; sys.path.insert(0, '/home/claude/films')
 from epkit import *
 
@@ -134,7 +135,7 @@ for n in range(1, 19):
 TM = rounded(TW, TH, 8)
 BG6 = (np.zeros((H, W, 3), np.float32) + np.float32([8, 10, 20]))
 BG6 = (BG6 * vignette(W, H, 0.5)).astype(np.uint8)
-L6a = Txt('Dix-huit portes, vingt-quatre éclats.', F('r', 34), (244, 238, 226)); L6b = Txt('Merci d’avoir joué !', F('i', 26), (232, 214, 170))
+L6a = Txt('Dix-huit portes, vingt-quatre éclats.', F('r', 34), (244, 238, 226))
 E6 = Txt('DU 1er AU 24 DÉCEMBRE', F('r', 12), (190, 170, 130), track=0.36)
 def f6(t, D, i):
     x = BG6.copy(); z = 1.0 + 0.03 * ease(t / D)
@@ -147,23 +148,61 @@ def f6(t, D, i):
         roi[:] = (im * TM * a + roi * (1 - TM * a)).astype(np.uint8)
         nn.put(x, X + 6, Y + dy + 22, 'l', a); tt.put(x, X + TW / 2, Y + dy + TH + 18, 'm', a * 0.95)
         if t - t0 < 0.8: add(x, glow_pts([(X + TW / 2, Y + TH / 2, 60, OR, 0.6 * (1 - (t - t0) / 0.8))], W, H, sigma=20), 1.0)
-    L6a.put(x, W / 2, 620, 'm', ease((t - 8.8) / 0.8)); L6b.put(x, W / 2, 664, 'm', ease((t - 10.2) / 0.8))
+    L6a.put(x, W / 2, 640, 'm', ease((t - 8.8) / 0.8))
     return full_out(x, black=max(1 - ease(t / 0.4), ease((t - (D - 0.6)) / 0.6)), i=i)
 
-# ---------------------------------------------------------------- F7 · merci à toute l'équipe (53 → 68)
-NAMES = re.findall(r"name: '([^']+)'", open('/home/claude/30years/src/utils/birthdayLogic.js', encoding='utf-8').read())
-NAMES = [n for n in NAMES if n != 'Noël']
+# ---------------------------------------------------------------- F7 · merci à toute l'équipe, sans prénoms, et un petit smiley (53 → 68)
+# demande du commanditaire (20/12) : pas de prénoms ; merci d'avoir joué, joyeuses fêtes, on se voit en 2027, un petit smiley
+def smiley_layer(wink=False, R=54, k=2):
+    """un smiley doré en bonnet de Noël, peint une fois (clin d'œil : wink)"""
+    size = int(R * 3.0); s, c = surface(size * k, size * k); c.scale(k, k); cx, cy = size / 2, size / 2 + R * 0.28
+    g = cairo.RadialGradient(cx - R * 0.35, cy - R * 0.4, R * 0.1, cx, cy, R)
+    g.add_color_stop_rgba(0, 1, 0.93, 0.62, 1); g.add_color_stop_rgba(0.7, 1, 0.8, 0.36, 1); g.add_color_stop_rgba(1, 0.93, 0.62, 0.2, 1)
+    c.arc(cx, cy, R, 0, 2 * math.pi); c.set_source(g); c.fill_preserve(); rgb(c, (176, 110, 40)); c.set_line_width(2.2); c.stroke()
+    for sx in (-1, 1):                                                # joues roses
+        c.save(); c.translate(cx + sx * R * 0.55, cy + R * 0.22); c.scale(1.3, 0.8); c.arc(0, 0, R * 0.14, 0, 2 * math.pi); c.restore(); rgb(c, (236, 120, 100), 0.45); c.fill()
+    ink = (70, 42, 26)
+    c.set_line_cap(cairo.LINE_CAP_ROUND)
+    if wink:                                                          # œil gauche fermé
+        c.arc(cx - R * 0.34, cy - R * 0.12, R * 0.13, math.pi * 1.1, math.pi * 1.9); rgb(c, ink); c.set_line_width(R * 0.075); c.stroke()
+    else:
+        c.save(); c.translate(cx - R * 0.34, cy - R * 0.14); c.scale(0.8, 1.15); c.arc(0, 0, R * 0.1, 0, 2 * math.pi); c.restore(); rgb(c, ink); c.fill()
+    c.save(); c.translate(cx + R * 0.34, cy - R * 0.14); c.scale(0.8, 1.15); c.arc(0, 0, R * 0.1, 0, 2 * math.pi); c.restore(); rgb(c, ink); c.fill()
+    for ex in (-0.31, 0.37): c.arc(cx + R * ex, cy - R * 0.2, R * 0.03, 0, 2 * math.pi); rgb(c, (255, 250, 235)); c.fill()   # reflets
+    c.arc(cx, cy + R * 0.02, R * 0.52, math.pi * 0.18, math.pi * 0.82); rgb(c, ink); c.set_line_width(R * 0.085); c.stroke()  # sourire
+    # le bonnet : une pointe qui retombe sur le côté, le revers blanc, le pompon
+    by = cy - R * 0.62
+    c.move_to(cx - R * 0.92, by); c.curve_to(cx - R * 0.7, by - R * 1.05, cx + R * 0.35, by - R * 1.25, cx + R * 1.05, by - R * 0.55)
+    c.curve_to(cx + R * 0.75, by - R * 0.6, cx + R * 0.55, by - R * 0.4, cx + R * 0.86, by); c.close_path()
+    gh = cairo.LinearGradient(cx - R, by - R, cx + R, by); gh.add_color_stop_rgba(0, 0.86, 0.2, 0.2, 1); gh.add_color_stop_rgba(1, 0.62, 0.1, 0.12, 1)
+    c.set_source(gh); c.fill()
+    c.save(); c.translate(cx - R * 0.03, by + R * 0.02); c.scale(1.0, 0.24); c.arc(0, 0, R * 0.96, 0, 2 * math.pi); c.restore(); rgb(c, (248, 246, 240)); c.fill()
+    c.arc(cx + R * 1.07, by - R * 0.5, R * 0.2, 0, 2 * math.pi); rgb(c, (250, 249, 244)); c.fill()
+    return cv2.resize(from_cairo(s), (size, size), interpolation=cv2.INTER_AREA)
+SMILE, SMILE_W = smiley_layer(), smiley_layer(True)
+def back(u):                                                          # arrivée avec un petit rebond
+    u = clamp(u); return 1 + 2.2 * (u - 1) ** 3 + 1.2 * (u - 1) ** 2
+
 BASE7 = title_base(OR)
-T7 = Txt('Merci à toute l’équipe !', F('r', 46), (244, 238, 226)); E7 = Txt('LES ÉCLATS DE L’ÉTOILE   ·   DÉCEMBRE 2026', F('r', 12), (190, 170, 130), track=0.36)
-NT = [Txt(n, F('i', 22), (226, 222, 214)) for n in NAMES]
-END7 = Txt('Joyeux Noël, et de très belles fêtes.', F('i', 26), (240, 214, 160))
+E7 = Txt('LES ÉCLATS DE L’ÉTOILE   ·   DÉCEMBRE 2026', F('r', 12), (190, 170, 130), track=0.36)
+T7 = Txt('Merci à toute l’équipe !', F('r', 46), (244, 238, 226))
+L7a = Txt('Merci d’avoir joué !', F('i', 30), (232, 214, 170))
+L7b = Txt('Joyeuses fêtes à tous.', F('i', 30), (232, 214, 170))
+L7c = Txt('On se voit en 2027 !', F('r', 38), OR)
+SM_Y = 300
 def f7(t, D, i):
-    x = BASE7.copy(); E7.put(x, W / 2, 96, 'm', ease((t - 0.3) / 0.6)); T7.put(x, W / 2, 150, 'm', ease((t - 0.6) / 0.8))
-    cols = 4; rows = math.ceil(len(NT) / cols)
-    for k, nt in enumerate(NT):
-        c, r = divmod(k, rows); a = ease((t - 1.6 - k * 0.16) / 0.6)
-        nt.put(x, 640 + (c - (cols - 1) / 2) * 250, 214 + r * 34 + (1 - a) * 8, 'm', a)
-    END7.put(x, W / 2, 516 + (rows - 8) * 34, 'm', ease((t - 8.6) / 0.8))
+    x = BASE7.copy(); E7.put(x, W / 2, 96, 'm', ease((t - 0.3) / 0.6)); T7.put(x, W / 2, 162, 'm', ease((t - 0.6) / 0.8))
+    u = (t - 1.8) / 0.7                                               # le smiley arrive, se balance, et fait un clin d'œil
+    if u > 0:
+        a = ease(u * 1.6); z = 0.55 + 0.45 * back(u); bob = math.sin((t - 1.8) * 2.2) * 4 * ease(u)
+        add(x, glow_pts([(W / 2, SM_Y, 70 * z, OR, 0.32 * a)], W, H, sigma=26), 1.0)
+        img = SMILE_W if 10.4 <= t < 10.85 else SMILE
+        sz = cv2.resize(img, None, fx=z, fy=z, interpolation=cv2.INTER_AREA)
+        rot = cv2.getRotationMatrix2D((sz.shape[1] / 2, sz.shape[0] / 2), math.sin((t - 1.8) * 1.4) * 4, 1.0)
+        sz = cv2.warpAffine(sz, rot, (sz.shape[1], sz.shape[0]), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT, borderValue=(0, 0, 0, 0))
+        over(x, sz, W / 2 - sz.shape[1] / 2, SM_Y - sz.shape[0] / 2 + bob - 14 * z, a)
+    L7a.put(x, W / 2, 436, 'm', ease((t - 3.4) / 0.8)); L7b.put(x, W / 2, 482, 'm', ease((t - 5.8) / 0.8))
+    L7c.put(x, W / 2, 612, 'm', ease((t - 8.6) / 0.9))
     return full_out(x, black=max(1 - ease(t / 0.5), ease((t - (D - 0.6)) / 0.6)), i=i)
 
 # ---------------------------------------------------------------- F8 · le village, l'Étoile allumée (68 → 78)
@@ -172,7 +211,7 @@ def f8(t, D, i):
     zz = 1.18 - 0.18 * ease(t / D); M = push_matrix(1920, 804, W, CH, zz, TOP7[0], 330, ox=TOP7[0] * W / 1920, oy=330 * CH / 804)
     x = warp(F7p, M); x = cv2.addWeighted(x, 1.08, x, 0, 0); X, Y = tf(M, *TOP7); star_on(x, X, Y, 0.55 * zz, t, 1.0)
     x = (x * VIG).astype(np.uint8); x = add(x, snow_layer(110, 194, t), 0.5)
-    cap, a = caps_at(t, [('Aujourd’hui, l’archipel est à toi : visite-le librement.', 1.2, 7.4)])
+    cap, a = caps_at(t, [('Avec les vingt-quatre éclats, une dernière plongée t’attend sous la banquise…', 1.2, 7.4)])
     return frame_out(x, cap, a, black=ease((t - (D - 2.2)) / 2.2), i=i)
 
 CUTS = [(f1, 0.0, 9.0), (f2, 9.0, 18.0), (F3, 18.0, 24.0), (F4a, 24.0, 30.5), (F4b, 30.5, 37.0), (f6, 37.0, 53.0), (f7, 53.0, 68.0), (f8, 68.0, DUR)]
