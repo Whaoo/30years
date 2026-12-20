@@ -246,7 +246,8 @@ function App() {
             const r = ab.rangDe(ab.dernier), b = ab.bonusDe(ab.dernier);
             pendingToast.current = r == null
                 ? 'Partie abandonnée (hors classement : tes essais officiels étaient déjà joués)'
-                : `Partie abandonnée : elle compte comme ${b ? `l’essai bonus ${b}/${ab.bonus}` : `l’essai officiel ${r}/${ab.max}`}, sans score`;
+                : ab.max === 1 ? 'Partie abandonnée : c’était ta seule partie officielle, elle reste sans score'
+                    : `Partie abandonnée : elle compte comme ${b ? `l’essai bonus ${b}/${ab.bonus}` : `l’essai officiel ${r}/${ab.max}`}, sans score`;
         }
         setGameId(null);
         if (pendingToast.current) {
@@ -286,7 +287,8 @@ function App() {
             // essais bonus (porte 17) : 2 parties de plus pour tout le monde, au-delà des N premières (voir calendar.js)
             const r = off.rangDe(off.dernier), b = off.bonusDe(off.dernier);
             const tous = `tes ${off.base} essais officiels${off.bonus ? ` et tes ${off.bonus} essais bonus` : ''}`;
-            const essais = r == null
+            const essais = off.max === 1 ? (r == null ? 'Partie hors classement : ta partie officielle est déjà jouée' : 'C’était ta partie officielle : les suivantes ne compteront plus pour le classement')
+                : r == null
                 ? `Partie hors classement : ${tous} sont déjà joués`
                 : off.left === 0
                     ? `Dernier essai officiel joué (${b ? `bonus ${b}/${off.bonus}` : `${r}/${off.max}`}) : les parties suivantes ne compteront plus pour le classement`

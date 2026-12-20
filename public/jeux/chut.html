@@ -86,7 +86,7 @@
 
   // ---------- une avancée d'un pas de temps
   function pris() { S.coeurs--; S.vu[S.salle] = true; son(110, 0.6, 'sawtooth', 0.1, 0.4); fx.push({ k: 'flash', t: 0.5 });
-    if (S.coeurs <= 0) return finir(false); S.msg = 'Le Golem t’a vu ! Retour à l’entrée.'; S.msgT = 2.2; P.x = START[0] + 0.5; P.y = START[1] + 0.5; S.alerte = 0; GO.phase = 'dort'; GO.k++; GO.t = room.cyc[GO.k % 80][0]; }
+    S.msg = 'Le Golem t’a vu ! Retour à l’entrée.'; S.msgT = 2.2; P.x = START[0] + 0.5; P.y = START[1] + 0.5; S.alerte = 0; GO.phase = 'dort'; GO.k++; GO.t = room.cyc[GO.k % 80][0]; }
   function step() {
     S.t += DT; if (S.ecran !== 'jeu') return; if (S.carte > 0) { S.carte -= DT; return; }
     S.temps += DT; if (S.msgT > 0) S.msgT -= DT;
@@ -113,7 +113,7 @@
     for (const f of fx) f.t -= DT; fx = fx.filter((f) => f.t > 0);
   }
   function finir(gagne) { const reste = Math.max(0, 300 - S.temps), sansVu = S.vu.slice(0, S.finies).filter((v) => !v).length;
-    const d = [['Salles traversées', S.finies + ' / 4', S.finies * 300], ['Jamais vu', sansVu + ' salle' + (sansVu > 1 ? 's' : ''), sansVu * 150], ['Paillettes', S.pail + ' / 16', S.pail * 50], ['Cœurs gardés', gagne ? S.coeurs + ' / 3' : '—', gagne ? S.coeurs * 200 : 0], ['Rapidité', gagne ? Math.floor(reste) + ' s d’avance' : '—', gagne ? Math.floor(reste) * 3 : 0]];
+    const d = [['Salles traversées', S.finies + ' / 4', S.finies * 300], ['Jamais vu', sansVu + ' salle' + (sansVu > 1 ? 's' : ''), sansVu * 150], ['Paillettes', S.pail + ' / 16', S.pail * 50], ['Discrétion', (3 - S.coeurs) ? 'vu ' + (3 - S.coeurs) + ' fois' : 'jamais vu', Math.max(0, 600 - 150 * (3 - S.coeurs))], ['Rapidité', gagne ? Math.floor(reste) + ' s d’avance' : '—', gagne ? Math.floor(reste) * 3 : 0]];
     S.score = d.reduce((s, x) => s + x[2], 0); S.detail = d; S.gagne = gagne; S.ecran = 'fin'; S.t = 0; S.mention = S.score >= 3500 ? 'S' : S.score >= 2900 ? 'A' : S.score >= 2000 ? 'B' : 'C';
     if (!botOn) try { if (window.parent !== window) window.parent.postMessage({ type: '30years:score', game: ID, score: S.score }, '*'); } catch (e) { /* hors du site */ } }
 
@@ -195,7 +195,7 @@
     if (S.ecran === 'titre') { const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#0d1c3c'); bg.addColorStop(1, '#060a16'); g.fillStyle = bg; g.fillRect(0, 0, W, H); room = room || makeRoom(0); P = P || { x: 4.5, y: 6, face: 0, pas: 0 }; GO = GO || { phase: 'dort', oeil: 0, t: 9 }; GO.phase = (t % 6) < 3.6 ? 'dort' : (t % 6) < 4.2 ? 'remue' : 'veille'; GO.oeil = cl(GO.oeil + (GO.phase === 'veille' ? 0.12 : -0.08)); golem(t);
       text('PORTE 22 · LE FORT DU GOLEM', W / 2, 196, 12, '#ffd36a', 'center', 700); text('Chut,', W / 2, 250, 44, '#f4f0e6', 'center', 800); text('le Golem dort', W / 2, 298, 44, '#f4f0e6', 'center', 800);
       penguin(W / 2, 372, 1.57, t * 9, GO.phase === 'dort', GO.phase !== 'dort');
-      const L = [['Il ronfle', 'allume les dalles de givre, puis prends l’éclat.'], ['Il ouvre un œil', 'fige-toi, ou reste dans l’ombre d’un bloc.'], ['Les petits veilleurs', 'ils voient même les immobiles.'], ['3 cœurs, 4 salles', 'paillettes, discrétion et vitesse comptent.']];
+      const L = [['Il ronfle', 'allume les dalles de givre, puis prends l’éclat.'], ['Il ouvre un œil', 'fige-toi, ou reste dans l’ombre d’un bloc.'], ['Les petits veilleurs', 'ils voient même les immobiles.'], ['4 salles, une seule partie', 'être vu coûte des points, jamais la partie.']];
       L.forEach((l, i) => { text(l[0], 52, 448 + i * 50, 15, '#ffd36a', 'left', 700); text(l[1], 52, 468 + i * 50, 13.5, '#c9d6ee', 'left', 500); });
       text('Flèches ou ZQSD · sur téléphone, glisse le doigt', W / 2, 668, 12.5, '#8fa3c8', 'center', 500);
       g.fillStyle = '#ffd36a'; rr(g, W / 2 - 96, 692, 192, 50, 25); g.fill(); text('Entrer dans le fort', W / 2, 723, 16, '#1b1405', 'center', 800); return; }
@@ -218,7 +218,7 @@
     golem(t);
     // le bandeau : la salle, les cœurs, le temps, l'alerte
     g.fillStyle = 'rgba(4,8,18,0.72)'; g.fillRect(0, 0, W, 44); text(`Salle ${S.salle + 1}/4`, 14, 19, 12, '#8fa3c8', 'left', 700); text(NOMS[S.salle], 14, 36, 14, '#f4f0e6', 'left', 700);
-    for (let k = 0; k < 3; k++) { const x = W - 22 - k * 24, y = 16; g.fillStyle = k < S.coeurs ? '#ff6b6b' : 'rgba(255,255,255,0.14)'; g.beginPath(); g.moveTo(x, y + 8); g.bezierCurveTo(x - 12, y - 2, x - 5, y - 9, x, y - 3); g.bezierCurveTo(x + 5, y - 9, x + 12, y - 2, x, y + 8); g.fill(); }
+    { const n = 3 - S.coeurs; text(n ? `vu ${n} fois` : 'jamais vu', W - 14, 20, 12.5, n ? '#ff8f8f' : '#9fe0b0', 'right', 700); }
     const mm = Math.floor(S.temps / 60), ss = String(Math.floor(S.temps % 60)).padStart(2, '0'); text(`${mm}:${ss}`, W - 14, 38, 13, '#c9d6ee', 'right', 700); text(`✦ ${S.pail}`, W - 62, 38, 13, '#ffe9a6', 'right', 700);
     if (S.alerte > 0.02) { const w = 150; g.fillStyle = 'rgba(4,8,18,0.7)'; rr(g, W / 2 - w / 2 - 4, 52, w + 8, 16, 8); g.fill(); g.fillStyle = S.alerte > 0.6 ? '#ff6b5a' : '#ffd36a'; rr(g, W / 2 - w / 2, 56, Math.max(8, w * S.alerte), 8, 4); g.fill(); }
     if (S.msgT > 0) { g.globalAlpha = cl(S.msgT * 2); g.fillStyle = 'rgba(120,20,20,0.85)'; rr(g, 40, H / 2 - 24, W - 80, 48, 14); g.fill(); text(S.msg, W / 2, H / 2 + 5, 14, '#fff', 'center', 700); g.globalAlpha = 1; }
