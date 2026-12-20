@@ -335,6 +335,8 @@ Ce fichier donne le contexte du projet à Claude Code. Le reste de la doc est da
     Score = 300 par salle + 150 par salle sans être pris + 50 par paillette (16) + discrétion (600, −150 par fois où on est vu) + 3 par seconde sous 5 min ;
     mentions S 3 500, A 2 900, B 2 000 ; `JEUX.chut` = 5 000. Le robot (`chut.bot({ seed })`) finit en 60 à 90 s sans paillettes (~3 300) : compter 2 à 3 min
     pour un joueur. Console `window.chut` : `state()`, `start()`, `salle(n)`, `newDay(jour)`, `freeze(true)` + `step(n)`, `bot({ seed, live })`.
+    Son épisode (n° 16, refait le 20/12) : `tools/film/v4/ep16.py` + `ep16m.py`, partie filmée par `cap_chut.cjs` (le robot, 4 pas par image) ; le jeu étant en hauteur,
+    le plan de jeu montre la salle entière à gauche et un gros plan qui suit Flocon à droite (`duo`).
   - `ADVENTURE` (« L'aventure de Flocon », `src/games/adventure/`) : l'aventure complète, hors quête (la porte 24 joue `GOLEM`, qui commence face au Golem). 6 vagues au nombre de monstres fini,
     puis le Golem (au plus 12 mini-golems), graine du jour, bonus de temps, écran de fin commun, « Reprendre la vague » après un K.O.
   - `QUIZ` (« Qui fête quand ? », `always`) : ouvert toute l'année depuis la liste des anniversaires.
