@@ -593,6 +593,13 @@ export const ABYSSES = {
     // pas de `help` : la page montre elle-même ses commandes, celles du clavier ou celles du téléphone
     component: lazy(() => import('./FrameGame'))
 };
+// Porte 22 : « Chut, le Golem dort », infiltration dans le fort de glace (page autonome, 4 essais officiels).
+// Elle remplace depuis le 20/12 la piste du Golem (CIRCUIT_GOLEM reste défini, mais n'est plus une porte).
+export const CHUT = frame({
+    id: 'chut', title: 'Chut, le Golem dort', short: 'Chut !', icon: 'moon', unit: 'pts',
+    frame: '/jeux/chut.html?id=chut', pitch: 'Infiltration : traverser le fort sans réveiller le Golem',
+    help: 'Flèches ou ZQSD (sur téléphone, glisse le doigt). Allume les dalles de givre, puis prends l’éclat. Quand le Golem ouvre un œil, fige-toi ou reste dans l’ombre d’un bloc ; évite la lueur des petits veilleurs.'
+});
 // Les 18 jeux des portes, dans l'ordre du calendrier
 const BY_ID = {};
 export function decemberGames() {
@@ -602,7 +609,7 @@ export function decemberGames() {
 export const FREE_GAMES = [CULTURE, GEO, ...DAILY_GAMES];
 
 export const DECEMBER_GAMES = [COURSE, CIRCUIT_LAC, STAND, MONTS, LIVRAISONS, TOWER, BLINDTEST, BOULE, REVEILLON,
-    PETARDS, RELAIS, ENIGMES, FARANDOLE, CHRONO, BANQUISE, CIRCUIT_GOLEM, MINGS, GOLEM];
+    PETARDS, RELAIS, ENIGMES, FARANDOLE, CHRONO, BANQUISE, CHUT, MINGS, GOLEM];
 DECEMBER_GAMES.forEach((g) => { BY_ID[g.id] = g; });
 
 export const ALL_GAMES = [...GAMES, QUIZ, ...FREE_GAMES, CANDLES, ...DECEMBER_GAMES, ADVENTURE, CHOEUR, PAPI, ABYSSES];
