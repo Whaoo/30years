@@ -65,17 +65,34 @@ PLANS.p02 = { dur: 8, halo: 1.0, build() { this.sky = makeSky({ au: 0.7 }); scen
 
 // p04 : « derrière ce manchot, il y avait vous » : par les yeux de Flocon, il regarde ses ailerons puis relève la tête
 let POVF = null;
-function povBody(o = {}) { const p = penguin({ h: o.h || 0.62, head: false }); p.scarf.visible = false; p.tail.visible = false; for (const f of [p.fl, p.fr]) f.children[0].material = POVF || (POVF = rimmed(matte(col(0.03, 0.04, 0.07), 0.75, { side: T.DoubleSide, envMapIntensity: 0.15 }), [0.1, 0.17, 0.32], 2.5)); for (const f of [p.fl, p.fr]) f.children[0].scale.set(f.children[0].scale.x * 1.0, 1, 1.9); scene.add(p); return p; }
+// le corps de Flocon vu par ses propres yeux : ailerons à deux faces (dessus bleu nuit, dessous clair), écharpe et son pan,
+// pattes avancées pour qu'on les voie dépasser sous le ventre quand il baisse les yeux
+function povBody(o = {}) { const p = penguin({ h: o.h || 0.62, head: false }); p.scarf.visible = o.scarf !== false; p.tail.visible = o.scarf !== false; p.scarf.scale.set(0.9, 0.85, 0.9); p.scarf.position.y = 0.68;
+  for (const f of [p.fl, p.fr]) { const m = f.children[0]; m.material = POVF || (POVF = rimmed(matte(col(1, 1, 1), 0.7, { vertexColors: true, side: T.DoubleSide, envMapIntensity: 0.35 }), [0.1, 0.17, 0.32], 2.5)); m.scale.set(m.scale.x * 1.15, 1.05, 1.35); }
+  p.fl.position.z = 0.09; p.fr.position.z = 0.09; p.footL.position.set(-0.13, 0.03, 0.27); p.footR.position.set(0.13, 0.03, 0.27); p.footL.scale.setScalar(1.15); p.footR.scale.setScalar(1.15); p.footL.rotation.y = 0.25; p.footR.rotation.y = -0.25; scene.add(p); return p; }
+// une empreinte de manchot (trois doigts vers l'avant), en texture douce posée sur la neige
+let PRINT = null;
+function printTex() { if (PRINT) return PRINT; const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'); g.filter = 'blur(1.5px)'; g.strokeStyle = 'rgba(255,255,255,1)'; g.lineCap = 'round';
+  g.lineWidth = 16; for (const a of [-0.55, 0, 0.55]) { g.beginPath(); g.moveTo(64, 92); g.lineTo(64 + Math.sin(a) * 44, 92 - Math.cos(a) * 48); g.stroke(); } g.beginPath(); g.ellipse(64, 92, 18, 14, 0, 0, Math.PI * 2); g.fillStyle = '#fff'; g.fill();
+  return (PRINT = new T.CanvasTexture(c)); }
+function footprints(pts, hf, size = 0.11) { const m = new T.MeshStandardMaterial({ color: col(0.1, 0.16, 0.34), alphaMap: printTex(), transparent: true, opacity: 0.62, depthWrite: false, roughness: 1, polygonOffset: true, polygonOffsetFactor: -2 }), geo = new T.PlaneGeometry(size, size);
+  pts.forEach(([x, z, a]) => { const q = new T.Mesh(geo, m); q.rotation.set(-Math.PI / 2, 0, a); q.position.set(x, hf(x, z) + 0.006, z); scene.add(q); }); }
 // place la caméra dans la tête de p : lacet et tangage du regard (radians), balancement de la marche
-function povCam(p, yaw, pitch, o = {}) { const h = p.scale.x, e = new T.Vector3(0, 0.95 * h + (o.bob || 0), 0.27 * h).applyAxisAngle(new T.Vector3(0, 1, 0), p.rotation.y).add(p.position); cam.position.copy(e); const a = p.rotation.y + yaw; cam.up.set(Math.sin(o.roll || 0) * Math.cos(a), Math.cos(o.roll || 0), -Math.sin(o.roll || 0) * Math.sin(a)); cam.lookAt(e.x + Math.sin(a) * Math.cos(pitch), e.y + Math.sin(pitch), e.z + Math.cos(a) * Math.cos(pitch)); cam.fov = o.fov || 74; cam.near = 0.02; }
+function povCam(p, yaw, pitch, o = {}) { const h = p.scale.x, e = new T.Vector3(0, 0.95 * h + (o.bob || 0), (o.ez || 0.27) * h).applyAxisAngle(new T.Vector3(0, 1, 0), p.rotation.y).add(p.position); cam.position.copy(e); const a = p.rotation.y + yaw; cam.up.set(Math.sin(o.roll || 0) * Math.cos(a), Math.cos(o.roll || 0), -Math.sin(o.roll || 0) * Math.sin(a)); cam.lookAt(e.x + Math.sin(a) * Math.cos(pitch), e.y + Math.sin(pitch), e.z + Math.cos(a) * Math.cos(pitch)); cam.fov = o.fov || 74; cam.near = 0.02; }
 PLANS.p04 = { dur: 6, build() { this.sky = makeSky({ au: 0.8 }); scene.fog = new T.FogExp2(col(0.035, 0.07, 0.13), 0.012);
-    const hf = (x, z) => 0.5 * fbm(x * 0.06 + 3, z * 0.06, 4) + 0.1 * fbm(x * 0.4, z * 0.4, 3) - 0.3; terrain(240, 220, hf, snowMat(60)); mountains({ r: 300, h: 70, seed: 2, mask: (a) => 0.25 + 0.75 * sm(0.6, 1, Math.abs(Math.cos(a))) });
-    const L = moon([10, 14, 24], 1.25); this.p = povBody(); this.p.rotation.y = Math.PI; this.p.position.set(0, hf(0, 0) - 0.01, 0);
+    const hf = (x, z) => 0.5 * fbm(x * 0.06 + 3, z * 0.06, 4) + 0.1 * fbm(x * 0.4, z * 0.4, 3) + 0.025 * fbm(x * 2.2, z * 2.2, 3) - 0.3; this.hf = hf; terrain(240, 300, hf, snowMat(70)); mountains({ r: 300, h: 70, seed: 2, mask: (a) => 0.25 + 0.75 * sm(0.6, 1, Math.abs(Math.cos(a))) });
+    const L = moon([10, 14, 24], 1.1); this.p = povBody(); this.p.rotation.y = Math.PI; this.p.position.set(0, hf(0, 0) - 0.01, 0);
+    // ses traces : il est arrivé par la droite en arrondi, puis s'est tourné vers la lueur
+    const tr = []; for (let i = 0; i < 26; i++) { const u = 1 - i / 25, x = -3.2 * Math.pow(u, 1.4), z = -1.1 * Math.sin(Math.PI * u * 0.9) * u + 0.05, dx = -3.2 * 1.4 * Math.pow(u + 0.01, 0.4), dz = -1.1 * (Math.sin(Math.PI * u * 0.9) + Math.PI * 0.9 * u * Math.cos(Math.PI * u * 0.9)), a = Math.atan2(dx, dz), sd = i % 2 ? 1 : -1;
+      if (i < 25) tr.push([x + Math.cos(a) * 0.055 * sd, z - Math.sin(a) * 0.055 * sd, a + Math.PI]); } footprints(tr, hf);
     const rd = rng(4), list = []; for (let i = 0; i < 70; i++) { const s = rd() < 0.5 ? -1 : 1, x = s * (7 + rd() * 50), z = -14 - rd() * 80; list.push([x, hf(x, z), z, 3 + rd() * 4]); } forest(list);
     this.door = glow(col(1, 0.7, 0.3), 14, 1.6); this.door.position.set(0, 1.5, -60); scene.add(this.door); this.snow = snowfall(900, [30, 12, 30], { size: 0.07 }); },
-  update(t) { this.sky.uniforms.t.value = t; const p = this.p, down = 1 - sm(2.6, 4.2, t), turn = Math.sin(t * 1.9);
-    p.fl.rotation.set(-1.45 * down - 0.1, 0.5 * down * turn, 0.38 * down - 0.3 * (1 - down)); p.fr.rotation.set(-1.45 * down - 0.1, -0.5 * down * Math.sin(t * 1.9 + 1.3), -0.38 * down + 0.3 * (1 - down));
-    povCam(p, 0.1 * Math.sin(t * 0.8) * down, lerp(0.02, -1.02, down) + 0.03 * Math.sin(t * 1.3), { fov: 76, bob: 0.004 * Math.sin(t * 2) }); this.snow.tick(t, cam.position); } };
+  update(t) { this.sky.uniforms.t.value = t; const p = this.p, br = Math.sin(t * 1.6);
+    // il baisse les yeux (ventre, pattes), tourne la tête vers l'aileron gauche, puis le droit, et relève la tête vers la lueur
+    const dn = sm(0.2, 1.1, t) * (1 - sm(3.9, 5.0, t)), L = sm(1.15, 1.8, t) * (1 - sm(2.3, 2.85, t)), Rr = sm(2.55, 3.2, t) * (1 - sm(3.55, 4.1, t));
+    const lf = sm(0.95, 1.6, t) * (1 - sm(2.5, 3.1, t)), rf = sm(2.35, 3.0, t) * (1 - sm(3.75, 4.4, t));
+    p.fl.rotation.set(-0.15 - 0.55 * lf, 1.3 * Math.sin(t * 3.1) * lf, -0.22 - 1.0 * lf + 0.04 * br); p.fr.rotation.set(-0.15 - 0.55 * rf, -1.3 * Math.sin(t * 3.1 + 0.8) * rf, 0.22 + 1.0 * rf - 0.04 * br);
+    p.rotation.z = 0.02 * Math.sin(t * 1.1) + 0.03 * (Rr - L); povCam(p, 1.2 * (Rr - L), lerp(0.03, -0.98, dn) + 0.28 * (L + Rr) + 0.02 * Math.sin(t * 1.3), { fov: 76, bob: 0.004 * br, roll: 0.06 * (Rr - L), ez: 0.3 }); this.snow.tick(t, cam.position); } };
 
 // p05 : les portes de neuf heures : une file d'arches de glace dans la neige, la première s'ouvre sur une lumière dorée
 PLANS.p05 = { dur: 6, halo: 1.0, build() { this.sky = makeSky({ au: 0.6 }); scene.fog = new T.FogExp2(col(0.035, 0.07, 0.13), 0.014);
@@ -194,23 +211,70 @@ PLANS.p12 = { dur: 6, shutter: 1 / 24, halo: 1.0, build() { this.sky = makeSky({
   update(t) { this.sky.uniforms.t.value = t; const z = 20 - t * 46, y = 9 + 2.2 * Math.sin(t * 0.5), x = 14 * Math.sin(t * 0.33), roll = -0.16 * Math.cos(t * 0.33); cam.position.set(x, y, z); cam.up.set(Math.sin(roll), Math.cos(roll), 0); cam.lookAt(x * 0.3, y + 14, z - 200); cam.fov = 58; cam.near = 0.1;
     for (const m of this.sh) { m.position.set(x + m.o[0] + Math.sin(t * 1.3 + m.o[3]) * 0.8, y + m.o[1] + Math.cos(t * 1.7 + m.o[3]) * 0.5, z + m.o[2] - t * 1.5); m.rotation.set(t * 3 + m.o[3], t * 2, 0); m.g.position.copy(m.position); } this.snow.tick(t, cam.position, [0, -0.4, 0]); } };
 
-// le Golem : un géant de glace taillée, creux à la place du cœur, deux lueurs douces pour les yeux
-function golem() { const g = new T.Group(), ice = new T.MeshPhysicalMaterial({ color: col(0.02, 0.05, 0.1), roughness: 0.38, flatShading: true, envMapIntensity: 0.35, clearcoat: 0.3, emissive: col(0.01, 0.03, 0.08), emissiveIntensity: 1 });
-  const fac = (r, sqz, seed, x, y, z, rot = [0, 0, 0]) => { const geo = new T.IcosahedronGeometry(r, 1), p = geo.attributes.position; for (let i = 0; i < p.count; i++) { const k = 1 + 0.22 * (h2(Math.round(p.getX(i) * 31) + seed, Math.round(p.getY(i) * 17 + p.getZ(i) * 13)) - 0.5); p.setXYZ(i, p.getX(i) * k * sqz[0], p.getY(i) * k * sqz[1], p.getZ(i) * k * sqz[2]); } geo.computeVertexNormals(); const m = new T.Mesh(geo, ice); m.position.set(x, y, z); m.rotation.set(...rot); m.castShadow = true; g.add(m); return m; };
-  fac(3.2, [1.15, 1.25, 0.9], 1, 0, 7.4, 0); fac(2.3, [1.2, 0.8, 0.9], 2, 0, 3.6, 0); g.head = fac(1.55, [1.05, 0.95, 0.95], 3, 0, 11.9, 0.7);
-  for (const s of [-1, 1]) { fac(1.7, [0.85, 1.0, 0.85], 4 + s, s * 4.3, 9.2, 0.2); fac(1.25, [0.75, 2.2, 0.75], 6 + s, s * 5.1, 5.6, 0.9, [0.25, 0, s * 0.12]); fac(1.6, [0.9, 1.0, 0.9], 8 + s, s * 5.3, 2.0, 1.8); fac(1.5, [0.85, 2.0, 0.9], 10 + s, s * 1.7, 1.2, 0, [0, 0, s * 0.05]); }
-  g.eyes = [-1, 1].map((s) => { const e = glow(col(0.5, 0.8, 1), 1.5, 2.2); e.position.set(s * 0.6, 12.0, 2.15); g.add(e); return e; });
-  const hole = new T.Mesh(new T.CircleGeometry(0.95, 6), new T.MeshBasicMaterial({ color: col(0.002, 0.004, 0.01) })); hole.position.set(0, 8.2, 2.95); hole.rotation.x = -0.05; g.add(hole); return g; }
+// le Golem : un géant de glace taillée, lisse, sombre et translucide, voûté et triste ; une lueur au creux de la poitrine
+// (là où devrait être son cœur) l'éclaire de l'intérieur, et des fêlures s'y allument. g.core* : la lueur (couleur, rayon), g.eyes, g.head.
+// taille : pousse chaque sommet le long de sa normale selon un bruit en arêtes (1 - |2n - 1|) : de grands plans de glace taillée
+// qui se rejoignent en arêtes vives, mais une peau continue et des normales lissées (aucune facette plate)
+function chisel(geo, amp, freq, seed = 0) { const p = geo.attributes.position, n = geo.attributes.normal, v = new T.Vector3();
+  for (let i = 0; i < p.count; i++) { v.set(p.getX(i), p.getY(i), p.getZ(i)); const f = (x, y) => fbm(x + seed, y + seed * 1.7, 3), r = 1 - Math.abs(2 * f(v.x * freq + v.z * freq * 0.7, v.y * freq - v.z * freq * 0.4) - 1), r2 = 1 - Math.abs(2 * f(v.y * freq * 2.1 + 9, v.x * freq * 2.3 - v.z * freq * 1.9) - 1);
+    const d = amp * (0.75 * r * r + 0.35 * r2 * r2 - 0.45); p.setXYZ(i, v.x + n.getX(i) * d, v.y + n.getY(i) * d, v.z + n.getZ(i) * d); }
+  geo.computeVertexNormals(); return geo; }
+function iceGolemMat(g) { const m = new T.MeshPhysicalMaterial({ color: col(0.018, 0.05, 0.1), roughness: 0.1, metalness: 0, transmission: 0.28, thickness: 4, ior: 1.31,
+    attenuationColor: col(0.01, 0.06, 0.16), attenuationDistance: 1.6, clearcoat: 1, clearcoatRoughness: 0.08, envMapIntensity: 1.5, normalScale: new T.Vector2(0.3, 0.3) });
+  m.normalMap = ICE_N.clone(); m.normalMap.needsUpdate = true; m.normalMap.repeat.set(3, 3);
+  const U = { coreV: { value: new T.Vector3() }, coreCol: { value: col(0.2, 0.5, 1.0) }, coreR: { value: 3.4 } }; g.coreU = U;
+  m.onBeforeCompile = (sh) => { Object.assign(sh.uniforms, U);
+    sh.vertexShader = 'varying vec3 vObj;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvObj = position;');
+    sh.fragmentShader = 'varying vec3 vObj; uniform vec3 coreV, coreCol; uniform float coreR;\n'
+      + 'float gh(vec3 p){ return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }\n'
+      + 'float gn(vec3 p){ vec3 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(mix(gh(i), gh(i + vec3(1,0,0)), f.x), mix(gh(i + vec3(0,1,0)), gh(i + vec3(1,1,0)), f.x), f.y), mix(mix(gh(i + vec3(0,0,1)), gh(i + vec3(1,0,1)), f.x), mix(gh(i + vec3(0,1,1)), gh(i + vec3(1,1,1)), f.x), f.y), f.z); }\n'
+      + sh.fragmentShader.replace('#include <dithering_fragment>', `
+      vec3 vp = -vViewPosition; float d = length(vp - coreV), inner = exp(-d * d / (coreR * coreR));
+      float fr = pow(1. - clamp(dot(normalize(vNormal), normalize(vViewPosition)), 0., 1.), 2.2);
+      float n1 = gn(vObj * .42), n2 = gn(vObj * 1.1 + 7.), veins = pow(1. - abs(2. * n1 - 1.), 10.) + .5 * pow(1. - abs(2. * n2 - 1.), 14.);
+      float n3 = gn(vObj * 2.3 + 3.); veins = pow(1. - abs(2. * gn(vObj * .9) - 1.), 34.) + .7 * pow(1. - abs(2. * n3 - 1.), 40.);
+      gl_FragColor.rgb += coreCol * inner * (.15 + .85 * (1. - fr)) * (.5 + .5 * n2) * .7;
+      gl_FragColor.rgb += coreCol * veins * inner * 1.1;
+      gl_FragColor.rgb += vec3(.12, .24, .48) * fr * (.3 + .7 * clamp(normalize(vNormal).y * .5 + .6, 0., 1.)) * .3;
+      #include <dithering_fragment>`); };
+  return m; }
+function golem() { const g = new T.Group(), ice = iceGolemMat(g);
+  const add = (geo, x = 0, y = 0, z = 0, par = g) => { const m = new T.Mesh(geo, ice); m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; par.add(m); return m; };
+  const carve = (seed, k = 1) => (a, v) => 1 + k * (0.05 * Math.sin(a * 3 + seed) + 0.03 * Math.sin(a * 7 + v * 6 + seed * 2));
+  // les jambes, courtes et massives (enfoncées dans la neige)
+  for (const s of [-1, 1]) add(chisel(loft([{ y: -0.9, rx: 0.4 }, { y: -0.6, rx: 1.35, rz: 1.6, cz: 0.35 }, { y: 0.4, rx: 1.4, rz: 1.5, cz: 0.2 }, { y: 2.0, rx: 1.15, rz: 1.1 }, { y: 3.4, rx: 1.3, rz: 1.2 }, { y: 4.4, rx: 1.0, rz: 1.0 }, { y: 4.8, rx: 0.2 }], { n: 28, m: 48, shape: carve(3 + s) }), 0.3, 0.55, 3 + s), s * 1.65, 0, 0);
+  // le tronc, voûté vers l'avant (le haut avance), épaules larges et tombantes ; peau fermée en haut et en bas
+  g.torso = new T.Group(); g.torso.position.set(0, 3.6, 0); g.add(g.torso);
+  add(chisel(loft([{ y: -0.9, rx: 0.5 }, { y: -0.4, rx: 2.3, rz: 1.7 }, { y: 0.9, rx: 2.75, rz: 1.95 }, { y: 2.8, rx: 3.2, rz: 2.3, cz: 0.25 }, { y: 4.7, rx: 3.8, rz: 2.5, cz: 0.75 }, { y: 6.0, rx: 3.5, rz: 2.3, cz: 1.1 }, { y: 6.55, rx: 2.1, rz: 1.7, cz: 1.2 }, { y: 6.9, rx: 0.8, rz: 0.8, cz: 1.25 }, { y: 7.0, rx: 0.02, cz: 1.25 }], { n: 64, m: 80, shape: carve(1) }), 0.42, 0.32, 1), 0, 0, 0, g.torso);
+  for (const s of [-1, 1]) { add(chisel(lump(1.85, 5, 0.06, 1.2, 5 + s, [1.05, 0.85, 1.0]), 0.3, 0.6, 5 + s), s * 3.7, 5.65, 1.0, g.torso);
+    // des cristaux sur les épaules et le dos, lissés (pas de facettes)
+    for (let i = 0; i < 3; i++) { const c = add(loft([{ y: 0, rx: 0.48 - i * 0.08 }, { y: 0.8, rx: 0.36 - i * 0.06 }, { y: 1.7 - i * 0.3, rx: 0.13 }, { y: 2.0 - i * 0.35, rx: 0.01 }], { n: 10, m: 24, shape: (a) => 1 + 0.08 * Math.sin(a * 6 + i) }), s * (3.2 + i * 0.45), 6.4 - i * 0.25, 0.2 - i * 0.7, g.torso); c.rotation.set(-0.5 - i * 0.2, 0, -s * (0.45 + i * 0.12)); } }
+  // les bras qui pendent, les poings posés dans la neige
+  g.arms = [-1, 1].map((s) => { const a = new T.Group(); a.position.set(s * 4.0, 5.5, 1.0); g.torso.add(a);
+    add(chisel(sweep([[0, 0, 0], [s * 0.9, -2.6, 0.5], [s * 0.85, -5.4, 1.35], [s * 0.55, -7.4, 2.0]], (u) => 1.1 - 0.2 * u + 0.15 * Math.sin(u * Math.PI), { n: 48, m: 40 }), 0.42, 0.45, 7 + s), 0, 0, 0, a);
+    add(chisel(lump(1.25, 5, 0.06, 1.4, 9 + s, [1.0, 0.85, 1.15]), 0.25, 0.8, 9 + s), s * 0.5, -7.8, 2.1, a); return a; });
+  // la tête, basse et en avant entre les épaules ; arcades tristes (le côté intérieur remonte)
+  g.head = new T.Group(); g.head.position.set(0, 6.55, 2.75); g.torso.add(g.head);
+  add(chisel(lump(1.5, 5, 0.05, 1.3, 3, [1.12, 0.95, 1.0]), 0.18, 0.9, 3), 0, 0, 0, g.head);
+  for (const s of [-1, 1]) add(sweep([[s * 1.05, 0.22, 1.08], [s * 0.62, 0.42, 1.34], [s * 0.2, 0.66, 1.42]], (u) => 0.17 - 0.05 * u, { n: 14, m: 12, flat: () => 0.6 }), 0, 0, 0, g.head);
+  g.eyes = [-1, 1].map((s) => { const e = glow(col(0.5, 0.8, 1), 1.5, 3.0); e.position.set(s * 0.6, 0.12, 1.62); g.head.add(e); return e; });
+  g.coreLocal = new T.Vector3(0, 8.2, 0.9); return g; }
+// la lueur intérieure suit la caméra : position du cœur dans le repère de vue (à appeler après avoir placé la caméra)
+function golemCore(g, color, r) { cam.updateMatrixWorld(); g.updateMatrixWorld(); const v = g.localToWorld(g.coreLocal.clone()).applyMatrix4(cam.matrixWorldInverse); g.coreU.coreV.value.copy(v); g.coreU.coreCol.value.copy(color); g.coreU.coreR.value = r; }
 // p13 : le Golem, seul. Contre-plongée : Flocon lève un éclat vers lui.
 PLANS.p13 = { dur: 8, halo: 0.9, build() { this.sky = makeSky({ au: 0.5, braise: 0.4 }); scene.fog = new T.FogExp2(col(0.03, 0.055, 0.1), 0.02);
     const hf = (x, z) => 0.4 * fbm(x * 0.08, z * 0.08, 4) - 0.2; terrain(160, 160, hf, snowMat(40)); const L = moon([-12, 22, -30], 3.0, { size: 22, amb: 0.2 }); L.target.position.set(0, 5, -8);
-    this.g = golem(); this.g.position.set(0, -0.3, -9.5); this.g.rotation.x = 0.1; scene.add(this.g);
+    this.g = golem(); this.g.position.set(0, -0.3, -12.5); this.g.scale.setScalar(0.95); scene.add(this.g);
     this.p = penguin({ h: 0.62 }); this.p.position.set(0.35, hf(0.35, 0), 0); this.p.rotation.y = Math.PI - 0.1; scene.add(this.p);
-    this.sh = new T.Mesh(shardGeo(0.1), goldMat(6)); scene.add(this.sh); this.sg = glow(GOLD, 1.5, 1.6); scene.add(this.sg); this.sl = new T.PointLight(GOLD, 3, 22, 1.6); scene.add(this.sl);
+    this.sh = new T.Mesh(shardGeo(0.1), goldMat(6)); scene.add(this.sh); this.sg = glow(GOLD, 1.5, 1.6); scene.add(this.sg); this.sl = new T.PointLight(GOLD, 3, 6, 1.6); scene.add(this.sl);
     this.snow = snowfall(1400, [30, 20, 30], { size: 0.09 }); },
-  update(t) { this.sky.uniforms.t.value = t; const u = sm(0, 8, t), lift = sm(2.5, 4.5, t), bow = sm(4.5, 7.5, t); this.g.rotation.x = 0.1 + 0.07 * bow; this.g.head.rotation.x = 0.25 * bow; this.g.head.position.z = 0.7 + 0.5 * bow; this.g.eyes.forEach((e) => { e.position.set(e.position.x, 12.0 - 0.35 * bow, 2.15 + 0.6 * bow); e.material.color.setRGB(lerp(1.1, 2.2, bow), lerp(1.76, 1.5, bow), lerp(2.2, 0.8, bow)); });
-    this.p.fr.rotation.set(0, 0, 0.4 + 2.3 * lift); this.p.fl.rotation.z = -0.4; const hp = new T.Vector3(0.35 + 0.19, this.p.position.y + 0.62 * (0.64 + 0.42 * lift), -0.02); this.sh.position.copy(hp); this.sh.rotation.y = t * 2; this.sg.position.copy(hp); this.sl.position.copy(hp); this.sl.intensity = 1 + 9 * lift;
-    look(lerp(1.5, 1.1, u), 0.18, lerp(2.9, 2.3, u), -0.1, lerp(4.2, 5.2, u), -8, 52); this.snow.tick(t, cam.position, [0.6, -0.8, 0.2]); } };
+  update(t) { this.sky.uniforms.t.value = t; const u = sm(0, 8, t), lift = sm(2.5, 4.5, t), bow = sm(4.5, 7.5, t), br = Math.sin(t * 0.9);
+    const G = this.g; G.rotation.x = 0; G.torso.rotation.x = 0.16 + 0.1 * bow + 0.01 * br; G.torso.scale.set(1, 1 + 0.006 * br, 1);
+    G.head.rotation.set(0.32 + 0.22 * bow - 0.08 * lift * (1 - bow), 0, 0.2 * bow); G.arms.forEach((a, i) => { a.rotation.x = -0.05 * bow; a.rotation.z = (i ? 1 : -1) * 0.02 * br; });
+    G.eyes.forEach((e) => e.material.color.setRGB(lerp(1.1, 2.4, bow), lerp(1.76, 1.55, bow), lerp(2.2, 0.75, bow)));
+    this.p.fr.rotation.set(0, 0, 0.4 + 2.3 * lift); this.p.fl.rotation.z = -0.4; const hp = new T.Vector3(0.35 + 0.19, this.p.position.y + 0.62 * (0.64 + 0.42 * lift), -0.02); this.sh.position.copy(hp); this.sh.rotation.y = t * 2; this.sg.position.copy(hp); this.sl.position.copy(hp); this.sl.intensity = 1 + 5 * lift;
+    look(lerp(1.5, 1.1, u), 0.18, lerp(2.9, 2.3, u), -0.1, lerp(5.0, 6.0, u), -8, 52);
+    golemCore(G, new T.Color(lerp(0.1, 1.1, bow), lerp(0.28, 0.62, bow), lerp(0.7, 0.2, bow)).multiplyScalar(0.7 + 0.5 * lift + 0.08 * br), lerp(2.0, 2.6, bow)); this.snow.tick(t, cam.position, [0.6, -0.8, 0.2]); } };
 
 // p14 : une place à table. La grande tablée sous les lanternes, le Golem assis au bout, tout le village autour.
 PLANS.p14 = { dur: 6, halo: 1.0, build() { this.sky = makeSky({ au: 0.7 }); scene.fog = new T.FogExp2(col(0.035, 0.065, 0.12), 0.018);
