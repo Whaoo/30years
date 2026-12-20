@@ -70,6 +70,22 @@ let POVF = null;
 function povBody(o = {}) { const p = penguin({ h: o.h || 0.62, head: false }); p.scarf.visible = o.scarf !== false; p.tail.visible = o.scarf !== false; p.scarf.scale.set(0.9, 0.85, 0.9); p.scarf.position.y = 0.68;
   for (const f of [p.fl, p.fr]) { const m = f.children[0]; m.material = POVF || (POVF = rimmed(matte(col(1, 1, 1), 0.7, { vertexColors: true, side: T.DoubleSide, envMapIntensity: 0.35 }), [0.1, 0.17, 0.32], 2.5)); m.scale.set(m.scale.x * 1.15, 1.05, 1.35); }
   p.fl.position.z = 0.09; p.fr.position.z = 0.09; p.footL.position.set(-0.13, 0.03, 0.27); p.footR.position.set(0.13, 0.03, 0.27); p.footL.scale.setScalar(1.15); p.footR.scale.setScalar(1.15); p.footL.rotation.y = 0.25; p.footR.rotation.y = -0.25; scene.add(p); return p; }
+// ailerons « vus de ses yeux » : épais, arrondis, face intérieure claire, bord sombre. Leur pivot est un peu devant l'œil
+// (tricherie de caméra : les vrais ailerons du modèle sont derrière lui et n'entrent jamais dans le cadre).
+let POVFG = null, POVFM = null;
+function povFlipGeo() { if (POVFG) return POVFG; const g = new T.SphereGeometry(1, 48, 32), p = g.attributes.position, c = [], L = 0.46, W = 0.13, TK = 0.08;
+  const dark = col(0.03, 0.04, 0.08), light = col(0.86, 0.85, 0.83), tmp = new T.Color();
+  for (let i = 0; i < p.count; i++) { const y = p.getY(i), r = Math.sqrt(Math.max(1e-9, 1 - y * y)), cx = r < 1e-4 ? 0 : p.getX(i) / r, cz = r < 1e-4 ? 0 : p.getZ(i) / r, u = (1 + y) / 2, s = Math.sqrt(Math.sin(Math.PI * u));
+    const w = W * s * (1 - 0.3 * u) * (0.8 + 0.2 * Math.min(1, u * 4)), th = TK * s * (1 - 0.5 * u);
+    p.setXYZ(i, cx * w + 0.06 * u * u, u * L, cz * th + 0.05 * u * u - 0.03 * cx * cx);
+    const k = sm(-0.45, 0.3, cz), e = Math.max(sm(0.6, 0.92, Math.abs(cx)), sm(0.8, 0.97, u)) * (1 - k); tmp.copy(light).lerp(dark, Math.max(k, 0.85 * e)); c.push(tmp.r, tmp.g, tmp.b); }
+  g.setAttribute('color', new T.Float32BufferAttribute(c, 3)); g.computeVertexNormals(); return (POVFG = g); }
+function povFlippers(p) { p.fl.visible = false; p.fr.visible = false;
+  const mat = POVFM || (POVFM = rimmed(matte(col(1, 1, 1), 0.72, { vertexColors: true, envMapIntensity: 0.35 }), [0.1, 0.17, 0.32], 2.5));
+  return [1, -1].map((s) => { const A = new T.Group(), B = new T.Group(), M = new T.Mesh(povFlipGeo(), mat); A.position.set(s * 0.27, 0.6, 0.34); A.add(B); B.add(M); p.add(A); M.castShadow = true;
+    M.scale.x = s;   // côté droit en miroir
+    // raise : 0 = vers le haut, π/2 = droit devant, π = pendant ; yaw : vers l'intérieur ; roll : rotation autour de l'aileron
+    return { A, B, M, s, set(raise, yaw, roll) { A.rotation.y = -s * yaw; B.rotation.x = raise; M.rotation.y = s * roll; } }; }); }
 // une empreinte de manchot (trois doigts vers l'avant), en texture douce posée sur la neige
 let PRINT = null;
 function printTex() { if (PRINT) return PRINT; const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'); g.filter = 'blur(1.5px)'; g.strokeStyle = 'rgba(255,255,255,1)'; g.lineCap = 'round';
@@ -81,18 +97,17 @@ function footprints(pts, hf, size = 0.11) { const m = new T.MeshStandardMaterial
 function povCam(p, yaw, pitch, o = {}) { const h = p.scale.x, e = new T.Vector3(0, 0.95 * h + (o.bob || 0), (o.ez || 0.27) * h).applyAxisAngle(new T.Vector3(0, 1, 0), p.rotation.y).add(p.position); cam.position.copy(e); const a = p.rotation.y + yaw; cam.up.set(Math.sin(o.roll || 0) * Math.cos(a), Math.cos(o.roll || 0), -Math.sin(o.roll || 0) * Math.sin(a)); cam.lookAt(e.x + Math.sin(a) * Math.cos(pitch), e.y + Math.sin(pitch), e.z + Math.cos(a) * Math.cos(pitch)); cam.fov = o.fov || 74; cam.near = 0.02; }
 PLANS.p04 = { dur: 6, fadeIn: 0, fadeOut: 0, build() { this.sky = makeSky({ au: 0.8 }); scene.fog = new T.FogExp2(col(0.035, 0.07, 0.13), 0.012);
     const hf = (x, z) => 0.5 * fbm(x * 0.06 + 3, z * 0.06, 4) + 0.1 * fbm(x * 0.4, z * 0.4, 3) + 0.025 * fbm(x * 2.2, z * 2.2, 3) - 0.3; this.hf = hf; terrain(240, 300, hf, snowMat(70)); mountains({ r: 300, h: 70, seed: 2, mask: (a) => 0.25 + 0.75 * sm(0.6, 1, Math.abs(Math.cos(a))) });
-    const L = moon([10, 14, 24], 1.1); this.p = povBody(); this.p.rotation.y = Math.PI; this.p.position.set(0, hf(0, 0) - 0.01, 0);
+    const L = moon([10, 14, 24], 1.1); this.p = povBody(); this.p.rotation.y = Math.PI; this.p.position.set(0, hf(0, 0) - 0.01, 0); this.fl = povFlippers(this.p);
     // ses traces : il est arrivé par la droite en arrondi, puis s'est tourné vers la lueur
     const tr = []; for (let i = 0; i < 26; i++) { const u = 1 - i / 25, x = -3.2 * Math.pow(u, 1.4), z = -1.1 * Math.sin(Math.PI * u * 0.9) * u + 0.05, dx = -3.2 * 1.4 * Math.pow(u + 0.01, 0.4), dz = -1.1 * (Math.sin(Math.PI * u * 0.9) + Math.PI * 0.9 * u * Math.cos(Math.PI * u * 0.9)), a = Math.atan2(dx, dz), sd = i % 2 ? 1 : -1;
       if (i < 25) tr.push([x + Math.cos(a) * 0.055 * sd, z - Math.sin(a) * 0.055 * sd, a + Math.PI]); } footprints(tr, hf);
     const rd = rng(4), list = []; for (let i = 0; i < 70; i++) { const s = rd() < 0.5 ? -1 : 1, x = s * (7 + rd() * 50), z = -14 - rd() * 80; list.push([x, hf(x, z), z, 3 + rd() * 4]); } forest(list);
     this.door = glow(col(1, 0.7, 0.3), 14, 1.6); this.door.position.set(0, 1.5, -60); scene.add(this.door); this.snow = snowfall(900, [30, 12, 30], { size: 0.07 }); },
   update(t) { this.sky.uniforms.t.value = t; const p = this.p, br = Math.sin(t * 1.6);
-    // il baisse les yeux (ventre, pattes), tourne la tête vers l'aileron gauche, puis le droit, et relève la tête vers la lueur
-    const dn = sm(0.2, 1.1, t) * (1 - sm(3.9, 5.0, t)), L = sm(1.15, 1.8, t) * (1 - sm(2.3, 2.85, t)), Rr = sm(2.55, 3.2, t) * (1 - sm(3.55, 4.1, t));
-    const lf = sm(0.95, 1.6, t) * (1 - sm(2.5, 3.1, t)), rf = sm(2.35, 3.0, t) * (1 - sm(3.75, 4.4, t));
-    p.fl.rotation.set(-0.15 - 0.55 * lf, 1.3 * Math.sin(t * 3.1) * lf, -0.22 - 1.0 * lf + 0.04 * br); p.fr.rotation.set(-0.15 - 0.55 * rf, -1.3 * Math.sin(t * 3.1 + 0.8) * rf, 0.22 + 1.0 * rf - 0.04 * br);
-    p.rotation.z = 0.02 * Math.sin(t * 1.1) + 0.03 * (Rr - L); povCam(p, 1.2 * (Rr - L), lerp(0.03, -0.98, dn) + 0.28 * (L + Rr) + 0.02 * Math.sin(t * 1.3), { fov: 76, bob: 0.004 * br, roll: 0.06 * (Rr - L), ez: 0.3 }); this.snow.tick(t, cam.position); } };
+    // il baisse les yeux (ventre, pattes), lève lentement ses deux ailerons devant lui, les tourne un peu, puis relève la tête vers la lueur
+    const dn = sm(0.15, 1.3, t) * (1 - sm(3.9, 5.2, t)), up = sm(0.8, 2.9, t) * (1 - 0.6 * sm(4.0, 5.6, t));
+    this.fl.forEach((f, i) => { const tw = Math.sin(Math.PI * sm(2.5 + 0.2 * i, 4.0 + 0.2 * i, t)); f.set(lerp(Math.PI - 0.12, 1.22, up) + 0.03 * Math.sin(t * 1.4 + i * 2), lerp(0.05, 0.26, up), lerp(0.35, -0.15, up) + 1.05 * tw); });
+    p.rotation.z = 0.02 * Math.sin(t * 1.1); povCam(p, 0.1 * Math.sin(2 * Math.PI * sm(2.4, 4.1, t)), lerp(0.03, -0.9, dn) + 0.42 * up * dn + 0.015 * Math.sin(t * 1.3), { fov: 76, bob: 0.004 * br, ez: 0.3 }); this.snow.tick(t, cam.position); } };
 
 // p05 : les portes de neuf heures : une file d'arches de glace dans la neige, la première s'ouvre sur une lumière dorée
 PLANS.p05 = { dur: 6, fadeIn: 0, fadeOut: 0, halo: 1.0, build() { this.sky = makeSky({ au: 0.6 }); scene.fog = new T.FogExp2(col(0.035, 0.07, 0.13), 0.014);
