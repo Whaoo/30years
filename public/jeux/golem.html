@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>La nuit du Golem</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root { --or: #ffcf7a; --or2: #ff9a3c; --nuit: #070d1c; --glace: #bfe3ff; --texte: #eef3ff; }
+  html, body { margin: 0; height: 100%; background: var(--nuit); overflow: hidden; color: var(--texte); font-family: Inter, system-ui, sans-serif; -webkit-user-select: none; user-select: none; touch-action: none; }
+  canvas#gl { display: block; position: fixed; inset: 0; width: 100%; height: 100%; }
+  #hud { position: fixed; inset: 0; pointer-events: none; }
+  #hud .bar { position: absolute; top: max(12px, env(safe-area-inset-top)); left: max(14px, env(safe-area-inset-left)); right: max(14px, env(safe-area-inset-right)); display: flex; gap: 14px; align-items: flex-start; }
+  #act { display: flex; flex-direction: column; gap: 2px; padding: 8px 12px; border-radius: 12px; background: rgba(6, 12, 26, 0.62); border: 1px solid rgba(255, 207, 122, 0.25); }
+  #actT { font: 600 12px/1.2 Inter, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--or); }
+  #obj { font: 800 20px/1.1 Fraunces, Georgia, serif; }
+  #warm { --k: 1; margin-top: 6px; width: min(210px, 34vw); height: 12px; border-radius: 99px; background: rgba(6, 12, 26, 0.7); border: 1px solid rgba(255, 255, 255, 0.18); position: relative; overflow: hidden; }
+  #warm::before { content: ''; position: absolute; inset: 0; width: calc(var(--k) * 100%); background: linear-gradient(90deg, #ff6b2e, #ffcf7a); border-radius: 99px; transition: width .2s; }
+  #warm.low::before { background: linear-gradient(90deg, #4aa8ff, #bfe3ff); }
+  #warmL { font: 600 11px Inter, sans-serif; color: #c9d6ee; margin-top: 4px; }
+  #right { margin-left: auto; text-align: right; padding: 8px 12px; border-radius: 12px; background: rgba(6, 12, 26, 0.62); }
+  #score { font: 800 20px/1.1 Fraunces, Georgia, serif; color: var(--or); } #clock { font: 600 12px Inter, sans-serif; color: #c9d6ee; }
+  #hint { position: fixed; left: 50%; transform: translateX(-50%); bottom: max(18px, env(safe-area-inset-bottom)); max-width: min(560px, 86vw); text-align: center; padding: 8px 14px; border-radius: 12px; background: rgba(6, 12, 26, 0.6); font: 600 14px/1.35 Inter, sans-serif; color: #e8f0ff; pointer-events: none; }
+  #toast { position: fixed; left: 50%; top: 22%; transform: translate(-50%, -8px); opacity: 0; transition: opacity .25s, transform .25s; padding: 10px 18px; border-radius: 99px; background: rgba(6, 12, 26, 0.7); font: 700 16px Inter, sans-serif; pointer-events: none; white-space: nowrap; }
+  #toast.on { opacity: 1; transform: translate(-50%, 0); } #toast.gold { color: var(--or); border: 1px solid rgba(255, 207, 122, .5); } #toast.cold { color: var(--glace); }
+  #big { position: fixed; left: 50%; top: 38%; transform: translate(-50%, -50%); text-align: center; pointer-events: none; opacity: 0; }
+  #big.on { animation: big 3.4s ease forwards; } #big small { display: block; font: 600 14px Inter; letter-spacing: .18em; text-transform: uppercase; color: var(--or); } #big b { display: block; font: 800 clamp(34px, 7vw, 64px)/1.05 Fraunces, Georgia, serif; text-shadow: 0 2px 24px rgba(0, 0, 0, .6); } #big span { display: block; margin-top: 6px; font: 600 15px Inter; color: #dbe6ff; }
+  @keyframes big { 0% { opacity: 0; transform: translate(-50%, -40%); } 12% { opacity: 1; transform: translate(-50%, -50%); } 80% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -56%); } }
+  #screen { position: fixed; inset: 0; display: grid; place-items: center; background: radial-gradient(ellipse at 50% 60%, rgba(7, 13, 28, 0.2), rgba(7, 13, 28, 0.78)); padding: 16px; overflow: auto; }
+  #screen[hidden], #hud[hidden], #hint[hidden], #pad[hidden] { display: none; }
+  .card { width: min(560px, 100%); padding: 26px 28px; border-radius: 20px; background: rgba(8, 14, 30, 0.86); border: 1px solid rgba(255, 207, 122, 0.28); box-shadow: 0 20px 60px rgba(0, 0, 0, .5); }
+  .small-card { width: auto; text-align: center; }
+  .eyebrow { margin: 0 0 4px; font: 600 12px Inter; letter-spacing: .14em; text-transform: uppercase; color: var(--or); }
+  h1 { margin: 0 0 10px; font: 800 clamp(30px, 6vw, 46px)/1.05 Fraunces, Georgia, serif; } h1 small { font-size: .5em; color: #c9d6ee; } h2 { font: 800 28px Fraunces, Georgia, serif; margin: 0 0 14px; }
+  .lead { margin: 0 0 14px; font: italic 400 16px/1.45 Georgia, serif; color: #dbe6ff; }
+  ol { margin: 0 0 14px; padding-left: 20px; } li { margin: 0 0 8px; font: 400 14.5px/1.4 Inter; color: #dbe6ff; } li b { display: block; color: var(--or); font-weight: 700; }
+  .keys { font: 400 13.5px Inter; color: #c9d6ee; } .keys b { color: #fff; }
+  .small { font: 400 12.5px Inter; color: #9fb0d0; margin: 10px 0 0; }
+  .btn { display: inline-block; margin-top: 6px; padding: 12px 24px; border: 0; border-radius: 99px; background: linear-gradient(180deg, #ffd88f, #ff9a3c); color: #2a1300; font: 700 16px Inter; cursor: pointer; pointer-events: auto; }
+  .end table { width: 100%; border-collapse: collapse; margin: 6px 0 14px; font: 400 14px Inter; } .end td { padding: 6px 4px; border-bottom: 1px solid rgba(255, 255, 255, .08); } .end td:nth-child(2) { color: #9fb0d0; } .end td:last-child { text-align: right; font-weight: 700; color: var(--or); }
+  .grade { display: inline-block; margin: 0 0 8px; padding: 4px 12px; border-radius: 99px; font: 700 14px Inter; background: rgba(255, 207, 122, .15); color: var(--or); }
+  #arrow { position: fixed; pointer-events: none; font: 800 34px Inter; color: var(--or); text-shadow: 0 0 12px rgba(255, 160, 60, .9); }
+  #arrow[hidden] { display: none; }
+  #pad { position: fixed; inset: auto 0 0 0; height: 0; }
+  #stick { position: fixed; left: max(22px, env(safe-area-inset-left)); bottom: max(26px, env(safe-area-inset-bottom)); width: 128px; height: 128px; border-radius: 50%; background: rgba(8, 14, 30, .45); border: 2px solid rgba(255, 255, 255, .25); touch-action: none; }
+  #stick i { position: absolute; left: 39px; top: 39px; width: 50px; height: 50px; border-radius: 50%; background: rgba(255, 207, 122, .75); }
+  .pb { position: fixed; right: max(22px, env(safe-area-inset-right)); width: 82px; height: 82px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, .3); background: rgba(8, 14, 30, .5); color: #fff; font: 700 14px Inter; touch-action: none; }
+  #bJump { bottom: max(26px, env(safe-area-inset-bottom)); } #bThrow { bottom: calc(max(26px, env(safe-area-inset-bottom)) + 96px); right: calc(max(22px, env(safe-area-inset-right)) + 40px); background: rgba(255, 154, 60, .45); }
+  @media (max-width: 760px) { #obj, #score { font-size: 17px; } #hint { bottom: calc(max(18px, env(safe-area-inset-bottom)) + 150px); font-size: 13px; } #toast { font-size: 14px; white-space: normal; text-align: center; width: max-content; max-width: 86vw; } }
+</style>
+</head>
+<body>
+<div id="hud" hidden><div class="bar">
+  <div id="act"><span id="actT"></span><span id="obj"></span><div id="warm"></div><span id="warmL">Chaleur</span></div>
+  <div id="right"><div id="score">0 pts</div><div id="clock">0:00</div></div>
+</div></div>
+<div id="hint" hidden></div>
+<div id="toast"></div>
+<div id="arrow" hidden>➜</div>
+<div id="big"></div>
+<div id="pad" hidden><div id="stick"><i></i></div><button class="pb" id="bThrow">Lancer</button><button class="pb" id="bJump">Sauter</button></div>
+<div id="screen" hidden></div>
+<script src="lib/three.min.js"></script>
+<script src="golem-js/g2-sim.js"></script>
+<script src="golem-js/g6-robot.js"></script>
+<script src="golem-js/g1-kit.js"></script>
+<script src="golem-js/g3-scene.js"></script>
+<script src="golem-js/g4-jeu.js"></script>
+</body>
+</html>

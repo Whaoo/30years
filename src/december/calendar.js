@@ -50,8 +50,8 @@ export const DOORS = [
         pitch: 'Un éclat brille au creux de la main du Golem. Il dort. Pour l’instant.' },
     { d: 23, title: 'À la queue leu leu', game: 'mings', tries: 1, shards: 1, island: 'sapins', kind: 'Grand jeu',
         pitch: 'Sous le fort du Golem, un éclat brille au fond des grottes de glace : les petits de l’école y vont à la queue leu leu, guide-les sans en perdre un.' },
-    { d: 24, title: 'La nuit de Noël', game: 'golem', tries: 4, shards: 1, island: 'sapins', kind: 'Final',
-        pitch: 'Face au Golem : le dernier éclat est dans son cœur.' }
+    { d: 24, title: 'La nuit de Noël', game: 'golem', tries: 2, shards: 1, island: 'sapins', kind: 'Final',
+        pitch: 'Le dernier éclat est dans son cœur, glacé : on ne va pas le battre, on va le réchauffer.' }
 ];
 export const SHARDS_TOTAL = DOORS.reduce((n, p) => n + p.shards, 0); // 24
 
