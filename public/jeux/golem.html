@@ -12,24 +12,32 @@
   canvas#gl { display: block; position: fixed; inset: 0; width: 100%; height: 100%; }
   #hud { position: fixed; inset: 0; pointer-events: none; }
   #hud .bar { position: absolute; top: max(12px, env(safe-area-inset-top)); left: max(14px, env(safe-area-inset-left)); right: max(14px, env(safe-area-inset-right)); display: flex; gap: 14px; align-items: flex-start; }
+  #noir { position: fixed; inset: 0; background: #000; opacity: 0; pointer-events: none; }
   #act { display: flex; flex-direction: column; gap: 2px; padding: 8px 12px; border-radius: 12px; background: rgba(6, 12, 26, 0.62); border: 1px solid rgba(255, 207, 122, 0.25); }
   #actT { font: 600 12px/1.2 Inter, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--or); }
   #obj { font: 800 20px/1.1 Fraunces, Georgia, serif; }
   #warm { --k: 1; margin-top: 6px; width: min(210px, 34vw); height: 12px; border-radius: 99px; background: rgba(6, 12, 26, 0.7); border: 1px solid rgba(255, 255, 255, 0.18); position: relative; overflow: hidden; }
-  #warm::before { content: ''; position: absolute; inset: 0; width: calc(var(--k) * 100%); background: linear-gradient(90deg, #ff6b2e, #ffcf7a); border-radius: 99px; transition: width .2s; }
-  #warm.low::before { background: linear-gradient(90deg, #4aa8ff, #bfe3ff); }
+  #warm::before { content: ''; position: absolute; inset: 0; transform: translateX(calc((var(--k) - 1) * 100%)); background: linear-gradient(90deg, #ff6b2e, #ffcf7a); transition: transform .2s; will-change: transform; }
+  #warm::after { content: ''; position: absolute; inset: 0; transform: translateX(calc((var(--k) - 1) * 100%)); background: linear-gradient(90deg, #4aa8ff, #bfe3ff); opacity: 0; transition: transform .2s, opacity .3s; will-change: transform, opacity; }
+  #warm.low::after { opacity: 1; }
   #warmL { font: 600 11px Inter, sans-serif; color: #c9d6ee; margin-top: 4px; }
-  #right { margin-left: auto; text-align: right; padding: 8px 12px; border-radius: 12px; background: rgba(6, 12, 26, 0.62); }
+  #right { position: relative; margin-left: auto; text-align: right; padding: 8px 12px; border-radius: 12px; background: rgba(6, 12, 26, 0.62); }
   #score { font: 800 20px/1.1 Fraunces, Georgia, serif; color: var(--or); } #clock { font: 600 12px Inter, sans-serif; color: #c9d6ee; }
+  #bonus { font: 600 12.5px Inter, sans-serif; color: #ffe2ad; white-space: pre; margin-top: 3px; }
+  #plan { position: absolute; top: 100%; right: 0; margin-top: 8px; text-align: center; } #carte { display: block; width: 138px; height: 138px; margin-left: auto; } #lieu { display: block; margin-top: 3px; width: max-content; max-width: 190px; margin-left: auto; text-align: right; font: italic 600 13px Fraunces, Georgia, serif; color: #dbe6ff; text-shadow: 0 1px 6px #000; }
+  #danger { position: fixed; pointer-events: none; font: 800 34px Inter; color: #8fc3ff; text-shadow: 0 0 12px rgba(60, 130, 255, .9); } #danger[hidden] { display: none; }
+  #conte { position: fixed; left: 50%; bottom: max(18px, env(safe-area-inset-bottom)); transform: translate(-50%, 14px); opacity: 0; transition: opacity .5s, transform .5s; display: flex; gap: 16px; align-items: center; max-width: min(620px, 90vw); padding: 10px 22px 10px 12px; border-radius: 16px; background: rgba(6, 12, 26, .82); border: 1px solid rgba(255, 207, 122, .4); pointer-events: none; } #conte.on { opacity: 1; transform: translate(-50%, 0); }
+  #gravure { width: 84px; height: 112px; flex: none; } #conteN { display: block; font: 600 11.5px Inter; letter-spacing: .14em; text-transform: uppercase; color: var(--or); margin-bottom: 4px; } #conteT { font: italic 600 18px/1.35 Fraunces, Georgia, serif; }
   #hint { position: fixed; left: 50%; transform: translateX(-50%); bottom: max(18px, env(safe-area-inset-bottom)); max-width: min(560px, 86vw); text-align: center; padding: 8px 14px; border-radius: 12px; background: rgba(6, 12, 26, 0.6); font: 600 14px/1.35 Inter, sans-serif; color: #e8f0ff; pointer-events: none; }
   #toast { position: fixed; left: 50%; top: 22%; transform: translate(-50%, -8px); opacity: 0; transition: opacity .25s, transform .25s; padding: 10px 18px; border-radius: 99px; background: rgba(6, 12, 26, 0.7); font: 700 16px Inter, sans-serif; pointer-events: none; white-space: nowrap; }
-  #toast.on { opacity: 1; transform: translate(-50%, 0); } #toast.gold { color: var(--or); border: 1px solid rgba(255, 207, 122, .5); } #toast.cold { color: var(--glace); }
+  #toast, #conte, #big { will-change: opacity, transform; }   /* chacun sa couche, prête d'avance */
+  #toast.on { opacity: 1; transform: translate(-50%, 0); } #toast.gold { color: var(--or); } #toast.cold { color: var(--glace); }
   #big { position: fixed; left: 50%; top: 38%; transform: translate(-50%, -50%); text-align: center; pointer-events: none; opacity: 0; }
   #big.on { animation: big 3.4s ease forwards; } #big small { display: block; font: 600 14px Inter; letter-spacing: .18em; text-transform: uppercase; color: var(--or); } #big b { display: block; font: 800 clamp(34px, 7vw, 64px)/1.05 Fraunces, Georgia, serif; text-shadow: 0 2px 24px rgba(0, 0, 0, .6); } #big span { display: block; margin-top: 6px; font: 600 15px Inter; color: #dbe6ff; }
   @keyframes big { 0% { opacity: 0; transform: translate(-50%, -40%); } 12% { opacity: 1; transform: translate(-50%, -50%); } 80% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -56%); } }
   #screen { position: fixed; inset: 0; display: grid; place-items: center; background: radial-gradient(ellipse at 50% 60%, rgba(7, 13, 28, 0.2), rgba(7, 13, 28, 0.78)); padding: 16px; overflow: auto; }
   #screen[hidden], #hud[hidden], #hint[hidden], #pad[hidden] { display: none; }
-  .card { width: min(560px, 100%); padding: 26px 28px; border-radius: 20px; background: rgba(8, 14, 30, 0.86); border: 1px solid rgba(255, 207, 122, 0.28); box-shadow: 0 20px 60px rgba(0, 0, 0, .5); }
+  .card { box-sizing: border-box; width: min(560px, 100%); padding: 26px 28px; border-radius: 20px; background: rgba(8, 14, 30, 0.86); border: 1px solid rgba(255, 207, 122, 0.28); box-shadow: 0 20px 60px rgba(0, 0, 0, .5); }
   .small-card { width: auto; text-align: center; }
   .eyebrow { margin: 0 0 4px; font: 600 12px Inter; letter-spacing: .14em; text-transform: uppercase; color: var(--or); }
   h1 { margin: 0 0 10px; font: 800 clamp(30px, 6vw, 46px)/1.05 Fraunces, Georgia, serif; } h1 small { font-size: .5em; color: #c9d6ee; } h2 { font: 800 28px Fraunces, Georgia, serif; margin: 0 0 14px; }
@@ -37,7 +45,9 @@
   ol { margin: 0 0 14px; padding-left: 20px; } li { margin: 0 0 8px; font: 400 14.5px/1.4 Inter; color: #dbe6ff; } li b { display: block; color: var(--or); font-weight: 700; }
   .keys { font: 400 13.5px Inter; color: #c9d6ee; } .keys b { color: #fff; }
   .small { font: 400 12.5px Inter; color: #9fb0d0; margin: 10px 0 0; }
+
   .btn { display: inline-block; margin-top: 6px; padding: 12px 24px; border: 0; border-radius: 99px; background: linear-gradient(180deg, #ffd88f, #ff9a3c); color: #2a1300; font: 700 16px Inter; cursor: pointer; pointer-events: auto; }
+  .btn:disabled { background: #33415e; color: #b9c8e6; cursor: default; }
   .end table { width: 100%; border-collapse: collapse; margin: 6px 0 14px; font: 400 14px Inter; } .end td { padding: 6px 4px; border-bottom: 1px solid rgba(255, 255, 255, .08); } .end td:nth-child(2) { color: #9fb0d0; } .end td:last-child { text-align: right; font-weight: 700; color: var(--or); }
   .grade { display: inline-block; margin: 0 0 8px; padding: 4px 12px; border-radius: 99px; font: 700 14px Inter; background: rgba(255, 207, 122, .15); color: var(--or); }
   #arrow { position: fixed; pointer-events: none; font: 800 34px Inter; color: var(--or); text-shadow: 0 0 12px rgba(255, 160, 60, .9); }
@@ -47,20 +57,24 @@
   #stick i { position: absolute; left: 39px; top: 39px; width: 50px; height: 50px; border-radius: 50%; background: rgba(255, 207, 122, .75); }
   .pb { position: fixed; right: max(22px, env(safe-area-inset-right)); width: 82px; height: 82px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, .3); background: rgba(8, 14, 30, .5); color: #fff; font: 700 14px Inter; touch-action: none; }
   #bJump { bottom: max(26px, env(safe-area-inset-bottom)); } #bThrow { bottom: calc(max(26px, env(safe-area-inset-bottom)) + 96px); right: calc(max(22px, env(safe-area-inset-right)) + 40px); background: rgba(255, 154, 60, .45); }
-  @media (max-width: 760px) { #obj, #score { font-size: 17px; } #hint { bottom: calc(max(18px, env(safe-area-inset-bottom)) + 150px); font-size: 13px; } #toast { font-size: 14px; white-space: normal; text-align: center; width: max-content; max-width: 86vw; } }
+  @media (max-width: 760px) { #obj, #score { font-size: 17px; } #hint { bottom: auto; top: calc(max(12px, env(safe-area-inset-top)) + 208px); font-size: 13px; max-width: 80vw; width: max-content; } #toast { top: 32%; } body:has(#conte.on) #toast { top: 40%; } #big { top: 47%; } #big span { max-width: 300px; margin-left: auto; margin-right: auto; } .card { padding: 20px; } #carte { width: 104px; height: 104px; } #conte { bottom: auto; top: calc(max(12px, env(safe-area-inset-top)) + 206px); width: 84vw; } #conteT { font-size: 15px; } #gravure { width: 60px; height: 80px; } #toast { font-size: 14px; white-space: normal; text-align: center; width: max-content; max-width: 86vw; } }
+  /* téléphone couché : la petite carte passe à gauche du score, l'écran titre tient sans défiler */
+  @media (max-height: 480px) { #plan { top: 0; right: 100%; margin: 0 12px 0 0; } #carte { width: 104px; height: 104px; } #hint { font-size: 13px; max-width: 46vw; top: auto; bottom: 12px; } #toast { top: 24%; } #big { top: 46%; } #conte { top: auto; bottom: 10px; width: auto; max-width: 54vw; } #conteT { font-size: 14px; } #gravure { width: 54px; height: 72px; } .card { width: min(780px, 94vw); padding: 14px 22px; } .card h1 { font-size: 26px; margin-bottom: 4px; } .card .lead { font-size: 14px; margin-bottom: 8px; } .card ol { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; padding-left: 14px; margin-bottom: 6px; } .card li { font-size: 12.5px; margin: 0; } .card .keys { font-size: 12.5px; margin: 6px 0; } .card .small { display: inline-block; margin: 0 0 0 14px; max-width: 60%; vertical-align: middle; } .card .btn { padding: 9px 22px; } .end table { margin: 2px 0 6px; columns: 2; } .end td { padding: 2px 4px; font-size: 12.5px; } }
 </style>
 </head>
 <body>
 <div id="hud" hidden><div class="bar">
   <div id="act"><span id="actT"></span><span id="obj"></span><div id="warm"></div><span id="warmL">Chaleur</span></div>
-  <div id="right"><div id="score">0 pts</div><div id="clock">0:00</div></div>
+  <div id="right"><div id="score">0 pts</div><div id="clock">0:00</div><div id="bonus"></div><div id="plan"><canvas id="carte"></canvas><span id="lieu"></span></div></div>
 </div></div>
+<div id="noir"></div>
 <div id="hint" hidden></div>
+<div id="conte"><canvas id="gravure" width="384" height="512"></canvas><div><span id="conteN"></span><span id="conteT"></span></div></div>
 <div id="toast"></div>
-<div id="arrow" hidden>➜</div>
+<div id="arrow" hidden>➜</div><div id="danger" hidden>➜</div>
 <div id="big"></div>
 <div id="pad" hidden><div id="stick"><i></i></div><button class="pb" id="bThrow">Lancer</button><button class="pb" id="bJump">Sauter</button></div>
-<div id="screen" hidden></div>
+<div id="screen"><div class="card"><p class="eyebrow">Porte 24 · La nuit de Noël</p><h1>La nuit du Golem</h1><p class="lead">Le fort se prépare…</p></div></div>
 <script src="lib/three.min.js"></script>
 <script src="golem-js/g2-sim.js"></script>
 <script src="golem-js/g6-robot.js"></script>

@@ -238,27 +238,35 @@ function chisel(geo, amp, freq, seed = 0) { const p = geo.attributes.position, n
 function iceGolemMat(g, o = {}) { const m = new T.MeshPhysicalMaterial({ color: col(0.016, 0.045, 0.1), roughness: o.rough ?? 0.12, metalness: 0, transmission: 0.3, thickness: 4, ior: 1.31,
     attenuationColor: col(0.01, 0.06, 0.18), attenuationDistance: 1.6, clearcoat: o.cc ?? 1, clearcoatRoughness: o.ccr ?? 0.1, envMapIntensity: 1.3, normalScale: new T.Vector2(0.35, 0.35) });
   m.normalMap = ICE_N.clone(); m.normalMap.needsUpdate = true; m.normalMap.repeat.set(3, 3);
-  const U = g.coreU || { coreV: { value: new T.Vector3(0, 0, 1e4) }, coreCol: { value: col(1, 0.55, 0.18) }, coreR: { value: 3 }, veinK: { value: 1 } }; g.coreU = U;
+  const U = g.coreU || { coreV: { value: new T.Vector3(0, 0, 1e4) }, coreCol: { value: col(1, 0.55, 0.18) }, coreR: { value: 3 }, veinK: { value: 1 }, fis: { value: Array.from({ length: 6 }, () => new T.Vector4(0, 0, 1e4, 0)) }, fisC: { value: Array.from({ length: 6 }, () => col(1, 0.6, 0.2)) } }; g.coreU = U;
   m.onBeforeCompile = (sh) => { Object.assign(sh.uniforms, U);
     sh.vertexShader = 'varying vec3 vObj;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvObj = position;');
-    sh.fragmentShader = 'varying vec3 vObj; uniform vec3 coreV, coreCol; uniform float coreR, veinK;\n'
+    sh.fragmentShader = 'varying vec3 vObj; uniform vec3 coreV, coreCol; uniform float coreR, veinK; uniform vec4 fis[6]; uniform vec3 fisC[6];\n'
       + 'float gh(vec3 p){ return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }\n'
       + 'float gn(vec3 p){ vec3 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(mix(gh(i), gh(i + vec3(1,0,0)), f.x), mix(gh(i + vec3(0,1,0)), gh(i + vec3(1,1,0)), f.x), f.y), mix(mix(gh(i + vec3(0,0,1)), gh(i + vec3(1,0,1)), f.x), mix(gh(i + vec3(0,1,1)), gh(i + vec3(1,1,1)), f.x), f.y), f.z); }\n'
       // fissures de glace : bords des cellules de Voronoï (F2 - F1), traits droits qui se ramifient
       + 'vec3 h3(vec3 p){ p = vec3(dot(p, vec3(127.1, 311.7, 74.7)), dot(p, vec3(269.5, 183.3, 246.1)), dot(p, vec3(113.5, 271.9, 124.6))); return fract(sin(p) * 43758.5453); }\n'
       + 'float cell(vec3 p){ vec3 i = floor(p), f = fract(p); float d1 = 9., d2 = 9.; for (int x = -1; x <= 1; x++) for (int y = -1; y <= 1; y++) for (int z = -1; z <= 1; z++) { vec3 c = vec3(float(x), float(y), float(z)), r = c + h3(i + c) - f; float d = dot(r, r); if (d < d1) { d2 = d1; d1 = d; } else if (d < d2) d2 = d; } return sqrt(d2) - sqrt(d1); }\n'
-      + 'float crack(vec3 p, float w){ float c = cell(p); return 1. - smoothstep(0., w + 1.5 * fwidth(c), c); }\n'
-      + sh.fragmentShader.replace('#include <dithering_fragment>', `
-      vec3 vp = -vViewPosition; float d = length(vp - coreV), inner = exp(-d * d / (coreR * coreR)), halo = exp(-d * d / (2.4 * coreR * coreR));
+      // (la finesse d'un pixel est calculée une fois, dehors : les fêlures ne coûtent que là où on les voit)
+      + 'float crack(vec3 p, float w){ float c = cell(p); return 1. - smoothstep(0., w, c); }\n'
+      + sh.fragmentShader.replace('#include <dithering_fragment>', o.leger ? `
+      float px = length(fwidth(vObj)), fr = pow(1. - clamp(dot(normalize(vNormal), normalize(vViewPosition)), 0., 1.), 2.2), loin = .05 * smoothstep(34., 15., length(vViewPosition));
+      if (loin > 0.) { loin *= smoothstep(.42, .7, gn(vObj * .3 + 2.)); if (loin > .002) { float n1 = gn(vObj * .6); gl_FragColor.rgb += vec3(.25, .5, .9) * loin * crack(vObj * .8 + .5 * vec3(n1, 1. - n1, n1 * .5), .016 + .7 * px); } }
+      gl_FragColor.rgb += vec3(.12, .24, .48) * fr * (.3 + .7 * clamp(normalize(vNormal).y * .5 + .6, 0., 1.)) * .45;
+      #include <dithering_fragment>` : `
+      float px = length(fwidth(vObj)); vec3 vp = -vViewPosition; float d = length(vp - coreV), inner = exp(-d * d / (coreR * coreR)), halo = exp(-d * d / (2.4 * coreR * coreR));
       float fr = pow(1. - clamp(dot(normalize(vNormal), normalize(vViewPosition)), 0., 1.), 2.2);
       vec3 q = vObj * .5 + .35 * vec3(gn(vObj * .6), gn(vObj * .6 + 5.), gn(vObj * .6 + 9.));
-      float veins = max(crack(q, .022) * smoothstep(.3, .6, gn(vObj * .35 + 2.)), .7 * crack(q * 2.4 + 3., .016) * smoothstep(.45, .75, gn(vObj * 1.3)));
+      float veins = max(crack(q, .02 + .35 * px) * smoothstep(.3, .6, gn(vObj * .35 + 2.)), .7 * crack(q * 2.4 + 3., .015 + .8 * px) * smoothstep(.45, .75, gn(vObj * 1.3)));
       gl_FragColor.rgb += coreCol * inner * inner * (.2 + .8 * (1. - fr)) * (.55 + .45 * gn(vObj * 1.1 + 7.)) * .45 + coreCol * exp(-d * d / (.12 * coreR * coreR)) * 1.2;
       gl_FragColor.rgb += coreCol * veins * (1.2 * inner + .35 * halo) * veinK;
       gl_FragColor.rgb += vec3(.25, .5, .9) * veins * .07 * (1. - inner);
+      // les six fissures du jeu : là où elles sont, les fêlures de la glace s'allument (bleu : froide, or : rallumée)
+      { float pres = 0.; vec3 cf = vec3(0.); for (int i = 0; i < 6; i++) { float e = length(vp - fis[i].xyz), k = fis[i].w * smoothstep(2.1, .2, e); pres = max(pres, k); cf += fisC[i] * k * 1.6 * smoothstep(1.7, .3, e); }
+        if (pres > .01) { float v2 = max(crack(q * 1.7 + 1., .045 + .5 * px), .8 * crack(q * 3.6 + 5., .032 + 1.1 * px)); gl_FragColor.rgb += cf * (1.5 * v2 + .10); } }
       gl_FragColor.rgb += vec3(.12, .24, .48) * fr * (.3 + .7 * clamp(normalize(vNormal).y * .5 + .6, 0., 1.)) * .45;
       #include <dithering_fragment>`); };
-  return m; }
+  m.userData.cle = o.leger ? 'leger' : 'golem'; return m; }
 function golem() { const g = new T.Group(), ice = iceGolemMat(g), ice2 = iceGolemMat(g, { rough: 0.3, cc: 0.2, ccr: 0.45 });
   const add = (geo, x = 0, y = 0, z = 0, par = g, mat = ice) => { const m = new T.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; par.add(m); return m; };
   const carve = (seed, k = 1) => (a, v) => 1 + k * (0.05 * Math.sin(a * 3 + seed) + 0.03 * Math.sin(a * 7 + v * 6 + seed * 2));
