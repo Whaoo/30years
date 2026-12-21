@@ -31,6 +31,11 @@
   #fiche { left: 50%; top: 44%; transform: translate(-50%, 0); width: min(420px, 86vw); background: rgba(4, 18, 32, 0.86); border: 1px solid rgba(244, 201, 93, 0.45); border-radius: 16px; padding: 14px 18px; text-align: center; animation: pop 0.35s ease-out; }
   #fiche b { display: block; font: 700 22px Fraunces, serif; color: var(--or); } #fiche em { display: block; font: italic 13px Lora, serif; opacity: 0.75; margin: 2px 0 6px; } #fiche span { font-size: 14px; line-height: 1.45; display: block; } #fiche u { text-decoration: none; display: block; margin-top: 6px; font-weight: 600; color: var(--or); }
   @keyframes pop { from { opacity: 0; transform: translate(-50%, 10px) scale(0.96); } }
+  .sonar { position: fixed; left: 0; top: 0; pointer-events: none; font-size: 13px; font-weight: 700; color: #9fd8ff; background: rgba(4, 16, 30, 0.55); border: 1px solid rgba(159, 216, 255, 0.45); border-radius: 999px; padding: 3px 9px; white-space: nowrap; will-change: transform, opacity; }
+  .sonar.or { color: var(--or); border-color: rgba(255, 207, 122, 0.55); }
+  #sonarRing { left: 50%; top: 50%; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%; border: 2px solid rgba(159, 216, 255, 0.7); opacity: 0; pointer-events: none; }
+  #sonarRing.on { animation: sonar 1.6s ease-out; } @keyframes sonar { 0% { opacity: 0.9; transform: scale(1); } 100% { opacity: 0; transform: scale(28); } }
+  #boutons button.off { opacity: 0.45; }
   #cap { left: 50%; bottom: max(14px, env(safe-area-inset-bottom)); transform: translateX(-50%); display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; background: var(--nuit); border-radius: 999px; padding: 6px 12px 6px 8px; }
   #fleche { width: 22px; height: 22px; display: block; } #fleche path { fill: var(--or); }
   .tac { pointer-events: auto; touch-action: none; }
@@ -66,13 +71,14 @@
   <div id="toast"></div>
   <div id="cap"><svg id="fleche" viewBox="0 0 24 24"><path d="M12 2 19 20 12 16 5 20z"/></svg><span id="capTxt"></span></div>
   <div id="manche" class="tac"><i></i></div>
-  <div id="boutons" class="tac"><button id="bMonte">▲<i>Monter</i></button><button id="bLampe">☀<i>Phares</i></button><button id="bCoule">▼<i>Couler</i></button><button id="bTurbo">»<i>Turbo</i></button></div>
+  <div id="boutons" class="tac"><button id="bMonte">▲<i>Monter</i></button><button id="bLampe">☀<i>Phares</i></button><button id="bCoule">▼<i>Couler</i></button><button id="bTurbo">»<i>Turbo</i></button><button id="bSonar">◎<i>Sonar</i></button></div>
+  <div id="sonarRing"></div>
 </div>
 <div id="titre" class="ecran"><div class="carte">
   <h1>Sous la banquise</h1>
   <p class="it">Une plongée sous la nuit polaire, des derniers rayons jusqu'au noir des abysses.</p>
-  <p>Observe ce qui vit et ce qui luit (approche-toi, garde-le bien en face), retrouve les 12 éclats tombés à la mer, cherche le carillon englouti… et ce qui dort tout en bas. Tu as 5 minutes d'air.</p>
-  <p class="touches" id="aide">Z Q S D ou flèches : avancer, tourner · E / A : monter, descendre · X : coulée · V : remontée · Maj : turbo · L : phares · souris : regarder autour</p>
+  <p>Observe ce qui vit et ce qui luit (approche-toi, garde-le bien en face), retrouve les 12 éclats tombés à la mer, cherche le carillon englouti… et ce qui dort tout en bas. Tu as 5 minutes d'air, et chaque éclat t'en redonne 8 secondes. Perdu ? Le sonar montre ce qui reste à trouver autour.</p>
+  <p class="touches" id="aide">Z Q S D ou flèches : avancer, tourner · E / A : monter, descendre · X : coulée · V : remontée · Maj : turbo · L : phares · R : sonar · souris : regarder autour</p>
   <button class="go" id="bPlonger" disabled>Préparation de la plongée…</button><button class="go alt" id="bBalade" hidden>Balade libre, sans chrono</button>
 </div></div>
 <div id="fin" class="ecran" hidden><div class="carte">
