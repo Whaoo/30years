@@ -266,6 +266,7 @@
       }
       g.putImageData(im, 0, 0);
     });
+    // uOct = x : son temps, y : son éveil, z : longueur des bras, w : ses ventouses allumées
     const tex = AB.tex(sk), uni = { value: new T.Vector4(0, 0, ARM, 0) }; tex.flipY = false;
     // dans le noir, ses ventouses luisent (comme chez certaines pieuvres des grands fonds)
     const glow = AB.tex(AB.canvas(512, 256, (g, w, h) => { g.fillStyle = '#000'; g.fillRect(0, 0, w, h); for (let i = 0; i < 46; i++) for (const dv of [-0.045, 0.045]) { const x = ((i + 0.5) / 46) * w, y = (0.75 + dv) * h, r = 3.2 * (1 - i / 60), gr = g.createRadialGradient(x, y, 0, x, y, r * 1.8); gr.addColorStop(0, 'rgba(120,255,235,1)'); gr.addColorStop(1, 'rgba(0,80,90,0)'); g.fillStyle = gr; g.fillRect(x - 8, y - 8, 16, 16); } })); glow.flipY = false;
@@ -284,7 +285,10 @@
             vec3 tg = normalize(c1 - c0), sd = normalize(cross(tg, vec3(0.0, 1.0, 0.0))), bn = cross(sd, tg);
             float rad = 1.55 * pow(1.0 - aArm.y, 0.8) + 0.05;
             objectNormal = sd * cos(aArm.z) + bn * sin(aArm.z); abArmP = c0 + objectNormal * rad; }`)
-        .replace('#include <begin_vertex>', '#include <begin_vertex>\n transformed = abArmP;');
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\n transformed = abArmP;').replace('void main() {', 'varying float abT; void main() { abT = aArm.y;');
+      // ses ventouses s'allument du bout des bras jusqu'à la tête (uOct.w : 0 à 1), puis des vagues les parcourent
+      s.fragmentShader = 'uniform vec4 uOct; varying float abT;\n' + s.fragmentShader.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+        { float fr = 1.0 - uOct.w * 1.25, on = smoothstep(fr, fr + 0.22, abT), bord = on * (1.0 - smoothstep(fr + 0.1, fr + 0.4, abT)); totalEmissiveRadiance *= 0.22 + on * (0.8 + 0.9 * pow(0.5 + 0.5 * sin(abT * 9.0 + uOct.x * 1.6), 3.0)) + bord * 2.2; }`);
     };
     const arms = new T.Mesh(ag, mat); arms.frustumCulled = false; G.add(arms);
     // le manteau et la tête
@@ -335,22 +339,23 @@
     // cachalots : ils plongent du crépuscule vers les abysses
     add(get('cachalot'), { nom: 'cachalot', cx: 30, cz: 430, rx: 170, rz: 150, d0: 70, d1: 150, v: 2.6, freq: 0.8, clear: 14 });
     add(clone('cachalot'), { nom: 'cachalot', cx: -60, cz: 520, rx: 150, rz: 110, d0: 120, d1: 120, v: 2.3, freq: 0.8, clear: 14, scale: 0.86 });
-    // orques : une troupe rapide le long de la banquise
-    for (let i = 0; i < 5; i++) add(i ? clone('orque') : get('orque'), { nom: 'orque', cx: -30, cz: 130, rx: 200, rz: 170, d0: 7, d1: 16, dn: 3, v: 5.2, freq: 2.2, scale: 0.8 + ((i * 7) % 5) * 0.07, off: [(i % 2 ? 1 : -1) * (3 + i * 2.2), -i * 0.8, -i * 4.5], link: i ? FA.animals.length - i : undefined, lag: i * 0.012 });
+    // orques : une troupe rapide le long de la banquise (ronde déplacée le 21/12 : elle traversait trois icebergs)
+    for (let i = 0; i < 5; i++) add(i ? clone('orque') : get('orque'), { nom: 'orque', cx: -70, cz: 190, rx: 200, rz: 170, d0: 7, d1: 16, dn: 3, v: 5.2, freq: 2.2, scale: 0.8 + ((i * 7) % 5) * 0.07, off: [(i % 2 ? 1 : -1) * (3 + i * 2.2), -i * 0.8, -i * 4.5], link: i ? FA.animals.length - i : undefined, lag: i * 0.012 });
     // narvals : sous la glace, près des trous
-    for (let i = 0; i < 6; i++) add(i ? clone('narval') : get('narval'), { nom: 'narval', cx: 150, cz: -110, rx: 80, rz: 64, d0: 5, d1: 12, dn: 2, v: 2.6, freq: 1.8, scale: 0.9 + (i % 3) * 0.08, off: [(i % 2 ? 1 : -1) * (1.5 + i), -i * 0.5, -i * 2.6], link: i ? FA.animals.length - i : undefined, lag: i * 0.02 });
+    for (let i = 0; i < 6; i++) add(i ? clone('narval') : get('narval'), { nom: 'narval', cx: 150, cz: -110, rx: 60, rz: 64, d0: 5, d1: 12, dn: 2, v: 2.6, freq: 1.8, scale: 0.9 + (i % 3) * 0.08, off: [(i % 2 ? 1 : -1) * (1.5 + i), -i * 0.5, -i * 2.6], link: i ? FA.animals.length - i : undefined, lag: i * 0.02 });
     // sans ombre portée, mais les grands animaux masquent bien la lumière : rien à faire de plus
 
     /* ----- en grand nombre : manchots et poissons ----- */
     const mk = (k, n) => { const src = get(k), body = src.children[0], m = new T.InstancedMesh(body.geometry, body.material, n); m.frustumCulled = false; m.ab = src.ab; scene.add(m); return m; };
     const mat4 = new T.Matrix4(), X = new T.Vector3(), Y = new T.Vector3(), Z = new T.Vector3(), UP = new T.Vector3(0, 1, 0);
-    const setI = (m, i, p, f, s) => { X.copy(f).normalize(); Z.crossVectors(X, UP).normalize(); Y.crossVectors(Z, X); mat4.makeBasis(X, Y, Z); mat4.scale(pA.set(s, s, s)); mat4.setPosition(p); m.setMatrixAt(i, mat4); };
+    const vEch = new T.Vector3();      // l'échelle a son propre vecteur : avec pA, elle écrasait la position (tous les manchots et les poissons au même point, jusqu'au 21/12)
+    const setI = (m, i, p, f, s) => { X.copy(f).normalize(); Z.crossVectors(X, UP).normalize(); Y.crossVectors(Z, X); mat4.makeBasis(X, Y, Z); mat4.scale(vEch.set(s, s, s)); mat4.setPosition(p); m.setMatrixAt(i, mat4); };
     const NPg = 16, peng = mk('manchot', NPg), pengs = [];
-    for (let i = 0; i < NPg; i++) pengs.push({ r: 20 + rnd() * 34, th: rnd() * 6.28, w: (rnd() < 0.5 ? 1 : -1) * (0.22 + rnd() * 0.2), d: 2.5 + rnd() * 9, ph: rnd() * 6, s: 0.9 + rnd() * 0.3 });
+    for (let i = 0; i < NPg; i++) pengs.push({ r: 9 + rnd() * 22, th: rnd() * 6.28, w: (rnd() < 0.5 ? 1 : -1) * (0.22 + rnd() * 0.2), d: 2.5 + rnd() * 9, ph: rnd() * 6, s: 1.3 + rnd() * 0.35 });
     const schools = [[-34, -24, 55], [95, -46, 185], [-120, -74, 330], [40, -110, 420]].map((c, k) => {
       const n = hi ? 240 : 110, m = mk('poisson', n), fish = [];
       for (let i = 0; i < n; i++) fish.push({ r: 1.5 + Math.pow(rnd(), 0.7) * 8.5, th: rnd() * 6.28, h: (rnd() - 0.5) * 9, w: 0.5 + rnd() * 0.4, s: 0.8 + rnd() * 0.6, ph: rnd() * 6 });
-      return { m, fish, cx: c[0], y: c[1], cz: c[2], k, sc: 0 };
+      return { m, fish, cx: c[0], y: c[1], cz: c[2], k, sc: 0, c: new T.Vector3(c[0], c[1], c[2]) };
     });
 
     /* ----- les méduses ----- */
@@ -374,8 +379,8 @@
     T_('orque', 34, (o) => { let b = 1e9; for (const a of FA.animals) if (a.nom === 'orque') { const d = a.piv.position.distanceTo(o.ref); if (d < b) { b = d; o.p.copy(a.piv.position); } } });
     T_('narval', 28, (o) => { let b = 1e9; for (const a of FA.animals) if (a.nom === 'narval') { const d = a.piv.position.distanceTo(o.ref); if (d < b) { b = d; o.p.copy(a.piv.position); } } });
     T_('manchot', 22, (o) => { let b = 1e9; for (const q of pengP) { const d = q.distanceTo(o.ref); if (d < b) { b = d; o.p.copy(q); } } });   // le plus proche (avant le 21/12 : toujours le premier)
-    T_('poisson', 24, (o) => { let b = 1e9; for (const s of schools) { const d = pB.set(s.cx, s.y, s.cz).distanceTo(o.ref); if (d < b) { b = d; o.p.copy(pB); } } });
-    T_('meduse', 16, (o) => { let b = 1e9; for (const j of jl) { const d = pB.set(j.x, j.y, j.z).distanceTo(o.ref); if (d < b) { b = d; o.p.copy(pB); } } });
+    T_('poisson', 24, (o) => { let b = 1e9; for (const s of schools) { const d = pB.copy(s.c).distanceTo(o.ref); if (d < b) { b = d; o.p.copy(pB); } } });
+    T_('meduse', 16, (o) => { let b = 1e9; for (const j of jl) { const d = pB.set(j.x, j.y, j.z).distanceTo(o.ref); if (d < b) { b = d; o.p.copy(pB); o.k = (0.8 + 2 * j.s) / 3; } } });      // k : sa taille (de la petite méduse du départ aux géantes des abysses)
     T_('pieuvre', 150, (o) => { o.p.copy(oct.position); o.p.y += 17; });
     T_('cheminees', 48, (o) => { const v = G.vents[0]; o.p.set(v.x, v.y - 6, v.z); });
     T_('squelette', 30, (o) => { o.p.copy(G.bones.position); o.p.y += 1.5; });
@@ -399,7 +404,8 @@
       peng.instanceMatrix.needsUpdate = true;
       // bancs : une ronde serrée, qui s'écarte quand le sous-marin approche
       for (const s of schools) {
-        const cx = s.cx + Math.sin(t * 0.05 + s.k) * 14, cz = s.cz + Math.cos(t * 0.04 + s.k * 2) * 14, cy = s.y + Math.sin(t * 0.07 + s.k) * 3;
+        const cx = s.cx + Math.sin(t * 0.05 + s.k) * 14, cz = s.cz + Math.cos(t * 0.04 + s.k * 2) * 14, cy = Math.min(-8, Math.max(s.y, AB.groundY(cx, cz) + 8)) + Math.sin(t * 0.07 + s.k) * 2;      // jamais dans le sol
+        s.c.set(cx, cy, cz);
         const near = AB.clamp(1 - pB.set(cx, cy, cz).distanceTo(sub) / 16, 0, 1); s.sc += (near - s.sc) * Math.min(1, dt * 3);
         s.m.ab.uni.value.x = t * 11;
         for (let i = 0; i < s.fish.length; i++) {
@@ -411,7 +417,7 @@
       }
       // la pieuvre : lente, puis elle s'anime et rougit quand on approche
       const od = oct.position.distanceTo(sub), ex = AB.clamp(1 - (od - 50) / 120, 0, 1), ud = oct.ab;
-      ud.uni.value.x += dt * (0.7 + ex * 2.4); ud.uni.value.y = ex;
+      ud.uni.value.x += dt * (0.7 + ex * 2.4); ud.uni.value.y = ex; ud.uni.value.w += (AB.clamp((150 - od) / 60, 0, 1) - ud.uni.value.w) * Math.min(1, dt * 0.7); FA.eveil = ex;
       ud.mats[0].emissiveIntensity = 3.0 + 1.8 * Math.sin(t * 1.1) + ex * 3.0; ud.mats[1].emissiveIntensity = 0.012 + ex * (0.03 + 0.012 * Math.sin(t * 2.3));
       ud.mantle.scale.set(1 + 0.03 * Math.sin(t * 0.9), 1 + 0.05 * Math.sin(t * 0.9 + 1), 1 + 0.04 * Math.sin(t * 0.9 + 2));
       // les yeux : clos au loin ; ils s'ouvrent lentement quand on approche, clignent, suivent le sous-marin
@@ -421,7 +427,7 @@
       for (const e of ud.eyes) {
         e.up.rotation.x = AB.lerp(0.17, -0.74, op); e.lo.rotation.x = AB.lerp(-0.17, 0.52, op);
         qA.copy(e.ball.quaternion); e.ball.lookAt(sub); e.ball.quaternion.slerp(qI, 0.3); qB.copy(e.ball.quaternion); e.ball.quaternion.copy(qA).slerp(qB, Math.min(1, dt * 2.2));
-        e.uni.value.y = AB.lerp(1.7, 0.5, lampK); e.uni.value.z = 0.06 + 0.55 * ud.open * (0.75 + 0.25 * Math.sin(t * 1.3)) * (1 - 0.75 * lampK);
+        e.uni.value.y = AB.lerp(1.7, 0.5, lampK); e.uni.value.z = 0.06 + 1.25 * ud.open * (0.75 + 0.25 * Math.sin(t * 1.3)) * (1 - 0.75 * lampK);
       }
       FA.eyeOpen = ud.open;
     };

@@ -22,15 +22,24 @@
   .tr { right: max(14px, env(safe-area-inset-right)); top: max(12px, env(safe-area-inset-top)); display: flex; gap: 8px; align-items: center; pointer-events: auto; }
   .pill { background: var(--nuit); border: 1px solid rgba(223, 243, 255, 0.16); border-radius: 999px; padding: 7px 13px; font-size: 14px; font-weight: 600; white-space: nowrap; }
   .pill.or { color: var(--or); } button.pill:hover { border-color: rgba(223, 243, 255, 0.5); }
-  #scan { left: 50%; top: 31%; transform: translate(-50%, -50%); text-align: center; }
+  #scan { left: 0; top: 0; text-align: center; will-change: transform; }
   #scan svg { width: 92px; height: 92px; transform: rotate(-90deg); } #scan circle { fill: none; stroke-width: 3; }
   #scan .bg { stroke: rgba(223, 243, 255, 0.22); } #scanArc { stroke: var(--or); stroke-linecap: round; stroke-dasharray: 264; stroke-dashoffset: 264; }
   #scanNom { font: italic 15px Lora, serif; margin-top: 4px; text-shadow: 0 1px 6px #000; }
-  #toast { left: 50%; top: max(62px, calc(env(safe-area-inset-top) + 56px)); transform: translateX(-50%); max-width: min(560px, 84vw); text-align: center; font-size: 15px; line-height: 1.4; background: var(--nuit); border-radius: 14px; padding: 9px 16px; opacity: 0; transition: opacity 0.35s; }
+  #toast { left: 50%; top: max(62px, calc(env(safe-area-inset-top) + 56px)); transform: translateX(-50%); width: max-content; max-width: min(560px, 88vw); box-sizing: border-box; text-align: center; font-size: 15px; line-height: 1.4; background: var(--nuit); border-radius: 14px; padding: 9px 16px; opacity: 0; transition: opacity 0.35s; }
   #toast.on { opacity: 1; }
-  #fiche { left: 50%; top: max(122px, calc(env(safe-area-inset-top) + 116px)); transform: translate(-50%, 0); width: min(400px, 84vw); background: rgba(4, 18, 32, 0.86); border: 1px solid rgba(244, 201, 93, 0.45); border-radius: 16px; padding: 14px 18px; text-align: center; animation: pop 0.35s ease-out; }
-  #fiche b { display: block; font: 700 22px Fraunces, serif; color: var(--or); } #fiche em { display: block; font: italic 13px Lora, serif; opacity: 0.75; margin: 2px 0 6px; } #fiche span { font-size: 14px; line-height: 1.45; display: block; } #fiche u { text-decoration: none; display: block; margin-top: 6px; font-weight: 600; color: var(--or); }
-  @keyframes pop { from { opacity: 0; transform: translate(-50%, 10px) scale(0.96); } }
+  /* la fiche : la photo qu'on vient de prendre, en bas à gauche, hors du sujet */
+  #fiche { left: max(16px, env(safe-area-inset-left)); bottom: max(16px, env(safe-area-inset-bottom)); width: min(430px, 60vw); display: flex; gap: 14px; align-items: center; background: rgba(4, 18, 32, 0.86); border: 1px solid rgba(244, 201, 93, 0.45); border-radius: 16px; padding: 14px 16px; animation: pop 0.4s ease-out; }
+  #fiche img { width: 152px; flex: none; border: 5px solid #f4f1e8; border-bottom-width: 16px; border-radius: 3px; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45); transform: rotate(-2.5deg); }
+  #fiche b { display: block; font: 700 21px/1.15 Fraunces, serif; color: var(--or); } #fiche em { display: block; font: italic 13px Lora, serif; opacity: 0.75; margin: 2px 0 6px; } #fiche span { font-size: 14px; line-height: 1.45; display: block; } #fiche u { text-decoration: none; display: block; margin-top: 6px; font-weight: 600; color: var(--or); }
+  @keyframes pop { from { opacity: 0; transform: translateY(14px) scale(0.96); } }
+  /* pendant la photo : l'interface s'efface, un viseur la remplace */
+  #hud > * { transition: opacity 0.2s; } #hud.pause > * { opacity: 0 !important; } #hud.photo > *:not(#fiche):not(#viseur):not(#flash) { opacity: 0 !important; }
+  #viseur { inset: 0; opacity: 0; } #hud.photo #viseur { opacity: 1; }
+  #viseur i { position: absolute; width: 44px; height: 44px; border: 2px solid rgba(255, 255, 255, 0.75); }
+  #viseur i:nth-child(1) { left: 12%; top: 12%; border-right: 0; border-bottom: 0; } #viseur i:nth-child(2) { right: 12%; top: 12%; border-left: 0; border-bottom: 0; }
+  #viseur i:nth-child(3) { left: 12%; bottom: 12%; border-right: 0; border-top: 0; } #viseur i:nth-child(4) { right: 12%; bottom: 12%; border-left: 0; border-top: 0; }
+  #flash { inset: 0; background: #f2fbff; opacity: 0; } #flash.on { animation: flash 0.45s ease-out; } @keyframes flash { 0% { opacity: 0.55; } 100% { opacity: 0; } }
   .sonar { position: fixed; left: 0; top: 0; pointer-events: none; font-size: 13px; font-weight: 700; color: #9fd8ff; background: rgba(4, 16, 30, 0.55); border: 1px solid rgba(159, 216, 255, 0.45); border-radius: 999px; padding: 3px 9px; white-space: nowrap; will-change: transform, opacity; }
   .sonar.or { color: var(--or); border-color: rgba(255, 207, 122, 0.55); }
   #sonarRing { left: 50%; top: 50%; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%; border: 2px solid rgba(159, 216, 255, 0.7); opacity: 0; pointer-events: none; }
@@ -55,18 +64,33 @@
   .go.alt { background: transparent; color: var(--glace); border: 1px solid rgba(223, 243, 255, 0.45); font-size: 15px; padding: 11px 22px; }
   table.sc { margin: 4px auto 12px; border-collapse: collapse; font-size: 15.5px; min-width: min(380px, 100%); } table.sc td { padding: 6px 8px; text-align: left; border-bottom: 1px solid rgba(223, 243, 255, 0.14); } table.sc td:last-child { text-align: right; font-weight: 600; }
   table.sc tr.tot td { border: 0; font: 700 24px Fraunces, serif; color: var(--or); }
-  #liste { text-align: left; display: grid; gap: 7px; margin: 0 0 14px; } #liste div { background: rgba(223, 243, 255, 0.07); border-radius: 12px; padding: 9px 13px; font-size: 14px; line-height: 1.4; } #liste div.non { opacity: 0.5; font-style: italic; } #liste b { color: var(--or); }
+  /* le carnet : un album */
+  #carnet .carte { width: min(980px, 100%); margin: auto; }
+  #liste { text-align: left; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(290px, 100%), 1fr)); gap: 9px; margin: 0 0 14px; } #liste div { display: flex; gap: 12px; align-items: center; background: rgba(223, 243, 255, 0.08); border-radius: 12px; padding: 10px 12px; font-size: 13px; line-height: 1.38; }
+  #liste p { margin: 0; font-size: 13px; line-height: 1.38; opacity: 1; } #liste img, #liste s { width: 92px; height: 69px; flex: none; border: 3px solid #f4f1e8; border-bottom-width: 9px; border-radius: 2px; } #liste s { box-sizing: border-box; width: 98px; height: 81px; display: flex; align-items: center; justify-content: center; border-color: rgba(223, 243, 255, 0.22); text-decoration: none; font: 700 26px Fraunces, serif; opacity: 0.6; }
+  #liste div.non p { font-style: italic; opacity: 0.72; } #liste b { display: block; color: var(--or); font: 700 16px Fraunces, serif; } #liste i { display: block; opacity: 0.7; font-size: 12px; }
+  #fin .carte { width: min(860px, 100%); margin: auto; }
+  #finPhotos { display: flex; flex-wrap: wrap; gap: 10px 9px; justify-content: center; margin: 0 0 12px; } #finPhotos figure { margin: 0; width: 104px; background: #f4f1e8; padding: 5px 5px 4px; border-radius: 3px; transform: rotate(var(--r, 0deg)); box-shadow: 0 3px 12px rgba(0, 0, 0, 0.5); }
+  #finPhotos img { display: block; width: 100%; } #finPhotos s { display: flex; aspect-ratio: 4 / 3; align-items: center; justify-content: center; background: rgba(4, 18, 32, 0.9); color: rgba(223, 243, 255, 0.5); text-decoration: none; font: 700 24px Fraunces, serif; } #finPhotos figcaption { font: 600 10px/1.2 Inter, sans-serif; color: #2a2418; margin-top: 4px; min-height: 12px; } #finPhotos .non { background: rgba(223, 243, 255, 0.16); box-shadow: none; } #finPhotos .non figcaption { color: inherit; opacity: 0.5; }
   #choixSub { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 0 0 10px; }
-  @media (pointer: fine) { .tac { display: none; } }
-  @media (max-width: 560px) { #prof { font-size: 27px; } .pill { padding: 6px 10px; font-size: 13px; } #cap { bottom: 160px; } }
+  @media (pointer: fine) { .tac { display: none !important; } }
+  @media (max-width: 560px) { #prof { font-size: 27px; } .pill { padding: 6px 10px; font-size: 13px; } #finPhotos figure { width: 74px; } #finPhotos figcaption { display: none; } }
+  @media (max-height: 480px) { #finPhotos { gap: 6px; } #finPhotos figure { width: 62px; } #finPhotos figcaption { display: none; } table.sc td { padding: 3px 8px; } }
+  /* téléphone : la fiche passe entre la manette et les boutons (couché) ou au-dessus d'eux (debout) */
+  @media (pointer: coarse) {
+    #cap { max-width: calc(100vw - 340px); } #hud:has(#fiche:not([hidden])) #cap { opacity: 0; }
+    #fiche { left: calc(max(18px, env(safe-area-inset-left)) + 138px); right: calc(max(16px, env(safe-area-inset-right)) + 152px); width: auto; max-width: 430px; padding: 10px 13px; } #fiche img { width: 116px; } #fiche b { font-size: 18px; } #fiche span { font-size: 12.5px; }
+  }
+  @media (pointer: coarse) and (orientation: portrait) { #toast { top: calc(max(12px, env(safe-area-inset-top)) + 92px); max-width: 82vw; } #cap { left: max(14px, env(safe-area-inset-left)); bottom: 168px; transform: none; max-width: none; } #fiche { left: 12px; right: 12px; bottom: 262px; max-width: none; } }
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
 <div id="hud" hidden>
   <div class="tl"><div id="prof">0<small>m</small></div><div id="zone">La lumière</div><div id="ball" class="pill">● Stable</div><div id="jauge"><i></i></div></div>
-  <div class="tr"><span class="pill" id="temps">5:00</span><span class="pill or" id="ecl">✦ 0/12</span><button class="pill" id="bCarnet">Carnet 0/13</button></div>
-  <div id="scan" hidden><svg viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="42"/><circle id="scanArc" cx="50" cy="50" r="42"/></svg><div id="scanNom"></div></div>
+  <div class="tr"><button class="pill" id="bTerminer" hidden>Terminer</button><span class="pill" id="temps">4:20</span><span class="pill or" id="ecl">✦ 0/12</span><button class="pill" id="bCarnet">Carnet 0/13</button></div>
+  <div id="viseur"><i></i><i></i><i></i><i></i></div><div id="flash"></div>
+  <div id="scan" hidden><svg viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="42"/><circle id="scanArc" cx="50" cy="50" r="42"/></svg><div id="scanNom">Photo…</div></div>
   <div id="fiche" hidden></div>
   <div id="toast"></div>
   <div id="cap"><svg id="fleche" viewBox="0 0 24 24"><path d="M12 2 19 20 12 16 5 20z"/></svg><span id="capTxt"></span></div>
@@ -77,16 +101,18 @@
 <div id="titre" class="ecran"><div class="carte">
   <h1>Sous la banquise</h1>
   <p class="it">Une plongée sous la nuit polaire, des derniers rayons jusqu'au noir des abysses.</p>
-  <p>Observe ce qui vit et ce qui luit (approche-toi, garde-le bien en face), retrouve les 12 éclats tombés à la mer, cherche le carillon englouti… et ce qui dort tout en bas. Tu as 5 minutes d'air, et chaque éclat t'en redonne 8 secondes. Perdu ? Le sonar montre ce qui reste à trouver autour.</p>
-  <p class="touches" id="aide">Z Q S D ou flèches : avancer, tourner · E / A : monter, descendre · X : coulée · V : remontée · Maj : turbo · L : phares · R : sonar · souris : regarder autour</p>
+  <p>Photographie ce qui vit et ce qui luit (approche-toi, garde-le bien en face), retrouve les 12 éclats tombés à la mer, et suis la guirlande du village jusqu'au carillon englouti… puis jusqu'à ce qui dort tout en bas. Un peu plus de 4 minutes d'air, 8 secondes de plus par éclat ; remonte avant la fin, l'air qui reste rapporte des points.</p>
+  <p class="touches" id="aide">Z Q S D ou flèches : avancer, tourner · E / A : monter, descendre · X : coulée · V : remontée · Maj : turbo · L : phares · R : sonar · J : carnet et pause · souris : regarder autour</p>
   <button class="go" id="bPlonger" disabled>Préparation de la plongée…</button><button class="go alt" id="bBalade" hidden>Balade libre, sans chrono</button>
 </div></div>
 <div id="fin" class="ecran" hidden><div class="carte">
   <h2 id="finTitre">Retour à la surface</h2>
+  <div id="finPhotos"></div>
   <table class="sc" id="finTable"></table>
+  <p class="it" id="finReste"></p>
   <button class="go" id="bRejouer">Replonger</button><button class="go alt" id="bLibre">Balade libre</button>
 </div></div>
-<div id="carnet" class="ecran" hidden><div class="carte"><h2>Le carnet de plongée</h2><div id="liste"></div><button class="go" id="bFermer">Reprendre</button></div></div>
+<div id="carnet" class="ecran" hidden><div class="carte"><h2>Le carnet de plongée</h2><div id="liste"></div><button class="go" id="bFermer">Reprendre la plongée</button><button class="go alt" id="bFinir">Terminer</button></div></div>
 <script src="lib/three.min.js"></script>
 <script src="abysses-js/a1-moteur.js"></script>
 <script src="abysses-js/a2-eau.js"></script>
@@ -94,6 +120,7 @@
 <script src="abysses-js/a3b-especes.js"></script>
 <script src="abysses-js/a4-fonds.js"></script>
 <script src="abysses-js/a6a-carillon.js"></script>
+<script src="abysses-js/a6b-guirlande.js"></script>
 <script src="abysses-js/a6-merveilles.js"></script>
 <script src="abysses-js/a7-sousmarins.js"></script>
 <script src="abysses-js/a5-jeu.js"></script>

@@ -21,7 +21,20 @@
     cheminees: ['Cheminées des abysses', '', 'L’eau en sort à plus de 300 °C. Toute une vie s’y passe de soleil.', 300],
     squelette: ['Squelette de baleine', '', 'Tombée au fond, une baleine nourrit les abysses pendant des dizaines d’années.', 300],
   };
-  const DUREE = 300, AIR_ECLAT = 8, ID = Q.get('id') || 'abysses', NB = Object.keys(FICHES).length, JOUR = 0.6;
+  // où chercher ce qui manque encore (dans le carnet) ; la demi-taille de chaque sujet en mètres (pour cadrer sa photo et savoir si on le voit) ; ce qu'en dit le sonar
+  const INDICES = {
+    baleine: 'Elle chante, et tourne au large du départ.', cachalot: 'Il chasse dans le noir, passé le carillon.', orque: 'En bande, et vite, juste sous la glace.', narval: 'Derrière toi au départ, sous un autre trou de la banquise.',
+    manchot: 'Juste sous le trou du départ.', poisson: 'Un nuage d’argent au-dessus des premières collines.', meduse: 'Elles dérivent près du départ, en plein jour.', rorqual: 'Immense et tranquille, très haut au-dessus du carillon.',
+    surface: 'Là-haut, hors de l’eau.', carillon: 'Suis la guirlande : ses lumières y mènent.', pieuvre: 'Tout au bout de la guirlande.', cheminees: 'Une lueur orange au fond, à l’opposé du Kraken.', squelette: 'Tout blanc, posé au fond, au bord de la guirlande.',
+  };
+  const TAILLE = { baleine: 8, cachalot: 9, orque: 4.5, narval: 3.2, manchot: 1.7, poisson: 6, meduse: 3, rorqual: 15, surface: 190, carillon: 12, pieuvre: 15, cheminees: 10, squelette: 9 };
+  const ECLAIRAGE = { cachalot: 5, rorqual: 3.5, pieuvre: 1.9, carillon: 0.25, squelette: 0.5, cheminees: 0.45, meduse: 0.015 };      // la lumière de la photo, selon la clarté du sujet
+  const ECHO = { baleine: 'grand animal', cachalot: 'grand animal', rorqual: 'très grand animal', orque: 'une bande', narval: 'une bande', manchot: 'une bande', poisson: 'un banc', meduse: 'ça flotte', surface: 'là-haut', carillon: 'des lumières', pieuvre: '???', cheminees: 'de la chaleur', squelette: 'des os' };
+  // le fil de la plongée : la flèche mène d'une merveille à la suivante, dans cet ordre
+  // l'eau libre : là où l'on peut faire surface (les deux derniers au-dessus du canyon et de l'antre, pour pouvoir remonter du Kraken)
+  const TROUS = [{ x: 0, z: 0, r: 58 }, { x: 150, z: -110, r: 26 }, { x: -95, z: 150, r: 40 }, { x: 60, z: 230, r: 34 }, { x: -70, z: 430, r: 38 }, { x: 130, z: 590, r: 52 }];
+  const FIL = ['carillon', 'cachalot', 'squelette', 'pieuvre'];
+  const DUREE = 260, AIR_ECLAT = 8, PTS_AIR = 2, ID = Q.get('id') || 'abysses', NB = Object.keys(FICHES).length, JOUR = 0.6;
   let subD = Q.get('sub') === null ? 1 : +Q.get('sub');      // L'Orque, choisi par le commanditaire ; ?sub=0 : La Bulle, 2 : La Raie, 3 : Le Scaphandre
   let E, W, G, FA, MV, S, state = 'titre', frozen = false, time = 0, lastHud = 0;
 
@@ -95,6 +108,10 @@
       o.connect(g); g.connect(this.out); g.connect(this.echo); o.start(t); o.stop(t + dur + 0.05);
     },
     ping() { this.tone(1320, 1300, 0.9, 0.12); },
+    declic() { this.tone(3200, 900, 0.05, 0.10, 'square'); setTimeout(() => this.tone(1900, 600, 0.06, 0.08, 'square'), 90); setTimeout(() => this.tone(1320, 1300, 0.9, 0.10), 160); },
+    alerte() { [0, 260, 520].forEach((d) => setTimeout(() => this.tone(740, 700, 0.18, 0.13, 'triangle'), d)); },
+    bip() { this.tone(740, 720, 0.12, 0.09, 'triangle'); },
+    coeur(k) { this.tone(52, 30, 0.5, 0.20 * k, 'sine'); setTimeout(() => this.tone(46, 28, 0.6, 0.15 * k, 'sine'), 260); },
     sonar() { this.tone(1180, 1120, 1.6, 0.11); setTimeout(() => this.tone(1180, 1100, 1.2, 0.05), 420); },
     cloche(H) { const f = 520 / (1 + H * 0.06); [1, 2, 2.4, 3, 4.2].forEach((k, i) => this.tone(f * k, f * k * 0.995, 4.5 - i * 0.6, 0.12 / (i + 1))); }, eclat() { this.tone(660, 1320, 0.5, 0.12, 'triangle'); setTimeout(() => this.tone(990, 1980, 0.7, 0.1, 'triangle'), 140); },
     chant() { const b = 150 + Math.random() * 160; this.tone(b, b * (1.3 + Math.random() * 0.9), 1.6 + Math.random() * 1.4, 0.10); if (Math.random() < 0.6) setTimeout(() => this.tone(b * 2.1, b * 1.2, 1.4, 0.07), 900); },
@@ -106,7 +123,7 @@
   const P = { pos: new T.Vector3(0, -9, 0), vel: new T.Vector3(), yaw: 0, yawV: 0, pitch: 0, roll: 0, lamp: false, lampAuto: true, turboOn: false, ball: 0, vs: 0, shake: 0, surf: false }, qv = new T.Vector3();
   const In = { ax: 0, az: 0, ay: 0, keys: {}, jx: 0, jy: 0, up: 0, drag: false, cy: 0, cp: 0 };
   const Sc = { vus: {}, prog: {}, eclats: 0, pts: 0, prof: 0, air: DUREE, libre: false, nvus: 0 };
-  const cam = { pos: new T.Vector3(0, -6, -10), look: new T.Vector3() }, f = new T.Vector3(), tmp = new T.Vector3(), tmp2 = new T.Vector3(), tgt = { ref: P.pos, p: new T.Vector3() };
+  const cam = { pos: new T.Vector3(0, -6, -10), look: new T.Vector3() }, f = new T.Vector3(), tmp = new T.Vector3(), tmp2 = new T.Vector3(), tgt = { ref: P.pos, p: new T.Vector3() }, pr1 = new T.Vector3(), pr2 = new T.Vector3();
 
   function boot() {
     E = AB.engine($('c'));
@@ -114,12 +131,13 @@
     const sun = new T.DirectionalLight(0xffe6c0, 3.6); sun.position.copy(AB.SUN).multiplyScalar(-100); E.scene.add(sun);
     E.scene.add(new T.HemisphereLight(0x9fd8ff, 0x052436, 1.25));
     const M = AB.MAP;
-    W = AB.buildWater(E, { radius: 790, cx: M.cx, cz: M.cz, holes: [{ x: 0, z: 0, r: 58 }, { x: 150, z: -110, r: 26 }, { x: -95, z: 150, r: 40 }, { x: 60, z: 230, r: 34 }],
+    W = AB.buildWater(E, { radius: 790, cx: M.cx, cz: M.cz, holes: TROUS,
       bergs: [{ x: 96, z: 30, rx: 30, ry: 44, rz: 26, cy: -16, seed: 3 }, { x: -120, z: -40, rx: 40, ry: 52, rz: 34, cy: -20, seed: 11 }, { x: -40, z: 230, rx: 26, ry: 38, rz: 30, cy: -13, seed: 23 }, { x: 210, z: 150, rx: 46, ry: 60, rz: 38, cy: -24, seed: 37 }, { x: 40, z: -150, rx: 34, ry: 30, rz: 40, cy: -10, seed: 51 }] });
     G = AB.buildSeabed(E, W); FA = AB.buildFauna(E, W, G); MV = AB.buildMerveilles(E);
-    FA.targets.push({ id: 'carillon', r: 62, get: (o) => o.p.copy(MV.centre) });
+    FA.targets.push({ id: 'carillon', r: 40, get: (o) => { let b = 1e9; for (const c of MV.bells) { const d = pr1.set(c.x, c.y, c.z).distanceTo(o.ref); if (d < b) { b = d; o.p.copy(pr1); } } } });      // la cloche la plus proche
+    const oeilOuvert = FA.targets.find((g) => g.id === 'pieuvre'); oeilOuvert.r = 95; oeilOuvert.cond = () => FA.eyeOpen > 0.6;
     FA.targets.push({ id: 'surface', r: 1500, cond: () => P.surf, get: (o) => o.p.copy(MV.isle) });
-    S = buildSub(); E.scene.add(S.g); initBulles();
+    S = buildSub(); E.scene.add(S.g); initBulles(); Ph.lum = AB.LUM.add({ p: new T.Vector3(), c: [0, 0, 0], r: 60, src: 4, k: 0, nv: true });
     resize(); addEventListener('resize', resize);
     controls(); ui();
     P.pos.set(M.start[0], M.start[1], M.start[2]); cam.pos.set(0, -6.5, -11);
@@ -128,7 +146,7 @@
     window.__ready = true; requestAnimationFrame(loop);
   }
   function resize() {
-    const pr = Math.min(devicePixelRatio || 1, hi ? 1.5 : 1.25); E.camera.fov = innerHeight > innerWidth ? 74 : 58; E.resize(innerWidth, innerHeight, pr);
+    const pr = Math.min(devicePixelRatio || 1, hi ? 1.5 : 1.25); E.camera.fov = P.fov = innerHeight > innerWidth ? 74 : 58; E.resize(innerWidth, innerHeight, pr);
   }
 
   /* ---------- les commandes ----------
@@ -144,7 +162,7 @@
       if (e.code === 'KeyR') sonar();
       if (e.code === 'KeyL') lampe(!P.lamp, true); if (e.code === 'KeyM') { Son.on = !Son.on; if (Son.out) Son.out.gain.value = Son.on ? 0.55 : 0; }
       if (e.code === 'Tab' || e.code === 'KeyJ') { e.preventDefault(); carnet(!$('carnet').hidden ? false : true); }
-      if (e.code === 'Escape') carnet(false);
+      if (e.code === 'Escape' || e.code === 'KeyP') carnet($('carnet').hidden);
     });
     addEventListener('keyup', (e) => { const k = map[e.code]; if (k) In.keys[k] = false; });
     addEventListener('blur', () => (In.keys = {}));
@@ -181,16 +199,19 @@
   function majSonar() {
     const on = state === 'plongee' && time < Sonar.until, list = [];
     if (on) {
-      for (const e of G.eclats) if (!e.pris) { const d = e.m.position.distanceTo(P.pos); if (d < 160) list.push([e.m.position, '✦', d, 'or']); }
-      for (const g of FA.targets) if (!Sc.vus[g.id] && !(g.cond && !g.cond())) { g.get(tgt); const d = tgt.p.distanceTo(P.pos); if (d < 220) list.push([tgt.p.clone(), '◉', d, '']); }
+      for (const e of G.eclats) if (!e.pris) { const d = e.m.position.distanceTo(P.pos); if (d < 160) list.push([e.m.position, '✦ éclat', d, 'or']); }
+      for (const g of FA.targets) if (!Sc.vus[g.id] && !(g.cond && !g.cond())) { g.get(tgt); const d = tgt.p.distanceTo(P.pos); if (d < 220) list.push([tgt.p.clone(), '◉ ' + ECHO[g.id], d, '']); }
+      list.sort((a, b) => a[2] - b[2]); list.length = Math.min(list.length, 9);
     }
+    const mises = [], debout = AB.mobile && innerHeight > innerWidth, yMin = debout ? 175 : 110, yMax = innerHeight - (debout ? 265 : 60), mg = AB.mobile && !debout ? 158 : 0;      // les étiquettes ne se recouvrent pas
     const a = on ? Math.min(1, (Sonar.until - time) / 1.2) : 0;
     while (Sonar.els.length < list.length) { const s = document.createElement('span'); s.className = 'sonar'; $('hud').appendChild(s); Sonar.els.push(s); }
     Sonar.els.forEach((s, i) => {
       const it = list[i]; if (!it) { s.hidden = true; return; }
-      const v = Sonar.v.copy(it[0]).project(E.camera); if (v.z > 1) { s.hidden = true; return; }
-      const x = Math.min(innerWidth - 40, Math.max(40, (v.x + 1) / 2 * innerWidth)), y = Math.min(innerHeight - 60, Math.max(70, (1 - v.y) / 2 * innerHeight));
-      s.hidden = false; s.className = 'sonar' + (it[3] ? ' or' : ''); s.textContent = `${it[1]} ${Math.round(it[2])} m`; s.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%)`; s.style.opacity = a;
+      const l = Sonar.v.copy(it[0]).applyMatrix4(E.camera.matrixWorldInverse), dos = l.z > -0.5, cote = l.x >= 0 ? 'd' : 'g', v = Sonar.v.applyMatrix4(E.camera.projectionMatrix), lw = (it[1].length + 10) * 3.8 + 14 + mg;      // demi-largeur de l'étiquette, estimée (la mesurer ferait recalculer la page à chaque image)
+      const x0 = (v.x + 1) / 2 * innerWidth, bord = dos || x0 < lw || x0 > innerWidth - lw; let y = Math.min(yMax, Math.max(yMin, dos ? innerHeight * 0.55 : (1 - v.y) / 2 * innerHeight)); const x = bord ? (cote === 'd' ? innerWidth - lw : lw) : x0;
+      const pris = () => mises.some((q) => Math.abs(q[0] - x) < q[2] + lw - 2 * mg - 8 && Math.abs(q[1] - y) < 27), y1 = y; for (let k = 1; k < 24 && pris(); k++) { y = y1 + (k % 2 ? -1 : 1) * Math.ceil(k / 2) * 27; if (y > yMax || y < yMin) continue; } mises.push([x, y, lw]);
+      s.hidden = false; s.className = 'sonar' + (it[3] ? ' or' : ''); s.textContent = `${bord && cote === 'g' ? '◀ ' : ''}${it[1]} · ${Math.round(it[2])} m${bord && cote === 'd' ? ' ▶' : ''}`; s.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%)`; s.style.opacity = a;
     });
     const b = $('bSonar'); if (b) b.classList.toggle('off', time - Sonar.t < 12);
   }
@@ -231,34 +252,108 @@
     $('bPlonger').addEventListener('click', () => start(false)); $('bBalade').addEventListener('click', () => start(true));
     $('bRejouer').addEventListener('click', () => start(false)); $('bLibre').addEventListener('click', () => start(true));
     $('bCarnet').addEventListener('click', () => carnet(true)); $('bFermer').addEventListener('click', () => carnet(false));
+    $('bFinir').addEventListener('click', () => finish()); $('bTerminer').addEventListener('click', () => finish());
   }
   function carnet(open) {
-    if (state !== 'plongee') return; const c = $('carnet'); c.hidden = !open; if (!open) return;
-    $('liste').innerHTML = Object.keys(FICHES).map((k) => (Sc.vus[k] ? `<div><b>${FICHES[k][0]}</b>${FICHES[k][1] ? ' · <i>' + FICHES[k][1] + '</i>' : ''}<br>${FICHES[k][2]}</div>` : '<div class="non">À découvrir…</div>')).join('');
+    if (state !== 'plongee') return; const c = $('carnet'); c.hidden = !open; $('hud').classList.toggle('pause', open); if (!open) return;
+    $('liste').innerHTML = Object.keys(FICHES).map((k) => (Sc.vus[k] ? `<div>${Sc.photos[k] ? `<img src="${Sc.photos[k]}" alt="">` : ''}<p><b>${FICHES[k][0]}</b>${FICHES[k][1] ? '<i>' + FICHES[k][1] + '</i>' : ''}${FICHES[k][2]}</p></div>` : `<div class="non"><s>?</s><p>${INDICES[k]}</p></div>`)).join('');
   }
   function start(libre) {
     Son.start(); if (Son.ctx && Son.ctx.state === 'suspended') Son.ctx.resume();
-    Object.assign(Sc, { vus: {}, prog: {}, eclats: 0, pts: 0, prof: 0, air: DUREE, libre, nvus: 0, kraken: false });
-    for (const e of G.eclats) { e.pris = false; e.m.visible = true; }
-    const M = AB.MAP; P.pos.set(M.start[0], M.start[1], M.start[2]); P.vel.set(0, 0, 0); P.yaw = 0; P.lampAuto = true; lampe(false); P.turboOn = false; P.vs = 0; $('bTurbo').classList.remove('on'); ballast(0);
-    $('titre').hidden = true; $('fin').hidden = true; $('carnet').hidden = true; $('hud').hidden = false; $('temps').hidden = libre; state = 'plongee';
-    toast('Les manchots tournent juste sous le trou. Approche-toi et garde-les bien en face.', 6);
+    Object.assign(Sc, { vus: {}, prog: {}, eclats: 0, pts: 0, prof: 0, air: DUREE, libre, nvus: 0, kraken: false, photos: {}, bonus: 0, surfT: 0, alerte: false, bipS: 99, fini: 0, plonge: false, dit: false, coeurT: 0 }); Ph.on = false; Ph.lum.k = 0; Ph.w = 0; $('hud').classList.remove('photo'); $('fiche').hidden = true; ficheT = 0;
+    for (const e of G.eclats) { e.pris = false; e.m.visible = true; e.x = e.x0; e.y = e.y0; e.z = e.z0; e.m.position.set(e.x, e.y, e.z); }
+    const M = AB.MAP; P.pos.set(M.start[0], -0.15, M.start[2]); P.vel.set(0, 0, 0); P.yaw = 0.06; P.yawV = 0; P.pitch = 0; cam.pos.set(-1, 2.6, -11); cam.look.set(0, 2.4, 6); P.lampAuto = true; lampe(false); P.turboOn = false; P.vs = 0; $('bTurbo').classList.remove('on'); ballast(0);
+    $('titre').hidden = true; $('fin').hidden = true; $('carnet').hidden = true; $('hud').hidden = false; $('temps').hidden = libre; $('bTerminer').hidden = !libre; In.cy = In.cp = 0; state = 'plongee';
+    toast('Le village, et sa guirlande tombée à la mer… Garde ce que tu vois bien en face : la photo se prend toute seule.', 6);
     if (window.parent !== window) try { window.parent.postMessage({ type: '30years:start', game: ID }, '*'); } catch (e) { /* hors du site */ }
   }
-  function total() { return Sc.pts + Math.round(Sc.prof) * 2; }
-  function finish() {
-    if (state !== 'plongee') return; state = 'fin'; $('hud').hidden = true; $('carnet').hidden = true;
+  function total() { return Sc.pts + Math.round(Sc.prof) * 2 + (Sc.bonus || 0); }
+  // `bonus` : on est remonté de soi-même, ou on a tout trouvé ; l'air qui reste compte
+  function finish(bonus) {
+    if (state !== 'plongee') return; state = 'fin'; Ph.on = false; Ph.w = 0; Ph.lum.k = 0; $('hud').classList.remove('photo'); Sc.bonus = bonus === true && !Sc.libre ? Math.round(Sc.air) * PTS_AIR : 0; $('hud').hidden = true; $('hud').classList.remove('pause'); $('carnet').hidden = true;
     const obs = Object.keys(Sc.vus).reduce((s, k) => s + FICHES[k][3], 0), ec = Sc.pts - obs, pr = Math.round(Sc.prof) * 2;
-    $('finTitre').textContent = Sc.nvus >= NB && Sc.eclats >= 12 ? 'Tout vu, tout rapporté !' : 'Retour à la surface';
-    $('finTable').innerHTML = `<tr><td>Observations</td><td>${Sc.nvus}/${NB}</td><td>${obs}</td></tr><tr><td>Éclats rapportés</td><td>${Sc.eclats}/12</td><td>${ec}</td></tr><tr><td>Profondeur atteinte</td><td>${Math.round(Sc.prof)} m</td><td>${pr}</td></tr><tr class="tot"><td>Score</td><td></td><td>${total()}</td></tr>`;
+    $('finTitre').textContent = Sc.nvus >= NB && Sc.eclats >= 12 ? 'Tout vu, tout rapporté !' : Sc.libre ? 'Fin de la balade' : Sc.air <= 0 ? 'Plus d’air : on t’a remonté' : 'Retour à la surface';
+    const reste = Object.keys(FICHES).filter((k) => !Sc.vus[k]);
+    $('finPhotos').innerHTML = Object.keys(FICHES).filter((k) => Sc.vus[k]).map((k, i) => `<figure style="--r:${((i * 37) % 7) - 3}deg">${Sc.photos[k] ? `<img src="${Sc.photos[k]}" alt="">` : '<s></s>'}<figcaption>${FICHES[k][0]}</figcaption></figure>`).join('') + reste.map(() => '<figure class="non"><s>?</s><figcaption>…</figcaption></figure>').join('');
+    $('finReste').textContent = reste.length ? 'Pour la prochaine fois : ' + INDICES[reste.includes('pieuvre') && Sc.vus.carillon ? 'pieuvre' : reste[0]].replace(/^./, (c) => c.toLowerCase()) : Sc.eclats < 12 ? `Il reste ${12 - Sc.eclats} éclat${Sc.eclats < 11 ? 's' : ''} au fond : le sonar les montre.` : 'Il ne reste plus rien à découvrir ici. Bravo !';
+    $('finTable').innerHTML = `<tr><td>Photos</td><td>${Sc.nvus}/${NB}</td><td>${obs}</td></tr><tr><td>Éclats rapportés</td><td>${Sc.eclats}/12</td><td>${ec}</td></tr><tr><td>Profondeur atteinte</td><td>${Math.round(Sc.prof)} m</td><td>${pr}</td></tr>${Sc.libre ? '' : `<tr><td>Air restant</td><td>${Sc.bonus ? Math.round(Sc.air) + ' s' : '–'}</td><td>${Sc.bonus}</td></tr>`}<tr class="tot"><td>Score</td><td></td><td>${total()}</td></tr>`;
     $('fin').hidden = false;
     if (!Sc.libre && window.parent !== window) try { window.parent.postMessage({ type: '30years:score', game: ID, score: total() }, '*'); } catch (e) { /* hors du site ; la balade libre ne compte pas */ }
+  }
+
+  /* ---------- la photo : observer quelque chose, c'est le photographier ----------
+     Au déclic, la caméra passe devant le sous-marin et cadre l'animal, le temps ralentit, une lumière l'éclaire s'il fait noir ;
+     l'image prise à cet instant va sur la fiche et dans le carnet. */
+  const Ph = { on: false, t: 0, D: 2.1, w: 0, rot: 0, dy: 0, id: '', g: null, C: new T.Vector3(), L: new T.Vector3(), o: { ref: new T.Vector3(), p: new T.Vector3() }, u: new T.Vector3(), c: new T.Vector3(), fov: 40, prise: false, lum: null }, vH = new T.Vector3(0, 1, 0);
+  // le voit-on vraiment ? à l'écran, pas derrière le sous-marin, ni derrière le relief ou un iceberg (`tgt.p` : où il est)
+  const taille = (id, o) => TAILLE[id] * (id === 'meduse' ? o.k || 1 : 1);
+  function voit(id) {
+    const c = E.camera, s = taille(id, tgt), a = pr1.copy(tgt.p).project(c); if (a.z > 1 || Math.abs(a.x) > 0.84 || Math.abs(a.y) > 0.84) return false; if (id === 'surface') return true; if (P.surf) return false;
+    const dc = tgt.p.distanceTo(c.position), h = Math.tan(c.fov * Math.PI / 360), b = pr2.copy(P.pos).project(c), rs = 1.35 / (P.pos.distanceTo(c.position) * h), rt = s / (dc * h);
+    if (Math.hypot((a.x - b.x) * c.aspect, a.y - b.y) + rt * 0.55 < rs) return false;
+    return libre(c.position, tgt.p, s, id);
+  }
+  // rien entre deux points : ni relief, ni iceberg (on s'arrête à `s` mètres du second)
+  function libre(a, b, s, id) {
+    const n = 10, end = Math.max(0.2, 1 - s / a.distanceTo(b)); for (let i = 0; i <= n; i++) { pr2.copy(a).lerp(b, (i / n) * end); if (pr2.y < AB.groundY(pr2.x, pr2.z) - 0.6) return false; for (const q of W.bergs) if (pr2.y > q.bottom * 0.8 && Math.hypot(pr2.x - q.x, pr2.z - q.z) < q.r * 0.75) return false; for (const r of G.rocks) if (Math.abs(pr2.x - r.x) < r.r && Math.abs(pr2.z - r.z) < r.r && Math.abs(pr2.y - r.y) < r.r) return false; if (i < n) for (const q of MV.piers) if (Math.abs(pr2.x - q.x) < q.r && Math.abs(pr2.z - q.z) < q.r && Math.abs(pr2.y - q.y) < q.r * 1.6) return false;
+      if (id !== 'carillon') for (const q of MV.bells) if (Math.hypot(pr2.x - q.x, pr2.y - q.y - q.H * 0.1, pr2.z - q.z) < q.H * 0.36) return false; }      // une cloche et son arche
+    return true;
+  }
+  // ce qui gâche un cadrage (0 : rien) : le sous-marin trop près ou dans le champ, la caméra dans un iceberg, quelque chose devant le sujet
+  function gene(id) {
+    const C = Ph.C, ds = C.distanceTo(P.pos), demi = Math.atan(Math.tan(Ph.fov * Math.PI / 360) * Math.min(4 / 3, E.camera.aspect)); let m = ds < 6 ? 4 : 0;
+    const ang = pr1.copy(Ph.L).sub(C).angleTo(pr2.copy(P.pos).sub(C)), bord = demi + Math.atan(2.4 / ds); if (ds < 40 && ang < bord) m += (1 - ang / bord) * (ds < C.distanceTo(Ph.L) ? 4 : 1.5) + (ds < 13 ? 0.6 : 0);      // devant le sujet, c'est pire qu'au bord
+    for (const q of W.bergs) if (C.y > q.bottom - 1 && Math.hypot(C.x - q.x, C.z - q.z) < q.r + 1.5) m += 4;
+    return libre(C, Ph.o.p, taille(id, Ph.o) * 0.6, id) ? m : m + 3;
+  }
+  function photo(g) {
+    Object.assign(Ph, { on: true, t: 0, w: 0, id: g.id, g, prise: false, dy: innerHeight > innerWidth ? 0.4 : 0 }); Ph.o.ref.copy(tgt.p); Ph.o.p.copy(tgt.p); Ph.u.copy(P.pos).sub(tgt.p); if (Ph.u.lengthSq() < 0.01) Ph.u.set(0, 0, -1);
+    // de quel côté se mettre : un grand animal se prend de profil, un peu de l'avant ; si le sous-marin est trop près, on s'écarte de lui ; sinon tout droit
+    const a0 = Math.atan2(Ph.u.x, Ph.u.z), d0 = Ph.u.length(), ess = []; let an = null, bd = 1e9; for (const a of FA.animals) if (a.nom === g.id) { const d = a.piv.position.distanceTo(tgt.p); if (d < bd) { bd = d; an = a; } }
+    if (g.id === 'carillon') { let c = MV.bells[0]; for (const q of MV.bells) if (pr1.set(q.x, q.y, q.z).distanceTo(tgt.p) < pr2.set(c.x, c.y, c.z).distanceTo(tgt.p)) c = q; const q = Math.cos(a0 - c.ry) >= 0 ? 0 : Math.PI; for (const e of [0.3, -0.3, 0.6, -0.6, Math.PI + 0.3, Math.PI - 0.3]) ess.push(c.ry + q + e - a0); }      // la cloche se prend de face, dans son arche
+    if (g.id === 'squelette') { const h = G.bones.rotation.y, q = Math.cos(a0 - h) >= 0 ? 0 : Math.PI; ess.push(h + q + 0.3 - a0, h + q - 0.3 - a0, h + Math.PI - q - a0); }      // couché : on le prend par le travers
+    if (an) { pr1.set(0, 0, 1).applyQuaternion(an.piv.quaternion); const h = Math.atan2(pr1.x, pr1.z), cote = Math.sin(a0 - h) >= 0 ? 1 : -1; ess.push(h + cote * 1.12 - a0, h - cote * 1.12 - a0, h + cote * 1.75 - a0, h - cote * 1.75 - a0, h + cote * 0.5 - a0); }
+    if (d0 < taille(g.id, tgt) * 2.1 + 5) ess.push(0.95, -0.95); ess.push(0, 0.95, -0.95, 1.5, -1.5, 2.1, -2.1, 2.8); if (g.id === 'pieuvre' || g.id === 'surface') ess.length = 0;
+    let mieux = 0, mp = 1e9; for (const r of ess) { Ph.rot = r; cadre(0); const m = gene(g.id); if (m < mp) { mp = m; mieux = r; } if (!m) break; } Ph.rot = mieux;
+    $('hud').classList.add('photo'); $('scan').hidden = true; Son.declic(); cadre(0);
+  }
+  // où se met la caméra, ce qu'elle regarde, sa focale
+  function cadre(dt) {
+    Ph.g.get(Ph.o); const id = Ph.id, s = taille(id, Ph.o), T0 = Ph.o.p, asp = Math.min(1, E.camera.aspect * 0.95); Ph.o.ref.copy(T0); let D;
+    if (id === 'pieuvre') {      // l'œil le plus proche, un peu de trois quarts, avec le front et les bras
+      FA.oct.ab.blink = 0; FA.oct.ab.next = Math.max(FA.oct.ab.next, time + 2);      // il ne cligne pas pendant la photo
+      let bd = 1e9; for (const e of FA.oct.ab.eyes) { e.g.getWorldPosition(pr1); const d = pr1.distanceTo(P.pos); if (d < bd) { bd = d; Ph.L.copy(pr1); pr2.set(0, 0, 1).applyQuaternion(e.g.getWorldQuaternion(qv4)); } }
+      pr1.set(0, 0, 1).applyQuaternion(FA.oct.getWorldQuaternion(qv4)); Ph.u.copy(pr2).addScaledVector(pr1, 0.75).setY(0.10).normalize(); D = 40; Ph.C.copy(Ph.L).addScaledVector(Ph.u, D);
+    } else if (id === 'surface') { Ph.L.copy(T0).setY(T0.y * 0.62); Ph.u.copy(T0).sub(P.pos).setY(0).normalize(); D = P.pos.distanceTo(T0); Ph.C.copy(P.pos).addScaledVector(Ph.u, 24); Ph.C.y = 3; }
+    else {
+      const d = T0.distanceTo(P.pos); Ph.u.copy(P.pos).sub(T0); Ph.u.y = AB.clamp(Ph.u.y, -0.35 * d, (id === 'squelette' ? 0.7 : 0.35) * d); if (id === 'carillon') Ph.u.y = -0.28 * d; Ph.u.normalize().applyAxisAngle(vH, Ph.rot);
+      D = Math.max(s * 2.1, Math.min(d - 4.2, s * (Ph.rot ? 2.6 : 4.5))); Ph.L.copy(T0); Ph.C.copy(T0).addScaledVector(Ph.u, D);
+    }
+    if (id !== 'surface') { Ph.C.y = Math.min(Ph.C.y, -1 - W.iceDraft(Ph.C.x, Ph.C.z)); Ph.C.y = Math.max(Ph.C.y, AB.groundY(Ph.C.x, Ph.C.z) + 1.6); const ds = Ph.C.distanceTo(P.pos); if (ds < 5.5) Ph.C.y += 6.5 - ds; }      // jamais dans le sous-marin
+    Ph.fov = AB.clamp(2 * Math.atan((s * 1.15) / (Ph.C.distanceTo(Ph.L) * asp)) * 57.3, 20, innerHeight > innerWidth ? 78 : 62);
+    if (Ph.dy) Ph.L.y -= Math.tan(Ph.fov * Math.PI / 360) * Ph.C.distanceTo(Ph.L) * Ph.dy;      // écran debout : le sujet monte, la fiche est dessous
+    // la lumière de la photo : à côté de la caméra, seulement là où le jour ne vient plus
+    const nuit = AB.smooth(18, 75, -Ph.C.y), dl = Ph.C.distanceTo(Ph.L); Ph.lum.p.copy(Ph.C).addScaledVector(vH, dl * 0.28).addScaledVector(pr1.crossVectors(Ph.u, vH).normalize(), dl * 0.35);
+    const f = 1.5 * dl * dl * nuit * (ECLAIRAGE[id] || 1); Ph.lum.c = [0.86 * f, 0.97 * f, 1.0 * f]; Ph.lum.r = dl * 2.6; Ph.lum.src = Math.max(2, dl * 0.12);
+  }
+  const qv4 = new T.Quaternion();
+  function majPhoto(dt) {
+    Ph.t += dt; const a = AB.smooth(0, 0.5, Ph.t), b = 1 - AB.smooth(Ph.D - 0.55, Ph.D, Ph.t); Ph.w = Math.min(a, b); Ph.lum.k = Ph.w; if (Ph.t < Ph.D) cadre(dt); else { Ph.on = false; Ph.w = 0; Ph.lum.k = 0; $('hud').classList.remove('photo'); }
+  }
+  // juste après le rendu : on garde l'image (au format 4/3), puis la fiche apparaît
+  const cvPh = document.createElement('canvas'); cvPh.width = 480; cvPh.height = 360;
+  function prendre() {
+    Ph.prise = true; const c = $('c'), r = 4 / 3, w = Math.min(c.width, c.height * r), h = w / r; let url = '';
+    try { const g = cvPh.getContext('2d'); g.drawImage(c, (c.width - w) / 2, Math.max(0, (c.height * (1 - Ph.dy) - h) / 2), w, h, 0, 0, 480, 360); url = cvPh.toDataURL('image/jpeg', 0.84); } catch (e) { /* pas d'image : la fiche reste en texte */ }
+    Sc.photos[Ph.id] = url; const F = FICHES[Ph.id], fl = $('flash'); fl.classList.remove('on'); void fl.offsetWidth; fl.classList.add('on');
+    $('fiche').innerHTML = `${url ? `<img src="${url}" alt="">` : ''}<div><b>${F[0]}</b>${F[1] ? '<em>' + F[1] + '</em>' : ''}<span>${F[2]}</span><u>+${F[3]} points · ${Sc.nvus}/${NB}</u></div>`; $('fiche').hidden = false; ficheT = time + 6.5;
   }
 
   /* ---------- une image du jeu ---------- */
   // un choc : la caméra tremble, la coque résonne
   function choc(v) { P.shake = Math.min(1, (P.shake || 0) + v); if (v > 0.12 && time - (P.lastChoc || -9) > 0.35) { P.lastChoc = time; Son.tone(95, 42, 0.22, Math.min(0.3, 0.1 + v * 0.3), 'triangle'); } }
   function tick(dt, draw) {
+    if (Ph.on) { majPhoto(dt); dt *= 1 - 0.85 * Ph.w; }      // la photo ralentit le monde (et l'air)
     time += dt; const t = time, M = AB.MAP;
     AB.U.uTime.value = t; E.scene.fog.density = t;
     const play = state === 'plongee' && $('carnet').hidden, titre = state === 'titre';
@@ -279,7 +374,11 @@
     const v0 = P.vel.length();
     // obstacles : le fond
     const gy = AB.groundY(P.pos.x, P.pos.z) + 1.7;
-    if (P.pos.y < gy) { if (P.vel.y < -2) choc(-P.vel.y / 12); P.pos.y = gy; if (P.vel.y < 0) P.vel.y *= -0.25; if (P.ball < 0) { ballast(0); if (play) toast('Posé sur le fond.', 2); } }
+    if (P.pos.y < gy) { if (P.vel.y < -2) choc(-P.vel.y / 12); P.pos.y = gy; if (P.vel.y < 0) P.vel.y *= -0.25; if (P.ball < 0) {      // en coulée, on glisse le long de la pente ; on ne se pose que sur du plat
+        const gx = (AB.groundY(P.pos.x + 3, P.pos.z) - AB.groundY(P.pos.x - 3, P.pos.z)) / 6, gz = (AB.groundY(P.pos.x, P.pos.z + 3) - AB.groundY(P.pos.x, P.pos.z - 3)) / 6, sl = Math.hypot(gx, gz);
+        if (sl > 0.13) { const k = Math.min(1, sl * 1.6) * 15 * turbo * dt; P.vel.x -= (gx / sl) * k; P.vel.z -= (gz / sl) * k; P.plat = 0; }
+        else if ((P.plat = (P.plat || 0) + dt) > 0.35) { P.plat = 0; ballast(0); if (play) toast('Posé sur le fond.', 2); }
+      } }
     // la glace : un mur quand on navigue en surface, un plafond quand on est dessous
     if (P.pos.y > -0.7) { const fl = W.floeAt(P.pos.x, P.pos.z); if (fl) { const dx = P.pos.x - fl.x, dz = P.pos.z - fl.z, d = Math.hypot(dx, dz) || 1; P.pos.x = fl.x + (dx / d) * (fl.r + 0.3); P.pos.z = fl.z + (dz / d) * (fl.r + 0.3); if (v0 > 2) choc(v0 / 14); P.vel.multiplyScalar(0.5); } }
     const dra = W.iceDraft(P.pos.x, P.pos.z), top = dra > 0 ? -1.6 - dra : -0.15 + Math.sin(t * 1.3) * 0.06;
@@ -336,7 +435,9 @@
     tmp.copy(P.pos).addScaledVector(f, titre ? 0.4 : 5.5 * Math.cos(In.cy)).add(tmp2.set(0, (titre ? 0.1 : 2.6 + P.vs * 7) - In.cp * 3, 0)); cam.look.lerp(tmp, titre ? 1 : 1 - Math.exp(-dt * 8)); E.camera.lookAt(cam.look);
     E.camera.rotation.z -= P.yawV * 0.045;                                                    // elle penche un peu dans les virages
     const fovT = (innerHeight > innerWidth ? 74 : 58) + (turbo > 1 && speed > 7 ? 8 : 0) + Math.abs(P.vs) * 5;      // l'image s'élargit avec la vitesse
-    if (Math.abs(fovT - E.camera.fov) > 0.05) { E.camera.fov += (fovT - E.camera.fov) * Math.min(1, dt * 3); E.camera.updateProjectionMatrix(); }
+    P.fov += (fovT - P.fov) * Math.min(1, dt * 3);
+    if (Ph.w > 0) { E.camera.position.lerp(Ph.C, Ph.w); E.camera.position.y += Math.sin(Ph.w * Math.PI) * (P.surf ? 0.4 : 1.4); E.camera.lookAt(tmp.copy(cam.look).lerp(Ph.L, Ph.w)); }
+    const fv = Ph.w > 0 ? AB.lerp(P.fov, Ph.fov, Ph.w) : P.fov; if (Math.abs(fv - E.camera.fov) > 0.02) { E.camera.fov = fv; E.camera.updateProjectionMatrix(); }
     // l'œil s'habitue au noir, mais pas tout à fait
     const cd = -cam.pos.y; E.exposure = 1.2 + 0.55 * AB.smooth(25, 140, cd); E.bloom = 0.75 + 0.3 * AB.smooth(30, 140, cd); E.dark = AB.smooth(40, 150, cd);
     W.update(dt, cam.pos); G.update(dt, t, P.pos); FA.update(dt, t, P.pos);
@@ -345,36 +446,46 @@
     if (play) rules(dt, t, depth, speed);
     if (t > toastT) $('toast').classList.remove('on'); if (ficheT && t > ficheT) { $('fiche').hidden = true; ficheT = 0; }
     Son.tick(depth, speed);
-    if (draw) { majSonar(); E.render(); }
+    if (draw) { majSonar(); E.render(); if (Ph.on && !Ph.prise && Ph.t > 1.0) prendre(); }
   }
 
   /* ---------- les règles : observer, ramasser, compter ---------- */
-  let chantT = 0;
+  let chantT = 0, obsT = 0;
   function rules(dt, t, depth, speed) {
     if (depth > Sc.prof) Sc.prof = depth;
-    if (!Sc.libre) { Sc.air -= dt; if (Sc.air <= 0) { Sc.air = 0; finish(); return; } }
-    // éclats
+    if (!Sc.libre && Sc.plonge) {      // l'air ne compte qu'une fois sous l'eau
+      Sc.air -= dt; if (Sc.air <= 0) { Sc.air = 0; finish(); return; }
+      if (Sc.air < 30 && !Sc.alerte) { Sc.alerte = true; Son.alerte(); toast(`Plus que 30 secondes d’air. Remonte (${AB.mobile ? 'Monter' : 'V'}) : chaque seconde qui reste rapporte ${PTS_AIR} points.`, 6); } if (Sc.air > 34) Sc.alerte = false;
+      if (Sc.air < 10 && Math.ceil(Sc.air) < Sc.bipS) { Sc.bipS = Math.ceil(Sc.air); Son.bip(); } else if (Sc.air > 12) Sc.bipS = 99;
+    }
+    // le premier pas : on part de la surface ; ensuite, y revenir termine la plongée
+    if (!Sc.plonge && depth > 3) { Sc.plonge = true; toast('Suis la guirlande : sa lueur court vers le bas.', 5); }
+    if (!Sc.plonge && !Ph.on && Sc.vus.surface && !Sc.dit) { Sc.dit = true; toast(AB.mobile ? 'Appuie sur « Couler » pour plonger.' : 'X pour plonger.', 30); }
+    if (Sc.plonge && Sc.prof > 60 && depth < 1 && !Ph.on && !Sc.libre) { Sc.surfT += dt; const lim = Sc.vus.surface ? 4 : 12, n = Math.ceil(lim - Sc.surfT); if (n !== Sc.surfN) { Sc.surfN = n; if (n > 0) toast(`${Sc.vus.surface ? '' : 'Tourne-toi vers le village ! '}En surface : la plongée se termine dans ${n}… Replonge pour continuer.`, 1.6); } if (Sc.surfT > lim) { finish(true); return; } } else { Sc.surfT = 0; Sc.surfN = 9; }
+    if (Sc.nvus >= NB && Sc.eclats >= 12 && !Ph.on) { Sc.fini += dt; if (Sc.fini > 4.5) { finish(true); return; } }
+    if (FA.eveil > 0.05 && t > (Sc.coeurT || 0)) { Sc.coeurT = t + 2.3 - FA.eveil; Son.coeur(FA.eveil); }
+    // éclats : à moins de 8 m, ils viennent d'eux-mêmes
+    for (const e of G.eclats) if (!e.pris) { const d = e.m.position.distanceTo(P.pos); if (d < 8 && d > 0.1) { const k = Math.min(1, ((8 - d) * 1.6 + speed * 0.9 + 1) * dt / d); e.x += (P.pos.x - e.x) * k; e.y += (P.pos.y - e.y) * k; e.z += (P.pos.z - e.z) * k; e.m.position.x = e.x; e.m.position.z = e.z; } }
     for (const e of G.eclats) if (!e.pris && e.m.position.distanceTo(P.pos) < 3.4) {
-      e.pris = true; e.m.visible = false; Sc.eclats++; const pts = 150 + (-e.y > 150 ? 50 : 0); Sc.pts += pts; Son.eclat();
+      e.pris = true; e.m.visible = false; Sc.eclats++; const pts = 150 + (-e.y0 > 150 ? 50 : 0); Sc.pts += pts; Son.eclat();
       if (!Sc.libre) Sc.air += AIR_ECLAT;                         // chaque éclat redonne un peu d'air : chercher, c'est aussi pouvoir descendre plus bas
       toast(Sc.eclats >= 12 ? 'Le douzième éclat ! Tous sont retrouvés.' : `Éclat ${Sc.eclats}/12 · +${pts}${Sc.libre ? '' : ` · +${AIR_ECLAT} s d’air`}`, 3);
     }
     // observation : la cible la plus proche, à portée et en face
-    E.camera.getWorldDirection(tmp2); let best = null, bd = 1e9;
-    for (const g of FA.targets) {
-      if (Sc.vus[g.id] || (g.cond && !g.cond())) continue; g.get(tgt); const d = tgt.p.distanceTo(P.pos); if (d > g.r) { Sc.prog[g.id] = Math.max(0, (Sc.prog[g.id] || 0) - dt * 0.4); continue; }
-      tmp.copy(tgt.p).sub(E.camera.position).normalize(); if (tmp.dot(tmp2) < 0.78) continue;
-      if (d / g.r < bd) { bd = d / g.r; best = g; }
-    }
-    const sc = $('scan');
-    if (best) {
-      const p = (Sc.prog[best.id] = (Sc.prog[best.id] || 0) + dt / 1.8); sc.hidden = false; $('scanArc').style.strokeDashoffset = 264 * (1 - Math.min(1, p)); $('scanNom').textContent = 'Observation…';
-      if (p >= 1) {
-        const F = FICHES[best.id]; Sc.vus[best.id] = true; Sc.nvus++; Sc.pts += F[3]; Son.ping(); sc.hidden = true;
-        $('fiche').innerHTML = `<b>${F[0]}</b>${F[1] ? '<em>' + F[1] + '</em>' : ''}<span>${F[2]}</span><u>+${F[3]} points · ${Sc.nvus}/${NB} au carnet</u>`; $('fiche').hidden = false; ficheT = t + 5;
-        if (best.id === 'cachalot') Son.clics(); if (best.id === 'baleine') Son.chant();
+    // (dix fois par seconde : « le voit-on ? » demande de sonder le relief)
+    obsT += dt; const sc = $('scan');
+    if (!Ph.on && obsT >= 0.1) {
+      const do_ = obsT; obsT = 0; let best = null, bd = 1e9;
+      for (const g of FA.targets) {
+        if (Sc.vus[g.id] || (g.cond && !g.cond())) continue; g.get(tgt); const d = tgt.p.distanceTo(P.pos); if (d > g.r || !voit(g.id)) { Sc.prog[g.id] = Math.max(0, (Sc.prog[g.id] || 0) - do_ * 0.4); continue; }
+        if (d / g.r < bd) { bd = d / g.r; best = g; }
       }
-    } else sc.hidden = true;
+      if (best) {
+        best.get(tgt); const a = pr1.copy(tgt.p).project(E.camera), p = (Sc.prog[best.id] = (Sc.prog[best.id] || 0) + do_ / 1.3); sc.hidden = false; $('scanArc').style.strokeDashoffset = 264 * (1 - Math.min(1, p));
+        sc.style.transform = `translate(${((a.x + 1) / 2 * innerWidth).toFixed(1)}px, ${((1 - a.y) / 2 * innerHeight).toFixed(1)}px) translate(-50%, -46px)`;      // le viseur se pose sur l'animal
+        if (p >= 1) { const F = FICHES[best.id]; Sc.vus[best.id] = true; Sc.nvus++; Sc.pts += F[3]; photo(best); if (best.id === 'cachalot') Son.clics(); if (best.id === 'baleine') Son.chant(); }
+      } else sc.hidden = true;
+    }
     // chants des baleines quand elles sont proches
     if (t > chantT) { chantT = t + 5 + Math.random() * 6; for (const a of FA.animals) if (a.nom === 'baleine' && a.piv.position.distanceTo(P.pos) < 150) { Son.chant(); break; } }
     // affichage (dix fois par seconde)
@@ -383,11 +494,17 @@
     $('jauge').firstElementChild.style.top = Math.min(93, (depth / 320) * 93) + 'px';
     const s = Math.ceil(Sc.air); $('temps').textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); $('temps').style.color = s <= 30 ? '#ff8a7a' : '';
     $('ecl').textContent = `✦ ${Sc.eclats}/12`; $('bCarnet').textContent = `Carnet ${Sc.nvus}/${NB}`;
-    // le cap : vers l'éclat le plus proche, sinon vers ce qu'il reste à observer
-    let tx = null, td = 1e9, lab = '✦';
-    for (const e of G.eclats) if (!e.pris) { const d = e.m.position.distanceTo(P.pos); if (d < td) { td = d; tx = e.m.position; } }
-    if (!tx) for (const g of FA.targets) if (!Sc.vus[g.id]) { g.get(tgt); const d = tgt.p.distanceTo(P.pos); if (d < td) { td = d; tx = tmp.copy(tgt.p); lab = '◉'; } }
-    if (tx) { const a = Math.atan2(tx.x - P.pos.x, tx.z - P.pos.z) - P.yaw, dy = tx.y - P.pos.y; $('fleche').style.transform = `rotate(${-a}rad)`; $('capTxt').textContent = `${lab} ${Math.round(td)} m ${dy > 6 ? '▲' : dy < -6 ? '▼' : ''}`; $('cap').hidden = false; } else $('cap').hidden = true;
+    // le cap : vers la prochaine merveille du fil, puis les éclats, puis ce qu'il reste à voir
+    let tx = null, td = 1e9, lab = '✦ éclat';
+    const vers = (id) => { const g = FA.targets.find((q) => q.id === id); g.get(tgt); return tgt.p.distanceTo(P.pos); }, vise = (id, d) => { td = d; tx = tmp.copy(tgt.p); lab = ECHO[id]; };
+    // quand on remonte (air bas, ballasts en remontée, tout trouvé), la flèche mène au trou le plus proche dans la glace
+    const tout = Sc.eclats >= 12 && Sc.nvus >= NB - (Sc.vus.surface ? 0 : 1);
+    if (depth > 2 && Sc.plonge && ((!Sc.libre && Sc.air < 30) || P.ball > 0 || tout)) { let b = null, bd = 1e9; for (const h of TROUS) { const d = Math.max(0, Math.hypot(h.x - P.pos.x, h.z - P.pos.z) - h.r * 0.6); if (d < bd) { bd = d; b = h; } } tx = tmp.set(b.x, 0, b.z); td = Math.hypot(bd, depth); lab = 'eau libre'; }
+    else if (tout && !Sc.vus.surface) { vise('surface', vers('surface')); }
+    if (!tx) for (const id of FIL) if (!Sc.vus[id]) { const d = vers(id); if (id === 'cachalot' && d > 170) continue; vise(id, d); break; }      // le cachalot voyage : seulement s'il est par là
+    if (!tx) for (const e of G.eclats) if (!e.pris) { const d = e.m.position.distanceTo(P.pos); if (d < td) { td = d; tx = e.m.position; } }
+    if (!tx) for (const g of FA.targets) if (!Sc.vus[g.id] && g.id !== 'surface') { const d = vers(g.id); if (d < td) vise(g.id, d); }
+    if (tx) { const a = Math.atan2(tx.x - P.pos.x, tx.z - P.pos.z) - P.yaw, dy = tx.y - P.pos.y; $('fleche').style.transform = `rotate(${-a}rad)`; $('capTxt').textContent = `${lab} · ${Math.round(td)} m ${dy > 6 ? '▲' : dy < -6 ? '▼' : ''}`; $('cap').hidden = false; } else $('cap').hidden = true;
   }
 
   /* ---------- la boucle, et la qualité qui s'ajuste toute seule ---------- */
@@ -404,6 +521,7 @@
   window.abysses = {
     state: () => ({ state, pos: P.pos.toArray().map((v) => +v.toFixed(1)), depth: +(-P.pos.y).toFixed(1), yaw: +P.yaw.toFixed(2), lamp: P.lamp, score: total(), vus: Object.keys(Sc.vus), eclats: Sc.eclats, air: +Sc.air.toFixed(1), scale: E && E.scale, prog: Sc.prog }),
     goto(x, y, z, yaw) { P.pos.set(x, y, z); P.vel.set(0, 0, 0); if (yaw !== undefined) P.yaw = yaw; f.set(Math.sin(P.yaw), 0, Math.cos(P.yaw)); cam.pos.copy(P.pos).addScaledVector(f, -9).setY(y + 3); cam.look.copy(P.pos); },
+    Ph, photo: (id) => { const g = FA.targets.find((x) => x.id === id); g.get(tgt); photo(g); },
     start, finish, lampe, freeze: (b) => (frozen = b), sub: (n) => { subD = n; E.scene.remove(S.g); S = buildSub(); E.scene.add(S.g); }, key: (k, d) => (In.keys[k] = d), look: (y, p) => { In.cy = y; In.cp = p; In.drag = true; },
     step(n, dt) { for (let i = 0; i < n; i++) tick(dt || 1 / 30, i === n - 1); }, get E() { return E; }, get FA() { return FA; }, get MV() { return MV; }, get G() { return G; }, get W() { return W; }, Sc, P,
   };

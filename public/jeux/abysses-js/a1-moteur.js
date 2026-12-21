@@ -148,9 +148,11 @@
   LUM.add = function (o) { o.k = o.k === undefined ? 1 : o.k; LUM.list.push(o); return o; };
   LUM.update = function (cam) {
     const L = LUM.list; for (const o of L) o.s = o.k > 0 ? o.p.distanceTo(cam) - o.r : 1e9;
-    L.sort((a, b) => a.s - b.s); let n = 0;
-    for (; n < L.length && n < LUM.max && L[n].s < 420; n++) { const o = L[n]; LUM.P[n].set(o.p.x, o.p.y, o.p.z, o.r); LUM.C[n].set(o.c[0] * o.k, o.c[1] * o.k, o.c[2] * o.k); if (o.a) LUM.A[n].set(o.a[0], o.a[1], o.a[2], o.cos); else LUM.A[n].set(o.src || 1.2, 0, 0, -1); }
-    LUM.n = n;
+    // une lampe « nv » éclaire les choses sans blanchir l'eau (la lumière de la photo) : toujours la dernière du tableau, que le calcul du halo ne lit pas
+    const nv = L.find((o) => o.nv && o.k > 0), max = LUM.max - (nv ? 1 : 0); L.sort((a, b) => (a === nv) - (b === nv) || a.s - b.s); let n = 0;
+    const pose = (o) => { LUM.P[n].set(o.p.x, o.p.y, o.p.z, o.r); LUM.C[n].set(o.c[0] * o.k, o.c[1] * o.k, o.c[2] * o.k); if (o.a) LUM.A[n].set(o.a[0], o.a[1], o.a[2], o.cos); else LUM.A[n].set(o.src || 1.2, 0, 0, -1); n++; };
+    for (const o of L) { if (o === nv || n >= max || o.s >= 420) break; pose(o); }
+    LUM.nv = n; if (nv) pose(nv); LUM.n = n;
   };
 
   /* ---------- petites aides ---------- */
@@ -206,7 +208,7 @@
     }
     const scene = new T.Scene();
     scene.fog = new T.FogExp2(0xffffff, 0); scene.fog.color.setRGB(1, 1, 0);
-    const camera = new T.PerspectiveCamera(58, 1, 0.3, 1400);
+    const camera = new T.PerspectiveCamera(58, 1, 0.3, 1800);
     const hdr = R.capabilities.isWebGL2 && (R.extensions.has('EXT_color_buffer_float') || R.extensions.has('EXT_color_buffer_half_float'));
     const type = hdr ? T.HalfFloatType : T.UnsignedByteType;
     const hi = AB.quality === 'haut';
@@ -371,7 +373,7 @@
       R.setRenderTarget(rtScene); R.render(scene, camera);
       const dT = rtScene.depthTexture;
       if (dT) {
-        const u = mVol.uniforms; u.tD.value = dT; u.uNear.value = camera.near; u.uFar.value = camera.far; u.uIP.value.copy(camera.projectionMatrixInverse); u.uCW.value.copy(camera.matrixWorld); u.uN.value = LUM.n; u.uK.value = E.vol;
+        const u = mVol.uniforms; u.tD.value = dT; u.uNear.value = camera.near; u.uFar.value = camera.far; u.uIP.value.copy(camera.projectionMatrixInverse); u.uCW.value.copy(camera.matrixWorld); u.uN.value = LUM.nv; u.uK.value = E.vol;
         u.uSC.value.set(0, 0, 0);
         if (E.ice) { u.tIce.value = E.ice.tex; u.uIce.value.set(E.ice.cx, E.ice.cz, E.ice.k, 0); u.uTime.value = AB.U.uTime.value; const cd = -camera.position.y; u.uShaft.value = cd < -0.4 ? 0 : (E.shaft === undefined ? 1 : E.shaft) * AB.U.uDay.value * (1 - AB.smooth(70, 125, cd)); }
         for (let i = 0; i < 2 && i < E.spots.length; i++) { const sp = E.spots[i]; sp.getWorldPosition(u.uSP.value[i]); sp.target.getWorldPosition(u.uSA.value[i]).sub(u.uSP.value[i]).normalize(); if (i === 0) u.uSC.value.set(0.91, 0.96, 1.0).multiplyScalar(sp.intensity * 26 * (E.spotK || 1)); }
