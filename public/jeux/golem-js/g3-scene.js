@@ -22,22 +22,24 @@ const Monde = (() => {
   const flatPlane = (size) => { const g = new T.PlaneGeometry(size, size); g.rotateX(-Math.PI / 2); return g; };
   function pool(make) { const list = []; return { get(i) { while (list.length <= i) list.push(make()); return list[i]; }, hideFrom(n) { for (let i = n; i < list.length; i++) list[i].visible = false; }, list }; }
 
-  function boxy(w, h, d, seed, k = 0.2) { const g = weld(new T.IcosahedronGeometry(1, 4)), p = g.attributes.position;
+  function boxy(w, h, d, seed, k = 0.2, fin = 9) { const g = weld(new T.IcosahedronGeometry(1, fin)), p = g.attributes.position;
     for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), q = 9, r = 1 / Math.pow(Math.pow(Math.abs(x), q) + Math.pow(Math.abs(y), q) + Math.pow(Math.abs(z), q), 1 / q); p.setXYZ(i, x * r * w / 2, y * r * h / 2, z * r * d / 2); }
     g.computeVertexNormals(); return chisel(g, k, 1.1, seed); }
-  // un chapeau de neige posé sur un bloc
-  function snowCap(w, d, seed) { const g = lump(1, 3, 0.25, 1.6, seed, [w * 0.5, 0.16, d * 0.5]); return g; }
+  // un chapeau de neige : la peau du bloc lui-même, gonflée sur le dessus et rentrée dans la glace plus bas (jamais de trou)
+  function snowCap(bloc, h, seed) { const g = bloc.clone(), p = g.attributes.position, n = g.attributes.normal;
+    for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), up = Math.max(0, n.getY(i)), k = sm(0.10, 0.40, y / h + 0.34 * (fbm(x * 1.7 + seed, z * 1.7 + y * 0.6 + 20, 3) - 0.5)), o = lerp(-0.14, 0.05 + 0.09 * up, k); p.setXYZ(i, x + n.getX(i) * o, y + n.getY(i) * o + 0.03 * k, z + n.getZ(i) * o); }
+    g.computeVertexNormals(); return g; }
   function build(L, Q) {
     const W = {};
     // ---------- ciel, brume, lune, sol
     W.sky = makeSky({ au: 0.95, braise: 0.55, lum: 1.0 });
     scene.fog = new T.FogExp2(col(0.03, 0.055, 0.1), 0.011);
-    W.moon = moon([-18, 26, -22], 1.5, { size: 21, amb: 0.3, bias: -0.00015, color: col(0.55, 0.68, 1.0) }); W.moon.shadow.mapSize.set(Q.shadow, Q.shadow); W.moon.target.position.set(0, 0, 0);
+    W.moon = moon([-18, 26, -22], 1.12, { size: 21, amb: 0.26, bias: -0.00015, color: col(0.55, 0.68, 1.0) }); W.moon.shadow.mapSize.set(Q.shadow, Q.shadow); W.moon.target.position.set(0, 0, 0);
     const hf = (x, z) => { const r = Math.hypot(x, z); const inner = 0.04 * fbm(x * 0.4, z * 0.4, 3) - 0.02, outer = 1.6 * fbm(x * 0.05 + 3, z * 0.05, 4) + 0.6 * sm(19, 40, r) * fbm(x * 0.02, z * 0.02, 3) * 6;
       return lerp(inner, outer, sm(18.6, 22, r)); };
     W.ground = terrain(220, 150, hf, snowMat(48, { color: col(0.62, 0.7, 0.86) }));
     mountains({ r: 360, h: 70, seed: 7 });
-    const fl = [], rd = rng(21); for (let i = 0; i < 160; i++) { const a = rd() * TAU, r = 26 + rd() * 70, x = Math.cos(a) * r, z = Math.sin(a) * r; fl.push([x, groundY(x, z), z, 3 + rd() * 6]); } forest(fl);
+    const fl = [], rd = rng(21); for (let i = 0; i < 160; i++) { const a = rd() * TAU, r = 26 + rd() * 70, x = Math.cos(a) * r, z = Math.sin(a) * r; fl.push([x, groundY(x, z), z, 3 + rd() * 6]); } forest(fl, 38);
     // ---------- le fort : remparts de glace taillée en anneau, et ses flèches aux fenêtres allumées
     // la même glace sombre que le Golem (fêlures bleues, liseré froid), sans sa lueur ; en qualité basse, une glace plus simple
     const rockIce = (rough) => { if (Q.mobile) return iceMat(1, { color: col(0.04, 0.09, 0.16), rough, env: 1.0 }); const m = iceGolemMat({}, { rough, cc: 0.5, ccr: 0.3 }); m.transmission = 0; m.color.setRGB(0.03, 0.07, 0.13); return m; };
@@ -45,8 +47,8 @@ const Monde = (() => {
     const wallG = [], capG = []; const R1 = rng(33);
     // le rempart : deux rangs de blocs taillés, décalés, coiffés de neige ; un merlon sur deux
     for (let row = 0; row < 2; row++) for (let i = 0; i < 38; i++) { const a = (i + row * 0.5) / 38 * TAU, r = 18.9 + R1() * 0.25, w = 3.0 + R1() * 0.4, h = 1.35 + R1() * 0.3, d = 1.5, y = row * 1.3 + h / 2 - 0.1;
-      if (row === 1 && i % 2) continue; const gg = boxy(w, h, d, 50 + i + row * 40, 0.22); gg.rotateY(-a + Math.PI / 2 + (R1() - 0.5) * 0.06); gg.translate(Math.cos(a) * r, y, Math.sin(a) * r); wallG.push(gg);
-      const cg = snowCap(w * 0.95, d * 0.9, 7 + i); cg.rotateY(-a + Math.PI / 2); cg.translate(Math.cos(a) * r, y + h / 2 + 0.02, Math.sin(a) * r); capG.push(cg); }
+      if (row === 1 && i % 2) continue; const gg = boxy(w, h, d, 50 + i + row * 40, 0.22, 6), cg = snowCap(gg, h, 7 + i), tour = -a + Math.PI / 2 + (R1() - 0.5) * 0.06; gg.rotateY(tour); gg.translate(Math.cos(a) * r, y, Math.sin(a) * r); wallG.push(gg);
+      cg.rotateY(tour); cg.translate(Math.cos(a) * r, y, Math.sin(a) * r); capG.push(cg); }
     W.wall = add(new T.Mesh(mergeG(wallG), iceW)); W.wall.castShadow = true; W.wall.receiveShadow = true;
     W.caps = add(new T.Mesh(mergeG(capG), capM)); W.caps.receiveShadow = true;
     const spires = []; const winGlows = [];
@@ -56,8 +58,8 @@ const Monde = (() => {
       for (let k = 0; k < 2; k++) { const wg = glow(col(1, 0.66, 0.3), 1.4, 1.6); wg.position.set(Math.cos(a) * (r - w * 0.7), h * (0.25 + 0.25 * k) + 1, Math.sin(a) * (r - w * 0.7)); add(wg); winGlows.push(wg); } }
     W.spires = add(new T.Mesh(mergeG(spires), iceS)); W.spires.castShadow = true;
     // ---------- les blocs de glace (abris contre le vent)
-    W.blocks = L.blocks.map((b, i) => { const mt = iceS.clone(); mt.onBeforeCompile = iceS.onBeforeCompile; mt.transparent = true; const m = add(new T.Mesh(boxy(b.r * 2.1, b.h, b.r * 1.8, 7 + i, 0.3), mt)); m.fade = 1; m.src = b; m.position.set(b.x, b.h * 0.46, b.z); m.rotation.y = b.rot; m.castShadow = m.receiveShadow = true;
-      const cap = new T.Mesh(snowCap(b.r * 2.0, b.r * 1.7, 30 + i), capM); cap.position.set(0, b.h / 2 + 0.02, 0); cap.receiveShadow = true; m.add(cap); return m; });
+    W.blocks = L.blocks.map((b, i) => { const mt = iceS.clone(); mt.onBeforeCompile = iceS.onBeforeCompile; mt.transparent = true; const geo = boxy(b.r * 2.1, b.h, b.r * 1.8, 7 + i, 0.3, 14), m = add(new T.Mesh(geo, mt)); m.fade = 1; m.src = b; m.position.set(b.x, b.h * 0.46, b.z); m.rotation.y = b.rot; m.castShadow = m.receiveShadow = true;
+      const cap = new T.Mesh(snowCap(geo, b.h, 30 + i), capM); cap.receiveShadow = true; m.add(cap); return m; });
     // ---------- la tablée (au nord) : nappe rouge, bancs, assiettes ; huit places pour les lanternes ; la grande chaise vide au bout
     const Tb = L.table, tab = new T.Group(); tab.position.set(Tb.x, 0, Tb.z); add(tab);
     const wood = matte(col(0.22, 0.12, 0.06), 0.7), cloth = matte(col(0.42, 0.05, 0.05), 0.85);
@@ -67,8 +69,8 @@ const Monde = (() => {
     for (const sz of [-1, 1]) { const b = new T.Mesh(new T.BoxGeometry(Tb.hx * 1.9, 0.06, 0.32), wood); b.position.set(0, 0.36, sz * (Tb.hz + 0.45)); b.castShadow = true; tab.add(b); }
     const plate = new T.MeshStandardMaterial({ color: col(0.85, 0.86, 0.9), roughness: 0.3 });
     for (let i = 0; i < 8; i++) for (const sz of [-1, 1]) { const p = new T.Mesh(new T.CylinderGeometry(0.11, 0.09, 0.02, 16), plate); p.position.set(-Tb.hx + 0.45 + i * (Tb.hx * 2 - 0.9) / 7, 0.67, sz * 0.42); tab.add(p); }
-    W.chair = new T.Group(); const ch = new T.Mesh(new T.BoxGeometry(2.2, 0.5, 2.0), wood); ch.position.y = 1.2; W.chair.add(ch); const back = new T.Mesh(new T.BoxGeometry(2.2, 3.2, 0.3), wood); back.position.set(0, 2.9, -0.9); W.chair.add(back);
-    for (const sx of [-1, 1]) for (const sz of [-1, 1]) { const leg = new T.Mesh(new T.BoxGeometry(0.22, 1.2, 0.22), wood); leg.position.set(sx * 0.95, 0.6, sz * 0.85); W.chair.add(leg); }
+    W.chair = new T.Group(); const boisC = wood.clone(); boisC.transparent = true; W.chair.bois = boisC; W.chair.fade = 1; const ch = new T.Mesh(boxy(2.2, 0.5, 2.0, 71, 0.05), boisC); ch.position.y = 1.2; W.chair.add(ch); const back = new T.Mesh(boxy(2.2, 3.2, 0.34, 72, 0.05), boisC); back.position.set(0, 2.9, -0.9); W.chair.add(back);
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) { const leg = new T.Mesh(boxy(0.24, 1.3, 0.24, 73, 0.02), boisC); leg.position.set(sx * 0.95, 0.6, sz * 0.85); W.chair.add(leg); }
     W.chair.traverse((o) => { o.castShadow = true; }); W.chair.position.set(Tb.x + Tb.hx + 2.6, 0, Tb.z); W.chair.rotation.y = -Math.PI / 2; add(W.chair);
     W.slots = []; for (let i = 0; i < Cg.LANTERNS; i++) W.slots.push(new T.Vector3(Tb.x - Tb.hx + 0.4 + i * (Tb.hx * 2 - 0.8) / (Cg.LANTERNS - 1), 0.66, Tb.z));
     // une lanterne : cage sombre, vitres qui luisent, halo
@@ -83,14 +85,14 @@ const Monde = (() => {
     // ---------- les braseros : vasque de pierre sur un fût, bûches ; éteints, ils sont froids et givrés
     const stone = matte(col(0.2, 0.2, 0.22), 0.8), logM = matte(col(0.18, 0.1, 0.05), 0.9);
     W.braz = L.braz.map((b, i) => { const g = new T.Group(); g.position.set(b.x, 0, b.z); add(g);
-      const prof = [[0.34, 0], [0.46, 0.1], [0.3, 0.26], [0.24, 0.95], [0.42, 1.08], [0.78, 1.28], [0.86, 1.5], [0.78, 1.53], [0.68, 1.34], [0.05, 1.26]].map(([x, y]) => new T.Vector2(x, y));
-      const stoneI = stone.clone(); stoneI.transparent = true; const bowl = new T.Mesh(new T.LatheGeometry(prof, 24), stoneI); bowl.castShadow = bowl.receiveShadow = true; g.add(bowl);
-      for (let k = 0; k < 4; k++) { const lg = new T.Mesh(new T.CylinderGeometry(0.06, 0.07, 0.7, 6), logM); lg.position.set(0, 1.42, 0); lg.rotation.set(Math.PI / 2 - 0.35, k * Math.PI / 2 + 0.4, 0); g.add(lg); }
-      const fl = []; for (let k = 0; k < 5; k++) { const s = new T.Sprite(new T.SpriteMaterial({ map: FLAME, color: col(1.6, 1.1, 0.7), blending: T.AdditiveBlending, depthWrite: false, transparent: true, toneMapped: false })); s.position.set((k - 2) * 0.12, 1.8, 0); s.scale.set(0.6, 1.1, 1); g.add(s); fl.push(s); }
+      const prof = [[0.34, 0], [0.46, 0.1], [0.3, 0.26], [0.24, 0.95], [0.42, 1.08], [0.78, 1.28], [0.86, 1.5], [0.78, 1.53], [0.68, 1.34], [0.05, 1.26]].map(([x, y]) => new T.Vector3(x, y, 0)); const lisse = new T.CatmullRomCurve3(prof, false, 'centripetal').getPoints(40).map((v) => new T.Vector2(Math.max(0.001, v.x), v.y));
+      const stoneI = stone.clone(); stoneI.transparent = true; const bowl = new T.Mesh(new T.LatheGeometry(lisse, 56), stoneI); bowl.castShadow = bowl.receiveShadow = true; g.add(bowl);
+      for (let k = 0; k < 4; k++) { const a = k * Math.PI / 2 + 0.4, lg = new T.Mesh(new T.CylinderGeometry(0.065, 0.085, 0.82, 14), logM); lg.position.set(Math.cos(a) * 0.2, 1.62, Math.sin(a) * 0.2); lg.rotation.order = 'YXZ'; lg.rotation.set(0, -a, 0.62); lg.castShadow = true; g.add(lg); }
+      const fl = []; for (let k = 0; k < 5; k++) { const s = new T.Sprite(new T.SpriteMaterial({ map: FLAME, color: col(1.7, 0.86, 0.34), blending: T.AdditiveBlending, depthWrite: false, transparent: true, toneMapped: false })); s.position.set((k - 2) * 0.12, 1.8, 0); s.scale.set(0.6, 1.1, 1); g.add(s); fl.push(s); }
       const gl = softGlow(col(1, 0.55, 0.2), 6, 1.2); gl.position.y = 1.8; g.add(gl);
       const ember = glow(col(1, 0.35, 0.08), 1.2, 1.0); ember.position.y = 1.45; g.add(ember);
       const ring = new T.Mesh(flatPlane(3.6), decalMat(CRACKS, col(1, 0.65, 0.25), 0)); ring.position.y = 0.03; g.add(ring);
-      const light = new T.PointLight(col(1, 0.58, 0.25), 0, 13, 2); light.position.y = 2.3; if (Q.brazShadow && i === 0) { light.castShadow = true; light.shadow.mapSize.set(512, 512); } g.add(light);
+      const light = new T.PointLight(col(1, 0.47, 0.15), 0, 14, 1.7); light.position.y = 2.7; if (Q.brazShadow && i === 0) { light.castShadow = true; light.shadow.mapSize.set(512, 512); } g.add(light);
       const frost = glow(col(0.4, 0.7, 1.0), 1.4, 0.5); frost.position.y = 1.5; g.add(frost);
       return { g, fl, gl, ember, ring, light, frost, k: 0, bowl, fade: 1, src: b }; });
     // ---------- le Golem du film, à l'échelle de la cour
@@ -129,6 +131,8 @@ const Monde = (() => {
     W.snow = snowfall(Q.snow, [40, 22, 40], { size: 0.08 });
     W.streaks = snowfall(Q.mobile ? 0 : 500, [36, 10, 36], { size: 0.06, op: 0 }); W.streaks.material.opacity = 0;
     W.t = 0; W.shake = 0; W.L = L; W.Q = Q;
+    // un exemplaire de chaque chose qui apparaîtra : la page les dessine une fois derrière l'écran titre (sinon, à-coup en pleine partie)
+    W.pools = [W.fists, W.waves, W.iceShadow, W.icicles, W.pebs, W.sweeps, W.sweepWall, W.balls, W.flames]; W.pools.forEach((q) => { q.get(0); q.hideFrom(0); });
     return W;
   }
   // ---------- particules
@@ -163,8 +167,10 @@ const Monde = (() => {
     let yaw = Math.PI / 2 - g.face; if (s.phase === 'acte3' || s.phase === 'trans2' || s.phase === 'fin') yaw = -g.rot;
     if (s.phase === 'trans2' && s.phaseT < 0.05) W.rotRef = null;
     G.rotation.y = yaw; G.position.set(0, -1.65 * kneel + 0.0, 0);
-    // la marche vers la tablée, à la fin
-    if (sitK > 0) { const Tb = L.table, cx = Tb.x + Tb.hx + 2.6, cz = Tb.z; W.chair.scale.setScalar(1.6); G.position.set(lerp(0, cx + 0.6, sitK), lerp(-1.65, -1.2, sitK), lerp(0, cz, sitK)); G.rotation.y = lerp(yaw, -Math.PI / 2, sitK); }
+    // la fin : d'abord il se tourne vers la caméra (on voit ses yeux devenir dorés), puis il marche vers la tablée
+    if (s.phase === 'fin') { if (s.phaseT < 0.1 || W.yaw0 === undefined) W.yaw0 = yaw; const vise = Math.atan2(cam.position.x, cam.position.z), d = Math.atan2(Math.sin(vise - W.yaw0), Math.cos(vise - W.yaw0)); yaw = W.yaw0 + d * sm(0.2, 2.4, s.phaseT); G.rotation.y = yaw; }
+    W.chair.scale.setScalar(s.phase === 'fin' ? 1 + 0.6 * sm(0, 2.6, s.phaseT) : 1);
+    if (sitK > 0) { const Tb = L.table, cx = Tb.x + Tb.hx + 2.6, cz = Tb.z; const tr = Math.atan2(Math.sin(-Math.PI / 2 - yaw), Math.cos(-Math.PI / 2 - yaw)); G.position.set(lerp(0, cx - 0.6, sitK), lerp(-1.65, -1.2, sitK), lerp(0, cz, sitK)); G.rotation.y = yaw + tr * sm(0, 0.7, sitK); }
     const br = Math.sin(g.breath * TAU - 1.2);
     let armL = 0, armR = 0, torsoX = 0.16 + 0.12 * kneel, headX = 0.3;
     for (const f of s.fists) { const k = f.t > 0 ? 1 - f.t / f.T : 1 + f.t * 2.2; const up = f.t > 0 ? -1.8 * sm(0, 0.8, k) : -1.8 * (1 - sm(0, 0.2, -f.t)) + 0.5 * sm(0, 0.3, -f.t);
@@ -172,7 +178,7 @@ const Monde = (() => {
     for (const w of s.sweeps) { const k = w.t > 0 ? 1 - w.t / w.T : 1; if (w.dir > 0) armR = -1.2 * k; else armL = -1.2 * k; }
     if (g.roar > 0) { headX = 0.1 - 0.25 * Math.sin(Math.min(1, g.roar) * Math.PI); torsoX -= 0.1 * Math.min(1, g.roar); }
     G.torso.rotation.x = lerp(torsoX + 0.012 * br, 0.05, sitK); G.torso.scale.set(1, 1 + 0.008 * br, 1);
-    G.head.rotation.set(lerp(headX, -0.12, sitK), 0, 0); G.arms[0].rotation.x = armL * (1 - sitK); G.arms[1].rotation.x = armR * (1 - sitK);
+    G.head.rotation.set(lerp(headX, -0.2, sitK), 0.62 * sm(0.75, 1, sitK), 0); G.arms[0].rotation.x = armL * (1 - sitK); G.arms[1].rotation.x = armR * (1 - sitK);
     const ey = g.eyes; G.eyes.forEach((e) => e.material.color.setRGB(lerp(0.15, 1.7, ey), lerp(0.45, 1.05, ey), lerp(1.4, 0.3, ey)));
     // la lueur du cœur : faible et bleue au début, elle grandit avec chaque brasero, lanterne, fissure ; elle bat ; à l'acte 3, elle s'enfle quand il inspire
     const inhale = s.phase === 'acte3' ? Math.exp(-Math.pow((g.breath - (Cg.WIN0 + Cg.WIN1) / 2) / 0.12, 2)) : 0, hb = (t * 0.7) % 1, beat = Math.exp(-Math.pow((hb - 0.15) / 0.09, 2)) + 0.6 * Math.exp(-Math.pow((hb - 0.42) / 0.1, 2));
@@ -200,9 +206,9 @@ const Monde = (() => {
     W.ringLight.material.opacity = p.lightK >= 0 ? 0.9 : 0; if (p.lightK >= 0) { const b = L.braz[p.lightK], pr = s.braz[p.lightK].prog; W.ringLight.position.set(p.x, 0.05, p.z); W.ringLight.scale.setScalar(0.8 + pr); }
     // ----- braseros
     W.braz.forEach((B, i) => { const st = s.braz[i], on = st.lit, k = on ? 1 : st.prog * 0.4; B.k = lerp(B.k, k, Math.min(1, dt * 4));
-      B.fl.forEach((f, j) => { f.visible = B.k > 0.02; const fk = B.k * (0.85 + 0.25 * Math.sin(t * (9 + j * 2.3) + j * 1.7)); f.scale.set(0.55 * fk + 0.05, (1.05 + 0.35 * Math.sin(t * 7 + j)) * fk, 1); f.position.y = 1.5 + 0.45 * fk; f.position.x = (j - 2) * 0.12 + 0.04 * Math.sin(t * 5 + j); });
+      B.fl.forEach((f, j) => { f.visible = B.k > 0.02; const fk = B.k * (0.85 + 0.25 * Math.sin(t * (9 + j * 2.3) + j * 1.7)); const mil = 1 - Math.abs(j - 2) * 0.24, hf = (1.75 + 0.4 * Math.sin(t * 7 + j * 2.1)) * fk * mil; f.scale.set((0.72 + 0.1 * Math.sin(t * 6 + j)) * fk + 0.05, hf, 1); f.position.y = 1.38 + 0.44 * hf; f.position.x = (j - 2) * 0.17 + 0.05 * Math.sin(t * 5 + j); });
       B.gl.material.color.setRGB(1, 0.55, 0.2).multiplyScalar(1.2 * B.k * (0.9 + 0.1 * Math.sin(t * 11 + i))); B.ember.material.color.setRGB(1, 0.35, 0.08).multiplyScalar(0.3 + B.k);
-      B.light.intensity = (Q.lights ? 4.5 : 0) * B.k * (0.85 + 0.15 * Math.sin(t * 13 + i * 2) * Math.sin(t * 7.3 + i)); B.frost.visible = !on;
+      B.light.intensity = (Q.lights ? 3.0 : 0) * B.k * (0.85 + 0.15 * Math.sin(t * 13 + i * 2) * Math.sin(t * 7.3 + i)); B.frost.visible = !on;
       B.ring.material.opacity = (!on && s.phase === 'acte1') ? 0.25 + 0.2 * Math.sin(t * 3 + i) + st.prog * 0.6 : (s.phase === 'acte3' && on && !p.flame) ? 0.35 + 0.2 * Math.sin(t * 4) : 0; });
     // ----- lanternes
     const lg = s.lant.onGround; W.lantGround.visible = !!lg && s.phase === 'acte2'; W.lantBeacon.visible = W.lantGround.visible;
@@ -231,6 +237,8 @@ const Monde = (() => {
     const hides = (o, r) => { const t2 = ((o.x - cx) * sx + (o.z - cz) * sz) / (sl * sl); if (t2 < 0 || t2 > 0.98) return false; const qx = cx + sx * t2, qz = cz + sz * t2; return Math.hypot(o.x - qx, o.z - qz) < r; };
     W.blocks.forEach((m) => { m.fade = lerp(m.fade, hides(m.src, m.src.r + 0.7) ? 0.22 : 1, Math.min(1, dt * 8)); m.material.opacity = m.fade; m.material.depthWrite = m.fade > 0.9; m.children[0].visible = m.fade > 0.5; });
     W.braz.forEach((B) => { B.fade = lerp(B.fade, hides(B.src, 1.1) ? 0.25 : 1, Math.min(1, dt * 8)); B.bowl.material.opacity = B.fade; B.bowl.material.depthWrite = B.fade > 0.9; });
+    { const C0 = W.chair, d = Math.hypot(C0.position.x - cx, C0.position.z - cz); C0.fade = lerp(C0.fade, s.phase !== 'fin' && (d < 5.5 || hides(C0.position, 1.6)) ? 0.0 : 1, Math.min(1, dt * 8)); C0.bois.opacity = C0.fade; C0.bois.depthWrite = C0.fade > 0.9; C0.visible = C0.fade > 0.02; }
+    W.blocks.forEach((m) => { const b = m.src, pres = sitK > 0 && Math.hypot(b.x - G.position.x, b.z - G.position.z) < 4.6 + b.r; m.bas = s.phase === 'fin' ? Math.min(1, (m.bas || 0) + (pres ? dt * 1.6 : 0)) : 0; m.position.y = b.h * 0.46 - m.bas * (b.h + 0.4); if (pres && m.bas < 0.9 && Math.random() < dt * 40) burst(W, b.x, 0.2, b.z, 3, [0.8, 0.9, 1.1], { v: 3, up: 3, life: 0.8 }); });
     // ----- rafales : la neige file dans le vent
     const gust = s.gust, gOn = gust && gust.on > 0, gWarn = gust && gust.warn > 0;
     W.streaks.material.opacity = lerp(W.streaks.material.opacity, gOn ? 0.9 : gWarn ? 0.35 : 0, Math.min(1, dt * 3));
