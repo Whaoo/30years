@@ -45,7 +45,7 @@ const Monde = (() => {
   function perce(m) { const av = m.onBeforeCompile, cle = 'perce|' + (m.userData.cle || '') + av.toString(); m.onBeforeCompile = function (sh, r) { av.call(m, sh, r); sh.uniforms.trouP = TROU.p; sh.uniforms.trouK = TROU.k;
       sh.fragmentShader = sh.fragmentShader.replace('void main() {', `uniform vec3 trouP; uniform float trouK;
 void main() {
-  { vec3 q = -vViewPosition; float u = dot(q, trouP) / dot(trouP, trouP); if (u > .03 && u < .93) { float d = length(q - trouP * u); if (d < trouK * mix(.45, 1., u)) discard; } }
+  { vec3 q = -vViewPosition; float u = dot(q, trouP) / dot(trouP, trouP); if (u > .03 && u < .93) { vec3 e = q - trouP * u; e.y *= e.y < 0. ? 1.9 : 1.; float d = length(e); if (d < trouK * mix(.45, 1., u)) discard; } }
 `); }; m.customProgramCacheKey = () => cle; return m; }
 
   function boxy(w, h, d, seed, k = 0.2, fin = 9) { const g = weld(new T.IcosahedronGeometry(1, fin)), p = g.attributes.position;
@@ -118,7 +118,7 @@ void main() {
       M(loft([{ y: 0.38, rx: 0.02 }, { y: 0.4, rx: 1.2, rz: 0.6 }, { y: 0.7, rx: 1.42, rz: 0.72 }, { y: 1.05, rx: 1.5, rz: 0.78 }, { y: 1.07, rx: 1.42, rz: 0.7 }, { y: 0.75, rx: 1.3, rz: 0.62 }], { n: 26, m: 44, shape: (a) => sq(a, 5) * 0.86 }), rouge); M(lump(0.62, 5, 0.12, 1.4, 4, [1, 0.95, 0.9]), jute, -0.55, 1.12, 0); M(lump(0.45, 5, 0.12, 1.5, 8, [1, 1, 0.9]), jute, 0.4, 1.05, 0.12); M(lump(0.72, 5, 0.2, 1.2, 9, [1.1, 0.24, 0.9]), capM, -0.5, 1.68, 0); }
     { const g = [], c = [], f = []; for (const o of D('caisses')) for (const [x, y, z, s, a] of [[-0.55, 0.45, 0.1, 0.95, 0.1], [0.55, 0.42, -0.15, 0.85, 0.4], [-0.1, 1.28, 0, 0.75, 0.7]]) { const ry = o.a + a, q = boxy(s, s, s, 60 + x * 9, 0.03, 6), X = o.x + x, Z = o.z + z; c.push(place(snowCap(boxy(s, s, s, 60, 0.03, 8), s, 9 + x), X, y, Z, ry)); g.push(place(q, X, y, Z, ry)); for (const e of [-0.36, 0.36]) f.push(place(boxy(s * 1.03, s * 0.12, s * 1.03, 3, 0, 4), X, y + e * s, Z, ry)); } mesh(mergeG(g), bois2); mesh(mergeG(f), wood); mesh(mergeG(c), capM, false); }
     // le jardin : la fontaine gelée, ses jets figés, et les manchots de glace
-    const glaceC = perce(iceMat(2, { color: col(0.16, 0.34, 0.5), rough: 0.12, env: 1.9 }));
+    const glaceC = iceMat(2, { color: col(0.16, 0.34, 0.5), rough: 0.12, env: 1.9 });
     for (const o of D('fontaine')) { mesh(place(tour([[1.2, 0], [2.25, 0.02], [2.3, 0.5], [2.12, 0.62], [2.0, 0.5], [1.95, 0.3], [0.5, 0.28], [0.34, 0.6], [0.3, 1.5], [1.05, 1.86], [1.12, 2.02], [1.0, 2.02], [0.3, 1.8], [0.2, 2.1], [0.16, 2.7], [0.02, 2.9]], 64, 90), o.x, 0, o.z), pierre);
       const j = [place(tour([[0.02, 0.45], [1.2, 0.44], [1.9, 0.42], [1.98, 0.36]], 48, 16), o.x, 0, o.z)]; const RJ = rng(9); for (let k = 0; k < 11; k++) { const a = k / 11 * TAU + RJ() * 0.2, r = 1.06, b = 1.38 + RJ() * 0.25, P0 = (r, y) => [o.x + Math.cos(a) * r, y, o.z + Math.sin(a) * r]; j.push(sweep([P0(r * 0.9, 2.02), P0(r + 0.14, 1.98), P0(b, 1.35), P0(b + 0.06, 0.44)], (u) => 0.05 + 0.07 * u + 0.03 * Math.sin(u * 14 + k), { n: 26, m: 9 })); }
       for (let k = 0; k < 7; k++) { const a = k / 7 * TAU, P0 = (r, y) => [o.x + Math.cos(a) * r, y, o.z + Math.sin(a) * r]; j.push(sweep([P0(0.03, 2.75), P0(0.2, 3.25), P0(0.5, 3.0), P0(0.62, 2.0)], (u) => 0.045 + 0.05 * u, { n: 20, m: 8 })); } mesh(mergeG(j), glaceC); lueur(o.x, 1.1, o.z, 3.2, 0.25).material.color.setRGB(0.18, 0.4, 0.7); }

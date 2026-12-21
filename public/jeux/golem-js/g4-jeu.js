@@ -9,7 +9,14 @@
     moyen: { name: 'moyen', px: 1, aa: 0, shadow: 1024, post: true, particles: 600, snow: 900, lights: true, mobile: false },
     bas: { name: 'bas', px: Math.min(devicePixelRatio || 1, 1.25) * 0.8, aa: 0, shadow: 1024, post: false, particles: 320, snow: 450, lights: true, mobile: true }
   };
-  const Q = QUALS[QS.get('q')] || (mobile ? QUALS.bas : QUALS.haut);
+  // ordinateur : on mesure la carte graphique (moins d'un quart de seconde) pour partir au bon niveau ; si la dernière partie a ramé, un niveau de moins
+  const memo = (v) => { try { const cle = '30years:golem:q', jour = new Date().toDateString(); if (v === undefined) { const [q, j] = (localStorage.getItem(cle) || '').split('|'); return j === jour ? q : null; } localStorage.setItem(cle, v + '|' + jour); } catch (e) {} return null; };
+  function jauge() { const sc = new T.Scene(), oc = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1), rt = new T.WebGLRenderTarget(768, 768), px = new Uint8Array(4), m = new T.ShaderMaterial({ depthTest: false, uniforms: { k: { value: 0 } }, vertexShader: 'varying vec2 u; void main(){ u = uv; gl_Position = vec4(position.xy, 0., 1.); }',
+      fragmentShader: 'varying vec2 u; uniform float k; void main(){ vec3 q = vec3(u * 9., k); float s = 0.; for (int i = 0; i < 90; i++) { q = fract(q * 1.31 + vec3(.71, .113, .419)); q += dot(q, q.yzx + 19.19); s += sin(q.x * 3. + s) * cos(q.y); q = fract(q); } gl_FragColor = vec4(s * .01 + .5); }' });
+    const quad = new T.Mesh(new T.PlaneGeometry(2, 2), m); quad.frustumCulled = false; sc.add(quad); let min = 1e9, t0 = 0;   // (les deux premières images ne comptent pas : la carte prépare son programme)
+    for (let i = 0; i < 16 && (i < 4 || performance.now() - t0 < 220); i++) { if (i === 2) t0 = performance.now(); m.uniforms.k.value = i * 0.1; const t = performance.now(); R.setRenderTarget(rt); R.render(sc, oc); R.readRenderTargetPixels(rt, 0, 0, 1, 1, px); if (i > 1) min = Math.min(min, performance.now() - t); }
+    R.setRenderTarget(null); rt.dispose(); m.dispose(); quad.geometry.dispose(); return min; }
+  let ms = 0; const Q = QUALS[QS.get('q')] || (mobile ? QUALS.bas : (() => { ms = jauge(); const n = ms < 4.6 ? 'haut' : ms < 11 ? 'moyen' : 'bas', v = memo(); return QUALS[v === 'bas' || (v === 'moyen' && n === 'haut') ? v : n]; })());
   const film = QS.has('film');
   // ---------- le jour (heure de Paris), ?date= pour tester
   function parisDay(d) { try { return new Intl.DateTimeFormat('fr-CA', { timeZone: 'Europe/Paris', year: 'numeric', month: '2-digit', day: '2-digit' }).format(d); } catch (e) { return d.toISOString().slice(0, 10); } }
@@ -64,7 +71,7 @@
     else if (s.phase === 'trans1' && u > 0.78) { const q = (u - 0.78) / (C.T_TR1 - 0.78); want.set(Tb.x - 5.4 + 1.4 * q, 1.9 + 0.7 * q, Tb.z + 6.2); target.set(Tb.x + 0.7, 1.1 + 2.8 * sm(0.18, 0.62, q), Tb.z); foyer.set(Tb.x, 0, Tb.z); k = 1; }
     // l'acte 3 s'ouvre dans la cour : le Golem revient et tombe à genoux
     else if (s.phase === 'trans2' && u > 0.72) { const q = sm(1.0, C.T_TR2, u); want.set(lerp(8.5, 0, q), lerp(2.2, 6.2, q), lerp(11, 18.2, q)); target.set(0, lerp(4.6, 2.5, q), lerp(g.z, 6.6, q)); foyer.set(0, 0, 0); k = 1; }
-    else if (s.phase === 'acte3') { montre = true; const r = Math.hypot(p.x, p.z) || 1, ux = p.x / r, uz = p.z / r, D = portrait ? 10.2 : 8.7; want.set(p.x + ux * D, (portrait ? 7.2 : 6.1) + p.y * 0.3, p.z + uz * D); monte(ux, uz, D, dt); target.set(lerp(p.x, 0, 0.3), 2.5, lerp(p.z, 0, 0.3)); foyer.set(0, 0, 0); k = 1 - Math.exp(-dt * 5.5); }
+    else if (s.phase === 'acte3') { montre = true; const r = Math.hypot(p.x, p.z) || 1, ux = p.x / r, uz = p.z / r, D = portrait ? 12.6 : 8.7; want.set(p.x + ux * D, (portrait ? 8.2 : 6.1) + p.y * 0.3, p.z + uz * D); monte(ux, uz, D, dt); target.set(lerp(p.x, 0, 0.3), 2.5, lerp(p.z, 0, 0.3)); foyer.set(0, 0, 0); k = 1 - Math.exp(-dt * 5.5); }
     // la fin : on tourne autour de lui pendant que ses yeux deviennent dorés, puis on l'attend à la tablée
     else if (s.phase === 'fin') { if (u < 4.02) { if (!finCam || u < finCam.t) finCam = { a: Math.atan2(camP.z, camP.x), r: Math.max(9, Math.hypot(camP.x, camP.z)), y: camP.y }; finCam.t = u; const a = finCam.a + 0.5 * sm(0.3, 4, u), r = lerp(finCam.r, 11, sm(0, 2.6, u)); want.set(Math.cos(a) * r, lerp(finCam.y, 4.0, sm(0, 2.4, u)), Math.sin(a) * r); target.set(0, lerp(2.5, 4.0, sm(0, 2, u)), 0); foyer.set(0, 0, 0); }
       else { const q = sm(4, C.T_FIN - 1, u); want.set(lerp(-8.6, -5.8, q), lerp(3.4, 3.9, q), lerp(Tb.z + 9.2, Tb.z + 7.8, q)); target.set(lerp(1.4, 2.6, q), lerp(2.4, 2.6, q), lerp(Tb.z + 3, Tb.z + 0.2, q)); foyer.set(2, 0, Tb.z + 3); if (portrait) want.multiplyScalar(1).add(new T.Vector3(-2, 1.4, 3.4)); } k = 1; }
@@ -75,6 +82,7 @@
       if (montre) monte(Math.cos(laisse.a), Math.sin(laisse.a), D, dt);
       if (s.phase === 'acte2' && u < 0.1) k = 1; if (p.inv > 1.5 && s.stats.colds) k = 1;
       const gx = want.x - g.x, gz = want.z - g.z, gd = Math.hypot(gx, gz); if (gd < 7) want.y = lerp(10.5, want.y, sm(4.6, 7, gd)); }   // jamais dans le Golem : la caméra passe au-dessus de lui
+    if (portrait && (s.phase === 'fin' ? u < 4.02 : (s.phase === 'trans1' && u > 0.78) || (s.phase === 'trans2' && u > 0.72)) && vue !== 'menu') want.sub(target).multiplyScalar(1.42).add(target);   // téléphone debout : on recule pour tout voir
     if (coupe) k = 1; camP.lerp(want, k); camT.lerp(target, k);
     const sh = W.shake * W.shake * 0.35; cam.position.set(camP.x + (Math.random() - 0.5) * sh, camP.y + (Math.random() - 0.5) * sh, camP.z + (Math.random() - 0.5) * sh); cam.up.set(0, 1, 0); cam.lookAt(camT);
   }
@@ -228,7 +236,7 @@
     if (played && !botOn && !film) try { if (window.parent !== window) window.parent.postMessage({ type: '30years:score', game: ID, score: s.score }, '*'); } catch (e) {}
   }
   // ---------- la boucle : pas fixe de 1/120 s, l'image quand le navigateur la demande
-  let acc = 0, last = performance.now(), frozen = false, perf = [], plafond = 9;
+  let acc = 0, last = performance.now(), frozen = false, perf = [], plafond = 9, peine = 0;
   function frame(now) {
     requestAnimationFrame(frame); let dt = Math.min(0.1, (now - last) / 1000); last = now; if (frozen) return;
     if (mode === 'jeu' && !paused) { acc += dt; while (acc >= G.DT) { const inp = botOn ? botOn.decide(s) : input(); G.step(s, inp); acc -= G.DT; } onEvents(); }
@@ -240,6 +248,8 @@
     if (Q.post) { postM.uniforms.t.value = W.t; postM.uniforms.fade.value = (mode === 'menu' ? 0.85 : 1) * (1 - nr); R.setRenderTarget(rt); R.render(scene, cam); R.setRenderTarget(null); R.render(postS, oc); } else { $('noir').style.opacity = nr; R.render(scene, cam); } }
   // si l'ordinateur peine : moins de pixels (jamais pendant un film)
   function adapt(dt) { if (film || QS.get('q')) return; perf.push(dt); if (perf.length < 90) return; const m = perf.sort((a, b) => a - b)[45]; perf = [];
+    // même au plus petit, ça rame encore : plus d'anticrénelage maintenant, et la prochaine partie démarrera un niveau plus bas
+    if (m > 1 / 34 && PX <= 0.56) { if (++peine === 2) { if (rt && Q.aa) { Q.aa = 0; resize(); } if (!mobile && Q.name !== 'bas') memo(Q.name === 'haut' ? 'moyen' : 'bas'); } } else peine = 0;
     if (m > 1 / 42 && PX > 0.55) { plafond = PX * 0.94; PX = Math.max(0.55, PX * 0.85); resize(); } else if (m < 1 / 57 && PX * 1.08 < Math.min(Q.px * 1.001, plafond)) { PX *= 1.08; resize(); } }
   // tout dessiner une fois avant de jouer : la carte graphique prépare ses programmes maintenant, pas en pleine partie
   // (une matière à la fois : la page reste vivante et le bouton dit où on en est)
@@ -264,7 +274,7 @@
     stop() { botOn = null; },
     acte(n) { start({ bot: true }); botOn = null; const b = Bot.make(G, 'expert', 1), ph = n >= 3 ? 'acte3' : n >= 2 ? 'acte2' : 'acte1'; while (s.phase !== ph && s.t < 900) { G.step(s, b.decide(s)); s.events.length = 0; } this.settle(2); return s.phase; },
     freeze(b = true) { frozen = b; last = performance.now(); }, step(n = 1, inp = {}) { for (let i = 0; i < n; i++) G.step(s, botOn ? botOn.decide(s) : inp); onEvents(); Monde.sync(W, s, n * G.DT); if (film) placeCamera(n * G.DT, 'jeu'); else for (let i = 0; i < 40; i++) placeCamera(0.1, 'jeu'); return this.state(); },
-    render(dt = 0) { dessine(dt); }, settle(n = 6) { for (let i = 0; i < n; i++) Monde.sync(W, s, 0.25); for (let i = 0; i < 40; i++) placeCamera(0.1, 'jeu'); dessine(0); }, quality: () => Q.name, newDay(d) { DAY = d; return d; }, sim: G, Monde, pret: false
+    render(dt = 0) { dessine(dt); }, settle(n = 6) { for (let i = 0; i < n; i++) Monde.sync(W, s, 0.25); for (let i = 0; i < 40; i++) placeCamera(0.1, 'jeu'); dessine(0); }, quality: () => Q.name, jauge: () => jauge(), get ms() { return ms; }, newDay(d) { DAY = d; return d; }, sim: G, Monde, pret: false
   };
   chauffe();
 })();
