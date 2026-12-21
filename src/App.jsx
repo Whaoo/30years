@@ -147,7 +147,9 @@ function App() {
     // ?jeu=snowball ouvre directement un jeu (s'il est débloqué, ou toujours en mode test), /aventure ouvre le jeu d'aventure
     const [gameId, setGameId] = useState(() => {
         const fromPath = pathGame();
-        if (fromPath) return fromPath;
+        // en production, une adresse directe n'ouvre pas le jeu d'une porte encore fermée (/mings avant le 23…)
+        const fermee = !__TEST_MODE__ && getGame(fromPath)?.from > now;
+        if (fromPath && !fermee) return fromPath;
         const id = new URLSearchParams(window.location.search).get('jeu');
         const g = getGame(id);
         if (!g) return null;

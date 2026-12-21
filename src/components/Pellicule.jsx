@@ -5,7 +5,7 @@ import { GamesMenu } from './Header';
 import { Candle, Garland, Snow } from './NoelDecor';
 import { DOORS, essaisTexte } from '../december/calendar';
 import { ISLANDS, decemberDays, decemberToday, lastOpenDoor, longDate } from '../december/pellicule';
-import { FINAL_EP, episodePoster } from '../december/episodes';
+import { FINAL_EP, episodePoster, posterAt } from '../december/episodes';
 import { loadQuest, officialOf, shardCount, shardTotal } from '../december/quest';
 import { ABYSSES, formatScore, getGame } from '../games';
 import { usePodium } from '../hooks/usePodium';
@@ -28,8 +28,8 @@ const FINAL_TEXT = 'Les 24 éclats sont réunis : l’Étoile se reconstitue au 
 
 // l'affiche du jour choisi : son épisode, sinon (jour sans porte) celle de la dernière porte ouverte
 function posterOf(j, now) {
-    if (j.final) return episodePoster(FINAL_EP);
-    if (j.door) return episodePoster(j.ep);
+    if (j.final) return posterAt(FINAL_EP, now);
+    if (j.door) return posterAt(j.ep, now);
     const p = lastOpenDoor(now);
     return episodePoster(p ? DOORS.indexOf(p) + 1 : 1);
 }
@@ -161,13 +161,13 @@ function Rail({ days, sel, railRef, onPick }) {
                 let text = null;
                 if (j.final) {
                     cls.push(j.out ? 'is-ouvert' : 'is-ferme');
-                    img = episodePoster(FINAL_EP);
+                    img = j.out ? episodePoster(FINAL_EP) : null;
                     tag = 'Le film final';
                     text = 'Noël';
                 } else if (j.door) {
                     cls.push(`is-${j.state}`);
                     if (j.done) cls.push('is-done');
-                    img = episodePoster(j.ep);
+                    img = j.state === 'ferme' ? null : episodePoster(j.ep);
                     tag = { fait: 'Joué', rattraper: 'À rattraper', jour: 'Aujourd’hui', ferme: j.time === 'jour' ? 'Aujourd’hui à 9 h' : `Épisode ${j.ep}` }[j.state];
                     text = j.state === 'ferme' ? j.door.kind : j.door.title;
                 } else cls.push(j.births.length ? 'is-paquet' : 'is-vide');
