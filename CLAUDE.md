@@ -336,7 +336,17 @@ Ce fichier donne le contexte du projet à Claude Code. Le reste de la doc est da
     `/mings` l'ouvre ; console `window.mings` : `bot({ profile: 'expert'|'bon'|'moyen'|'debutant', live })` (partie entière, score, durée,
     détail), `level(n)` (grotte 1 à 6), `solve()` (la solution de la grotte, jouée à l'écran), `state()`, `give(i, rôle)`, `pause()`,
     `speed(k)`, `ring()`, `screenOf(i)`, `newDay('2026-12-07')`, `plan`, `stop()`.
-  - `CHUT` (« Chut, le Golem dort », porte 22, une seule partie officielle) : `public/jeux/chut.html?id=chut`, page autonome en hauteur (432 × 768). Le 20/12, le commanditaire
+  - `CHUTE` (« La chute de l'Étoile », porte 22, 2 essais ; demande du commanditaire du 21/12 : un jeu « fou » en 3D ; fait par l'agent Claude Code de son PC, branche `chute-pc`) :
+    `public/jeux/chute.html?id=chute` + `public/jeux/chute-js/`, page autonome en 3D (three.js, rien à télécharger d'autre). Le 22e éclat file encore dans le ciel : Flocon saute dessus et
+    le ramène à la cime du grand sapin. Chute vue de derrière, trois couches : I. l'aurore (21 voiles, une baleine d'aurore passe), II. les nuages de neige (cristaux, rafales annoncées
+    1,7 s avant, piquer les perce), III. l'archipel (lanternes, harfangs), puis la cime (cible en anneaux, vent tournant, freiner). Guider : souris, ZQSD / flèches, ou le doigt qui glisse ;
+    Maj / clic = piquer, Espace / clic droit = freiner (l'écharpe s'ouvre). Un choc coûte 14 points de lumière (jamais moins de 10 %), la partie va toujours au bout.
+    `c2-sim.js` = règles pures à pas fixe (1/120 s, testables sous Node), `c6-robot.js` = joueurs simulés, `c1-kit.js` = le kit du film (ciel, Flocon, sapins ; copie de `golem-js/g1-kit.js`
+    sans le Golem), `c3-scene.js` = le décor, `c4-jeu.js` = la page (qualité mesurée sur la carte graphique, caméra, commandes, sons, écrans). Parcours du jour : `jour|chute|v1`.
+    Score = voiles 30 (+15 en piqué), meilleure série × 20, paillettes 10, lanternes 25, frôlés 20, lumière × 8, cime 600, douceur 300, temps (270 s − durée) × 5 ; mentions S 6 300,
+    A 5 000, B 3 700 ; `JEUX.chute` = 11 000 (maximum théorique ~10 330). Calibrage : `node tools/chute/calibrer.mjs` (30 jours : expert ~7 050 en 2:38, bon ~6 050 en 3:14, moyen ~4 380 en 3:38).
+    Console `window.chute` : `state()`, `start()`, `bot({ profile, live })`, `aller(distance)`, `freeze(true)` + `step(n)` ; URL : `?q=haut|moyen|bas`, `?date=`, `?film`, `?nu` (sans interface).
+  - `CHUT` (« Chut, le Golem dort », porte 22 jusqu'au 21/12, gardé en secours : `PORTE_22 = 'chut'` dans `december/calendar.js` le remet ; une seule partie officielle) : `public/jeux/chut.html?id=chut`, page autonome en hauteur (432 × 768). Le 20/12, le commanditaire
     n'a pas voulu d'une deuxième course (la piste du Golem, `circuit-golem`, qui reste dans le code sans porte). Infiltration vue de dessus, jeu original :
     quatre salles du fort (9 × 13 cases, tirées de la date de Paris, chemin vérifié), allumer les dalles de givre (2, 2, 3, 3) puis prendre l'éclat.
     Le Golem dort, remue 0,75 s, puis ouvre un œil : bouger en pleine lumière remplit l'alerte ; immobile, ou dans l'ombre portée d'un bloc (`eclaire`,
