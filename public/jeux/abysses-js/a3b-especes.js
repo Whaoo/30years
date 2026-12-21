@@ -373,13 +373,13 @@
     T_('cachalot', 50, (o) => { let b = 1e9; for (const a of FA.animals) if (a.nom === 'cachalot') { const d = a.piv.position.distanceTo(o.ref); if (d < b) { b = d; o.p.copy(a.piv.position); } } });
     T_('orque', 34, (o) => { let b = 1e9; for (const a of FA.animals) if (a.nom === 'orque') { const d = a.piv.position.distanceTo(o.ref); if (d < b) { b = d; o.p.copy(a.piv.position); } } });
     T_('narval', 28, (o) => { let b = 1e9; for (const a of FA.animals) if (a.nom === 'narval') { const d = a.piv.position.distanceTo(o.ref); if (d < b) { b = d; o.p.copy(a.piv.position); } } });
-    T_('manchot', 22, (o) => { o.p.set(pengC.x, pengC.y, pengC.z); });
+    T_('manchot', 22, (o) => { let b = 1e9; for (const q of pengP) { const d = q.distanceTo(o.ref); if (d < b) { b = d; o.p.copy(q); } } });   // le plus proche (avant le 21/12 : toujours le premier)
     T_('poisson', 24, (o) => { let b = 1e9; for (const s of schools) { const d = pB.set(s.cx, s.y, s.cz).distanceTo(o.ref); if (d < b) { b = d; o.p.copy(pB); } } });
     T_('meduse', 16, (o) => { let b = 1e9; for (const j of jl) { const d = pB.set(j.x, j.y, j.z).distanceTo(o.ref); if (d < b) { b = d; o.p.copy(pB); } } });
     T_('pieuvre', 150, (o) => { o.p.copy(oct.position); o.p.y += 17; });
     T_('cheminees', 48, (o) => { const v = G.vents[0]; o.p.set(v.x, v.y - 6, v.z); });
     T_('squelette', 30, (o) => { o.p.copy(G.bones.position); o.p.y += 1.5; });
-    const pengC = new T.Vector3(0, -6, 0);
+    const pengP = Array.from({ length: NPg }, () => new T.Vector3(0, -6, 0));
 
     FA.update = function (dt, t, sub) {
       for (const a of FA.animals) {
@@ -394,9 +394,9 @@
         const q = pengs[i]; q.th += q.w * dt;
         pA.set(Math.cos(q.th) * q.r, -q.d - 2.2 * Math.sin(q.th * 5 + q.ph), Math.sin(q.th) * q.r);
         fwd.set(-Math.sin(q.th) * q.w, -2.2 * Math.cos(q.th * 5 + q.ph) * 5 * q.w / q.r, Math.cos(q.th) * q.w);
-        setI(peng, i, pA, fwd, q.s);
+        setI(peng, i, pA, fwd, q.s); pengP[i].copy(pA);
       }
-      peng.instanceMatrix.needsUpdate = true; pengC.set(Math.cos(pengs[0].th) * pengs[0].r, -pengs[0].d, Math.sin(pengs[0].th) * pengs[0].r);
+      peng.instanceMatrix.needsUpdate = true;
       // bancs : une ronde serrée, qui s'écarte quand le sous-marin approche
       for (const s of schools) {
         const cx = s.cx + Math.sin(t * 0.05 + s.k) * 14, cz = s.cz + Math.cos(t * 0.04 + s.k * 2) * 14, cy = s.y + Math.sin(t * 0.07 + s.k) * 3;
