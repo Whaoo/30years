@@ -22,7 +22,7 @@
   const DAY = parisDay(QS.get('date') ? new Date(QS.get('date')) : new Date());
   // ---------- chaîne d'image
   document.body.prepend(R.domElement); R.domElement.id = 'gl'; R.domElement.style.opacity = 0; if (!film) R.domElement.style.transition = 'opacity .8s';
-  if (!Q.post) { R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = 1.0; R.outputEncoding = T.sRGBEncoding; }
+  if (!Q.post) { R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = 0.84; R.outputEncoding = T.sRGBEncoding; }
   let rt = null; const oc = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1), postS = new T.Scene();
   const postM = new T.ShaderMaterial({ depthTest: false, uniforms: { tex: { value: null }, t: { value: 0 }, expo: { value: 1.0 }, halo: { value: 0.95 }, fade: { value: 1 }, vite: { value: 0 }, eclair: { value: 0 }, froid: { value: 0 }, bord: { value: 0 } }, vertexShader: 'varying vec2 u; void main(){ u = uv; gl_Position = vec4(position.xy, 0., 1.); }',
     fragmentShader: `varying vec2 u; uniform sampler2D tex; uniform float t, expo, halo, fade, vite, eclair, froid, bord;
@@ -52,7 +52,7 @@
     if (vue === 'menu') { menuT += dt; const a = 2.35 + 0.32 * Math.sin(menuT * 0.21), D = P ? 6.6 : 5.2; want.copy(W.PF).addScaledVector(f, -Math.cos(a) * D).addScaledVector(r, Math.sin(a) * D).addScaledVector(u, 0.9); but.copy(W.PF).addScaledVector(u, P ? -0.9 : 0.45).addScaledVector(r, P ? 0 : 1.9); haut.copy(u); fov = P ? 62 : 46; }
     else if (ph === 'fin') { const sP = P ? 1.5 : 1, a = sm(0, 1.3, tu), b = sm(3.3, C.T_FIN - 0.6, tu); want.set(lerp(3.4, 30, b) * sP, lerp(Ciel.HC - 0.6, Ciel.HC + 9, b), lerp(10.2, 66, b) * sP); but.set(lerp(0.2, -3, b), lerp(Ciel.HC - 0.9, 33, b), 0); const o = 0.3 * (tu - 1.3) * 0.12; want.x += Math.sin(o) * want.z; if (!fin0.ok) { fin0.p.copy(cP); fin0.t.copy(cT); fin0.f = cam.fov; fin0.ok = true; } want.lerpVectors(fin0.p, want, a); but.lerpVectors(fin0.t, but, a); haut.set(0, 1, 0); fov = lerp(fin0.f, P ? 62 : 50, a); }
     else { const e1 = 1 - Math.exp(-dt * 6.5), pk = W.pk, fk = W.fk; if (coupe) { cx = W.sx * 0.86; cy = W.sy * 0.9; } cx += (W.sx * 0.86 - cx) * e1; cy += (W.sy * 0.9 - cy) * e1; cy = cl(cy, W.sy - 1.1, W.sy + 0.35);
-      const e0 = ph === 'c2' ? lerp(0.13, 0.08, W.ded) : ph === 'app' ? 0.05 : W.dessous ? 0.09 : 0.13; ce += (e0 - 0.05 * pk + 0.02 * fk - ce) * (1 - Math.exp(-dt * 1.8)); ap += ((ph === 'app' ? 1 : 0) - ap) * (1 - Math.exp(-dt * 1.2)); const D = (P ? 7.4 : 5.7) - 0.7 * pk + 1.3 * fk + 0.9 * ap, H = (P ? 1.75 : 1.3) - 0.2 * pk + 0.65 * fk + ap * (P ? 1.7 : 1.35);
+      const e0 = ph === 'c2' ? lerp(0.13, 0.08, W.ded) : ph === 'app' ? -0.035 : W.dessous ? 0.09 : 0.13; ce += (e0 - 0.05 * pk + 0.02 * fk - ce) * (1 - Math.exp(-dt * 1.8)); ap += ((ph === 'app' ? 1 : 0) - ap) * (1 - Math.exp(-dt * 1.2)); const D = (P ? 7.4 : 5.7) - 0.7 * pk + 1.3 * fk + 0.9 * ap, H = (P ? 1.75 : 1.3) - 0.2 * pk + 0.65 * fk * (1 - 0.7 * ap) + ap * (P ? 1.7 : 1.45);
       ch.place(d - D, cx, cy + H, want); ch.dir(d + 26, f2); but.copy(f2).multiplyScalar(Math.cos(ce)).addScaledVector(u, Math.sin(ce)).addScaledVector(r, (W.sx - cx) * 0.028).addScaledVector(u, (W.sy - cy) * 0.022).multiplyScalar(40).add(want);
       const vir = (ch.cap(d + 40) - ch.cap(d - 10)) * 1.1; cr += (-W.rx * 0.13 - vir - cr) * (1 - Math.exp(-dt * 3.5)); haut.copy(u).multiplyScalar(Math.cos(cr)).addScaledVector(r, -Math.sin(cr)); fov = F0 + 15 * pk - 5 * fk;
       if (ph === 'intro') { const w = sm(1.9, C.T_INTRO - 0.15, tu); if (w < 1) { const a = lerp(2.5, 0, w) + 0.16 * Math.sin(tu * 0.8) * (1 - w), D1 = lerp(P ? 5.6 : 4.1, D, w); q1.copy(W.PF).addScaledVector(f, -Math.cos(a) * D1).addScaledVector(r, Math.sin(a) * D1).addScaledVector(u, lerp(0.55, H, w)); want.lerpVectors(q1, want, w * w); but.sub(want).setLength(6).add(want); but.lerpVectors(q1.copy(W.PF).addScaledVector(u, 0.35), but, sm(0.45, 1, w)); fov = lerp(P ? 60 : 46, fov, w); } } }
@@ -93,22 +93,22 @@
   const fr = (t) => t.replace(/ ([:!?;»])/g, '\u00a0$1').replace(/« /g, '«\u00a0'), met = (e, txt) => { txt = fr(txt); if (e.textContent !== txt) e.textContent = txt; };
   function toast(txt, cls = '', court) { if (toasts.length < 2) toasts.push({ txt, cls, l: court ? 1.1 : 2 }); }
   const COUCHES = { c1: ['I', 'L’aurore', 'Traverse les voiles d’aurore : chaque voile fait monter la série'], c2: ['II', 'Les nuages de neige', 'Évite les cristaux, tiens bon dans les rafales'], c3: ['III', 'L’archipel', 'Attrape les lanternes, frôle les harfangs'], app: ['', 'La cime', 'Vise le centre du grand sapin, et freine'] };
-  function bigTitle(a, b, sub) { const e = $('big'); e.innerHTML = `<small>${a}</small><b>${b}</b>${sub ? `<span>${fr(sub)}</span>` : ''}`; e.classList.remove('on'); void e.offsetWidth; e.classList.add('on'); }
+  function bigTitle(a, b, sub, cls = '') { const e = $('big'); toastEl.className = ''; toastT = 2.6; e.className = cls; e.innerHTML = `<small>${a}</small><b>${b}</b>${sub ? `<span>${fr(sub)}</span>` : ''}`; e.classList.remove('on'); void e.offsetWidth; e.classList.add('on'); }
   // un gain qui s'envole près de Flocon
-  const gainEls = [...document.querySelectorAll('.gain')]; let gI = 0; function gain(txt, cls = '') { const e = gainEls[gI = (gI + 1) % gainEls.length]; q1.copy(W.PF).addScaledVector(W.UU, 1.6).project(cam); e.textContent = txt; e.className = 'gain ' + cls; e.style.left = `${(q1.x * 0.5 + 0.5) * 100}%`; e.style.top = `${(-q1.y * 0.5 + 0.5) * 100}%`; void e.offsetWidth; e.classList.add('on'); }
+  const gainEls = [...document.querySelectorAll('.gain')]; let gI = 0; function gain(txt, cls = '') { const e = gainEls[gI = (gI + 1) % gainEls.length]; q1.copy(W.PF).addScaledVector(W.UU, 1.6).project(cam); e.textContent = txt; e.className = 'gain ' + cls; e.style.left = `calc(${(q1.x * 0.5 + 0.5) * 100}% + ${[0, -78, 78][gI % 3]}px)`; e.style.top = `calc(${(-q1.y * 0.5 + 0.5) * 100}% - ${(gI % 3) * 24}px)`; void e.offsetWidth; e.classList.add('on'); }
   function hudUpdate() {
     const a = s.phase, jeu = mode === 'jeu' && a !== 'fin'; hud.hidden = !jeu || a === 'intro' || QS.has('nu'); if (mode !== 'jeu') { hint.hidden = true; return; }
     const co = COUCHES[a] || COUCHES.c1; met($('couche'), co[0] ? `${co[0]} · ${co[1]}` : co[1]); met($('alti'), `${(Math.round(Math.max(0, W.PF.y - Ciel.HC) / 10) * 10).toLocaleString('fr-FR')} m`);
-    $('lum').style.setProperty('--k', (s.lum / 100).toFixed(3)); $('lum').classList.toggle('low', s.lum < 45); met($('vit'), `${Math.round(s.v * 3.6)} km/h`); $('vit').className = s.pique > 0.5 ? 'vite' : s.frein > 0.5 ? 'lent' : '';
+    vari($('lum'), '--k', (s.lum / 100).toFixed(3)); $('lum').classList.toggle('low', s.lum < 45); met($('vit'), `${Math.round(s.v * 3.6)} km/h`); style($('vit'), s.pique > 0.5 ? 'vite' : s.frein > 0.5 ? 'lent' : '');
     met($('score'), `${G.scoreOf(s).total.toLocaleString('fr-FR')} pts`); const tt = Math.floor(s.stats.playT); met($('clock'), `${Math.floor(tt / 60)}:${String(tt % 60).padStart(2, '0')}`); met($('comptes'), `✦ ${s.stats.pail} / ${C.PAIL}   ◯ ${s.stats.voiles} / ${C.VOILES}`);
-    const se = $('serie'); se.classList.toggle('on', s.serie > 1); if (s.serie > 1) met(se, `Série × ${s.serie}`); se.style.setProperty('--h', Math.min(1, s.serie / 16));
-    $('trajet').style.setProperty('--p', cl(s.d / C.D3).toFixed(4));
+    const se = $('serie'); se.classList.toggle('on', s.serie > 1); if (s.serie > 1) met(se, `Série × ${s.serie}`); vari(se, '--h', Math.min(1, s.serie / 16));
+    vari($('trajet'), '--p', cl(s.d / C.D3).toFixed(3));
     const ra = $('raf'); ra.classList.toggle('on', !!s.raf); if (s.raf) { ra.classList.toggle('g', s.raf.s < 0); ra.classList.toggle('fort', !!s.raf.on); }
     // une aide qui dit quoi faire maintenant (les premières fois)
     let h = ''; const T_ = s.stats.playT, tel = mobile; if (a === 'c1') h = T_ < 5.5 ? (tel ? 'Glisse le doigt pour guider Flocon vers le voile qui brille.' : 'Guide Flocon avec la souris ou ZQSD : passe dans le voile qui brille.') : T_ < 12 ? (tel ? 'Piquer : plus vite, plus de points. Freiner : l’écharpe s’ouvre, plus précis.' : 'Maj ou clic : piquer, plus de points. Espace ou clic droit : freiner, plus précis.') : '';
     else if (a === 'c2') h = s.raf ? (s.raf.on ? 'Contre le vent… ou pique pour percer la rafale !' : `Rafale vers la ${s.raf.s > 0 ? 'droite' : 'gauche'} dans un instant…`) : s.phaseT < 6 ? 'On voit moins loin : suis les paillettes, elles contournent les cristaux.' : '';
     else if (a === 'c3') h = s.phaseT < 6 ? 'Le village ! Chaque lanterne rend un peu de lumière à l’éclat.' : ''; else if (a === 'app') h = C.D3 - s.d < 300 && !s.frein ? (tel ? 'Freine maintenant !' : 'Freine maintenant : Espace !') : 'Le vent tourne autour de la cime : reste au centre des anneaux.';
-    met(hint, h); hint.hidden = !h || hud.hidden;
+    if (h) met(hint, h); hint.hidden = hud.hidden; hint.classList.toggle('off', !h);   // un fondu : cacher l'élément d'un coup coûtait 0,2 s
   }
   function onEvents() {
     for (const e of s.events) { Ciel.onEvent(W, s, e);
@@ -123,25 +123,26 @@
         case 'rafale': souffle(C.RAF, 700, 420, 0.95); break;
         case 'frole': cloche(1975.5, 0.035, 0, 0.35); souffle(0.35, 1800, 500, 0.25); gain(`Frôlé +${G.PTS.frole}`, 'glace'); break;
         case 'lant': [659.25, 880, 987.77, 1318.51].forEach((n, i) => { if (i === e.n % 4 || i === (e.n + 2) % 4) cloche(n, 0.09, i * 0.05, 1.6); }); gain(`Lanterne +${G.PTS.lant}`, 'or'); break;
-        case 'pose': { toasts.length = 0; const t = s.stats; [523.25, 659.25, 783.99, 1046.5, 1318.51, 1567.98].forEach((n, i) => cloche(n, 0.15, 0.7 + i * 0.09, 3.6)); [261.63, 392, 523.25].forEach((n) => cloche(n, 0.16, 0.7, 4.5)); grave(90, 45, 0.6, 0.3); setTimeout(() => { if (!QS.has('nu')) bigTitle(t.vise < 1 ? 'Dans le mille' : t.vise < 3 ? 'Très bien visé' : 'L’éclat est rentré', 'La vingt-deuxième lumière', 'Le grand sapin se rallume'); }, film ? 0 : 1500); break; }
+        case 'pose': { toasts.length = 0; const t = s.stats; [523.25, 659.25, 783.99, 1046.5, 1318.51, 1567.98].forEach((n, i) => cloche(n, 0.15, 0.7 + i * 0.09, 3.6)); [261.63, 392, 523.25].forEach((n) => cloche(n, 0.16, 0.7, 4.5)); grave(90, 45, 0.6, 0.3); dire = 1.9; motFin = t.vise < 1 ? 'Dans le mille' : t.vise < 3 ? 'Très bien visé' : 'L’éclat est rentré'; break; }
         case 'over': showEnd(); break; } }
     s.events.length = 0; }
-  let froid = 0;
-  function toastTick(dt) { toastT -= dt; if (toastT <= 0 && toasts.length) { const q = toasts.shift(); toastEl.textContent = fr(q.txt); toastEl.className = 'on ' + q.cls; toastT = q.l; } else if (toastT <= 0) toastEl.className = ''; }
+  let froid = 0, dire = 0, motFin = '';
+  const style = (e, c) => { if (e.className !== c) e.className = c; }, vari = (e, k, v) => { if (e['_' + k] !== v) { e['_' + k] = v; e.style.setProperty(k, v); } };   // n'écrire que ce qui change
+  function toastTick(dt) { toastT -= dt; if (toastT <= 0 && toasts.length) { const q = toasts.shift(); toastEl.textContent = fr(q.txt); toastEl.className = 'on ' + q.cls; toastT = q.l; } else if (toastT <= 0) style(toastEl, ''); }
 
   // ---------- écrans : titre, pause, fin
   let mode = 'menu', paused = false, botOn = null, played = false, pret = false;
-  const TOUCHES = mobile ? '<b>Glisse le doigt</b> pour guider Flocon · <b>Piquer</b> et <b>Freiner</b> à droite' : '<b>Souris</b> ou <b>ZQSD</b> guider · <b>Maj</b> ou <b>clic</b> piquer · <b>Espace</b> ou <b>clic droit</b> freiner · <b>P</b> pause';
+  const TOUCHES = mobile ? '<b>Glisse le doigt</b> pour guider Flocon · <b>Piquer</b> et <b>Freiner</b> à droite' : '<b>Souris</b> ou <b>ZQSD</b> guider · <b>Maj</b> ou <b>clic</b> piquer · <b>Espace</b> ou <b>clic droit</b> freiner · <span style="white-space:nowrap"><b>P</b> pause</span>';
   function showTitle() { screen.hidden = false; screen.innerHTML = `<div class="card"><p class="eyebrow">Porte 22 · Le vingt-deuxième éclat</p><h1>La chute de l’Étoile</h1>
     <p class="lead">Il n’est jamais retombé&nbsp;: il file encore tout là-haut, dans le ciel du pôle. Flocon a sauté dessus. À toi de le ramener jusqu’à la cime du grand sapin.</p>
     <ol><li><b>L’aurore</b> Traverse les voiles sans en manquer&nbsp;: la série monte.</li><li><b>Les nuages</b> Évite les cristaux de glace, résiste aux rafales.</li><li><b>L’archipel</b> Lanternes, harfangs… puis pose l’éclat au centre de la cible.</li></ol>
     <p class="keys">${TOUCHES}</p><button id="go" class="btn" disabled>Le ciel se prépare…</button><p class="small">3 à 4 minutes. Jamais de fin brutale&nbsp;: un choc coûte un peu de lumière, la chute va toujours au bout.</p></div>`;
     $('go').onclick = () => { audioOn(); start(); }; if (pret) { $('go').disabled = false; $('go').textContent = 'Commencer'; } }
-  function start(o = {}) { s = G.create(DAY); Ciel.reset(W); screen.hidden = true; pad.hidden = !mobile; mode = 'jeu'; paused = false; played = !o.bot; botOn = o.bot ? botOn : null; toasts.length = 0; toastT = 0; froid = 0; acc = 0; coupe = true; fin0.ok = false; ce = 0.2; cr = ap = 0; cible = null; bG = bD = false; $('big').classList.remove('on'); document.body.classList.add('joue');
+  function start(o = {}) { s = G.create(DAY); Ciel.reset(W); screen.hidden = true; pad.hidden = !mobile; mode = 'jeu'; paused = false; played = !o.bot; botOn = o.bot ? botOn : null; toasts.length = 0; toastT = 0; froid = dire = 0; acc = 0; coupe = true; fin0.ok = false; ce = 0.2; cr = ap = 0; cible = null; bG = bD = false; $('big').classList.remove('on'); document.body.classList.add('joue');
     if (!o.bot && !film) try { if (window.parent !== window) window.parent.postMessage({ type: '30years:start', game: ID }, '*'); } catch (e) {} }
   function togglePause() { if (mode !== 'jeu' || s.over || s.phase === 'fin') return; paused = !paused; screen.hidden = !paused; document.body.classList.toggle('joue', !paused); if (paused) { screen.innerHTML = `<div class="card small-card"><h2>Pause</h2><p class="keys">${TOUCHES}</p><button id="resume" class="btn">Reprendre</button></div>`; $('resume').onclick = togglePause; } }
   function showEnd() { const mm = Math.floor(s.stats.playT / 60), ss = Math.floor(s.stats.playT % 60); pad.hidden = true; document.body.classList.remove('joue');
-    setTimeout(() => { if (!s.over) return; screen.hidden = false; screen.innerHTML = `<div class="card end"><p class="eyebrow">La chute de l’Étoile · ${mm} min ${String(ss).padStart(2, '0')}</p><h1>${s.score.toLocaleString('fr-FR')} <small>pts</small></h1><p class="grade g${s.grade}">Mention ${s.grade}</p>
+    setTimeout(() => { if (!s.over) return; $('big').className = ''; screen.hidden = false; screen.innerHTML = `<div class="card end"><p class="eyebrow">La chute de l’Étoile · ${mm} min ${String(ss).padStart(2, '0')}</p><h1>${s.score.toLocaleString('fr-FR')} <small>pts</small></h1><p class="grade g${s.grade}">Mention ${s.grade}</p>
       <table>${s.detail.map((d) => `<tr><td>${d[0]}</td><td>${d[1]}</td><td>${d[2] >= 0 ? '+' : ''}${d[2].toLocaleString('fr-FR')}</td></tr>`).join('')}</table><p class="lead">Le vingt-deuxième éclat a retrouvé sa place. Il n’en manque plus que deux.</p><button id="again" class="btn">Rejouer</button></div>`; $('again').onclick = () => start(); }, film ? 0 : 300);
     if (played && !botOn && !film) try { if (window.parent !== window) window.parent.postMessage({ type: '30years:score', game: ID, score: s.score }, '*'); } catch (e) {} }
 
@@ -151,7 +152,7 @@
     if (mode === 'jeu' && !paused && !s.over) { acc += dt; while (acc >= G.DT) { G.step(s, botOn ? botOn.decide(s) : input()); acc -= G.DT; } if (s.events.length) onEvents(); }
     render(paused ? 0 : dt, paused || s.over ? 0 : acc); adapt(dt); }
   function render(dt, reste = 0) { Ciel.sync(W, s, mode === 'jeu' || !dt ? dt : dt, mode === 'jeu' ? reste : 0); placeCamera(dt, mode === 'menu' ? 'menu' : 'jeu'); dessine(dt); }
-  function dessine(dt) { hudUpdate(); toastTick(dt); froid *= Math.exp(-dt * 4.5);
+  function dessine(dt) { if (dire > 0 && (dire -= dt) <= 0 && s.phase === 'fin' && !QS.has('nu')) bigTitle(motFin, 'La vingt-deuxième lumière', 'Le grand sapin se rallume', 'bas'); hudUpdate(); toastTick(dt); froid *= Math.exp(-dt * 4.5);
     if (AC) { const v = mode === 'jeu' && !paused && s.phase !== 'fin' ? cl((s.v - 12) / 50) : 0.03, on = s.raf && s.raf.on; airG.gain.value = lerp(airG.gain.value, 0.05 + 0.34 * v + (on ? 0.2 : 0), 0.06); airF.frequency.value = lerp(airF.frequency.value, 300 + 900 * v, 0.06); neigeG.gain.value = lerp(neigeG.gain.value, 0.012 + 0.05 * W.ded * v, 0.05); }
     const U_ = postM.uniforms, noir = mode === 'jeu' && s.phase === 'intro' ? sm(0, 0.5, s.phaseT) : 1; if (Q.post) { U_.t.value = W.t % 60; U_.fade.value = noir; U_.vite.value = W.pk * cl((s.v - 38) / 20); U_.eclair.value = W.flash * 0.55; U_.froid.value = froid; U_.bord.value = 0.55 * (1 - s.lum / 100); R.setRenderTarget(rt); R.render(scene, cam); R.setRenderTarget(null); R.render(postS, oc); }
     else { $('noir').style.opacity = 1 - noir; R.toneMappingExposure = 1 + W.flash * 0.7; R.render(scene, cam); } }
@@ -160,11 +161,17 @@
     if (m > 1 / 34 && PX <= 0.56) { if (++peine === 2) { if (rt && Q.aa) { Q.aa = 0; resize(); } if (!mobile && Q.name !== 'bas') memo(Q.name === 'haut' ? 'moyen' : 'bas'); } } else peine = 0;
     if (m > 1 / 42 && PX > 0.55) { plafond = PX * 0.94; PX = Math.max(0.55, PX * 0.85); resize(); } else if (m < 1 / 57 && PX * 1.08 < Math.min(Q.px * 1.001, plafond)) { PX *= 1.08; resize(); } }
   // tout dessiner une fois avant de jouer : la carte graphique prépare ses programmes maintenant, pas en pleine chute
+  // l'interface aussi : le premier grand titre coûtait un à-coup de 0,3 à 0,7 s en pleine chute (lettres, ombres, calques). On la peint une fois, presque invisible.
+  async function chauffeUI() { if (QS.has('nu')) return; const z = document.createElement('div'), h = hud.cloneNode(true), r = h.querySelector('#raf'), t = (a, b, c, cls) => `<div id="big" class="${cls} on"><small>${a}</small><b>${b}</b><span>${fr(c)}</span></div>`;
+    h.hidden = false; r.className = 'on fort'; for (const [k, v] of [['couche', 'II · Les nuages de neige'], ['alti', '3 456 m'], ['vit', '789 km/h'], ['score', '1 234 567 890 pts'], ['clock', '0:00'], ['comptes', '✦ 0 / 156   ◯ 0 / 40'], ['serie', 'Série × 40']]) h.querySelector('#' + k).textContent = v; h.querySelector('#serie').className = 'on';
+    z.style.cssText = 'position:fixed;inset:0;opacity:.012;pointer-events:none'; z.setAttribute('aria-hidden', 'true');
+    z.innerHTML = Object.values(COUCHES).map((c) => t(c[0] ? `Couche ${c[0]}` : 'L’arrivée', c[1], c[2], '')).join('') + t('Dans le mille', 'La vingt-deuxième lumière', 'Le grand sapin se rallume', 'bas') + ['gold', 'cold'].map((c) => `<div id="toast" class="on ${c}">Les quarante voiles d’affilée !</div>`).join('') + ['', 'or', 'glace', 'froid'].map((c) => `<div class="gain on ${c}" style="left:50%;top:50%">Lanterne +25 −14</div>`).join('') + '<div id="hint">Contre le vent… ou pique pour percer la rafale !</div>';
+    z.prepend(h); document.body.append(z); await new Promise((q) => setTimeout(q, 700)); z.remove(); }
   async function chauffe() { render(0); const caches = [], coupes = [], parMat = new Map(); scene.traverse((o) => { if (!o.visible) { caches.push(o); o.visible = true; } if (o.frustumCulled) { coupes.push(o); o.frustumCulled = false; } if (o.material) { const k = o.material.uuid; (parMat.get(k) || parMat.set(k, []).get(k)).push(o); } });
     const dessin = () => { R.setRenderTarget(Q.post ? rt : null); R.render(scene, cam); }, lots = [...parMat.values()], go = $('go'); cam.layers.set(1); scene.traverse((o) => { if (o.isLight) o.layers.enable(1); });
     let t0 = performance.now(); for (let i = 0; i < lots.length; i++) { lots[i].forEach((o) => o.layers.enable(1)); dessin(); if (performance.now() - t0 > 60) { if (go) go.textContent = `Le ciel se prépare… ${Math.round(100 * (i + 1) / lots.length)} %`; await new Promise((q) => setTimeout(q, 12)); t0 = performance.now(); } }
     try { await Promise.race([Promise.all(['900 40px Fraunces', '700 16px Inter'].map((x) => document.fonts.load(x))), new Promise((q) => setTimeout(q, 600))]); } catch (e) {}
-    cam.layers.set(0); dessin(); caches.forEach((o) => { o.visible = false; }); coupes.forEach((o) => { o.frustumCulled = true; }); R.setRenderTarget(null); render(0); render(0); pret = true; window.chute.pret = true; R.domElement.style.opacity = 1; if (go) { go.textContent = 'Commencer'; go.disabled = false; } last = performance.now(); requestAnimationFrame(frame); }
+    cam.layers.set(0); dessin(); caches.forEach((o) => { o.visible = false; }); coupes.forEach((o) => { o.frustumCulled = true; }); R.setRenderTarget(null); render(0); render(0); await chauffeUI(); pret = true; window.chute.pret = true; R.domElement.style.opacity = 1; if (go) { go.textContent = 'Commencer'; go.disabled = false; } last = performance.now(); requestAnimationFrame(frame); }
   showTitle();
   // ---------- console (essais, robot, film de l'épisode 16) : chute.step(n) avance de n pas de 1/120 s, partie figée
   window.chute = { get s() { return s; }, W, Q, DAY, G, cam, pret: false, quality: () => Q.name, get cible() { return cible; }, get ms() { return ms; },
