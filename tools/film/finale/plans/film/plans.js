@@ -243,9 +243,13 @@ function chisel(geo, amp, freq, seed = 0) { const p = geo.attributes.position, n
   for (let i = 0; i < p.count; i++) { v.set(p.getX(i), p.getY(i), p.getZ(i)); const f = (x, y) => fbm(x + seed, y + seed * 1.7, 3), r = 1 - Math.abs(2 * f(v.x * freq + v.z * freq * 0.7, v.y * freq - v.z * freq * 0.4) - 1), r2 = 1 - Math.abs(2 * f(v.y * freq * 2.1 + 9, v.x * freq * 2.3 - v.z * freq * 1.9) - 1);
     const d = amp * (0.75 * r * r + 0.35 * r2 * r2 - 0.45); p.setXYZ(i, v.x + n.getX(i) * d, v.y + n.getY(i) * d, v.z + n.getZ(i) * d); }
   geo.computeVertexNormals(); return geo; }
-function iceGolemMat(g, o = {}) { const m = new T.MeshPhysicalMaterial({ color: col(0.016, 0.045, 0.1), roughness: o.rough ?? 0.12, metalness: 0, transmission: 0.3, thickness: 4, ior: 1.31,
-    attenuationColor: col(0.01, 0.06, 0.18), attenuationDistance: 1.6, clearcoat: o.cc ?? 1, clearcoatRoughness: o.ccr ?? 0.1, envMapIntensity: 1.3, normalScale: new T.Vector2(0.35, 0.35) });
+// o.clair (21/12, demande du commanditaire) : le bleu clair du Golem du livre animé, comme dans le jeu de la porte 24
+function iceGolemMat(g, o = {}) { const m = new T.MeshPhysicalMaterial({ color: o.clair ? col(0.07, 0.24, 0.56) : col(0.016, 0.045, 0.1), roughness: o.rough ?? (o.clair ? 0.24 : 0.12), metalness: 0, transmission: o.clair ? 0.06 : 0.3, thickness: 4, ior: 1.31,
+    attenuationColor: o.clair ? col(0.1, 0.32, 0.75) : col(0.01, 0.06, 0.18), attenuationDistance: 1.6, clearcoat: o.cc ?? 1, clearcoatRoughness: o.ccr ?? 0.1, envMapIntensity: 1.3, normalScale: new T.Vector2(0.35, 0.35) });
   m.normalMap = ICE_N.clone(); m.normalMap.needsUpdate = true; m.normalMap.repeat.set(3, 3);
+  if (o.clair) m.emissive = col(0.018, 0.06, 0.17);
+  // o.film : { c, e, o, v } force de la couleur, de la lueur propre, ombre sous les volumes, fêlures ; les lumières du film ne sont pas celles du jeu
+  const F = o.film; if (F) { m.color.multiplyScalar(F.c); if (F.t) m.color.multiply(col(...F.t)); m.clearcoat *= F.cc ?? 0.6; m.emissive.multiplyScalar(F.e); m.envMapIntensity = F.env ?? 1.3; }
   const U = g.coreU || { coreV: { value: new T.Vector3(0, 0, 1e4) }, coreCol: { value: col(1, 0.55, 0.18) }, coreR: { value: 3 }, veinK: { value: 1 } }; g.coreU = U;
   m.onBeforeCompile = (sh) => { Object.assign(sh.uniforms, U);
     sh.vertexShader = 'varying vec3 vObj;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvObj = position;');
@@ -261,13 +265,14 @@ function iceGolemMat(g, o = {}) { const m = new T.MeshPhysicalMaterial({ color: 
       float fr = pow(1. - clamp(dot(normalize(vNormal), normalize(vViewPosition)), 0., 1.), 2.2);
       vec3 q = vObj * .5 + .35 * vec3(gn(vObj * .6), gn(vObj * .6 + 5.), gn(vObj * .6 + 9.));
       float veins = max(crack(q, .022) * smoothstep(.3, .6, gn(vObj * .35 + 2.)), .7 * crack(q * 2.4 + 3., .016) * smoothstep(.45, .75, gn(vObj * 1.3)));
+      ${F ? `{ vec3 nn = normalize(vNormal); gl_FragColor.rgb *= mix(${F.o.toFixed(3)}, 1.12, smoothstep(-.7, .85, nn.y * .85 + nn.z * .22 - .12 + .22 * (gn(vObj * .55 + 3.) - .5))); }` : ''}
       gl_FragColor.rgb += coreCol * inner * inner * (.2 + .8 * (1. - fr)) * (.55 + .45 * gn(vObj * 1.1 + 7.)) * .45 + coreCol * exp(-d * d / (.12 * coreR * coreR)) * 1.2;
-      gl_FragColor.rgb += coreCol * veins * (1.2 * inner + .35 * halo) * veinK;
-      gl_FragColor.rgb += vec3(.25, .5, .9) * veins * .07 * (1. - inner);
-      gl_FragColor.rgb += vec3(.12, .24, .48) * fr * (.3 + .7 * clamp(normalize(vNormal).y * .5 + .6, 0., 1.)) * .45;
+      gl_FragColor.rgb += coreCol * veins * (1.2 * inner + .35 * halo) * veinK * ${F ? F.v.toFixed(2) : '1.'};
+      gl_FragColor.rgb += vec3(.25, .5, .9) * veins * ${F ? '.13' : '.07'} * (1. - inner);
+      gl_FragColor.rgb += ${o.clair ? 'vec3(.26, .5, 1.)' : 'vec3(.12, .24, .48)'} * fr * (.3 + .7 * clamp(normalize(vNormal).y * .5 + .6, 0., 1.)) * ${o.clair ? '.55' : '.45'};
       #include <dithering_fragment>`); };
   return m; }
-function golem() { const g = new T.Group(), ice = iceGolemMat(g), ice2 = iceGolemMat(g, { rough: 0.3, cc: 0.2, ccr: 0.45 });
+function golem(o = {}) { const g = new T.Group(), ice = iceGolemMat(g, { clair: o.clair, film: o.film }), ice2 = iceGolemMat(g, { rough: 0.3, cc: 0.2, ccr: 0.45, clair: o.clair, film: o.film }), hp = o.film ? 1.5 : 1, zp = o.film ? 0.75 : 0, lp = o.film ? 1.35 : 1;
   const add = (geo, x = 0, y = 0, z = 0, par = g, mat = ice) => { const m = new T.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; par.add(m); return m; };
   const carve = (seed, k = 1) => (a, v) => 1 + k * (0.05 * Math.sin(a * 3 + seed) + 0.03 * Math.sin(a * 7 + v * 6 + seed * 2));
   // les jambes : deux piliers courts et larges, le pied évasé enfoncé dans la neige
@@ -278,7 +283,7 @@ function golem() { const g = new T.Group(), ice = iceGolemMat(g), ice2 = iceGole
   // les épaules, lourdes
   for (const s of [-1, 1]) { add(chisel(lump(2.3, 5, 0.06, 1.1, 5 + s, [1.05, 0.9, 1.0]), 0.32, 0.55, 5 + s), s * 4.4, 5.3, 0.3, g.torso);
     // quelques cristaux sur la bosse du dos, mats (pas de point brillant)
-    for (let i = 0; i < 2; i++) { const c = add(loft([{ y: 0, rx: 0.5 - i * 0.1 }, { y: 0.8, rx: 0.38 - i * 0.07 }, { y: 1.6 - i * 0.3, rx: 0.13 }, { y: 1.9 - i * 0.35, rx: 0.01 }], { n: 10, m: 24, shape: (a) => 1 + 0.08 * Math.sin(a * 6 + i) }), s * (1.4 + i * 1.1), 7.0 - i * 0.45, -0.9 - i * 0.2, g.torso, ice2); c.rotation.set(-0.7 - i * 0.2, 0, -s * (0.35 + i * 0.2)); } }
+    if (!o.pics) for (let i = 0; i < 2; i++) { const c = add(loft([{ y: 0, rx: 0.5 - i * 0.1 }, { y: 0.8, rx: 0.38 - i * 0.07 }, { y: 1.6 - i * 0.3, rx: 0.13 }, { y: 1.9 - i * 0.35, rx: 0.01 }], { n: 10, m: 24, shape: (a) => 1 + 0.08 * Math.sin(a * 6 + i) }), s * (1.4 + i * 1.1), 7.0 - i * 0.45, -0.9 - i * 0.2, g.torso, ice2); c.rotation.set(-0.7 - i * 0.2, 0, -s * (0.35 + i * 0.2)); } }
   // les bras : deux piliers qui pendent, poings lourds à hauteur de genou
   g.arms = [-1, 1].map((s) => { const a = new T.Group(); a.position.set(s * 4.7, 4.7, 0.6); g.torso.add(a);
     add(chisel(sweep([[0, 0, 0], [s * 0.7, -2.0, 0.5], [s * 0.8, -3.9, 1.1], [s * 0.6, -5.2, 1.55]], (u) => 1.75 - 0.25 * u + 0.2 * Math.sin(u * Math.PI), { n: 48, m: 40 }), 0.4, 0.42, 7 + s), 0, 0, 0, a);
@@ -289,13 +294,24 @@ function golem() { const g = new T.Group(), ice = iceGolemMat(g), ice2 = iceGole
   for (const s of [-1, 1]) add(sweep([[s * 1.15, 0.12, 0.95], [s * 0.7, 0.36, 1.25], [s * 0.18, 0.6, 1.33]], (u) => 0.24 - 0.07 * u, { n: 14, m: 12, flat: () => 0.6 }), 0, 0, 0, g.head);
   // deux yeux, petits, enfoncés sous les arcades
   g.eyes = [-1, 1].map((s) => { const e = glow(col(0.35, 0.75, 1.5), 0.8, 1.0); e.position.set(s * 0.55, 0.02, 1.42); g.head.add(e); return e; });
+  // o.pics : la couronne de pics de glace du livre animé, d'une épaule à l'autre par-dessus la bosse du dos, et un peu de neige sur les épaules
+  if (o.pics) {
+    const pic = new T.MeshPhysicalMaterial({ color: col(0.5, 0.75, 0.98), roughness: 0.18, transmission: 0.35, thickness: 1.2, ior: 1.31, attenuationColor: col(0.45, 0.7, 1), attenuationDistance: 2, clearcoat: o.film ? 0.25 : 1, clearcoatRoughness: o.film ? 0.4 : 0.08, envMapIntensity: 1.4, emissive: col(0.05, 0.12, 0.25) });
+    if (o.film && o.film.t) { pic.color.multiply(col(0.22, 0.6, 1.0)).multiplyScalar(0.55); pic.transmission = 0.1; }
+    for (let i = 0; i < 9; i++) { const u = i / 8 * 2 - 1, x = u * 4.9, h = (2.4 - 1.1 * Math.abs(u) + 0.25 * Math.sin(i * 2.3)) * hp, y = 7.25 + 0.55 * (1 - u * u) - 0.35 * Math.abs(u), z = -0.35 - 0.25 * (1 - u * u) + zp;
+      const c = add(loft([{ y: 0, rx: 0.42 * lp }, { y: h * 0.35, rx: 0.33 * lp }, { y: h * 0.8, rx: 0.12 * lp }, { y: h, rx: 0.01 }], { n: 7, m: 18, shape: (a) => 1 + 0.12 * Math.sin(a * 3 + i) }), x, y - 0.5, z, g.torso, pic);
+      c.rotation.set(-0.28, 0.3 * i, -u * 0.5); }
+    const neige = new T.MeshStandardMaterial({ color: col(0.82, 0.88, 0.98), roughness: 0.85, emissive: o.film ? col(0.17, 0.25, 0.4).multiplyScalar(o.film.n) : col(0, 0, 0) });
+    if (o.film) neige.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance *= .28 + .95 * smoothstep(-.75, .95, normalize(vNormal).y);'); };
+    for (const sd of [-1, 1]) { const n = add(lump(o.film ? 1.62 : 1.5, o.film ? 5 : 4, o.film ? 0.17 : 0.1, 1.4, 21 + sd, o.film ? [1.12, 0.52, 1.1] : [1.15, 0.42, 1.05]), sd * 4.5, o.film ? 6.98 : 7.15, o.film ? 0.95 : 0.35, g.torso, neige); n.castShadow = false; }
+  }
   g.coreLocal = new T.Vector3(0, 3.1, 1.9); return g; }   // le creux de la poitrine, dans le repère du tronc
 // la lueur intérieure suit la caméra : position du cœur dans le repère de vue (à appeler après avoir placé la caméra)
 function golemCore(g, color, r, vk = 1) { cam.updateMatrixWorld(); g.updateMatrixWorld(); const v = g.torso.localToWorld(g.coreLocal.clone()).applyMatrix4(cam.matrixWorldInverse); g.coreU.coreV.value.copy(v); g.coreU.coreCol.value.copy(color); g.coreU.coreR.value = r; g.coreU.veinK.value = vk; }
 // p13 : le Golem, seul. Contre-plongée : Flocon lève un éclat vers lui.
 PLANS.p13 = { dur: 10.35, fadeIn: 0, fadeOut: 0, halo: 0.9, build() { this.sky = makeSky({ au: 0.5, braise: 0.4 }); scene.fog = new T.FogExp2(col(0.03, 0.055, 0.1), 0.02);
     const hf = (x, z) => 0.4 * fbm(x * 0.08, z * 0.08, 4) - 0.2; terrain(160, 160, hf, snowMat(40)); const L = moon([-12, 22, -30], 3.0, { size: 22, amb: 0.2, bias: -0.00012 }); L.target.position.set(0, 5, -8);
-    this.g = golem(); this.g.position.set(0, -0.3, -12.5); this.g.scale.setScalar(0.95); scene.add(this.g);
+    this.g = golem({ clair: true, pics: true, film: { c: 0.85, e: 0.6, o: 0.34, v: 1.25, n: 1.15 } }); this.g.position.set(0, -0.3, -12.5); this.g.scale.setScalar(0.95); scene.add(this.g);
     this.p = penguin({ h: 0.73 }); this.p.position.set(0.35, groundY(0.35, 0), 0); this.p.rotation.y = Math.PI - 0.1; scene.add(this.p);
     this.sh = new T.Mesh(shardGeo(0.1), goldMat(6)); scene.add(this.sh); this.sg = softGlow(GOLD, 2.1, 2.0); scene.add(this.sg); this.sl = new T.PointLight(GOLD, 3, 6, 1.6); scene.add(this.sl);
     this.snow = snowfall(1400, [30, 20, 30], { size: 0.09 }); },
@@ -318,10 +334,10 @@ PLANS.p14 = { dur: 5.65, fadeIn: 0, fadeOut: 0, halo: 1.0, build() { this.sky = 
     for (let k = 0; k < 2; k++) { const x = k ? 2.6 : -2.6; for (let i = 0; i < 4; i++) { const z0 = -1 - i * 5, wire = sweep([[x, 3.2, z0], [x * 0.6, 2.7, z0 - 2.5], [x, 3.2, z0 - 5]], () => 0.012, { n: 16, m: 5 }); scene.add(new T.Mesh(wire, matte(col(0.02, 0.02, 0.02), 1))); for (let j = 0; j < 7; j++) { const u = (j + 0.5) / 7, c = [col(1, 0.7, 0.25), col(1, 0.25, 0.15), col(0.3, 0.75, 1), col(0.4, 1, 0.5)][(j + i) % 4], gl = glow(c, 0.4, 2.4); gl.position.set(lerp(x, x, u) - x * 0.4 * Math.sin(u * Math.PI), 3.2 - 0.5 * Math.sin(u * Math.PI) - 0.05, z0 - 5 * u); scene.add(gl); } } }
     const hats = [col(0.5, 0.04, 0.05), col(0.45, 0.3, 0.02), col(0.2, 0.08, 0.4), col(0.06, 0.2, 0.5), col(0.06, 0.35, 0.12)]; this.ps = [];
     for (let i = 0; i < 16; i++) { const s = i % 2 ? 1 : -1, z = -1.7 - Math.floor(i / 2) * 1.8, p = penguin({ h: 0.58 + h2(i, 4) * 0.12 }); if (i !== 1) { pengHat(p, hats[i % 5]); p.scarf.visible = p.tail.visible = i % 3 === 0; } p.position.set(s * 1.5, groundY(s * 1.5, z), z); p.rotation.y = -s * Math.PI / 2 + (h2(i, 6) - 0.5) * 0.5; scene.add(p); this.ps.push(p); }
-    this.g = golem(); this.g.scale.setScalar(0.5); this.g.position.set(0, -1.9, -19.6); this.g.rotation.x = 0.12; scene.add(this.g); const bib = glow(col(1, 0.6, 0.22), 9, 0.5); bib.position.set(0, 2.5, -17.5); scene.add(bib); const gl2 = new T.PointLight(col(1, 0.6, 0.22), 5, 16, 2); gl2.position.set(0, 1.6, -16.4); scene.add(gl2);
+    this.g = golem({ clair: true, pics: true, film: { c: 0.62, e: 0.45, o: 0.3, v: 1.1, n: 0.2, env: 0.8, t: [0.35, 0.8, 1.25], cc: 0.2 } }); this.g.scale.setScalar(0.5); this.g.position.set(0, -1.9, -19.6); this.g.rotation.x = 0.12; scene.add(this.g); const bib = glow(col(1, 0.6, 0.22), 9, 0.5); bib.position.set(0, 2.5, -17.5); scene.add(bib); const gl2 = new T.PointLight(col(1, 0.6, 0.22), 5, 16, 2); gl2.position.set(0, 1.6, -16.4); scene.add(gl2);
     this.snow = snowfall(1200, [30, 14, 40], { size: 0.07 }); },
   update(t) { this.sky.uniforms.t.value = t; this.ps.forEach((p, i) => { const ph = t * 3 + i * 1.7; p.rotation.z = 0.05 * Math.sin(ph); p.fl.rotation.z = -0.35 - 0.5 * Math.max(0, Math.sin(ph * 0.7 + i)); p.fr.rotation.z = 0.35 + 0.5 * Math.max(0, Math.sin(ph * 0.6 + i * 2)); }); this.g.head.rotation.z = 0.08 * Math.sin(t * 1.2); this.g.eyes.forEach((e) => e.material.color.setRGB(1.7, 1.05, 0.3));
-    const u = sm(0, 5.65, t); look(lerp(0.5, 0.9, u), lerp(1.05, 1.5, u), lerp(-1.5, 2.6, u), 0, lerp(1.2, 1.7, u), -14, 46); golemCore(this.g, new T.Color(1.0, 0.55, 0.18).multiplyScalar(0.8), 2.1, 0.9); this.snow.tick(t, cam.position); } };
+    const u = sm(0, 5.65, t); look(lerp(0.5, 0.9, u), lerp(1.05, 1.5, u), lerp(-1.5, 2.6, u), 0, lerp(1.2, 1.7, u), -14, 46); golemCore(this.g, new T.Color(1.0, 0.55, 0.18).multiplyScalar(0.62), 1.8, 0.9); this.snow.tick(t, cam.position); } };
 
 // p15 : l'Étoile brille. Par les yeux de Flocon : il lève les ailerons vers le grand sapin, l'Étoile recollée embrase tout.
 PLANS.p15 = { dur: 6.65, fadeIn: 0, fadeOut: 0, halo: 1.2, build() { this.sky = makeSky({ au: 1.0 }); scene.fog = new T.FogExp2(col(0.035, 0.07, 0.13), 0.006);
