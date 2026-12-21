@@ -14,6 +14,8 @@ export const day = (d, h = 9, m = 0) => new Date(`${YEAR}-12-${p2(d)}T${p2(h)}:$
 
 // island : l'île de l'archipel où tombent les éclats de la porte (scène de l'épisode et repère sur la carte)
 // game : identifiant du jeu (src/games/index.js) ; tries : essais officiels ; shards : éclats rendus
+// Le jeu de la porte 22 : 'chute' (La chute de l'Étoile) ou 'chut' (Chut, le Golem dort). Une seule ligne à changer pour revenir en arrière.
+const PORTE_22 = 'chute';
 export const DOORS = [
     { d: 1, title: 'La nuit où l’Étoile s’est brisée', game: 'course', tries: 4, shards: 1, island: 'igloo', kind: 'Course 3D',
         pitch: 'L’Étoile de Noël vole en éclats au-dessus de l’archipel, et une lettre arrive chez Mamie.' },
@@ -46,8 +48,12 @@ export const DOORS = [
     { d: 21, title: 'La Grande Glissade', game: 'slide', tries: 1, shards: 3, island: 'sapins', kind: 'Grand jeu',
         pitch: 'La plus longue nuit de l’année : trois éclats brillent au nord, de l’autre côté de la banquise. Il faut y glisser, plaque après plaque.' },
     // (le 20/12, la piste du Golem, une deuxième course après le lac, a laissé sa place à un jeu d'infiltration : demande du commanditaire)
-    { d: 22, title: 'Chut, le Golem dort', game: 'chut', tries: 1, shards: 1, island: 'sapins', kind: 'Infiltration',
-        pitch: 'Un éclat brille au creux de la main du Golem. Il dort. Pour l’instant.' },
+    // (le 21/12, le jeu d'infiltration a laissé sa place à la chute en 3D ; pour y revenir : PORTE_22 = 'chut', plus haut)
+    PORTE_22 === 'chut'
+        ? { d: 22, title: 'Chut, le Golem dort', game: 'chut', tries: 1, shards: 1, island: 'sapins', kind: 'Infiltration',
+            pitch: 'Un éclat brille au creux de la main du Golem. Il dort. Pour l’instant.' }
+        : { d: 22, title: 'La chute de l’Étoile', game: 'chute', tries: 2, shards: 1, island: 'sapins', kind: 'Grand jeu',
+            pitch: 'Le vingt-deuxième éclat n’est jamais retombé : il file encore dans le ciel du pôle. Flocon saute dessus et le ramène au grand sapin.' },
     { d: 23, title: 'À la queue leu leu', game: 'mings', tries: 1, shards: 1, island: 'sapins', kind: 'Grand jeu',
         pitch: 'Sous le fort du Golem, un éclat brille au fond des grottes de glace : les petits de l’école y vont à la queue leu leu, guide-les sans en perdre un.' },
     { d: 24, title: 'La nuit de Noël', game: 'golem', tries: 2, shards: 1, island: 'sapins', kind: 'Final',

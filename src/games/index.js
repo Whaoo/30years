@@ -590,6 +590,13 @@ export const CHUT = frame({
     frame: '/jeux/chut.html?id=chut', pitch: 'Infiltration : traverser le fort sans réveiller le Golem',
     help: 'Flèches ou ZQSD (sur téléphone, glisse le doigt). Allume les dalles de givre, puis prends l’éclat. Quand le Golem ouvre un œil, fige-toi ou reste dans l’ombre d’un bloc ; évite la lueur des petits veilleurs.'
 });
+// Porte 22 depuis le 21/12 : « La chute de l'Étoile » (page autonome en 3D, three.js, avec le ciel, Flocon et le village du film du 25 :
+// public/jeux/chute.html + chute-js/). « Chut, le Golem dort » (CHUT) reste prêt : pour y revenir, une seule ligne à changer (PORTE_22, december/calendar.js).
+export const CHUTE = frame({
+    id: 'chute', title: 'La chute de l’Étoile', short: 'Chute', icon: 'comet', unit: 'pts',
+    frame: '/jeux/chute.html?id=chute', pitch: 'Ramener le vingt-deuxième éclat du ciel jusqu’à la cime du grand sapin',
+    help: 'Souris, ZQSD ou flèches pour guider Flocon (sur téléphone, glisse le doigt). Maj ou clic : piquer, plus vite et plus de points. Espace ou clic droit : l’écharpe s’ouvre et freine. Traverse les voiles d’aurore sans en manquer, évite les cristaux, attrape les lanternes, puis pose l’éclat au centre de la cible.'
+});
 // Porte 24 : « La nuit du Golem » (refait le 21/12, demande du commanditaire : « Rallumer le cœur », puis « plus long, avec des éléments à chercher, une map plus grosse » : le fort entier, 5 à 6 min).
 // Page autonome en 3D (three.js) avec le Golem, Flocon et le ciel du film du 25 : public/jeux/golem.html + golem-js/.
 // Jusqu'au 21/12, la porte jouait la dernière vague de l'aventure de Flocon (`golemOnly`), qui reste dans AdventureGame.jsx.
@@ -607,7 +614,7 @@ export function decemberGames() {
 export const FREE_GAMES = [CULTURE, GEO, ...DAILY_GAMES];
 
 export const DECEMBER_GAMES = [COURSE, CIRCUIT_LAC, STAND, MONTS, LIVRAISONS, TOWER, BLINDTEST, BOULE, REVEILLON,
-    PETARDS, RELAIS, ENIGMES, FARANDOLE, CHRONO, BANQUISE, CHUT, MINGS, GOLEM];
+    PETARDS, RELAIS, ENIGMES, FARANDOLE, CHRONO, BANQUISE, CHUT, CHUTE, MINGS, GOLEM];
 DECEMBER_GAMES.forEach((g) => { BY_ID[g.id] = g; });
 
 export const ALL_GAMES = [...GAMES, QUIZ, ...FREE_GAMES, CANDLES, ...DECEMBER_GAMES, ADVENTURE, CHOEUR, PAPI, ABYSSES];
