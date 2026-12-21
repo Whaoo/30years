@@ -371,7 +371,7 @@
       const p = (Sc.prog[best.id] = (Sc.prog[best.id] || 0) + dt / 1.8); sc.hidden = false; $('scanArc').style.strokeDashoffset = 264 * (1 - Math.min(1, p)); $('scanNom').textContent = 'Observation…';
       if (p >= 1) {
         const F = FICHES[best.id]; Sc.vus[best.id] = true; Sc.nvus++; Sc.pts += F[3]; Son.ping(); sc.hidden = true;
-        $('fiche').innerHTML = `<b>${F[0]}</b>${F[1] ? '<em>' + F[1] + '</em>' : ''}<span>${F[2]}</span><u>+${F[3]} points · ${Sc.nvus}/${NB} au carnet</u>`; $('fiche').hidden = false; ficheT = t + 6;
+        $('fiche').innerHTML = `<b>${F[0]}</b>${F[1] ? '<em>' + F[1] + '</em>' : ''}<span>${F[2]}</span><u>+${F[3]} points · ${Sc.nvus}/${NB} au carnet</u>`; $('fiche').hidden = false; ficheT = t + 5;
         if (best.id === 'cachalot') Son.clics(); if (best.id === 'baleine') Son.chant();
       }
     } else sc.hidden = true;
