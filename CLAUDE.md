@@ -22,7 +22,8 @@ Ce fichier donne le contexte du projet à Claude Code. Le reste de la doc est da
 ## Branches et mise en ligne (Cloudflare Pages, offre gratuite, site statique)
 
 - `main` = production, publiée sur https://30years.pages.dev
-- `dev` = travail en cours, publiée en prévisualisation sur https://dev.30years.pages.dev
+- `dev` = travail en cours. Pas de mise en ligne automatique de `dev` (dit par le commanditaire, 12/12) : https://dev.30years.pages.dev
+  ne suit pas chaque envoi, ce n'est pas une panne. Seul `main` a un contrôle « Cloudflare Pages ».
 - Travailler sur `dev`. Pour publier : `git checkout main && git merge dev && git push && git checkout dev`.
 - Presque aucun serveur : tout tourne dans le navigateur, records personnels dans le `localStorage` (`30years:best:<id>`).
   Seule exception : les classements en ligne (voir « Classements en ligne » plus bas), servis sous `/api/` par Pages Functions + D1, offre gratuite.
@@ -72,10 +73,29 @@ Ce fichier donne le contexte du projet à Claude Code. Le reste de la doc est da
   ajouter sa durée dans `VIDEOS` (l'épisode 1 recevra une nouvelle musique : remplacer `ep01.mp4`, même nom). Sans vidéo, l'épisode se joue
   en direct dans l'archipel 3D, `public/jeux/archipel.html?episode=N` (`EpisodePlayer.jsx`) ; la page prévient le site par
   `postMessage { type: '30years:episode', ep, state: 'start' | 'end' }`. Affiches : `public/film/episodes/epNN.jpg`.
-  Les films des épisodes 9 à 14 sont faits avec `tools/film/v4/` (scripts seulement, chemins de travail en dur) : images de l'archipel
-  sans interface (`plates.cjs`), jeux filmés image par image (`capture.cjs`), Mamie et Flocon en 2D (`sprites2.cjs` + `peng.js`),
+  Les films des épisodes 9 à 19 sont faits avec `tools/film/v4/` (scripts seulement, chemins de travail en dur) : images de l'archipel
+  sans interface (`plates.cjs`, `NOFAUNA=1` cache les bêtes), jeux filmés image par image (`capture.cjs` ; `cap_fuji.cjs` pour la piste du Golem,
+  `ep14-ctrl.js` et `ep18-ctrl.js` : joueurs scriptés de Chronoflocon et du Golem), Mamie et Flocon en 2D (`sprites2.cjs` + `peng.js`),
   montage en six plans (`epkit.py` : île, histoire, titre, règles sur les vraies images du jour, dialogue, jeu), musique VSCO 2 CE sans harpe
-  (`orch.py`, `score.py`, réglée à -16,7 LUFS), un `epNN.py` + `epNNm.py` par épisode.
+  (`orch.py`, `score.py`, réglée à -16,7 LUFS), un `epNN.py` + `epNNm.py` par épisode. Le film final du 25 (`ep19.py`, 1 min 18, 1,05 Mb/s pour
+  rester sous 12 Mo) : les 24 éclats volent vers le village, l'Étoile se reconstitue sur le grand sapin, Mamie et Flocon, les dix-huit portes,
+  « Merci à toute l'équipe ! » sans prénoms (demande du commanditaire, 20/12 ; avant : ceux de `birthdayLogic.js`), un petit smiley doré en bonnet
+  qui fait un clin d'œil (`smiley_layer`), « Merci d'avoir joué ! », « Joyeuses fêtes à tous. », « On se voit en 2027 ! », puis le village étoilé
+  et la plongée annoncée (« Avec les vingt-quatre éclats, une dernière plongée t'attend sous la banquise… »). Rendu : `DEBIT=1050k python3 ep19.py render`
+  (`epkit.py` lit `DEBIT`, 1650k par défaut). Voix du Père Noël prévue sur le plan des remerciements (53 → 68 s) : générée par le commanditaire
+  avec ElevenLabs (offre gratuite : usage non commercial, citer ElevenLabs dans le film), à mêler à `music.wav` (flûte du thème baissée dessous).
+  **Depuis le 21/12, le film du 25 existe en deux versions** (le commanditaire garde les deux) : `ep19.mp4` (v1, en 3D : coin du feu du Père Noël,
+  souvenirs des portes, 2 min 36) et `ep19b.mp4` (v2, « le livre animé » : livre pop-up en cartons découpés, calé phrase par phrase sur la narration).
+  Les deux finissent par le même « one more thing » filmé dans Sous la banquise. Voix ElevenLabs (narration, merci, one more thing) déposées
+  par le commanditaire ; images rendues sur son PC par un agent Claude Code (branche `film-pc`, plans dans `tools/film/finale/`) ; musique et mixage
+  ici (`m.py`, `mix.py`). Environ 21 Mo chacun (sous la limite de 25 Mo par fichier de Cloudflare). `ALT` dans `episodes.js` : la liste des épisodes
+  montre « l'autre version », et la fin de chaque film propose l'autre.
+  Dans la v2, depuis le 22/12, le Père Noël en papier apparaît au début (de dos), au clin d'œil (57 s) et à la fin (`v2/pere.js`, branche `pere-noel-pc` 2353cb2 ;
+  coiffure B et fauteuil lisse choisis par le commanditaire) ; feu présent tout du long mais doux, musique plus rare.
+  **Le film final se débloque dès la victoire de la porte 24** (demande du commanditaire, 21/12) : `finalEarly` dans `episodes.js` (une partie finie
+  de « La nuit du Golem » depuis l'ouverture de la porte, `done.golem.at`) ; message « Porte 24 gagnée : le film final est débloqué ! », annonce du film
+  au retour sur l'accueil (« débloqué par ta victoire »), case du 25 de la pellicule, liste des épisodes et carte de la quête. Sous la banquise s'ouvre au même moment
+  à qui a les 24 éclats (`early: finalEarly` sur `ABYSSES`, vu par `isUnlocked`) : le film dit « Dès aujourd'hui ».
   Un épisode n'est visible qu'à partir de son jour (9 h, heure de Paris ; `?date=` pour tester) et se revoit ensuite sans limite :
   depuis sa porte (« Revoir l'épisode »), la carte de la quête, ou la liste « Les épisodes » (`EpisodesList.jsx`, avec le teaser en tête :
   lien « Tous les épisodes » de la porte, menu « Plus » du téléphone).
@@ -111,7 +131,7 @@ Ce fichier donne le contexte du projet à Claude Code. Le reste de la doc est da
     tous les essais du jour avaient le même ordre),
     `enigmes.html` (porte 16) ; plus les grands jeux, mini-jeux et missions du site : `STAND` (3), `MONTS` (4), `TOWER` (8), `BOULE` (10),
     `REVEILLON` (11), `PETARDS` (14), `RELAIS` (15), `FARANDOLE` (17), `CHRONO` (18), `BANQUISE` (21), `MINGS` (23), `GOLEM` (24 :
-    l'aventure qui commence face au Golem, `golemOnly`). Le 1er décembre au soir, les portes 8, 14, 15, 17, 21 et 23 (circuits du village et des
+    « La nuit du Golem », page autonome en 3D depuis le 21/12, voir plus bas). Le 1er décembre au soir, les portes 8, 14, 15, 17, 21 et 23 (circuits du village et des
     quais, train de la Trieuse, régate des colis, vol de nuit, lanternes du fort) ont été remplacées par ces six jeux (demande du commanditaire :
     pas trop de jeux de novembre) ; les variantes de `train-de-noel`, `regate`, `lanternes`, `vol-du-soir` et `ballon-phare` restent dans leurs
     pages (`Pixel.porte()`) mais ne servent plus.
@@ -318,7 +338,19 @@ Ce fichier donne le contexte du projet à Claude Code. Le reste de la doc est da
     `/mings` l'ouvre ; console `window.mings` : `bot({ profile: 'expert'|'bon'|'moyen'|'debutant', live })` (partie entière, score, durée,
     détail), `level(n)` (grotte 1 à 6), `solve()` (la solution de la grotte, jouée à l'écran), `state()`, `give(i, rôle)`, `pause()`,
     `speed(k)`, `ring()`, `screenOf(i)`, `newDay('2026-12-07')`, `plan`, `stop()`.
-  - `CHUT` (« Chut, le Golem dort », porte 22, une seule partie officielle) : `public/jeux/chut.html?id=chut`, page autonome en hauteur (432 × 768). Le 20/12, le commanditaire
+  - `CHUTE` (« La chute de l'Étoile », porte 22, 2 essais ; demande du commanditaire du 21/12 : un jeu « fou » en 3D ; fait par l'agent Claude Code de son PC, branche `chute-pc`) :
+    `public/jeux/chute.html?id=chute` + `public/jeux/chute-js/`, page autonome en 3D (three.js, rien à télécharger d'autre). Le 22e éclat file encore dans le ciel : Flocon saute dessus et
+    le ramène à la cime du grand sapin. Chute vue de derrière, trois couches : I. l'aurore (21 voiles, une baleine d'aurore passe), II. les nuages de neige (cristaux, rafales annoncées
+    1,7 s avant, piquer les perce), III. l'archipel (lanternes, harfangs), puis la cime (cible en anneaux, vent tournant, freiner). Guider : souris, ZQSD / flèches, ou le doigt qui glisse ;
+    Maj / clic = piquer, Espace / clic droit = freiner (l'écharpe s'ouvre). Un choc coûte 14 points de lumière (jamais moins de 10 %), la partie va toujours au bout.
+    `c2-sim.js` = règles pures à pas fixe (1/120 s, testables sous Node), `c6-robot.js` = joueurs simulés, `c1-kit.js` = le kit du film (ciel, Flocon, sapins ; copie de `golem-js/g1-kit.js`
+    sans le Golem), `c3-scene.js` = le décor, `c4-jeu.js` = la page (qualité mesurée sur la carte graphique, caméra, commandes, sons, écrans). Parcours du jour : `jour|chute|v1`.
+    Score = voiles 30 (+15 en piqué), meilleure série × 20, paillettes 10, lanternes 25, frôlés 20, lumière × 8, cime 600, douceur 300, temps (270 s − durée) × 5 ; mentions S 6 300,
+    A 5 000, B 3 700 ; `JEUX.chute` = 11 000 (maximum théorique ~10 330). Calibrage : `node tools/chute/calibrer.mjs` (30 jours : expert ~7 050 en 2:38, bon ~6 050 en 3:14, moyen ~4 380 en 3:38).
+    Console `window.chute` : `state()`, `start()`, `bot({ profile, live })`, `aller(distance)`, `freeze(true)` + `step(n)` ; URL : `?q=haut|moyen|bas`, `?date=`, `?film`, `?nu` (sans interface).
+    Son épisode (n° 16, 21/12 au soir) : `tools/film/v4/ep16c.py` + `ep16cm.py`, sur `chute-essai-sans-interface.mp4` de l'agent (repères `J_CHUTE=75`,
+    `J_CARTES=360,1080,1530,2070`, `J_PARTIE=2200`, affiche `J_AFFICHE=600` : la baleine d'aurore). Le film de « Chut » est gardé dans `tools/film/v4/ep16.py`.
+  - `CHUT` (« Chut, le Golem dort », porte 22 jusqu'au 21/12, gardé en secours : `PORTE_22 = 'chut'` dans `december/calendar.js` le remet ; une seule partie officielle) : `public/jeux/chut.html?id=chut`, page autonome en hauteur (432 × 768). Le 20/12, le commanditaire
     n'a pas voulu d'une deuxième course (la piste du Golem, `circuit-golem`, qui reste dans le code sans porte). Infiltration vue de dessus, jeu original :
     quatre salles du fort (9 × 13 cases, tirées de la date de Paris, chemin vérifié), allumer les dalles de givre (2, 2, 3, 3) puis prendre l'éclat.
     Le Golem dort, remue 0,75 s, puis ouvre un œil : bouger en pleine lumière remplit l'alerte ; immobile, ou dans l'ombre portée d'un bloc (`eclaire`,
@@ -329,7 +361,34 @@ Ce fichier donne le contexte du projet à Claude Code. Le reste de la doc est da
     pour un joueur. Console `window.chut` : `state()`, `start()`, `salle(n)`, `newDay(jour)`, `freeze(true)` + `step(n)`, `bot({ seed, live })`.
     Son épisode (n° 16, refait le 20/12) : `tools/film/v4/ep16.py` + `ep16m.py`, partie filmée par `cap_chut.cjs` (le robot, 4 pas par image) ; le jeu étant en hauteur,
     le plan de jeu montre la salle entière à gauche et un gros plan qui suit Flocon à droite (`duo`).
-  - `ADVENTURE` (« L'aventure de Flocon », `src/games/adventure/`) : l'aventure complète, hors quête (la porte 24 joue `GOLEM`, qui commence face au Golem). 6 vagues au nombre de monstres fini,
+  - `GOLEM` (« La nuit du Golem », porte 24, 2 essais ; refait le 21/12, demande du commanditaire : piste « Rallumer le cœur », « vraie qualité graphique »,
+    puis le soir même « plus long, avec des éléments à chercher, une map plus grosse » ; grand fort fait par l'agent Claude Code du PC du commanditaire, branche `golem-pc`) :
+    `public/jeux/golem.html?id=golem` + `public/jeux/golem-js/`, page autonome en 3D. On ne bat pas le Golem (le film du 25 dit qu'on lui garde une place à table) :
+    on le réchauffe. Le fort entier en cinq lieux reliés (esplanade de la porte, jardin gelé, vieille forge, tablée, grande cour) ; le Golem marche de lieu en lieu
+    (traces de pas, image qui tremble), les murs arrêtent ses ondes ; petite carte en haut à droite (où l'on est, où il est, ce qui reste à trouver par lieu).
+    1. le réveil : 4 fagots cachés sous 28 tas de neige (foncer dedans), à porter aux 4 braseros de la cour ; poings annoncés par un cercle doré puis petite onde,
+    piétinements = onde à sauter ; 2. la tempête : le vent disperse les 8 lanternes de la tablée dans tout le fort, 3 au plus sur la tête ; rafales (abri derrière
+    les blocs), glaçons annoncés par leur ombre, cailloux grognons qu'une boule de neige endort ; 3. le cœur : la cour fermée par des herses de glace, le Golem
+    à genoux pivote ; flamme prise à un brasero, lancée dans la fêlure qui bat quand sa poitrine s'illumine (6 fissures) ; balayages du bras à sauter.
+    Fin : il se tourne vers la caméra, yeux dorés, puis va s'asseoir au bout de la tablée. Bonus : 24 paillettes et 4 gravures (son histoire en 4 dessins).
+    Depuis le 21/12 au soir, le Golem du jeu a les couleurs du film « livre animé » (demande du commanditaire : plus visible) : glace bleu clair,
+    couronne de 9 pics de glace d'une épaule à l'autre, neige sur les épaules (`golem({ clair: true, pics: true })` dans `g3-scene.js` ; `o.clair` de `iceGolemMat`,
+    avec une légère lumière propre pour rester bleu sous les braseros). Le fort garde sa glace sombre. Le film v1 du 25 a le même Golem depuis le 21/12 au soir (rendu par l'agent du PC, `film-pc` 9652d7e,
+    avec un réglage propre au film pour qu'il ne paraisse pas laiteux).
+    Étincelles qui partent de Flocon vers ce qu'il cherche, de plus en plus loin. Vue qui suit Flocon et se tourne à la souris ou au doigt.
+    Jamais de fin brutale : à zéro de chaleur, retour au brasero allumé le plus proche (−150 points). Cachettes du jour tirées de la date ; le fort est le même pour tous.
+    Scripts : `g2-sim.js` (la partie, pas fixe 1/120 s, sans dessin, tourne sous Node), `g6-robot.js` (robot : essais, calibrage, film), `g1-kit.js` (le kit 3D du film v1 :
+    ciel, neige, glace, sapins, manchot, Golem ; copié de `tools/film/finale/plans/film/`), `g3-scene.js` (le fort, braseros, tablée, annonces au sol, ondes, particules ;
+    ce qui cache Flocon s'efface), `g4-jeu.js` (qualité choisie d'après la carte graphique au chargement, `?q=haut|moyen|bas` pour forcer, `30years:golem:q` ;
+    résolution réduite si ça rame ; halo + tons ACES du film ; commandes, sons, écrans, console `window.golem` : `state()`, `start()`, `bot({ profile, live })`,
+    `acte(n)`, `freeze(true)` + `step(n)`, `settle()`). Le canvas est mis en TÊTE du body (`prepend`) : en fin de body il recouvrait l'écran titre et son bouton.
+    Grondement : `golem-js/golem.mp3` (ElevenLabs). Score (`PTS`) = braseros 150 + lanternes 125 + fissures 250 (150 après un raté) + paillettes 25 + gravures 100
+    + cailloux 30 (12 au plus) + ondes sautées 15 (30 au plus) + 250 par acte sans un coup + 400 sans coup de froid (−150 par coup de froid) + 4 par seconde sous 8 min.
+    Mentions S 5 600, A 4 600, B 3 600 (`GRADES`) ; partie parfaite ~7 000 ; `JEUX.golem` = 9 000. Calibrage : `node tools/golem/calibrer.mjs` (`JOURS`, `PROFILS`, `DETAIL`) :
+    partie entière expert ~3 min 40, bon ~4 min 15, moyen ~5 min ; une personne cherche plus : 5 à 6 min (à confirmer). `tools/golem/carte.mjs` : le plan du fort.
+    Mesuré sur la Radeon 680M en 1080p : 63 à 80 images/s en `haut`. Son épisode (n° 18, refait le 21/12 au soir) : `tools/film/v4/ep18c.py`, sur `golem-bleu-essai-sans-interface.mp4` de l'agent
+    (repères `J_GOLEM=1585` ralenti à 24 i/s, `J_CARTES=450,1440,1980,2520`, `J_PARTIE=1845` : l'acte 3 ; affiche 2190) ; musique de l'ancien film (`ep18m.py`). L'ancien film du combat reste dans `ep18.py`.
+  - `ADVENTURE` (« L'aventure de Flocon », `src/games/adventure/`) : l'aventure complète, hors quête (jusqu'au 21/12, la porte 24 en jouait la dernière vague, `golemOnly`). 6 vagues au nombre de monstres fini,
     puis le Golem (au plus 12 mini-golems), graine du jour, bonus de temps, écran de fin commun, « Reprendre la vague » après un K.O.
   - `QUIZ` (« Qui fête quand ? », `always`) : ouvert toute l'année depuis la liste des anniversaires.
   - `CANDLES` (« Souffle les bougies », `birthdayOnly`) : bouton du compte à rebours, uniquement le jour J.
@@ -449,6 +508,97 @@ Ce fichier donne le contexte du projet à Claude Code. Le reste de la doc est da
 - La cave d'Halloween (« L'Envers », `src/envers/`) : plus de passage par la molette depuis le 30/11, mais elle est revenue le 1/12 dans le menu
   « Plus » du téléphone et dans la liste « Novembre et bonus » (ordinateur et téléphone, `ENVERS_ENTRY` daté du 12/11) (entrée « L’Envers, la cave » : `envers` dans `App.jsx`, `EnversGame` chargé à la demande, styles `.envers` en fin
   d'`app.css`) ; une victoire envoie le temps au classement `envers` (`ENVERS_BOARD`, aussi dans le bouton « Classements » en décembre).
+- « Sous la banquise » (`public/jeux/abysses.html` + `public/jeux/abysses-js/` (les scripts ; pas le même nom que la page : Cloudflare sert la page à l'adresse `/jeux/abysses`), demande du commanditaire, 12/12 : un jeu au rendu jamais fait ici ;
+  adresse directe `/jeux/abysses.html`, `?q=haut|bas` pour forcer la qualité).
+  **Le cadeau du 25 décembre** (demande du commanditaire, 20/12) : ouvert le 25 à 9 h, ou dès la victoire de la porte 24 (demande du commanditaire, 21/12), à qui a rapporté les 24 éclats (`ABYSSES` dans `src/games/index.js`,
+  `needShards` vérifié par `isUnlocked` ; avant, `openGame` dit combien il en manque). Où : talon « Le cadeau des 24 éclats » du jour 25 de l'accueil
+  (sinon « Il t'en manque N » et la carte de la quête), bouton « Plonger sous la banquise » à la fin du film final (`dive` / `onDive` de `FilmPlayer.jsx`),
+  classement dans la rubrique « Décembre » dès le 25, même sans les éclats (`JEUX.abysses` = 8 500). Pas une porte : ni essais officiels ni éclats.
+  La « Balade libre » n'envoie pas de score (sans limite d'air, elle finirait au maximum). Verrou côté site seulement : l'adresse directe reste ouverte.
+  Exploration sous-marine en 3D réaliste (three.js r149 du site, aucun modèle ni texture importés, rien de repris d'un jeu existant : seulement le principe
+  d'une plongée d'exploration). On pilote « L'Orque » (petit sous-marin d'exploration à la livrée d'orque, Flocon aux commandes ; « La Bulle » jaune du début reste en `?sub=0`) de la surface (−0 m) aux abysses (−320 m) :
+  photographier 13 choses (voir plus bas), retrouver les 12 éclats (ils viennent au sous-marin à moins de 8 m), descendre le plus bas possible ; 4 min 20 d'air, décompté une fois sous l'eau
+  (+8 s par éclat, `AIR_ECLAT`, depuis le 21/12 : chercher, c'est aussi pouvoir descendre plus bas) ; **sonar** (R, bouton « Sonar » du téléphone, `sonar()` / `majSonar()` :
+  pendant 6 s un repère qui nomme sans dévoiler (`ECHO` : « grand animal », « des os »…) et sa distance, pour chaque éclat à 160 m et chaque sujet à 220 m, même derrière soi (◀ ▶) ; 12 s de recharge ; on se perdait dans le noir),
+  ou « Balade libre ». Ambiance voulue par le commanditaire (12/12) : sombre, et tout ce qui luit ressort (`JOUR` = 0,6 dans `a5-jeu.js` : jour bas de nuit polaire ;
+  noir vers 130 m), créatures spectaculaires. Score = photos (100 à 1 000) + éclats (150, 200 sous 150 m) + 2 par mètre de profondeur + 2 par seconde d'air rapportée (seulement si l'on remonte de soi-même ou si tout est trouvé) ; `postMessage` `30years:start` / `30years:score` (`?id=`).
+  **Refonte du 21/12 au soir** (demande du commanditaire, « Oui, tout », après le bilan `rendu/abysses/BILAN.md` du PC) :
+  - *La photo* (`voit` / `photo` / `cadre` / `prendre` dans `a5-jeu.js`) : il faut vraiment voir le sujet (à l'écran, pas derrière le sous-marin, le relief, un rocher, un pilier ni un iceberg : `libre`),
+    1,3 s dans le viseur. Au déclic la caméra le cadre 2 s (`Ph` ; cétacés et squelette de profil, cloche dans son arche, œil du Kraken ; écran debout : sujet dans le haut), le temps et l'air ralentissent, une lampe l'éclaire
+    s'il fait noir (`nv` : une lumière de `AB.LUM` que le halo de l'eau ignore, sinon l'image blanchit ; force par sujet : `ECLAIRAGE`). L'image va sur la fiche, dans le carnet (un album : J, P ou Échap, qui met l'air en pause ;
+    indices `INDICES` pour le reste) et sur l'écran de fin. Tout reste dans la page : rien n'est envoyé ni enregistré. Le Kraken se photographie à moins de 95 m, œil ouvert.
+  - *Le fil* (`a6b-guirlande.js`) : la guirlande tombée du village va du trou de départ à l'antre en passant entre les cloches et devant le squelette ; une ampoule tous les 15 m, une lueur qui court vers le bas, trois vraies lampes au plus.
+    La flèche suit `FIL` (carillon, cachalot s'il est par là, squelette, Kraken), puis les éclats, puis le reste ; en remontée ou à moins de 30 s d'air, elle mène au trou le plus proche (`TROUS`, deux ajoutés au-dessus du canyon et de l'antre).
+  - *Début et fin* : départ en surface face au village (déplacé dans l'axe du canyon, sapin illuminé), première photo, « X pour plonger ». Alerte à 30 s, bips à 10 s ; revenir en surface après −60 m termine la plongée (4 s pour changer d'avis), tout trouver aussi (`finish(true)`).
+    Balade libre : bouton « Terminer ». Une plongée dure 6 min au plus.
+  - *Kraken* : ventouses qui s'allument du bout des bras vers la tête (`uOct.w`), œil plus lumineux, battement de cœur sourd (`FA.eveil`).
+  - *Coulée* : elle glisse le long des pentes et ne s'arrête que sur du plat. Halo des éclats posé sur l'eau et non additionné (doré, il virait au rose sur le bleu).
+  - *Bugs corrigés* : dans `setI` (`a3b-especes.js`), l'échelle écrasait la position : tous les manchots et les poissons étaient au même point, hors de l'eau. `#boutons { display: grid }` l'emportait sur `.tac` : boutons tactiles visibles à la souris. Les rondes des orques et des narvals
+    traversaient des icebergs. La caméra essaie une douzaine d'angles et garde le moins gêné (`gene` : sous-marin dans le champ, iceberg, relief, arche) : contrôler un changement sur des albums entiers, pas sur une photo.
+  Scripts, dans l'ordre : `a1-moteur.js` (le modèle de l'eau branché dans le « brouillard » de three.js : `fogColor` = (jour, caustiques, libre), `fogDensity` = le temps ;
+  absorption rouge → vert → bleu avec la profondeur (`abAbsorb`), couleur de l'eau selon la direction (`abWater`), caustiques sur tout ce que le soleil éclaire (`abSun`),
+  image en haute dynamique, halo, tons ACES) ; `a2-eau.js` (surface vue du dessous avec réfraction et réflexion totale, plaques de banquise et icebergs qui laissent
+  passer le jour (`aGlow`), rayons de lumière entre les plaques, poussières éclairées par le jour puis par les phares) ; `a3-faune.js` (outils : corps en sections `profile`/`loft`,
+  nageoires `fin`, peau peinte point par point `skin`, nage dans le shader `swim` ; la baleine à bosse) ; `a3b-especes.js` (cachalot, orque, narval, manchot, poisson, méduses,
+  rorqual bleu de 28 m, méduses géantes, et le Kraken : une pieuvre à l'échelle 3,2 (bras de 110 m animés dans le shader, ventouses qui luisent) dont l'œil de 11 m
+  (`F.oeil` : iris doré et pupille en barre calculés dans le shader, paupières) s'ouvre à moins de 200 m, cligne, suit le sous-marin et se rétracte sous les phares ;
+  le fond s'aplanit autour de son antre (`calm` dans `AB.depthAt`) pour qu'on le voie de loin ; leurs trajets : `buildFauna`) ; `a4-fonds.js` (relief `AB.depthAt`, rochers, varech, anémones, lampes des abysses,
+  cheminées, squelette de baleine, éclats) ; `a6a-carillon.js` (le carillon englouti, voir « Rendu réaliste » plus bas) ; `a6b-guirlande.js` (le fil) ; `a6-merveilles.js` (poussières d'or du carillon, chaînes de salpes
+  lumineuses en pleine eau, archipel vu de la surface, balancement et sonnerie des cloches) ; `a7-sousmarins.js` (trois autres sous-marins proposés le 12/12, le commanditaire n'aimant pas « La Bulle » : L'Orque, La Raie, Le Scaphandre ;
+  il a choisi L'Orque, modèle par défaut ; `?sub=0|2|3` pour les autres ; phares communs : `AB.subEquip` ; le pilote `pilote()` est Flocon, en vrai manchot depuis le 14/12, voir « Rendu réaliste » : on le voit de face sur l'écran d'accueil) ; `a5-jeu.js` (sous-marin, phares, commandes clavier / souris / tactile, carnet, score, son synthétisé) ; `a9-studio.js`
+  (`?studio=baleine|cachalot|orque|narval|manchot|poisson|pieuvre&cam=x,y,z,tx,ty,tz&w=lacet,tangage,roulis` : un animal seul, image fixe).
+  On peut faire surface en eau libre (demande du commanditaire, 12/12) : le sous-marin flotte à −0,15 m, la caméra sort de l'eau (`P.surf`), et quand `cameraPosition.y > 0`
+  tout passe en « air » (brume légère dans `fog_fragment`, ciel `skyAir` de `a2-eau.js` : braise à l'horizon, étoiles, aurore ; mer qui reflète le ciel ; dessus enneigé des plaques ;
+  îles de l'archipel, fenêtres allumées et grand sapin à l'Étoile dans `a6-merveilles.js`) ; 13e observation « L'archipel sous l'aurore », seulement en surface (`cond`).
+  Commandes et plongée refaites le 12/12 (demande du commanditaire) : touches repérées par leur place (`e.code`) : Z Q S D ou flèches, E / A (ou Espace / C) pour monter
+  et descendre à la main, X : coulée, V : remontée, Maj : turbo, L : phares ; téléphone : manette à gauche, à droite Monter, Couler et Turbo qui restent enclenchés
+  (on peut donc couler et accélérer à la fois) et Phares. Ballasts `P.ball` (−1 coulée, 0 stable, +1 remontée, `ballast()`, pastille `#ball`) : ils s'arrêtent seuls
+  sur un fond plat, sous la glace ou en surface. Caméra : au-dessus et tournée vers le fond en coulée, dessous et tournée vers la surface en remontée (`P.vs`), champ qui
+  s'élargit avec la vitesse, légère inclinaison en virage, secousse et bruit de coque aux chocs (`choc()`). Collisions : fond, glace (plafond dessous, mur en surface :
+  `W.floeAt`), icebergs, rochers, cheminées, cloches, grands animaux (trois boules le long du corps), manteau du Kraken. Bulles (`bulles()`) : sillage et purge des ballasts.
+  Les données lourdes d'un animal sont dans `objet.ab` (jamais dans `userData`, que `clone()` recopie en JSON). Console `window.abysses` : `state()`, `goto(x, y, z, cap)`,
+  `start(libre)`, `finish()`, `lampe(oui)`, `freeze(true)` + `step(n, dt)` (avancer sans la boucle d'affichage), `key('av'|'ar'|'g'|'d'|'h'|'b'|'t', vrai)`.
+  Tests en image : `python3 -m http.server 8941` dans `public/`, puis `tools/abysses/shot.cjs` (une vue), `tour.cjs` (plusieurs vues), `jeu.cjs` (partie pilotée + téléphone ; en rendu logiciel les images s'empilent, d'où les longs délais des captures),
+  `cam.cjs` (vues libres : sous-marin posé, caméra et cible au choix, sans l'interface ; `HUD=1` la garde, `QS='q=bas'` la qualité basse).
+  `python3 tools/abysses/unique.py <sortie.html>` assemble le jeu en un seul fichier (page d'essai hors du site).
+  **Rendu réaliste** (choix du commanditaire, 12/12 : « réaliste », après avoir trouvé le premier rendu « très AI slop » ; scène témoin = la vallée du carillon) :
+  - Le carillon (`a6a-carillon.js`) : une allée de 11 arches qui descend le canyon (z 244 à 394), de plus en plus hautes jusqu'à la grande arche de 42 m
+    plantée au milieu, tournées vers qui arrive d'en haut. Arches en pierre de taille montées bloc par bloc (`block` : boîte aux arêtes adoucies et ébréchées,
+    joints sombres et dépôt clair en couleurs de sommets ; piliers en assises, arc brisé de 2 × 8 claveaux, mur éboulé au-dessus, pierres tombées ;
+    ~1 400 blocs, un seul maillage). Posée sur le plus haut de ses trois appuis (le pilier d'aval descend plus bas ; un pilier plus haut que
+    la naissance de l'arc donnait des blocs à l'envers et un pixel noir). Cloches de bronze au vrai profil (robe épaisse, filets, anses, battant), textures
+    calculées (vert-de-gris en coulures, croûte, frise de flocons gravée qui luit), intérieur éclairé par le battant ; deux festons de lampions par arche
+    (« les guirlandes ne se sont jamais éteintes »). Collisions : cloches (`MV.bells`) et piliers (`MV.piers`).
+  - Les lumières du fond (`AB.LUM` dans `a1-moteur.js`) : jusqu'à 16 sources à la fois (7 en qualité basse), les plus proches de la caméra, envoyées à toutes
+    les matières (`abLocal` dans `lights_fragment_begin`, nombre dans `fogColor.z`). `AB.LUM.add({ p, c, r, a + cos | src })` : une cloche éclaire sous son bord
+    (abat-jour : axe + cosinus), une guirlande partout (`src` = taille de la source, pas de point brûlant ; jusqu'au 14/12 l'abat-jour s'appliquait aussi à ces sources et n'en éclairait qu'un côté). Lumière chaude éteinte par `abExtL` (elle reste dorée :
+    parti pris) ; matières qui luisent chaud : `material.defines = { AB_WARM: 1 }` (pas dans le constructeur, three.js l'ignore).
+  - La lumière dans l'eau (`mVol`, demi-définition, tiers en qualité basse) : pour chaque pixel, la lumière renvoyée par l'eau entre la caméra et le premier objet,
+    en forme fermée (source en 1/d², partie du rayon dans le cône de la source) : lueur des cloches et des guirlandes, faisceaux des phares (`E.spots`).
+    Elle a besoin de la profondeur (`depthTexture` de la cible principale) ; remontée en pleine définition par profondeurs voisines (`volUp`, sinon frange autour
+    des silhouettes). Les anciens cônes des phares sont masqués. Ne jamais multiplier une valeur douteuse par 0 pour la « couper » : NaN × 0 = NaN, et le flou l'étale en losange noir.
+  - Phares : affaiblis par l'eau (`abExt`) et par le carré de la distance ; ombres portées d'un seul phare (qualité haute, `PCFShadowMap` 1024) sur le terrain,
+    la pierre, les cloches et les rochers. Lointain adouci par l'eau (`mSoft`, mélangé selon la distance). Rayons du jour estompés au-delà de 40 m.
+  - Le sous-marin (`orque()` dans `a7-sousmarins.js`, refait le 13/12 : « plus réaliste ») : un vrai petit sous-marin d'exploration à la livrée d'orque.
+    Coque à sections (`HULL`, `hullGeo` ; `hullX(z, y)` donne sa demi-largeur), peinture calculée une fois (`hullPaint` : dos noir, ventre blanc, tache derrière
+    la bulle, joints, rivets, trappes, « L'ORQUE » sur les deux flancs, coulures, rayures ; couleur + relief + brillance), aileron-kiosque, plans avant, empennage
+    (`aile` : profil d'aile tendu entre deux points), tuyères profilées à hélice cinq pales, ballasts, patins, mains courantes, rampe de phares, bras, feux de bord.
+    Pièces fusionnées par matière (`put`). Bulle : bride boulonnée, un voile teinté et une coque additive qui ne garde que les reflets (`AB_ADD` : l'eau l'éteint
+    sans y remettre sa couleur). Reflets d'environnement `AB.env` (petite scène rendue une fois dans `AB.engine`), dosés par la profondeur
+    (`S.envMats`, `envMapIntensity` dans `a5-jeu.js`). Peinture peu brillante exprès : sous l'eau, un reflet net du soleil fait une tache blanche avec le halo.
+  - Flocon, le pilote (`pilotKit` + `pilote` dans `a7-sousmarins.js`, refait le 14/12 : « réaliste dans ce contexte de jeu sous-marin ») : un vrai manchot
+    (corps en sections au plumage peint : dos noir bleuté, ventre blanc, joues blanches, peau sombre autour de l'œil ; tête modelée, yeux bruns, bec sombre à dessous
+    orangé, ailerons en lame à face intérieure blanche) qui garde ce qui le fait reconnaître : bonnet rouge tricoté à revers clair et pompon de brins, écharpe.
+    Personnage original (ne rien reprendre d'un manchot connu). Autour de lui : siège baquet, harnais, casque radio, deux manettes, pupitre et écrans.
+    Textures et maillages faits une fois (`PIL`), partagés par les trois sous-marins. La lampe du poste est une lumière du fond (`AB.cabLum`, suivie par
+    `S.cabA` dans `a5-jeu.js`) : une vraie lampe faisait une tache blanche sur la bulle, devant le pilote. Piège rencontré : un maillage tourné à l'envers
+    montre son intérieur (le dos noir vu à la place du ventre) ; et `pow` d'un nombre à peine négatif donne un pixel noir (bec).
+  - Les rayons du jour (13/12, à la place des bandes plaquées, qui faisaient faux) : calculés dans `mVol`. Le long du regard, dans la tranche 0 à −78 m,
+    on additionne la lumière entrée par la surface dans l'axe du soleil : la carte de la glace vue du dessus (`E.ice`, dessinée dans `a2-eau.js`) fait l'ombre
+    des plaques, deux bruits en crêtes qui défilent (`ridges`) font les nappes sous les vagues. 16 pas (7 en qualité basse), départ tiré au sort par pixel puis lissé
+    par profondeurs voisines (`mVolB`, sinon une trame se voit). Éteints au-delà de 70 à 125 m et caméra hors de l'eau.
+  - Coût : ~2,1 M de triangles par image en qualité haute (poissons, lampes des abysses et cloches allégés). Si l'ordinateur peine (`loop` dans `a5-jeu.js`) :
+    d'abord `E.leger` (plus d'ombres ni de flou, 8 lumières), ensuite seulement la définition. Les rendus de test forcent `E.scale = 1` (sinon la baisse automatique fausse l'image).
 
 ## Classements en ligne (Cloudflare Pages Functions + D1, gratuits)
 
@@ -484,6 +634,15 @@ Ce fichier donne le contexte du projet à Claude Code. Le reste de la doc est da
   ou `{ "action": "effacer-scores", "pseudo": "…", "jeu": "…" }`.
 - Tester sans Cloudflare : `node tools/classement/test.mjs` (API sur une base en mémoire) ;
   `npm run build && node tools/classement/serveur.mjs` sert `dist/` + l'API sur http://localhost:8788 (Node 22 ou plus).
+
+## Verrou de la production (demande du commanditaire, 22/12)
+
+- `functions/_middleware.js` + `classement/verrou.js` : avant leur heure, les adresses directes des jeux (`/jeux/chute`, `chut`, `golem`, `abysses` et leurs scripts),
+  des films et affiches à venir (`ep16` à `ep19b`) et `archipel.html?episode=N` renvoient à l'accueil (pages) ou répondent 404 (fichiers). Heures tirées de `DOORS` ;
+  le film du 25 et Sous la banquise s'ouvrent le 24 à 9 h ; « Chut » reste fermé tant qu'il n'a pas de porte. Ouvert sur les préversions de branches et en local.
+- `public/_routes.json` limite les adresses qui font tourner du code (offre gratuite : 100 000 par jour) : y ajouter toute nouvelle page à cacher, et garder `/api/*`.
+- Dans le site, `/mings` et les autres adresses directes n'ouvrent plus un jeu dont la porte est fermée (sauf mode test). Les titres à venir restent lisibles dans le code du site.
+- Tests : `node tools/classement/verrou.mjs` ; `VERROU=1 MAINTENANT=2026-12-22T08:00:00+01:00 node tools/classement/serveur.mjs` sert `dist/` comme la production.
 
 ## Règles à respecter
 

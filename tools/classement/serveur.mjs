@@ -7,6 +7,7 @@ import { readFile, stat } from 'node:fs/promises';
 import { extname, join, normalize } from 'node:path';
 import { d1Local } from './d1-local.mjs';
 import { onRequest } from '../../classement/api.js';
+import { verrou } from '../../classement/verrou.js';
 
 const racine = process.argv[2] || 'dist';
 const port = Number(process.argv[3] || 8788);
@@ -16,6 +17,8 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '
 
 http.createServer(async (req, res) => {
     const url = new URL(req.url, `http://localhost:${port}`);
+    const ferme = process.env.VERROU && verrou(url, env.MAINTENANT ? new Date(env.MAINTENANT) : new Date(), true); // VERROU=1 : comme en production
+    if (ferme) { res.writeHead(ferme.status, Object.fromEntries(ferme.headers)); res.end(); return; }
     if (url.pathname.startsWith('/api/')) {
         const chunks = [];
         for await (const c of req) chunks.push(c);
