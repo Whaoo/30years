@@ -235,9 +235,11 @@ function chisel(geo, amp, freq, seed = 0) { const p = geo.attributes.position, n
   for (let i = 0; i < p.count; i++) { v.set(p.getX(i), p.getY(i), p.getZ(i)); const f = (x, y) => fbm(x + seed, y + seed * 1.7, 3), r = 1 - Math.abs(2 * f(v.x * freq + v.z * freq * 0.7, v.y * freq - v.z * freq * 0.4) - 1), r2 = 1 - Math.abs(2 * f(v.y * freq * 2.1 + 9, v.x * freq * 2.3 - v.z * freq * 1.9) - 1);
     const d = amp * (0.75 * r * r + 0.35 * r2 * r2 - 0.45); p.setXYZ(i, v.x + n.getX(i) * d, v.y + n.getY(i) * d, v.z + n.getZ(i) * d); }
   geo.computeVertexNormals(); return geo; }
-function iceGolemMat(g, o = {}) { const m = new T.MeshPhysicalMaterial({ color: col(0.016, 0.045, 0.1), roughness: o.rough ?? 0.12, metalness: 0, transmission: 0.3, thickness: 4, ior: 1.31,
-    attenuationColor: col(0.01, 0.06, 0.18), attenuationDistance: 1.6, clearcoat: o.cc ?? 1, clearcoatRoughness: o.ccr ?? 0.1, envMapIntensity: 1.3, normalScale: new T.Vector2(0.35, 0.35) });
+// o.clair (21/12, demande du commanditaire) : le bleu clair du Golem du film « livre animé », plus visible la nuit, avec un liseré clair
+function iceGolemMat(g, o = {}) { const m = new T.MeshPhysicalMaterial({ color: o.clair ? col(0.07, 0.24, 0.56) : col(0.016, 0.045, 0.1), roughness: o.rough ?? (o.clair ? 0.24 : 0.12), metalness: 0, transmission: o.clair ? 0.06 : 0.3, thickness: 4, ior: 1.31,
+    attenuationColor: o.clair ? col(0.1, 0.32, 0.75) : col(0.01, 0.06, 0.18), attenuationDistance: 1.6, clearcoat: o.cc ?? 1, clearcoatRoughness: o.ccr ?? 0.1, envMapIntensity: 1.3, normalScale: new T.Vector2(0.35, 0.35) });
   m.normalMap = ICE_N.clone(); m.normalMap.needsUpdate = true; m.normalMap.repeat.set(3, 3);
+  if (o.clair) m.emissive = col(0.018, 0.06, 0.17);   // il reste bleu même à la lumière chaude des braseros (sinon il tourne au gris laiteux)
   const U = g.coreU || { coreV: { value: new T.Vector3(0, 0, 1e4) }, coreCol: { value: col(1, 0.55, 0.18) }, coreR: { value: 3 }, veinK: { value: 1 }, fis: { value: Array.from({ length: 6 }, () => new T.Vector4(0, 0, 1e4, 0)) }, fisC: { value: Array.from({ length: 6 }, () => col(1, 0.6, 0.2)) } }; g.coreU = U;
   m.onBeforeCompile = (sh) => { Object.assign(sh.uniforms, U);
     sh.vertexShader = 'varying vec3 vObj;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvObj = position;');
@@ -264,10 +266,10 @@ function iceGolemMat(g, o = {}) { const m = new T.MeshPhysicalMaterial({ color: 
       // les six fissures du jeu : là où elles sont, les fêlures de la glace s'allument (bleu : froide, or : rallumée)
       { float pres = 0.; vec3 cf = vec3(0.); for (int i = 0; i < 6; i++) { float e = length(vp - fis[i].xyz), k = fis[i].w * smoothstep(2.1, .2, e); pres = max(pres, k); cf += fisC[i] * k * 1.6 * smoothstep(1.7, .3, e); }
         if (pres > .01) { float v2 = max(crack(q * 1.7 + 1., .045 + .5 * px), .8 * crack(q * 3.6 + 5., .032 + 1.1 * px)); gl_FragColor.rgb += cf * (1.5 * v2 + .10); } }
-      gl_FragColor.rgb += vec3(.12, .24, .48) * fr * (.3 + .7 * clamp(normalize(vNormal).y * .5 + .6, 0., 1.)) * .45;
+      gl_FragColor.rgb += ${o.clair ? 'vec3(.26, .5, 1.)' : 'vec3(.12, .24, .48)'} * fr * (.3 + .7 * clamp(normalize(vNormal).y * .5 + .6, 0., 1.)) * ${o.clair ? '.55' : '.45'};
       #include <dithering_fragment>`); };
-  m.userData.cle = o.leger ? 'leger' : 'golem'; return m; }
-function golem() { const g = new T.Group(), ice = iceGolemMat(g), ice2 = iceGolemMat(g, { rough: 0.3, cc: 0.2, ccr: 0.45 });
+  m.userData.cle = o.leger ? 'leger' : o.clair ? 'golem-clair' : 'golem'; return m; }
+function golem(o = {}) { const g = new T.Group(), ice = iceGolemMat(g, { clair: o.clair }), ice2 = iceGolemMat(g, { rough: 0.3, cc: 0.2, ccr: 0.45, clair: o.clair });
   const add = (geo, x = 0, y = 0, z = 0, par = g, mat = ice) => { const m = new T.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; par.add(m); return m; };
   const carve = (seed, k = 1) => (a, v) => 1 + k * (0.05 * Math.sin(a * 3 + seed) + 0.03 * Math.sin(a * 7 + v * 6 + seed * 2));
   // les jambes : deux piliers courts et larges, le pied évasé enfoncé dans la neige
@@ -277,8 +279,8 @@ function golem() { const g = new T.Group(), ice = iceGolemMat(g), ice2 = iceGole
   add(chisel(loft([{ y: -0.9, rx: 0.5 }, { y: -0.5, rx: 2.9, rz: 2.1 }, { y: 0.8, rx: 3.3, rz: 2.3 }, { y: 2.6, rx: 3.9, rz: 2.7, cz: 0.2 }, { y: 4.3, rx: 4.5, rz: 3.0, cz: 0.3 }, { y: 5.7, rx: 4.3, rz: 3.0, cz: 0.0 }, { y: 6.7, rx: 3.4, rz: 2.5, cz: -0.4 }, { y: 7.4, rx: 2.1, rz: 1.7, cz: -0.6 }, { y: 7.7, rx: 0.05, cz: -0.6 }], { n: 64, m: 80, shape: carve(1) }), 0.42, 0.3, 1), 0, 0, 0, g.torso);
   // les épaules, lourdes
   for (const s of [-1, 1]) { add(chisel(lump(2.3, 5, 0.06, 1.1, 5 + s, [1.05, 0.9, 1.0]), 0.32, 0.55, 5 + s), s * 4.4, 5.3, 0.3, g.torso);
-    // quelques cristaux sur la bosse du dos, mats (pas de point brillant)
-    for (let i = 0; i < 2; i++) { const c = add(loft([{ y: 0, rx: 0.5 - i * 0.1 }, { y: 0.8, rx: 0.38 - i * 0.07 }, { y: 1.6 - i * 0.3, rx: 0.13 }, { y: 1.9 - i * 0.35, rx: 0.01 }], { n: 10, m: 24, shape: (a) => 1 + 0.08 * Math.sin(a * 6 + i) }), s * (1.4 + i * 1.1), 7.0 - i * 0.45, -0.9 - i * 0.2, g.torso, ice2); c.rotation.set(-0.7 - i * 0.2, 0, -s * (0.35 + i * 0.2)); } }
+    // quelques cristaux sur la bosse du dos, mats (pas de point brillant) ; avec la couronne de pics, ils laissent la place
+    if (!o.pics) for (let i = 0; i < 2; i++) { const c = add(loft([{ y: 0, rx: 0.5 - i * 0.1 }, { y: 0.8, rx: 0.38 - i * 0.07 }, { y: 1.6 - i * 0.3, rx: 0.13 }, { y: 1.9 - i * 0.35, rx: 0.01 }], { n: 10, m: 24, shape: (a) => 1 + 0.08 * Math.sin(a * 6 + i) }), s * (1.4 + i * 1.1), 7.0 - i * 0.45, -0.9 - i * 0.2, g.torso, ice2); c.rotation.set(-0.7 - i * 0.2, 0, -s * (0.35 + i * 0.2)); } }
   // les bras : deux piliers qui pendent, poings lourds à hauteur de genou
   g.arms = [-1, 1].map((s) => { const a = new T.Group(); a.position.set(s * 4.7, 4.7, 0.6); g.torso.add(a);
     add(chisel(sweep([[0, 0, 0], [s * 0.7, -2.0, 0.5], [s * 0.8, -3.9, 1.1], [s * 0.6, -5.2, 1.55]], (u) => 1.75 - 0.25 * u + 0.2 * Math.sin(u * Math.PI), { n: 48, m: 40 }), 0.4, 0.42, 7 + s), 0, 0, 0, a);
@@ -289,6 +291,15 @@ function golem() { const g = new T.Group(), ice = iceGolemMat(g), ice2 = iceGole
   for (const s of [-1, 1]) add(sweep([[s * 1.15, 0.12, 0.95], [s * 0.7, 0.36, 1.25], [s * 0.18, 0.6, 1.33]], (u) => 0.24 - 0.07 * u, { n: 14, m: 12, flat: () => 0.6 }), 0, 0, 0, g.head);
   // deux yeux, petits, enfoncés sous les arcades
   g.eyes = [-1, 1].map((s) => { const e = glow(col(0.35, 0.75, 1.5), 0.8, 1.0); e.position.set(s * 0.55, 0.02, 1.42); g.head.add(e); return e; });
+  // o.pics : la couronne de pics de glace du livre animé, d'une épaule à l'autre par-dessus la bosse du dos, et un peu de neige sur les épaules
+  if (o.pics) {
+    const pic = new T.MeshPhysicalMaterial({ color: col(0.5, 0.75, 0.98), roughness: 0.18, transmission: 0.35, thickness: 1.2, ior: 1.31, attenuationColor: col(0.45, 0.7, 1), attenuationDistance: 2, clearcoat: 1, clearcoatRoughness: 0.08, envMapIntensity: 1.4, emissive: col(0.05, 0.12, 0.25) });
+    for (let i = 0; i < 9; i++) { const u = i / 8 * 2 - 1, x = u * 4.9, h = 2.4 - 1.1 * Math.abs(u) + 0.25 * Math.sin(i * 2.3), y = 7.25 + 0.55 * (1 - u * u) - 0.35 * Math.abs(u), z = -0.35 - 0.25 * (1 - u * u);
+      const c = add(loft([{ y: 0, rx: 0.42 }, { y: h * 0.35, rx: 0.33 }, { y: h * 0.8, rx: 0.12 }, { y: h, rx: 0.01 }], { n: 7, m: 18, shape: (a) => 1 + 0.12 * Math.sin(a * 3 + i) }), x, y - 0.5, z, g.torso, pic);
+      c.rotation.set(-0.28, 0.3 * i, -u * 0.5); }
+    const neige = new T.MeshStandardMaterial({ color: col(0.82, 0.88, 0.98), roughness: 0.85 });
+    for (const sd of [-1, 1]) { const n = add(lump(1.5, 4, 0.1, 1.4, 21 + sd, [1.15, 0.42, 1.05]), sd * 4.5, 7.15, 0.35, g.torso, neige); n.castShadow = false; }
+  }
   g.coreLocal = new T.Vector3(0, 3.1, 1.9); return g; }   // le creux de la poitrine, dans le repère du tronc
 // la lueur intérieure suit la caméra : position du cœur dans le repère de vue (à appeler après avoir placé la caméra)
 function golemCore(g, color, r, vk = 1) { cam.updateMatrixWorld(); g.updateMatrixWorld(); const v = g.torso.localToWorld(g.coreLocal.clone()).applyMatrix4(cam.matrixWorldInverse); g.coreU.coreV.value.copy(v); g.coreU.coreCol.value.copy(color); g.coreU.coreR.value = r; g.coreU.veinK.value = vk; }

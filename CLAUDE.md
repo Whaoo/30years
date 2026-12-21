@@ -357,6 +357,9 @@ Ce fichier donne le contexte du projet à Claude Code. Le reste de la doc est da
     les blocs), glaçons annoncés par leur ombre, cailloux grognons qu'une boule de neige endort ; 3. le cœur : la cour fermée par des herses de glace, le Golem
     à genoux pivote ; flamme prise à un brasero, lancée dans la fêlure qui bat quand sa poitrine s'illumine (6 fissures) ; balayages du bras à sauter.
     Fin : il se tourne vers la caméra, yeux dorés, puis va s'asseoir au bout de la tablée. Bonus : 24 paillettes et 4 gravures (son histoire en 4 dessins).
+    Depuis le 21/12 au soir, le Golem du jeu a les couleurs du film « livre animé » (demande du commanditaire : plus visible) : glace bleu clair,
+    couronne de 9 pics de glace d'une épaule à l'autre, neige sur les épaules (`golem({ clair: true, pics: true })` dans `g3-scene.js` ; `o.clair` de `iceGolemMat`,
+    avec une légère lumière propre pour rester bleu sous les braseros). Le fort garde sa glace sombre ; le film v1 garde l'ancien Golem.
     Étincelles qui partent de Flocon vers ce qu'il cherche, de plus en plus loin. Vue qui suit Flocon et se tourne à la souris ou au doigt.
     Jamais de fin brutale : à zéro de chaleur, retour au brasero allumé le plus proche (−150 points). Cachettes du jour tirées de la date ; le fort est le même pour tous.
     Scripts : `g2-sim.js` (la partie, pas fixe 1/120 s, sans dessin, tourne sous Node), `g6-robot.js` (robot : essais, calibrage, film), `g1-kit.js` (le kit 3D du film v1 :
