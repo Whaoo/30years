@@ -13,6 +13,15 @@ PLANS.p03 = { dur: 6.99, fadeIn: 0, fadeOut: 0, build() { this.sky = makeSky({ a
 
 // p01, p01b et p01c (le coin du feu) sont dans feu.js
 
+// les flammes d'origine : le salon du livre (v2/salon.js) s'en sert encore ; le coin du feu de la v1 est dans feu.js
+const fireMat = () => new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide, uniforms: { t: { value: 0 } }, vertexShader: 'varying vec2 u; void main(){ u = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
+  fragmentShader: `varying vec2 u; uniform float t;
+  float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+  float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }
+  float fb(vec2 p){ float s = 0., a = .5; for (int i = 0; i < 4; i++){ s += a * n(p); p *= 2.1; a *= .5; } return s; }
+  void main(){ vec2 p = u; float x = (p.x - .5) * 2.; float f = fb(vec2(p.x * 4., p.y * 3. - t * 2.2)) ; float w = 1. - p.y; float shape = w * (1. - x * x * (1.2 + p.y * 2.5)) + (f - .5) * .9 * (.3 + p.y); float v = smoothstep(.12, .75, shape);
+    vec3 c = mix(vec3(2.2, .32, .03), vec3(3.4, 1.9, .5), smoothstep(.35, .95, shape)); gl_FragColor = vec4(c * v, v); }` });
+
 // p02 : l'Étoile se brise. Le grand sapin vu d'en bas, l'étoile éclate en vingt-quatre éclats.
 PLANS.p02 = { dur: 5.35, fadeIn: 0, fadeOut: 0, halo: 1.0, build() { this.sky = makeSky({ au: 0.7 }); scene.fog = new T.FogExp2(col(0.035, 0.07, 0.13), 0.006);
     const hf = (x, z) => 0.6 * fbm(x * 0.05, z * 0.05, 4) - 0.3; terrain(300, 160, hf); mountains({ r: 320, h: 80, seed: 5 }); const L = moon([20, 30, -40], 1.5, { size: 40 });

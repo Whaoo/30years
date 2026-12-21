@@ -17,6 +17,6 @@ function brise(S, n = 24, graine = 24) { const R0 = Math.max(...S.flat().map(Mat
   return C.map((c, i) => { let P = S; C.forEach((d, j) => { if (j === i || P.length < 3) return; const mx = (c[0] + d[0]) / 2, my = (c[1] + d[1]) / 2, nx = c[0] - d[0], ny = c[1] - d[1], f = (q) => (q[0] - mx) * nx + (q[1] - my) * ny, o = []; for (let k = 0; k < P.length; k++) { const a = P[k], b = P[(k + 1) % P.length], fa = f(a), fb = f(b); if (fa >= 0) o.push(a); if ((fa >= 0) !== (fb >= 0)) { const u = fa / (fa - fb); o.push([a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u]); } } P = o; });
     return { x: c[0], y: c[1], P: P.map((q) => [q[0] - c[0], q[1] - c[1]]), gr: [1, 2, 3, 4, 5, 6].map((k) => h2(i, k + graine)) }; }); }
 // les trois lignes du remerciement et leurs instants (secondes)
-const MERCI = [{ txt: 'Merci à tous les joueurs', t: 0.5 }, { txt: 'J’ai kiffé 2026 avec vous', t: 2.5 }, { txt: 'Let’s cook 2027', t: 4.5 }], ENVOL = 4.62, BAT = 5.78;
+const MERCI = [{ txt: 'Merci à tous les joueurs', t: 0.5 }, { txt: 'J’ai kiffé 2026 avec vous', t: 2.5 }, { txt: 'See you en 2027', t: 4.5 }], ENVOL = 4.62, BAT = 5.78;
 // le battement du cœur une fois recollé : deux coups, puis un souffle
 const battement = (t) => { const d = t - BAT; return d < 0 ? 0 : Math.exp(-d * 7) + (d > 0.26 ? 0.6 * Math.exp(-(d - 0.26) * 7) : 0) + 0.07 * Math.sin(d * 5) * sm(0.4, 0.8, d); };
