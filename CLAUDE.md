@@ -90,6 +90,8 @@ Ce fichier donne le contexte du projet à Claude Code. Le reste de la doc est da
   par le commanditaire ; images rendues sur son PC par un agent Claude Code (branche `film-pc`, plans dans `tools/film/finale/`) ; musique et mixage
   ici (`m.py`, `mix.py`). Environ 21 Mo chacun (sous la limite de 25 Mo par fichier de Cloudflare). `ALT` dans `episodes.js` : la liste des épisodes
   montre « l'autre version », et la fin de chaque film propose l'autre.
+  Dans la v2, depuis le 22/12, le Père Noël en papier apparaît au début (de dos), au clin d'œil (57 s) et à la fin (`v2/pere.js`, branche `pere-noel-pc` 2353cb2 ;
+  coiffure B et fauteuil lisse choisis par le commanditaire) ; feu présent tout du long mais doux, musique plus rare.
   **Le film final se débloque dès la victoire de la porte 24** (demande du commanditaire, 21/12) : `finalEarly` dans `episodes.js` (une partie finie
   de « La nuit du Golem » depuis l'ouverture de la porte, `done.golem.at`) ; message « Porte 24 gagnée : le film final est débloqué ! », annonce du film
   au retour sur l'accueil (« débloqué par ta victoire »), case du 25 de la pellicule, liste des épisodes et carte de la quête. Sous la banquise s'ouvre au même moment
