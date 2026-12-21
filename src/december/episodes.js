@@ -1,4 +1,5 @@
 import { DOORS, FINAL_DAY, day } from './calendar';
+import { loadQuest } from './quest';
 
 // Les épisodes en vidéo : public/film/episodes/epNN.mp4, avec leur affiche epNN.jpg.
 // Une vidéo prête ? Déposer le fichier (H.264 720p, environ 2 Mb/s, moins de 12 Mo, -movflags +faststart)
@@ -20,7 +21,14 @@ export const episodeLength = (n) => VIDEOS[n] || (n === 1 ? '1 min 20' : n === F
 export const episodeTitle = (n) => (n === FINAL_EP ? 'L’Étoile sur le sapin' : DOORS[n - 1]?.title || '');
 // sortie de l'épisode : 9 h (heure de Paris) le jour de sa porte, le 25 pour le film final ; on peut le revoir ensuite sans limite
 export const episodeDate = (n) => (n === FINAL_EP ? FINAL_DAY : day(DOORS[n - 1].d));
-export const episodeOut = (n, now) => n >= 1 && n <= FINAL_EP && now >= episodeDate(n);
+// Le film final se débloque dès la victoire de la porte 24 (demande du commanditaire, 21/12) ; pour les autres, le 25 à 9 h.
+// Victoire = une partie finie de la porte 24 depuis son ouverture (`done`, posé par recordTry) ; « La nuit du Golem » va toujours au bout.
+const FINAL_DOOR = DOORS[DOORS.length - 1];
+export function finalEarly(now, q = loadQuest()) {
+    const w = q.done[FINAL_DOOR.game], test = typeof __TEST_MODE__ !== 'undefined' && __TEST_MODE__;
+    return now >= day(FINAL_DOOR.d) && now < FINAL_DAY && !!w && (test || w.at >= +day(FINAL_DOOR.d));
+}
+export const episodeOut = (n, now) => n >= 1 && n <= FINAL_EP && (now >= episodeDate(n) || (n === FINAL_EP && finalEarly(now)));
 
 // identifiant du film d'un épisode pour le mode cinéma (FilmPlayer) : 'ep01'…
 export const episodeFilmId = (n, alt = false) => `ep${nn(n)}${alt ? 'b' : ''}`;

@@ -134,7 +134,9 @@ export default function FilmPlayer({ film, onClose, onPlay, dive, onDive, onAlt 
             {ended && (
                 <div className="cinema__end">
                     <p className="cinema__eyebrow">{film.teaser ? (nowWithOffset() < film.until ? 'Rendez-vous demain, 1er décembre, à 9 h' : 'Le calendrier de l’Avent est ouvert') : film.final ? 'Joyeux Noël à toute l’équipe !' : film.ep ? `Épisode ${film.ep} · ${film.title}` : 'La Grande Quête de Flocon'}</p>
-                    {film.final && dive && (dive.ok ? (
+                    {film.final && dive && (dive.ok && dive.demain ? (
+                        <p className="cinema__note">Tes 24 éclats sont rapportés : la plongée sous la banquise ouvre demain, 25 décembre, à 9 h.</p>
+                    ) : dive.ok ? (
                         <button type="button" className="btn btn--primary btn--icon cinema__go" onClick={onDive}>
                             <Icon name="fish" size={20} />
                             Plonger sous la banquise
@@ -142,7 +144,7 @@ export default function FilmPlayer({ film, onClose, onPlay, dive, onDive, onAlt 
                     ) : (
                         <p className="cinema__note">Rapporte les 24 éclats pour plonger sous la banquise : il t’en manque {dive.manque}.</p>
                     ))}
-                    {film.final && dive?.ok ? null : film.final || film.teaser || !onPlay ? (
+                    {film.final && dive?.ok && !dive.demain ? null : film.final || film.teaser || !onPlay ? (
                         <button type="button" className="btn btn--primary btn--icon cinema__go" onClick={onClose}>
                             <Icon name="close" size={20} />
                             Fermer

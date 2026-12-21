@@ -218,7 +218,7 @@ function Une({ j, now, q, today, days, podium, shards, general, onGeneral, onPla
         const seen = !!q.eps[FINAL_EP];
         return (
             <>
-                <Kicker>{j.out && j.time === 'jour' && <span className="is-live">À l’affiche aujourd’hui</span>}<span>{date}</span><span>Épisode {FINAL_EP} · le film final</span></Kicker>
+                <Kicker>{j.out && j.time === 'jour' && <span className="is-live">À l’affiche aujourd’hui</span>}{j.tot && <span className="is-live">Débloqué par ta victoire</span>}<span>{date}</span><span>Épisode {FINAL_EP} · le film final</span></Kicker>
                 <h1 className="noel-titre">{j.out ? 'L’Étoile sur le sapin' : 'Le film final'}</h1>
                 <p className="noel-pitch">{FINAL_TEXT}</p>
                 {j.out ? (
@@ -230,7 +230,13 @@ function Une({ j, now, q, today, days, podium, shards, general, onGeneral, onPla
                             <span className="noel-talon__go"><Icon name="play" size={13} /> {seen ? 'Revoir' : 'Regarder'}</span>
                         </button>
                         {/* le cadeau des 24 éclats : la plongée sous la banquise (sinon, ce qui manque, et la carte pour les rattraper) */}
-                        {shards >= shardTotal ? (
+                        {shards >= shardTotal && j.tot ? (
+                            <Talon onClick={onQuest} cap="Le cadeau des 24 éclats">
+                                <strong>{ABYSSES.title}</strong>
+                                <small>Tes 24 éclats sont rapportés : la plongée ouvre demain, 25 décembre, à 9 h.</small>
+                                <span className="noel-talon__go"><Icon name="map" size={13} /> Voir la carte</span>
+                            </Talon>
+                        ) : shards >= shardTotal ? (
                             <Talon onClick={() => onPlay(ABYSSES.id)} cap="Le cadeau des 24 éclats">
                                 <strong>{ABYSSES.title}</strong>
                                 <small>Une plongée en sous-marin, de la banquise aux abysses.</small>
