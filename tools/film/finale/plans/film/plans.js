@@ -4,11 +4,11 @@ const look = (px, py, pz, tx, ty, tz, fov) => { cam.position.set(px, py, pz); ca
 // p03 : « un manchot haut comme trois pommes » : Flocon, tout petit, de dos devant l'archipel
 PLANS.p03 = { dur: 6, fadeIn: 0, fadeOut: 0, build() { this.sky = makeSky({ au: 1.1 }); scene.fog = new T.FogExp2(col(0.035, 0.07, 0.13), 0.012);
     const hf = (x, z) => 0.5 * fbm(x * 0.06 + 3, z * 0.06, 4) + 0.12 * fbm(x * 0.4, z * 0.4, 3) - 0.3 - sm(30, 90, -z) * 0.0; terrain(240, 220, hf); this.hf = hf; mountains({ r: 300, h: 70, seed: 2, mask: (a) => 0.25 + 0.75 * sm(0.6, 1, Math.abs(Math.cos(a))) });
-    const L = moon([-14, 10, -30], 2.0); L.target.position.set(0, 0, 0);
-    this.p = penguin({ h: 0.62 }); this.p.rotation.y = Math.PI; scene.add(this.p);
+    const L = moon([-14, 10, -30], 2.0, { bias: -0.00012 }); L.target.position.set(0, 0, 0);
+    this.p = penguin({ h: 0.73 }); this.p.rotation.y = Math.PI; scene.add(this.p);
     const rd = rng(4), list = []; for (let i = 0; i < 70; i++) { const s = rd() < 0.5 ? -1 : 1, x = s * (9 + rd() * 50), z = -18 - rd() * 80; list.push([x, hf(x, z), z, 3 + rd() * 4]); } forest(list);
     this.snow = snowfall(900, [30, 12, 30], { size: 0.07 }); },
-  update(t) { this.sky.uniforms.t.value = t; const z = 0 - t * 0.35, y = this.hf(0, z); this.p.position.set(0, y - 0.02, z); pengWalk(this.p, t * 5.5, 0.8); this.p.position.y += Math.abs(Math.sin(t * 5.5)) * 0.015;
+  update(t) { this.sky.uniforms.t.value = t; const z = 0 - t * 0.35, y = groundY(0, z); this.p.position.set(0, y, z); pengWalk(this.p, t * 5.5, 0.8); this.p.position.y += Math.abs(Math.sin(t * 5.5)) * 0.015;
     look(1.6 - t * 0.06, y + 0.3, z + 5.2 + t * 0.2, -0.4, y + 2.0, z - 8, 40); this.snow.tick(t, cam.position); } };
 
 // p01 : le coin du feu. Un salon dans la pénombre, l'âtre, un fauteuil de dos, la fenêtre bleue.
@@ -64,22 +64,20 @@ PLANS.p02 = { dur: 8, fadeIn: 0, fadeOut: 0, halo: 1.0, build() { this.sky = mak
     const u = sm(0, 8, t); look(lerp(7, 9.5, u), 1.6, lerp(30, 34, u), 0, lerp(24, 27, u), 0, 46); this.snow.tick(t, new T.Vector3(8, 0, 20)); } };
 
 // p04 : « derrière ce manchot, il y avait vous » : par les yeux de Flocon, il regarde ses ailerons puis relève la tête
-let POVF = null;
 // le corps de Flocon vu par ses propres yeux : ailerons à deux faces (dessus bleu nuit, dessous clair), écharpe et son pan,
 // pattes avancées pour qu'on les voie dépasser sous le ventre quand il baisse les yeux
-function povBody(o = {}) { const p = penguin({ h: o.h || 0.62, head: false }); p.scarf.visible = o.scarf !== false; p.tail.visible = o.scarf !== false; p.scarf.scale.set(0.9, 0.85, 0.9); p.scarf.position.y = 0.68;
-  for (const f of [p.fl, p.fr]) { const m = f.children[0]; m.material = POVF || (POVF = rimmed(matte(col(1, 1, 1), 0.7, { vertexColors: true, side: T.DoubleSide, envMapIntensity: 0.35 }), [0.1, 0.17, 0.32], 2.5)); m.scale.set(m.scale.x * 1.15, 1.05, 1.35); }
-  p.fl.position.z = 0.09; p.fr.position.z = 0.09; p.footL.position.set(-0.13, 0.03, 0.27); p.footR.position.set(0.13, 0.03, 0.27); p.footL.scale.setScalar(1.15); p.footR.scale.setScalar(1.15); p.footL.rotation.y = 0.25; p.footR.rotation.y = -0.25; scene.add(p); return p; }
+function povBody(o = {}) { const p = penguin({ h: o.h || 0.62, head: false }); p.scarf.visible = o.scarf !== false; p.tail.visible = o.scarf !== false; 
+  p.fl.position.z = 0.09; p.fr.position.z = 0.09; p.footL.position.set(-0.12, 0.012, 0.44); p.footR.position.set(0.12, 0.012, 0.44); p.footL.scale.setScalar(1.15); p.footR.scale.setScalar(1.15); scene.add(p); return p; }
 // ailerons « vus de ses yeux » : épais, arrondis, face intérieure claire, bord sombre. Leur pivot est un peu devant l'œil
 // (tricherie de caméra : les vrais ailerons du modèle sont derrière lui et n'entrent jamais dans le cadre).
 let POVFG = null, POVFM = null;
-function povFlipGeo() { if (POVFG) return POVFG; const g = new T.SphereGeometry(1, 48, 32), p = g.attributes.position, c = [], L = 0.48, W = 0.19, TK = 0.075;
+function povFlipGeo() { if (POVFG) return POVFG; const g = new T.SphereGeometry(1, 64, 96), p = g.attributes.position, c = [], L = 0.48, W = 0.19, TK = 0.075;
   // forme de nageoire : large et arrondie à la base, effilée au bout, un peu courbe ; dessus noir bleuté, dessous blanc, liseré sombre
   const dark = col(0.018, 0.024, 0.05), light = col(0.93, 0.93, 0.91), tmp = new T.Color();
-  for (let i = 0; i < p.count; i++) { const y = p.getY(i), r = Math.sqrt(Math.max(1e-9, 1 - y * y)), cx = r < 1e-4 ? 0 : p.getX(i) / r, cz = r < 1e-4 ? 0 : p.getZ(i) / r, u = (1 + y) / 2, s = Math.sqrt(Math.sin(Math.PI * u));
-    const w = W * s * (1 - 0.75 * u), th = TK * s * (1 - 0.6 * u);
-    p.setXYZ(i, cx * w + 0.09 * u * u, u * L, cz * th + 0.05 * u * u - 0.025 * cx * cx);
-    const k = sm(-0.4, 0.2, cz), e = Math.max(sm(0.72, 0.95, Math.abs(cx)), sm(0.86, 0.98, u)) * (1 - k); tmp.copy(light).lerp(dark, Math.max(k, 0.8 * e)); c.push(tmp.r, tmp.g, tmp.b); }
+  for (let i = 0; i < p.count; i++) { const y = p.getY(i), r = Math.sqrt(Math.max(1e-9, 1 - y * y)), ph = g.attributes.uv.getX(i) * 2 * Math.PI, cx = r < 1e-3 ? -Math.cos(ph) : p.getX(i) / r, cz = r < 1e-3 ? Math.sin(ph) : p.getZ(i) / r, u = (1 + y) / 2, s = Math.sqrt(Math.sin(Math.PI * u));
+    const w = W * s * (1 - 0.66 * u), th = TK * s * (1 - 0.6 * u);
+    p.setXYZ(i, cx * w + 0.09 * u * u, u * L, cz * th + 0.05 * u * u - 0.025 * cx * cx * Math.min(1, w / 0.09));
+    const k = Math.max(sm(-0.35, 0.05, cz), sm(0.14, 0.05, u)); tmp.copy(light).lerp(dark, k); c.push(tmp.r, tmp.g, tmp.b); }
   g.setAttribute('color', new T.Float32BufferAttribute(c, 3)); g.computeVertexNormals(); return (POVFG = g); }
 function povFlippers(p) { p.fl.visible = false; p.fr.visible = false;
   const mat = POVFM || (POVFM = matte(col(1, 1, 1), 0.88, { vertexColors: true, envMapIntensity: 0.12 }));   // mat, opaque
@@ -95,7 +93,7 @@ function printTex() { if (PRINT) return PRINT; const c = document.createElement(
 function footprints(pts, hf, size = 0.11) { const m = new T.MeshStandardMaterial({ color: col(0.1, 0.16, 0.34), alphaMap: printTex(), transparent: true, opacity: 0.62, depthWrite: false, roughness: 1, polygonOffset: true, polygonOffsetFactor: -2 }), geo = new T.PlaneGeometry(size, size);
   pts.forEach(([x, z, a]) => { const q = new T.Mesh(geo, m); q.rotation.set(-Math.PI / 2, 0, a); q.position.set(x, hf(x, z) + 0.006, z); scene.add(q); }); }
 // place la caméra dans la tête de p : lacet et tangage du regard (radians), balancement de la marche
-function povCam(p, yaw, pitch, o = {}) { const h = p.scale.x, e = new T.Vector3(0, 0.95 * h + (o.bob || 0), (o.ez || 0.27) * h).applyAxisAngle(new T.Vector3(0, 1, 0), p.rotation.y).add(p.position); cam.position.copy(e); const a = p.rotation.y + yaw; cam.up.set(Math.sin(o.roll || 0) * Math.cos(a), Math.cos(o.roll || 0), -Math.sin(o.roll || 0) * Math.sin(a)); cam.lookAt(e.x + Math.sin(a) * Math.cos(pitch), e.y + Math.sin(pitch), e.z + Math.cos(a) * Math.cos(pitch)); cam.fov = o.fov || 74; cam.near = 0.02; }
+function povCam(p, yaw, pitch, o = {}) { const h = p.scale.x, e = new T.Vector3(0, (o.ey || 0.95) * h + (o.bob || 0), (o.ez || 0.27) * h).applyAxisAngle(new T.Vector3(0, 1, 0), p.rotation.y).add(p.position); cam.position.copy(e); const a = p.rotation.y + yaw; cam.up.set(Math.sin(o.roll || 0) * Math.cos(a), Math.cos(o.roll || 0), -Math.sin(o.roll || 0) * Math.sin(a)); cam.lookAt(e.x + Math.sin(a) * Math.cos(pitch), e.y + Math.sin(pitch), e.z + Math.cos(a) * Math.cos(pitch)); cam.fov = o.fov || 74; cam.near = 0.02; }
 PLANS.p04 = { dur: 6, fadeIn: 0, fadeOut: 0, build() { this.sky = makeSky({ au: 0.8 }); scene.fog = new T.FogExp2(col(0.035, 0.07, 0.13), 0.012);
     const hf = (x, z) => 0.5 * fbm(x * 0.06 + 3, z * 0.06, 4) + 0.1 * fbm(x * 0.4, z * 0.4, 3) + 0.025 * fbm(x * 2.2, z * 2.2, 3) - 0.3; this.hf = hf; terrain(240, 300, hf, snowMat(70)); mountains({ r: 300, h: 70, seed: 2, mask: (a) => 0.25 + 0.75 * sm(0.6, 1, Math.abs(Math.cos(a))) });
     const L = moon([10, 14, 24], 1.1); this.p = povBody(); this.p.rotation.y = Math.PI; this.p.position.set(0, hf(0, 0) - 0.01, 0); this.fl = povFlippers(this.p); this.fl.forEach((f) => f.A.position.set(f.s * 0.3, 0.6, 0.18));
@@ -103,12 +101,12 @@ PLANS.p04 = { dur: 6, fadeIn: 0, fadeOut: 0, build() { this.sky = makeSky({ au: 
     const tr = []; for (let i = 0; i < 26; i++) { const u = 1 - i / 25, x = -3.2 * Math.pow(u, 1.4), z = -1.1 * Math.sin(Math.PI * u * 0.9) * u + 0.05, dx = -3.2 * 1.4 * Math.pow(u + 0.01, 0.4), dz = -1.1 * (Math.sin(Math.PI * u * 0.9) + Math.PI * 0.9 * u * Math.cos(Math.PI * u * 0.9)), a = Math.atan2(dx, dz), sd = i % 2 ? 1 : -1;
       if (i < 25) tr.push([x + Math.cos(a) * 0.055 * sd, z - Math.sin(a) * 0.055 * sd, a + Math.PI]); } footprints(tr, hf);
     const rd = rng(4), list = []; for (let i = 0; i < 70; i++) { const s = rd() < 0.5 ? -1 : 1, x = s * (7 + rd() * 50), z = -14 - rd() * 80; list.push([x, hf(x, z), z, 3 + rd() * 4]); } forest(list);
-    this.door = glow(col(1, 0.7, 0.3), 14, 1.6); this.door.position.set(0, 1.5, -60); scene.add(this.door); this.snow = snowfall(900, [30, 12, 30], { size: 0.07 }); },
+    const fill = new T.PointLight(col(1, 0.88, 0.74), 0.24, 3, 1.4); fill.position.set(0, 1.0, -1.5); scene.add(fill); this.door = glow(col(1, 0.7, 0.3), 14, 1.6); this.door.position.set(0, 1.5, -60); scene.add(this.door); this.snow = snowfall(900, [30, 12, 30], { size: 0.07 }); },
   update(t) { this.sky.uniforms.t.value = t; const p = this.p, br = Math.sin(t * 1.6);
     // il baisse les yeux (ventre, pattes), lève lentement ses deux ailerons devant lui, les tourne un peu, puis relève la tête vers la lueur
     const dn = sm(0.15, 1.3, t) * (1 - sm(3.9, 5.2, t)), up = sm(0.8, 2.9, t) * (1 - 0.6 * sm(4.0, 5.6, t));
     this.fl.forEach((f, i) => { const tw = Math.sin(Math.PI * sm(2.5 + 0.2 * i, 4.0 + 0.2 * i, t)); f.set(lerp(Math.PI - 0.12, 1.22, up) + 0.03 * Math.sin(t * 1.4 + i * 2), lerp(0.05, 0.26, up), lerp(Math.PI - 0.3, Math.PI + 0.2, up) - 1.5 * tw); });   // dessus noir en montant, puis il les tourne : le dessous blanc
-    p.rotation.z = 0.02 * Math.sin(t * 1.1); povCam(p, 0.1 * Math.sin(2 * Math.PI * sm(2.4, 4.1, t)), lerp(0.03, -0.9, dn) + 0.42 * up * dn + 0.015 * Math.sin(t * 1.3), { fov: 76, bob: 0.004 * br, ez: 0.05 }); this.snow.tick(t, cam.position); } };
+    p.rotation.z = 0.02 * Math.sin(t * 1.1); povCam(p, 0.1 * Math.sin(2 * Math.PI * sm(2.4, 4.1, t)), lerp(0.03, -0.9, dn) + 0.42 * up * dn + 0.015 * Math.sin(t * 1.3), { fov: 76, bob: 0.004 * br, ez: 0.1, ey: 0.95 }); this.snow.tick(t, cam.position); } };
 
 // p05 : les portes de neuf heures : une file d'arches de glace dans la neige, la première s'ouvre sur une lumière dorée
 PLANS.p05 = { dur: 6, fadeIn: 0, fadeOut: 0, halo: 1.0, build() { this.sky = makeSky({ au: 0.6 }); scene.fog = new T.FogExp2(col(0.035, 0.07, 0.13), 0.014);
@@ -159,8 +157,8 @@ function yeti() { const g = new T.Group(), fur = rimmed(new T.MeshStandardMateri
   const sh = new T.Mesh(shardGeo(0.3), new T.MeshBasicMaterial({ color: col(0.9, 2.2, 4) })); sh.position.set(0, 7.25, 3.25); sh.rotation.x = 0.3; g.add(sh); const gg = glow(col(0.3, 0.6, 1), 3.4, 1.6); gg.position.copy(sh.position); g.add(gg);
   for (const s of [-1, 1]) { const e = glow(col(0.55, 0.8, 1), 0.7, 2.6); e.position.set(s * 0.5, 6.65, 3.22); g.add(e); } return g; }
 PLANS.p07 = { dur: 6, fadeIn: 0, fadeOut: 0, build() { this.sky = makeSky({ au: 0.25, braise: 0.3 }); scene.fog = new T.FogExp2(col(0.06, 0.1, 0.17), 0.05);
-    const hf = (x, z) => 0.5 * fbm(x * 0.08, z * 0.08, 4) - 0.25; terrain(160, 160, hf, snowMat(40)); const L = moon([8, 18, -30], 3.2, { size: 20, amb: 0.22 }); L.target.position.set(0, 3, -8);
-    this.y = yeti(); this.y.position.set(0, hf(0, -9) - 0.4, -9); scene.add(this.y); this.p = penguin({ h: 0.62 }); this.p.position.set(0.5, hf(0.5, 0.2), 0.2); this.p.rotation.y = Math.PI - 0.12; scene.add(this.p); this.p.headG.rotation.x = 0.0;
+    const hf = (x, z) => 0.5 * fbm(x * 0.08, z * 0.08, 4) - 0.25; terrain(160, 160, hf, snowMat(40)); const L = moon([8, 18, -30], 3.2, { size: 20, amb: 0.22, bias: -0.00012 }); L.target.position.set(0, 3, -8);
+    this.y = yeti(); this.y.position.set(0, hf(0, -9) - 0.4, -9); scene.add(this.y); this.p = penguin({ h: 0.73 }); this.p.position.set(0.5, groundY(0.5, 0.2), 0.2); this.p.rotation.y = Math.PI - 0.12; scene.add(this.p); this.p.headG.rotation.x = 0.0;
     this.snow = snowfall(2600, [30, 16, 30], { size: 0.1, op: 0.9 }); },
   update(t) { this.sky.uniforms.t.value = t; const br = Math.sin(t * 1.1); this.y.scale.set(1, 1 + 0.012 * br, 1); this.y.rotation.x = 0.03 + 0.012 * br; this.p.fl.rotation.z = -0.5 - 0.05 * Math.sin(t * 9); this.p.fr.rotation.z = 0.5 + 0.05 * Math.sin(t * 9 + 1);
     const u = sm(0, 6, t); look(lerp(1.5, 1.2, u), 0.2, lerp(3.0, 2.5, u), -0.3, lerp(3.4, 4.0, u), -8, 50); this.snow.tick(t, cam.position, [3.5, -0.9, 0.6]); } };
@@ -209,33 +207,33 @@ PLANS.p08 = { dur: 5, fadeIn: 0, fadeOut: 0, blur: 16, shutter: 1 / 30, halo: 0.
 function snowman(k = 1, seed = 1) { const g = new T.Group(), sn = snowMat(2), rd = rng(seed); let y = 0; [0.62, 0.46, 0.33].forEach((r, i) => { const m = new T.Mesh(lump(r * k, 4, 0.05, 2.5, seed + i), sn); y += r * k * (i ? 0.82 : 0.9); m.position.y = y; y += r * k * 0.82; m.castShadow = true; m.receiveShadow = true; g.add(m); if (i === 2) { const nose = new T.Mesh(pengKit().beak, pengKit().orange); nose.scale.set(0.9 * k, 0.9 * k, 1.9 * k); nose.position.set(0, m.position.y, r * k * 0.9); g.add(nose); for (const s of [-1, 1]) { const e = new T.Mesh(pengKit().eye, pengKit().eyeM); e.scale.setScalar(1.3 * k); e.position.set(s * 0.12 * k, m.position.y + 0.1 * k, r * k * 0.88); g.add(e); } const sc = new T.Mesh(pengKit().scarf, matte([col(0.6, 0.05, 0.05), col(0.05, 0.3, 0.5), col(0.1, 0.4, 0.15)][seed % 3], 0.95)); sc.scale.setScalar(1.12 * k); sc.position.y = m.position.y - r * k * 0.82; g.add(sc); } }); g.top = y; return g; }
 // p09 : les bonshommes empilés jusqu'à l'aurore
 PLANS.p09 = { dur: 5, fadeIn: 0, fadeOut: 0, build() { this.sky = makeSky({ au: 2.0 }); scene.fog = new T.FogExp2(col(0.035, 0.07, 0.13), 0.01);
-    const hf = (x, z) => 0.4 * fbm(x * 0.07, z * 0.07, 4) - 0.2; terrain(200, 160, hf, snowMat(40)); mountains({ r: 300, h: 60, seed: 3 }); const L = moon([-14, 16, 20], 1.7, { size: 30 }); L.target.position.set(0, 10, 0);
+    const hf = (x, z) => 0.4 * fbm(x * 0.07, z * 0.07, 4) - 0.2; terrain(200, 160, hf, snowMat(40)); mountains({ r: 300, h: 60, seed: 3 }); const L = moon([-14, 16, 20], 1.7, { size: 30, bias: -0.00012 }); L.target.position.set(0, 10, 0);
     let y = -0.1; this.tower = []; for (let i = 0; i < 9; i++) { const k = 1.25 - i * 0.07, sm2 = snowman(k, i + 2); sm2.position.set(Math.sin(i * 1.7) * 0.12, y, Math.cos(i * 2.3) * 0.08); sm2.rotation.y = Math.sin(i * 1.3) * 0.5; scene.add(sm2); this.tower.push(sm2); y += sm2.top * 0.93; } this.top = y;
-    this.p = penguin({ h: 0.62 }); this.p.position.set(0, y - 0.05, 0); scene.add(this.p); this.sh = new T.Mesh(shardGeo(0.3), goldMat(6)); this.sh.position.set(0.1, y + 2.0, 0.2); scene.add(this.sh); this.g = glow(GOLD, 4, 1.6); this.g.position.copy(this.sh.position); scene.add(this.g); const l = new T.PointLight(GOLD, 6, 12, 2); l.position.copy(this.sh.position); scene.add(l);
+    this.p = penguin({ h: 0.73 }); this.p.position.set(0, y - 0.05, 0); scene.add(this.p); this.sh = new T.Mesh(shardGeo(0.3), goldMat(6)); this.sh.position.set(0.1, y + 2.0, 0.2); scene.add(this.sh); this.g = glow(GOLD, 4, 1.6); this.g.position.copy(this.sh.position); scene.add(this.g); const l = new T.PointLight(GOLD, 6, 12, 2); l.position.copy(this.sh.position); scene.add(l);
     const fl = []; for (let i = 0; i < 40; i++) fl.push([(i % 2 ? -1 : 1) * (10 + h2(i, 2) * 40), hf(0, 0), -10 - h2(i, 4) * 70, 4 + h2(i, 6) * 4]); forest(fl); this.snow = snowfall(900, [30, 40, 30], { size: 0.1 }); },
   update(t) { this.sky.uniforms.t.value = t; const u = sm(0, 4.6, t), sway = Math.sin(t * 1.6) * 0.012; this.tower.forEach((s, i) => { s.rotation.z = sway * i * 0.5; }); this.sh.rotation.y = t * 2; this.p.fl.rotation.z = -2.4; this.p.fr.rotation.z = 2.4 + 0.1 * Math.sin(t * 8);
     const ty = lerp(1.2, this.top + 1.2, u); look(lerp(3.2, 4.4, u), lerp(0.5, this.top * 0.55, u), lerp(6.5, 9.5, u), 0, ty, 0, 46); this.snow.tick(t, new T.Vector3(0, 0, 0)); } };
 
 // p10 : le sapin défendu : Flocon, ailerons écartés, entre le sapin et les yeux qui luisent dans le bois
 PLANS.p10 = { dur: 5, fadeIn: 0, fadeOut: 0, expo: 0.9, build() { this.sky = makeSky({ au: 0.35 }); scene.fog = new T.FogExp2(col(0.02, 0.04, 0.08), 0.045);
-    const hf = (x, z) => 0.3 * fbm(x * 0.08, z * 0.08, 4) - 0.15; terrain(160, 160, hf, snowMat(40)); moon([0, 20, -30], 0.5, { size: 24, amb: 0.25 });
+    const hf = (x, z) => 0.3 * fbm(x * 0.08, z * 0.08, 4) - 0.15; terrain(160, 160, hf, snowMat(40)); moon([0, 20, -30], 0.5, { size: 24, amb: 0.25, bias: -0.00012 });
     const wl = new T.SpotLight(col(1, 0.62, 0.25), 3.2, 16, 0.6, 0.9, 1.4); wl.position.set(0.5, 3.4, 7); wl.target.position.set(0, 0, -4); wl.castShadow = true; wl.shadow.mapSize.set(2048, 2048); wl.shadow.radius = 7; wl.shadow.bias = -0.002; scene.add(wl, wl.target);
     const cols = [col(0.5, 0.03, 0.04), col(0.05, 0.25, 0.45), col(0.08, 0.35, 0.14), col(0.6, 0.4, 0.05)]; for (let i = 0; i < 6; i++) { const k = 0.2 + h2(i, 2) * 0.16, gf = new T.Mesh(loft([{ y: 0, rx: k }, { y: k * 1.6, rx: k }, { y: k * 1.601, rx: 0.001 }], { n: 3, m: 48, shape: (a2) => sq(a2, 12) }), matte(cols[i % 4], 0.7)); gf.position.set((i - 2.5) * 0.9 + (i > 2 ? 0.9 : -0.9), -0.08, 2.3 + h2(i, 5) * 0.8); gf.rotation.y = h2(i, 3) * 3; gf.castShadow = true; scene.add(gf); }
-    this.p = penguin({ h: 0.62 }); this.p.position.set(0, hf(0, 0) - 0.02, 0.6); this.p.rotation.y = Math.PI; scene.add(this.p);
+    this.p = penguin({ h: 0.73 }); this.p.position.set(0, groundY(0, 0.6), 0.6); this.p.rotation.y = Math.PI; scene.add(this.p);
     const fl = []; for (let i = 0; i < 60; i++) { const a = -1.2 + h2(i, 1) * 2.4, r = 16 + h2(i, 2) * 30; fl.push([Math.sin(a) * r, 0, -Math.cos(a) * r, 5 + h2(i, 3) * 6]); } forest(fl);
     this.eyes = []; for (let i = 0; i < 11; i++) { const a = -0.8 + i * 0.16 + h2(i, 5) * 0.06, r = 9 + h2(i, 6) * 6, y = 0.5 + h2(i, 7) * 1.1; for (const sd of [-1, 1]) { const e = glow(col(1, 0.28, 0.1), 0.5, 3); e.material.fog = false; e.position.set(Math.sin(a) * r + sd * 0.15, y, -Math.cos(a) * r); e.ph = h2(i, 8) * 6; scene.add(e); this.eyes.push(e); } }
     this.snow = snowfall(900, [30, 12, 30], { size: 0.07 }); },
-  update(t) { this.sky.uniforms.t.value = t; this.p.fl.rotation.set(0, 0, -1.45 - 0.05 * Math.sin(t * 7)); this.p.fr.rotation.set(0, 0, 1.45 + 0.05 * Math.sin(t * 7 + 1)); this.p.rotation.y = Math.PI + 0.3 * Math.sin(t * 1.2); for (const e of this.eyes) e.material.opacity = Math.sin(t * 0.9 + e.ph) > -0.85 ? 1 : 0;
+  update(t) { this.sky.uniforms.t.value = t; this.p.fl.rotation.set(0, 0, -1.15 - 0.05 * Math.sin(t * 7)); this.p.fr.rotation.set(0, 0, 1.15 + 0.05 * Math.sin(t * 7 + 1)); this.p.rotation.y = Math.PI + 0.3 * Math.sin(t * 1.2); for (const e of this.eyes) e.material.opacity = Math.sin(t * 0.9 + e.ph) > -0.85 ? 1 : 0;
     const u = sm(0, 5, t); look(lerp(-0.7, -0.3, u), 0.42, lerp(3.2, 2.8, u), 0.15, 0.95, -6, 48); this.snow.tick(t, cam.position); } };
 
 // p11 : la farandole du port : une file de manchots qui dansent sur le quai, sous les lanternes
 PLANS.p11 = { dur: 6, fadeIn: 0, fadeOut: 0, build() { this.sky = makeSky({ au: 0.8 }); scene.fog = new T.FogExp2(col(0.035, 0.07, 0.13), 0.016);
-    const quay = new T.Mesh(loft([{ y: -3, rx: 60, rz: 5 }, { y: -0.08, rx: 60, rz: 5 }, { y: 0, rx: 59.9, rz: 4.9 }], { n: 8, m: 64, shape: (a) => sq(a, 30) }), snowMat(20)); quay.position.z = -3.4; quay.receiveShadow = true; scene.add(quay);
-    const sea = new T.Mesh(new T.PlaneGeometry(600, 600), iceMat(60, { color: col(0.012, 0.035, 0.07), rough: 0.08, env: 3 })); sea.rotation.x = -Math.PI / 2; sea.position.y = -0.9; scene.add(sea); mountains({ r: 300, h: 60, seed: 6 }); moon([-20, 16, -30], 1.2, { size: 30 });
+    const quay = new T.Mesh(loft([{ y: -3, rx: 60, rz: 5 }, { y: -0.08, rx: 60, rz: 5 }, { y: 0, rx: 59.9, rz: 4.9 }], { n: 8, m: 64, shape: (a) => sq(a, 30) }), snowMat(20)); quay.position.z = -3.4; quay.receiveShadow = true; scene.add(quay); { const g = new T.PlaneGeometry(119.6, 9.7, 360, 40).rotateX(-Math.PI / 2), q = g.attributes.position; for (let i = 0; i < q.count; i++) q.setY(i, 0.03 * fbm(q.getX(i) * 0.9, q.getZ(i) * 0.9, 3) * sm(4.8, 4.2, Math.abs(q.getZ(i))) - 0.012); g.computeVertexNormals(); const m = new T.Mesh(g, snowMat(30)); m.material.normalMap.repeat.set(40, 3.3); m.position.z = -3.4; m.receiveShadow = true; scene.add(m); }
+    const sea = new T.Mesh(new T.PlaneGeometry(600, 600), iceMat(60, { color: col(0.012, 0.035, 0.07), rough: 0.08, env: 3 })); sea.rotation.x = -Math.PI / 2; sea.position.y = -0.9; scene.add(sea); mountains({ r: 300, h: 60, seed: 6 }); moon([-20, 16, -30], 1.2, { size: 30, bias: -0.00012 });
     for (let i = 0; i < 9; i++) { const x = -24 + i * 6; const post = new T.Mesh(sweep([[0, 0, 0], [0, 2.6, 0], [0, 3.0, 0.4]], () => 0.07, { n: 12, m: 8 }), matte(col(0.03, 0.03, 0.04), 0.8)); post.position.set(x, 0, -2.6); scene.add(post); const l = lamp(x, 2.85, -2.1, col(1, 0.62, 0.22), i > 1 && i < 7 ? 0.8 : 0, 9, 1.2); if (i === 4) { l.castShadow = true; l.shadow.radius = 5; l.shadow.bias = -0.003; } }
     { const fl2 = []; for (let i = 0; i < 16; i++) fl2.push([-34 + i * 4.6 + h2(i, 2) * 2, -0.1, -7.2 - h2(i, 3) * 2.4, 4 + h2(i, 4) * 3]); forest(fl2); }
     this.ps = []; const hats = [TEAL, col(0.5, 0.04, 0.05), col(0.45, 0.3, 0.02), col(0.2, 0.08, 0.4), col(0.06, 0.2, 0.5), col(0.06, 0.35, 0.12)];
-    for (let i = 0; i < 10; i++) { const p = penguin({ h: i === 0 ? 0.62 : 0.55 + h2(i, 4) * 0.12 }); if (i) { const hm = matte(hats[i % 6], 0.95); p.headG.children.forEach((m) => { if (m.material === pengKit().teal) m.material = hm; }); p.scarf.visible = p.tail.visible = i % 3 === 0; } scene.add(p); this.ps.push(p); }
+    for (let i = 0; i < 10; i++) { const p = penguin({ h: i === 0 ? 0.7 : 0.6 + h2(i, 4) * 0.12 }); if (i) { pengHat(p, hats[i % 6]); p.scarf.visible = p.tail.visible = i % 3 === 0; } scene.add(p); this.ps.push(p); }
     this.snow = snowfall(900, [30, 12, 20], { size: 0.07 }); },
   update(t) { this.sky.uniforms.t.value = t; this.ps.forEach((p, i) => { const s = t * 1.5 - i * 0.82, x = 3.5 - s * 1.0 + 0, z = -0.6 + Math.sin(s * 1.1) * 0.7, dz = Math.cos(s * 1.1) * 0.77, ph = t * 9 - i * 1.3; p.position.set(-x + 1, Math.abs(Math.sin(ph)) * 0.07, z - 0.3); p.rotation.y = Math.atan2(1, dz * 1.0) ; pengWalk(p, ph, 1.1); p.fl.rotation.z = -1.3; p.fr.rotation.z = 1.3; });
     const u = sm(0, 6, t); look(lerp(-2.4, 0.4, u), 0.6, 4.3, lerp(-1.0, 1.4, u), 0.62, -1, 40); this.snow.tick(t, cam.position); } };
@@ -320,30 +318,30 @@ function golem() { const g = new T.Group(), ice = iceGolemMat(g), ice2 = iceGole
 function golemCore(g, color, r, vk = 1) { cam.updateMatrixWorld(); g.updateMatrixWorld(); const v = g.torso.localToWorld(g.coreLocal.clone()).applyMatrix4(cam.matrixWorldInverse); g.coreU.coreV.value.copy(v); g.coreU.coreCol.value.copy(color); g.coreU.coreR.value = r; g.coreU.veinK.value = vk; }
 // p13 : le Golem, seul. Contre-plongée : Flocon lève un éclat vers lui.
 PLANS.p13 = { dur: 8, fadeIn: 0, fadeOut: 0, halo: 0.9, build() { this.sky = makeSky({ au: 0.5, braise: 0.4 }); scene.fog = new T.FogExp2(col(0.03, 0.055, 0.1), 0.02);
-    const hf = (x, z) => 0.4 * fbm(x * 0.08, z * 0.08, 4) - 0.2; terrain(160, 160, hf, snowMat(40)); const L = moon([-12, 22, -30], 3.0, { size: 22, amb: 0.2 }); L.target.position.set(0, 5, -8);
+    const hf = (x, z) => 0.4 * fbm(x * 0.08, z * 0.08, 4) - 0.2; terrain(160, 160, hf, snowMat(40)); const L = moon([-12, 22, -30], 3.0, { size: 22, amb: 0.2, bias: -0.00012 }); L.target.position.set(0, 5, -8);
     this.g = golem(); this.g.position.set(0, -0.3, -12.5); this.g.scale.setScalar(0.95); scene.add(this.g);
-    this.p = penguin({ h: 0.62 }); this.p.position.set(0.35, hf(0.35, 0), 0); this.p.rotation.y = Math.PI - 0.1; scene.add(this.p);
-    this.sh = new T.Mesh(shardGeo(0.1), goldMat(6)); scene.add(this.sh); this.sg = glow(GOLD, 1.5, 1.6); scene.add(this.sg); this.sl = new T.PointLight(GOLD, 3, 6, 1.6); scene.add(this.sl);
+    this.p = penguin({ h: 0.73 }); this.p.position.set(0.35, groundY(0.35, 0), 0); this.p.rotation.y = Math.PI - 0.1; scene.add(this.p);
+    this.sh = new T.Mesh(shardGeo(0.1), goldMat(6)); scene.add(this.sh); this.sg = softGlow(GOLD, 2.1, 2.0); scene.add(this.sg); this.sl = new T.PointLight(GOLD, 3, 6, 1.6); scene.add(this.sl);
     this.snow = snowfall(1400, [30, 20, 30], { size: 0.09 }); },
   update(t) { this.sky.uniforms.t.value = t; const u = sm(0, 8, t), lift = sm(2.5, 4.5, t), bow = sm(4.5, 7.5, t), br = Math.sin(t * 0.9);
     const G = this.g; G.rotation.x = 0; G.torso.rotation.x = 0.16 + 0.1 * bow + 0.01 * br; G.torso.scale.set(1, 1 + 0.006 * br, 1);
     G.head.rotation.set(0.32 + 0.22 * bow - 0.08 * lift * (1 - bow), 0, 0.2 * bow); G.arms.forEach((a, i) => { a.rotation.x = -0.05 * bow; a.rotation.z = (i ? 1 : -1) * 0.02 * br; });
     G.eyes.forEach((e) => e.material.color.setRGB(lerp(0.15, 1.7, bow), lerp(0.45, 1.05, bow), lerp(1.4, 0.3, bow)));
-    this.p.fr.rotation.set(0, 0, 0.4 + 2.3 * lift); this.p.fl.rotation.z = -0.4; const hp = new T.Vector3(0.35 + 0.19, this.p.position.y + 0.62 * (0.64 + 0.42 * lift), -0.02); this.sh.position.copy(hp); this.sh.rotation.y = t * 2; this.sg.position.copy(hp); this.sl.position.copy(hp); this.sl.intensity = 1 + 5 * lift;
+    this.p.fl.rotation.set(0, 0, -0.75 - 1.75 * lift); this.p.fr.rotation.z = 0.22 + 0.02 * Math.sin(t * 1.7); this.p.headG.rotation.x = -0.12 - 0.12 * lift; this.p.updateMatrixWorld(true); const hp = this.p.fl.children[0].localToWorld(new T.Vector3(0.12, -0.41, 0.02)); hp.y += 0.07; this.sh.position.copy(hp); this.sh.rotation.y = t * 2; this.sg.position.copy(hp); this.sg.position.z -= 0.55; this.sl.position.copy(hp); this.sl.intensity = 1 + 5 * lift;
     look(lerp(1.5, 1.1, u), 0.18, lerp(2.9, 2.3, u), -0.1, lerp(5.0, 6.0, u), -8, 52);
     const hb = t % 1.6, beat = Math.exp(-Math.pow((hb - 0.15) / 0.09, 2)) + 0.6 * Math.exp(-Math.pow((hb - 0.42) / 0.1, 2));   // la lueur bat lentement, comme un cœur
     golemCore(G, new T.Color(1.0, 0.52, 0.16).multiplyScalar((0.4 + 0.25 * lift + 0.55 * bow) * (0.8 + 0.35 * beat)), lerp(2.1, 2.9, bow), 0.6 + 0.4 * bow); this.snow.tick(t, cam.position, [0.6, -0.8, 0.2]); } };
 
 // p14 : une place à table. La grande tablée sous les lanternes, le Golem assis au bout, tout le village autour.
 PLANS.p14 = { dur: 6, fadeIn: 0, fadeOut: 0, halo: 1.0, build() { this.sky = makeSky({ au: 0.7 }); scene.fog = new T.FogExp2(col(0.035, 0.065, 0.12), 0.018);
-    const hf = (x, z) => 0.25 * fbm(x * 0.08, z * 0.08, 4) - 0.2; terrain(200, 200, hf, snowMat(50)); mountains({ r: 300, h: 60, seed: 11 }); moon([-16, 18, -24], 0.9, { size: 26, amb: 0.4 });
+    const hf = (x, z) => 0.25 * fbm(x * 0.08, z * 0.08, 4) - 0.2; terrain(200, 200, hf, snowMat(50)); mountains({ r: 300, h: 60, seed: 11 }); moon([-16, 18, -24], 0.9, { size: 26, amb: 0.4, bias: -0.00012 });
     const tb = new T.Mesh(loft([{ y: 0, rx: 1.0, rz: 8.2 }, { y: 0.08, rx: 1.02, rz: 8.22 }, { y: 0.1, rx: 1.0, rz: 8.2 }], { n: 6, m: 80, shape: (a) => sq(a, 20) }), matte(col(0.45, 0.06, 0.06), 0.8)); tb.position.set(0, 0.42, -8); tb.castShadow = true; tb.receiveShadow = true; scene.add(tb);
     const top = new T.Mesh(new T.PlaneGeometry(1.96, 16.36), matte(col(0.4, 0.05, 0.05), 0.8)); top.rotation.x = -Math.PI / 2; top.position.set(0, 0.52, -8); top.receiveShadow = true; scene.add(top); const run = new T.Mesh(new T.PlaneGeometry(0.5, 16), matte(col(0.7, 0.66, 0.58), 0.9)); run.rotation.x = -Math.PI / 2; run.position.set(0, 0.526, -8); scene.add(run);
     for (let i = 0; i < 9; i++) { const z = -0.8 - i * 1.8; const c = new T.Mesh(loft([{ y: 0, rx: 0.04 }, { y: 0.22, rx: 0.035 }, { y: 0.24, rx: 0.01 }], { n: 6, m: 12 }), matte(col(0.9, 0.86, 0.75), 0.6)); c.position.set(0, 0.52, z); scene.add(c); const l = lamp(0, 0.86, z, col(1, 0.6, 0.22), i < 6 ? 0.5 : 0, 6, 0.5); if (i === 1) { l.castShadow = true; l.shadow.radius = 5; l.shadow.bias = -0.003; }
       for (const s of [-1, 1]) { const pl = new T.Mesh(loft([{ y: 0, rx: 0.08 }, { y: 0.015, rx: 0.17 }, { y: 0.03, rx: 0.18 }], { n: 6, m: 28 }), matte(col(0.85, 0.87, 0.9), 0.3)); pl.position.set(s * 0.62, 0.52, z - 0.9); scene.add(pl); } }
     for (let k = 0; k < 2; k++) { const x = k ? 2.6 : -2.6; for (let i = 0; i < 4; i++) { const z0 = -1 - i * 5, wire = sweep([[x, 3.2, z0], [x * 0.6, 2.7, z0 - 2.5], [x, 3.2, z0 - 5]], () => 0.012, { n: 16, m: 5 }); scene.add(new T.Mesh(wire, matte(col(0.02, 0.02, 0.02), 1))); for (let j = 0; j < 7; j++) { const u = (j + 0.5) / 7, c = [col(1, 0.7, 0.25), col(1, 0.25, 0.15), col(0.3, 0.75, 1), col(0.4, 1, 0.5)][(j + i) % 4], gl = glow(c, 0.4, 2.4); gl.position.set(lerp(x, x, u) - x * 0.4 * Math.sin(u * Math.PI), 3.2 - 0.5 * Math.sin(u * Math.PI) - 0.05, z0 - 5 * u); scene.add(gl); } } }
     const hats = [col(0.5, 0.04, 0.05), col(0.45, 0.3, 0.02), col(0.2, 0.08, 0.4), col(0.06, 0.2, 0.5), col(0.06, 0.35, 0.12)]; this.ps = [];
-    for (let i = 0; i < 16; i++) { const s = i % 2 ? 1 : -1, z = -1.7 - Math.floor(i / 2) * 1.8, p = penguin({ h: 0.52 + h2(i, 4) * 0.12 }); if (i !== 1) { const hm = matte(hats[i % 5], 0.95); p.headG.children.forEach((m) => { if (m.material === pengKit().teal) m.material = hm; }); p.scarf.visible = p.tail.visible = i % 3 === 0; } p.position.set(s * 1.5, hf(s * 1.5, z) - 0.02, z); p.rotation.y = -s * Math.PI / 2 + (h2(i, 6) - 0.5) * 0.5; scene.add(p); this.ps.push(p); }
+    for (let i = 0; i < 16; i++) { const s = i % 2 ? 1 : -1, z = -1.7 - Math.floor(i / 2) * 1.8, p = penguin({ h: 0.58 + h2(i, 4) * 0.12 }); if (i !== 1) { pengHat(p, hats[i % 5]); p.scarf.visible = p.tail.visible = i % 3 === 0; } p.position.set(s * 1.5, groundY(s * 1.5, z), z); p.rotation.y = -s * Math.PI / 2 + (h2(i, 6) - 0.5) * 0.5; scene.add(p); this.ps.push(p); }
     this.g = golem(); this.g.scale.setScalar(0.5); this.g.position.set(0, -1.9, -19.6); this.g.rotation.x = 0.12; scene.add(this.g); const bib = glow(col(1, 0.6, 0.22), 9, 0.5); bib.position.set(0, 2.5, -17.5); scene.add(bib); const gl2 = new T.PointLight(col(1, 0.6, 0.22), 5, 16, 2); gl2.position.set(0, 1.6, -16.4); scene.add(gl2);
     this.snow = snowfall(1200, [30, 14, 40], { size: 0.07 }); },
   update(t) { this.sky.uniforms.t.value = t; this.ps.forEach((p, i) => { const ph = t * 3 + i * 1.7; p.rotation.z = 0.05 * Math.sin(ph); p.fl.rotation.z = -0.35 - 0.5 * Math.max(0, Math.sin(ph * 0.7 + i)); p.fr.rotation.z = 0.35 + 0.5 * Math.max(0, Math.sin(ph * 0.6 + i * 2)); }); this.g.head.rotation.z = 0.08 * Math.sin(t * 1.2); this.g.eyes.forEach((e) => e.material.color.setRGB(1.7, 1.05, 0.3));
@@ -354,11 +352,11 @@ PLANS.p15 = { dur: 7, fadeIn: 0, fadeOut: 1.5, halo: 1.2, build() { this.sky = m
     const hf = (x, z) => 0.5 * fbm(x * 0.05, z * 0.05, 4) - 0.3; terrain(300, 160, hf, snowMat(60)); mountains({ r: 320, h: 80, seed: 5 }); moon([20, 30, -40], 1.3, { size: 40 });
     const fir = new T.Mesh(firGeo(3, 11), FIRM); fir.scale.set(15, 20, 15); fir.position.set(0, -1, -22); fir.castShadow = true; scene.add(fir);
     for (let i = 0; i < 90; i++) { const u = i / 90, y = lerp(2.5, 16.5, u), r = lerp(5.6, 0.9, Math.pow(u, 0.9)) * 0.86, a = u * 30; const c = [col(1, 0.7, 0.25), col(1, 0.25, 0.15), col(0.3, 0.7, 1)][i % 3]; const g = glow(c, 0.55, 2.4); g.position.set(Math.sin(a) * r, y, -22 + Math.cos(a) * r); scene.add(g); }
-    this.star = new T.Mesh(starGeo(1.1), goldMat(6)); this.star.position.set(0, 19.6, -22); scene.add(this.star); this.sg = glow(GOLD, 10, 1.6); this.sg.position.copy(this.star.position); this.sg.material.fog = false; scene.add(this.sg); this.sl = new T.PointLight(GOLD, 4, 80, 1.6); this.sl.position.set(0, 19.5, -20); scene.add(this.sl);
+    this.star = new T.Mesh(starGeo(1.1), goldMat(6)); this.star.position.set(0, 19.6, -22); scene.add(this.star); this.sg = softGlow(GOLD, 14, 2.0); this.sg.position.copy(this.star.position); this.sg.material.fog = false; scene.add(this.sg); this.sl = new T.PointLight(GOLD, 4, 80, 1.6); this.sl.position.set(0, 19.5, -20); scene.add(this.sl);
     const fl = []; for (let i = 0; i < 30; i++) { const s = i % 2 ? -1 : 1, x = s * (12 + h2(i, 1) * 50), z = -14 - h2(i, 2) * 80; fl.push([x, hf(x, z), z, 4 + h2(i, 3) * 5]); } forest(fl);
-    for (let i = 0; i < 14; i++) { const p = penguin({ h: 0.55 + h2(i, 4) * 0.1 }), a = -1.1 + i * 0.17, r = 9 + h2(i, 5) * 3; p.position.set(Math.sin(a) * r, hf(0, 0) - 0.05, -22 + Math.cos(a) * r); p.rotation.y = a + Math.PI; p.fl.rotation.z = -2.2; p.fr.rotation.z = 2.2; scene.add(p); }
-    this.p = povBody(); this.p.rotation.y = Math.PI; this.p.position.set(0, hf(0, 2), 2); this.snow = snowfall(1400, [50, 30, 50], { size: 0.14 }); },
+    for (let i = 0; i < 14; i++) { const p = penguin({ h: 0.55 + h2(i, 4) * 0.1 }), a = -1.1 + i * 0.17, r = 9 + h2(i, 5) * 3; p.position.set(Math.sin(a) * r, groundY(Math.sin(a) * r, -22 + Math.cos(a) * r), -22 + Math.cos(a) * r); p.rotation.y = a + Math.PI; p.fl.rotation.z = -2.2; p.fr.rotation.z = 2.2; scene.add(p); }
+    this.p = povBody(); this.p.rotation.y = Math.PI; this.p.position.set(0, hf(0, 2), 2); this.fl = povFlippers(this.p); this.fl.forEach((f) => f.A.position.set(f.s * 0.25, 0.76, 0.46)); this.snow = snowfall(1400, [50, 30, 50], { size: 0.14 }); },
   white(t) { return sm(5.6, 7, t) * 0.95; },
-  update(t) { this.sky.uniforms.t.value = t; const up = sm(0.3, 2.6, t), bl = sm(2.4, 5.5, t); this.star.rotation.y = t * 0.8; this.star.material.emissiveIntensity = 6 + 14 * bl; this.sg.scale.setScalar(10 + 30 * bl); this.sl.intensity = 4 + 26 * bl;
-    this.p.fl.rotation.set(-2.2 * up - 0.2, 0, 0.25 * up - 0.3 * (1 - up) + 0.06 * Math.sin(t * 9)); this.p.fr.rotation.set(-2.2 * up - 0.2, 0, -0.25 * up + 0.3 * (1 - up) - 0.06 * Math.sin(t * 9 + 1));
+  update(t) { this.sky.uniforms.t.value = t; const up = sm(0.3, 2.6, t), bl = sm(2.4, 5.5, t); this.star.rotation.y = t * 0.8; this.star.material.emissiveIntensity = 6 + 14 * bl; this.sg.scale.setScalar(14 + 40 * bl); this.sl.intensity = 4 + 26 * bl;
+    const fu = sm(0.5, 3.0, t); this.fl.forEach((f, i) => f.set(lerp(2.4, 0.66, fu) + 0.03 * Math.sin(t * 1.9 + i * 1.7), lerp(0.05, 0.2, fu), Math.PI + lerp(-0.4, -0.95, fu) + 0.05 * Math.sin(t * 2.3 + i)));
     povCam(this.p, 0.02 * Math.sin(t), lerp(0.05, 0.6, up), { fov: 70, bob: 0.01 * Math.sin(t * 9) * up }); this.snow.tick(t, cam.position); } };

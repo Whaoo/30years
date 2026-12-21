@@ -1,0 +1,12 @@
+// Avant / après : rend chaque plan depuis atelier/avant (7c39fa0) et depuis l'atelier, en parallèle, et colle les deux (avant à gauche).
+//   node avap.cjs <préfixe> p10:2.5 p07:3,5 …     -> rendu/tests/<préfixe>-pNN.jpg (une ligne par instant)
+const { chromium } = require('C:/Users/louis/tools/pw/node_modules/playwright'); const fs = require('fs'), { spawnSync } = require('child_process');
+const FF = 'C:/Users/louis/tools/ffmpeg-9.1-essentials_build/bin/ffmpeg.exe', OUT = 'C:/Users/louis/Documents/aiprojects/30years/rendu/tests', [pre, ...jobs] = process.argv.slice(2);
+(async () => { const b = await chromium.launch({ channel: 'chromium', args: ['--use-gl=angle', '--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
+  const un = async (job) => { const [pl, ts] = job.split(':'), T = ts.split(',').map(Number), dir = `${OUT}/${pre}`; fs.mkdirSync(dir, { recursive: true });
+    const cote = async (k, base) => { const p = await b.newPage({ viewport: { width: 1920, height: 1080 } }), errs = []; p.on('pageerror', (e) => errs.push(String(e))); await p.goto(`http://localhost:8935${base}/film.html?plan=${pl}`); await p.waitForFunction(() => window.povReady, null, { timeout: 45000 }).catch(() => {});
+      if (errs.length) { console.log(pl, k, 'ERREUR', errs[0]); await p.close(); return []; } const fs_ = []; for (const t of T) { await p.evaluate(([t, pl]) => window.film.frame(t, window.film.plans[pl].blur || 8), [t, pl]); const f = `${dir}/${pl}-${t.toFixed(2)}-${k}.jpg`; await (await p.$('canvas')).screenshot({ path: f, type: 'jpeg', quality: 92 }); fs_.push(f); } await p.close(); return fs_; };
+    const [A, B] = await Promise.all([cote('avant', '/avant'), cote('apres', '')]); if (!A.length || !B.length) return; const inp = []; A.forEach((f, i) => inp.push('-i', f, '-i', B[i])); const n = A.length;
+    const fil = Array.from({ length: 2 * n }, (_, i) => `[${i}:v]scale=960:540[s${i}]`).join(';') + ';' + Array.from({ length: n }, (_, i) => `[s${2 * i}][s${2 * i + 1}]hstack[r${i}]`).join(';') + (n > 1 ? ';' + Array.from({ length: n }, (_, i) => `[r${i}]`).join('') + `vstack=inputs=${n}[o]` : ';[r0]null[o]');
+    const r = spawnSync(FF, ['-y', '-v', 'error', ...inp, '-filter_complex', fil, '-map', '[o]', '-q:v', '3', `${OUT}/${pre}-${pl}.jpg`]); console.log(pl, r.status === 0 ? 'ok' : String(r.stderr)); };
+  for (let i = 0; i < jobs.length; i += 3) await Promise.all(jobs.slice(i, i + 3).map(un)); await b.close(); })();
