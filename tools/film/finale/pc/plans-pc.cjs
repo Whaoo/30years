@@ -15,7 +15,8 @@ const hm = (d) => d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-di
 async function openPlan(b, plan) {
   const p = await b.newPage({ viewport: { width: W, height: H } }); const errs = [];
   p.on('pageerror', (e) => errs.push(String(e).slice(0, 300))); p.on('console', (m) => { if (m.type() === 'error') errs.push(m.text().slice(0, 300)); });
-  await p.goto('http://localhost:' + (process.env.PORT || 8934) + '/film.html?plan=' + plan); await p.waitForFunction(() => window.povReady, null, { timeout: 300000 });
+  // le petit serveur perd parfois un fichier quand plusieurs pages s'ouvrent ensemble : on recharge
+  for (let k = 0; ; k++) { await p.goto('http://localhost:' + (process.env.PORT || 8934) + '/film.html?plan=' + plan); if (await p.waitForFunction(() => window.povReady, null, { timeout: 40000 }).then(() => true, () => false)) break; if (k >= 3) throw new Error(plan + ' ne se charge pas : ' + errs.join(' | ')); errs.length = 0; }
   const dur = await p.evaluate(() => window.film.dur); return { p, errs, dur, cv: await p.$('canvas') };
 }
 // sous-images de flou : N si donné, sinon le réglage « blur » du plan (16 pour les plans rapides), sinon 8
