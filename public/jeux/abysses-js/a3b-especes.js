@@ -344,13 +344,14 @@
     /* ----- en grand nombre : manchots et poissons ----- */
     const mk = (k, n) => { const src = get(k), body = src.children[0], m = new T.InstancedMesh(body.geometry, body.material, n); m.frustumCulled = false; m.ab = src.ab; scene.add(m); return m; };
     const mat4 = new T.Matrix4(), X = new T.Vector3(), Y = new T.Vector3(), Z = new T.Vector3(), UP = new T.Vector3(0, 1, 0);
-    const setI = (m, i, p, f, s) => { X.copy(f).normalize(); Z.crossVectors(X, UP).normalize(); Y.crossVectors(Z, X); mat4.makeBasis(X, Y, Z); mat4.scale(pA.set(s, s, s)); mat4.setPosition(p); m.setMatrixAt(i, mat4); };
+    const vEch = new T.Vector3();      // l'échelle a son propre vecteur : avec pA, elle écrasait la position (tous les manchots et les poissons au même point, jusqu'au 21/12)
+    const setI = (m, i, p, f, s) => { X.copy(f).normalize(); Z.crossVectors(X, UP).normalize(); Y.crossVectors(Z, X); mat4.makeBasis(X, Y, Z); mat4.scale(vEch.set(s, s, s)); mat4.setPosition(p); m.setMatrixAt(i, mat4); };
     const NPg = 16, peng = mk('manchot', NPg), pengs = [];
-    for (let i = 0; i < NPg; i++) pengs.push({ r: 20 + rnd() * 34, th: rnd() * 6.28, w: (rnd() < 0.5 ? 1 : -1) * (0.22 + rnd() * 0.2), d: 2.5 + rnd() * 9, ph: rnd() * 6, s: 0.9 + rnd() * 0.3 });
+    for (let i = 0; i < NPg; i++) pengs.push({ r: 9 + rnd() * 22, th: rnd() * 6.28, w: (rnd() < 0.5 ? 1 : -1) * (0.22 + rnd() * 0.2), d: 2.5 + rnd() * 9, ph: rnd() * 6, s: 1.3 + rnd() * 0.35 });
     const schools = [[-34, -24, 55], [95, -46, 185], [-120, -74, 330], [40, -110, 420]].map((c, k) => {
       const n = hi ? 240 : 110, m = mk('poisson', n), fish = [];
       for (let i = 0; i < n; i++) fish.push({ r: 1.5 + Math.pow(rnd(), 0.7) * 8.5, th: rnd() * 6.28, h: (rnd() - 0.5) * 9, w: 0.5 + rnd() * 0.4, s: 0.8 + rnd() * 0.6, ph: rnd() * 6 });
-      return { m, fish, cx: c[0], y: c[1], cz: c[2], k, sc: 0 };
+      return { m, fish, cx: c[0], y: c[1], cz: c[2], k, sc: 0, c: new T.Vector3(c[0], c[1], c[2]) };
     });
 
     /* ----- les méduses ----- */
@@ -374,7 +375,7 @@
     T_('orque', 34, (o) => { let b = 1e9; for (const a of FA.animals) if (a.nom === 'orque') { const d = a.piv.position.distanceTo(o.ref); if (d < b) { b = d; o.p.copy(a.piv.position); } } });
     T_('narval', 28, (o) => { let b = 1e9; for (const a of FA.animals) if (a.nom === 'narval') { const d = a.piv.position.distanceTo(o.ref); if (d < b) { b = d; o.p.copy(a.piv.position); } } });
     T_('manchot', 22, (o) => { let b = 1e9; for (const q of pengP) { const d = q.distanceTo(o.ref); if (d < b) { b = d; o.p.copy(q); } } });   // le plus proche (avant le 21/12 : toujours le premier)
-    T_('poisson', 24, (o) => { let b = 1e9; for (const s of schools) { const d = pB.set(s.cx, s.y, s.cz).distanceTo(o.ref); if (d < b) { b = d; o.p.copy(pB); } } });
+    T_('poisson', 24, (o) => { let b = 1e9; for (const s of schools) { const d = pB.copy(s.c).distanceTo(o.ref); if (d < b) { b = d; o.p.copy(pB); } } });
     T_('meduse', 16, (o) => { let b = 1e9; for (const j of jl) { const d = pB.set(j.x, j.y, j.z).distanceTo(o.ref); if (d < b) { b = d; o.p.copy(pB); } } });
     T_('pieuvre', 150, (o) => { o.p.copy(oct.position); o.p.y += 17; });
     T_('cheminees', 48, (o) => { const v = G.vents[0]; o.p.set(v.x, v.y - 6, v.z); });
@@ -399,7 +400,8 @@
       peng.instanceMatrix.needsUpdate = true;
       // bancs : une ronde serrée, qui s'écarte quand le sous-marin approche
       for (const s of schools) {
-        const cx = s.cx + Math.sin(t * 0.05 + s.k) * 14, cz = s.cz + Math.cos(t * 0.04 + s.k * 2) * 14, cy = s.y + Math.sin(t * 0.07 + s.k) * 3;
+        const cx = s.cx + Math.sin(t * 0.05 + s.k) * 14, cz = s.cz + Math.cos(t * 0.04 + s.k * 2) * 14, cy = Math.min(-8, Math.max(s.y, AB.groundY(cx, cz) + 8)) + Math.sin(t * 0.07 + s.k) * 2;      // jamais dans le sol
+        s.c.set(cx, cy, cz);
         const near = AB.clamp(1 - pB.set(cx, cy, cz).distanceTo(sub) / 16, 0, 1); s.sc += (near - s.sc) * Math.min(1, dt * 3);
         s.m.ab.uni.value.x = t * 11;
         for (let i = 0; i < s.fish.length; i++) {
