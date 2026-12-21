@@ -266,6 +266,7 @@
       }
       g.putImageData(im, 0, 0);
     });
+    // uOct = x : son temps, y : son éveil, z : longueur des bras, w : ses ventouses allumées
     const tex = AB.tex(sk), uni = { value: new T.Vector4(0, 0, ARM, 0) }; tex.flipY = false;
     // dans le noir, ses ventouses luisent (comme chez certaines pieuvres des grands fonds)
     const glow = AB.tex(AB.canvas(512, 256, (g, w, h) => { g.fillStyle = '#000'; g.fillRect(0, 0, w, h); for (let i = 0; i < 46; i++) for (const dv of [-0.045, 0.045]) { const x = ((i + 0.5) / 46) * w, y = (0.75 + dv) * h, r = 3.2 * (1 - i / 60), gr = g.createRadialGradient(x, y, 0, x, y, r * 1.8); gr.addColorStop(0, 'rgba(120,255,235,1)'); gr.addColorStop(1, 'rgba(0,80,90,0)'); g.fillStyle = gr; g.fillRect(x - 8, y - 8, 16, 16); } })); glow.flipY = false;
@@ -284,7 +285,10 @@
             vec3 tg = normalize(c1 - c0), sd = normalize(cross(tg, vec3(0.0, 1.0, 0.0))), bn = cross(sd, tg);
             float rad = 1.55 * pow(1.0 - aArm.y, 0.8) + 0.05;
             objectNormal = sd * cos(aArm.z) + bn * sin(aArm.z); abArmP = c0 + objectNormal * rad; }`)
-        .replace('#include <begin_vertex>', '#include <begin_vertex>\n transformed = abArmP;');
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\n transformed = abArmP;').replace('void main() {', 'varying float abT; void main() { abT = aArm.y;');
+      // ses ventouses s'allument du bout des bras jusqu'à la tête (uOct.w : 0 à 1), puis des vagues les parcourent
+      s.fragmentShader = 'uniform vec4 uOct; varying float abT;\n' + s.fragmentShader.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+        { float fr = 1.0 - uOct.w * 1.25, on = smoothstep(fr, fr + 0.22, abT), bord = on * (1.0 - smoothstep(fr + 0.1, fr + 0.4, abT)); totalEmissiveRadiance *= 0.22 + on * (0.8 + 0.9 * pow(0.5 + 0.5 * sin(abT * 9.0 + uOct.x * 1.6), 3.0)) + bord * 2.2; }`);
     };
     const arms = new T.Mesh(ag, mat); arms.frustumCulled = false; G.add(arms);
     // le manteau et la tête
@@ -413,7 +417,7 @@
       }
       // la pieuvre : lente, puis elle s'anime et rougit quand on approche
       const od = oct.position.distanceTo(sub), ex = AB.clamp(1 - (od - 50) / 120, 0, 1), ud = oct.ab;
-      ud.uni.value.x += dt * (0.7 + ex * 2.4); ud.uni.value.y = ex;
+      ud.uni.value.x += dt * (0.7 + ex * 2.4); ud.uni.value.y = ex; ud.uni.value.w += (AB.clamp((150 - od) / 60, 0, 1) - ud.uni.value.w) * Math.min(1, dt * 0.7); FA.eveil = ex;
       ud.mats[0].emissiveIntensity = 3.0 + 1.8 * Math.sin(t * 1.1) + ex * 3.0; ud.mats[1].emissiveIntensity = 0.012 + ex * (0.03 + 0.012 * Math.sin(t * 2.3));
       ud.mantle.scale.set(1 + 0.03 * Math.sin(t * 0.9), 1 + 0.05 * Math.sin(t * 0.9 + 1), 1 + 0.04 * Math.sin(t * 0.9 + 2));
       // les yeux : clos au loin ; ils s'ouvrent lentement quand on approche, clignent, suivent le sous-marin
@@ -423,7 +427,7 @@
       for (const e of ud.eyes) {
         e.up.rotation.x = AB.lerp(0.17, -0.74, op); e.lo.rotation.x = AB.lerp(-0.17, 0.52, op);
         qA.copy(e.ball.quaternion); e.ball.lookAt(sub); e.ball.quaternion.slerp(qI, 0.3); qB.copy(e.ball.quaternion); e.ball.quaternion.copy(qA).slerp(qB, Math.min(1, dt * 2.2));
-        e.uni.value.y = AB.lerp(1.7, 0.5, lampK); e.uni.value.z = 0.06 + 0.55 * ud.open * (0.75 + 0.25 * Math.sin(t * 1.3)) * (1 - 0.75 * lampK);
+        e.uni.value.y = AB.lerp(1.7, 0.5, lampK); e.uni.value.z = 0.06 + 1.25 * ud.open * (0.75 + 0.25 * Math.sin(t * 1.3)) * (1 - 0.75 * lampK);
       }
       FA.eyeOpen = ud.open;
     };

@@ -8,7 +8,8 @@
   AB.MAP = {
     cx: 0, cz: 240, R: 640, start: [0, -9, 0],
     canyon: (z) => -95 + 70 * Math.sin(z * 0.008),
-    vents: [-150, 0, 610], carcasse: [70, 0, 520], antre: [190, 0, 640],
+    vents: [-150, 0, 610], carcasse: [38, 0, 586], antre: [190, 0, 640],
+    eclats: [[34, -40, 5], [-52, 30, 6], [70, 95, 5], [-108, 150, 7], [-60, 250, 9], [60, 235, 6], [-96, 355, 10], [120, 380, 7], [-20, 470, 6], [-150, 585, 9], [26, 577, 5], [162, 612, 9]],      // x, z, hauteur au-dessus du fond
   };
   // profondeur du fond en mètres (positive)
   AB.depthAt = function (x, z) {
@@ -99,14 +100,14 @@
       return AB.weld(g);
     };
     const rockMat = new T.MeshStandardMaterial({ color: 0xffffff, map: grain, normalMap: relief, normalScale: new T.Vector2(1.6, 1.6), roughness: 0.92 });
-    G.rocks = [];
+    G.rocks = AB.rochers = [];
     for (let k = 0; k < 2; k++) {
       const list = scatter(hi ? 330 : 170, (x, z, d) => {
         if (Math.hypot(x, z) < 22) return null;
         const big = rnd() < 0.12, s = big ? 5 + rnd() * 9 : 0.7 + rnd() * rnd() * 4.2, n = AB.noise(x * 0.012 + 5, z * 0.012 + k * 9);
         if (n < 0.42 && !big) return null;
         return { s, sy: s * (0.6 + rnd() * 0.9), ry: rnd() * 6.28, rx: rnd() * 0.5, y: -d + s * 0.15, tone: 0.16 + rnd() * 0.18 - AB.smooth(120, 260, d) * 0.07 };
-      });
+      }).filter((o) => Math.hypot(o.x - M.carcasse[0], o.z - M.carcasse[2]) > 17 + o.s && M.eclats.every((e) => Math.hypot(o.x - e[0], o.z - e[1]) > 2.5 + o.s));      // ni sur le squelette, ni sur un éclat
       const rk = inst(rockGeo(k * 7 + 2, 1.5 + k), rockMat, list, (o, c) => c.setRGB(o.tone, o.tone * 1.02, o.tone * 1.08)); if (rk) rk.receiveShadow = true;
       for (const o of list) if (o.s > 3) G.rocks.push({ x: o.x, y: o.y, z: o.z, r: o.s * 0.85 });
     }
@@ -219,7 +220,9 @@
       const skull = new T.SphereGeometry(1, 12, 9); skull.scale(2.6, 0.7, 1.1); skull.translate(7.6, 0.75, 0); parts.push(skull);
       for (const sd of [1, -1]) { const jaw = new T.TorusGeometry(3.6, 0.13, 6, 14, 1.25).rotateX(Math.PI / 2); jaw.rotateY(sd * 0.25 + (sd > 0 ? 0 : 0)); jaw.scale(1, 1, sd * 0.42); jaw.translate(5.2, 0.25, 0); parts.push(jaw); }
       const bones = new T.Mesh(AB.merge(parts.map((g) => { const n = g.index ? g : g; return n; })), new T.MeshStandardMaterial({ color: 0xcfc8b2, roughness: 0.8, side: T.DoubleSide }));
-      bones.position.set(bx, AB.groundY(bx, bz) - 0.25, bz); bones.rotation.y = 0.7; bones.scale.setScalar(1.25); scene.add(bones); G.bones = bones;
+      // posé à plat sur un replat, couché dans le sens de la pente
+      const ry = 0.43, hx = Math.cos(ry), hz = -Math.sin(ry); bones.rotation.order = 'YXZ'; bones.rotation.y = ry; bones.rotation.z = Math.atan2(AB.groundY(bx + hx * 9, bz + hz * 9) - AB.groundY(bx - hx * 12, bz - hz * 12), 21);
+      bones.position.set(bx, AB.groundY(bx, bz) - 0.1, bz); bones.scale.setScalar(1.25); scene.add(bones); G.bones = bones;
     }
 
     /* ----- les éclats de l'Étoile tombés à la mer ----- */
@@ -227,7 +230,7 @@
     {
       const halo = AB.tex(AB.canvas(128, 128, (g) => { const gr = g.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, 'rgba(255,240,200,1)'); gr.addColorStop(0.25, 'rgba(255,200,90,0.45)'); gr.addColorStop(1, 'rgba(255,170,40,0)'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); }), { clamp: true });
       const eg = new T.OctahedronGeometry(0.55).scale(1, 1.7, 1), em = new T.MeshBasicMaterial({ color: new T.Color(3.4, 2.5, 0.9) });
-      const spots = [[34, -40, 5], [-52, 30, 6], [70, 95, 5], [-108, 150, 7], [-60, 250, 9], [60, 235, 6], [-96, 355, 10], [120, 380, 7], [-20, 470, 6], [-150, 585, 9], [78, 528, 5], [162, 612, 9]];
+      const spots = M.eclats;
       spots.forEach((s, i) => {
         const y = AB.groundY(s[0], s[1]) + s[2], m = new T.Mesh(eg, em); m.position.set(s[0], y, s[1]);
         const h = new T.Sprite(new T.SpriteMaterial({ map: halo, blending: T.AdditiveBlending, depthWrite: false, transparent: true, fog: false, color: new T.Color(1.6, 1.3, 0.8) })); h.scale.setScalar(7); m.add(h);
