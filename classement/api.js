@@ -43,7 +43,7 @@ const JEUX = {
     // les jeux des portes de décembre (« Les éclats de l'Étoile », src/december/calendar.js) qui ont leur propre classement
     course: 80000, 'circuit-lac': 90000, 'circuit-village': 90000, 'circuit-quais': 90000, 'circuit-golem': 90000,
     // livraisons (porte 7) : 18 commandes × (100 + 3 pts par seconde d'avance + série jusqu'à +100) ; personne ne dépasse ~4 000
-    livraisons: 8000, blindtest: 5000, 'train-tri': 8000, 'regate-colis': 90000, 'vol-nord': 20000, 'lanternes-fort': 3000, golem: 200000,
+    livraisons: 8000, blindtest: 5000, 'train-tri': 8000, 'regate-colis': 90000, 'vol-nord': 20000, 'lanternes-fort': 3000, golem: 9000,
     // porte 16, « Le village en devinettes » : 1 000 (énigmes) + 125 (flocons gardés) + 360 (chrono) au plus
     enigmes: 1600,
     abysses: 7800, // Sous la banquise : 13 observations (4 700) + 12 éclats (2 400) + 2 par mètre jusqu'à 320 m

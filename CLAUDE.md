@@ -119,7 +119,7 @@ Ce fichier donne le contexte du projet à Claude Code. Le reste de la doc est da
     tous les essais du jour avaient le même ordre),
     `enigmes.html` (porte 16) ; plus les grands jeux, mini-jeux et missions du site : `STAND` (3), `MONTS` (4), `TOWER` (8), `BOULE` (10),
     `REVEILLON` (11), `PETARDS` (14), `RELAIS` (15), `FARANDOLE` (17), `CHRONO` (18), `BANQUISE` (21), `MINGS` (23), `GOLEM` (24 :
-    l'aventure qui commence face au Golem, `golemOnly`). Le 1er décembre au soir, les portes 8, 14, 15, 17, 21 et 23 (circuits du village et des
+    « La nuit du Golem », page autonome en 3D depuis le 21/12, voir plus bas). Le 1er décembre au soir, les portes 8, 14, 15, 17, 21 et 23 (circuits du village et des
     quais, train de la Trieuse, régate des colis, vol de nuit, lanternes du fort) ont été remplacées par ces six jeux (demande du commanditaire :
     pas trop de jeux de novembre) ; les variantes de `train-de-noel`, `regate`, `lanternes`, `vol-du-soir` et `ballon-phare` restent dans leurs
     pages (`Pixel.porte()`) mais ne servent plus.
@@ -337,7 +337,23 @@ Ce fichier donne le contexte du projet à Claude Code. Le reste de la doc est da
     pour un joueur. Console `window.chut` : `state()`, `start()`, `salle(n)`, `newDay(jour)`, `freeze(true)` + `step(n)`, `bot({ seed, live })`.
     Son épisode (n° 16, refait le 20/12) : `tools/film/v4/ep16.py` + `ep16m.py`, partie filmée par `cap_chut.cjs` (le robot, 4 pas par image) ; le jeu étant en hauteur,
     le plan de jeu montre la salle entière à gauche et un gros plan qui suit Flocon à droite (`duo`).
-  - `ADVENTURE` (« L'aventure de Flocon », `src/games/adventure/`) : l'aventure complète, hors quête (la porte 24 joue `GOLEM`, qui commence face au Golem). 6 vagues au nombre de monstres fini,
+  - `GOLEM` (« La nuit du Golem », porte 24, 2 essais ; refait le 21/12, demande du commanditaire : piste « Rallumer le cœur », 4 à 5 min, « vraie qualité graphique ») :
+    `public/jeux/golem.html?id=golem` + `public/jeux/golem-js/`, page autonome en 3D. On ne bat pas le Golem (le film du 25 dit qu'on lui garde une place à table) :
+    on le réchauffe. Trois actes dans la cour du fort (rayon 17 m) : 1. le réveil (rallumer 4 braseros en restant 2,4 s immobile à côté ; poings annoncés
+    par un cercle de fissures dorées, puis une petite onde ; piétinements = onde jusqu'aux remparts, à sauter) ; 2. la tempête (porter 8 lanternes jusqu'à la tablée
+    au nord ; rafales annoncées, abri derrière les blocs ; glaçons annoncés par leur ombre ; cailloux grognons qu'une boule de neige endort) ; 3. le cœur
+    (à genoux, il pivote lentement ; prendre une flamme à un brasero, se mettre face à la fissure qui bat et lancer quand sa poitrine s'illumine : fenêtre
+    du souffle qui raccourcit ; balayages du bras à sauter). Fin : yeux dorés, il va s'asseoir au bout de la tablée. Jamais de fin brutale : à zéro de chaleur,
+    retour au brasero allumé le plus proche (−150 points). Scripts : `g2-sim.js` (la partie, pas fixe 1/120 s, sans dessin, tourne sous Node), `g6-robot.js`
+    (robot : essais, calibrage, film), `g1-kit.js` (le kit 3D du film v1 : ciel, neige, glace, sapins, manchot, Golem ; copié de `tools/film/finale/plans/film/`),
+    `g3-scene.js` (la cour : remparts et blocs dans la glace fêlée du Golem, braseros, tablée, annonces au sol, ondes, particules ; ce qui cache Flocon s'efface),
+    `g4-jeu.js` (qualité `?q=haut|moyen|bas`, halo + tons ACES du film, caméra derrière Flocon tournée vers le Golem, commandes, sons, écrans, console `window.golem` :
+    `state()`, `start()`, `bot({ profile, live })`, `acte(n)`, `freeze(true)` + `step(n)`, `settle()`). Grondement : `golem-js/golem.mp3` (ElevenLabs).
+    Score = braseros 150 + lanternes 150 + fissures 250 (150 après un raté) + cailloux 30 + ondes sautées 15 (30 au plus) + 250 par acte sans un coup
+    + 500 sans coup de froid (−150 par coup de froid) + 4 par seconde sous 7 min. Mentions S 5 300, A 4 500, B 3 600 (`GRADES`) ; `JEUX.golem` = 9 000.
+    Calibrage : `node tools/golem/calibrer.mjs` (robots sur 12 jours : expert ~5 400 en 3 min 20, bon ~4 750 en 2 min 50, moyen ~4 000 ; un joueur : 4 à 5 min).
+    Le film de l'épisode 18 montre encore l'ancien jeu (à refilmer).
+  - `ADVENTURE` (« L'aventure de Flocon », `src/games/adventure/`) : l'aventure complète, hors quête (jusqu'au 21/12, la porte 24 en jouait la dernière vague, `golemOnly`). 6 vagues au nombre de monstres fini,
     puis le Golem (au plus 12 mini-golems), graine du jour, bonus de temps, écran de fin commun, « Reprendre la vague » après un K.O.
   - `QUIZ` (« Qui fête quand ? », `always`) : ouvert toute l'année depuis la liste des anniversaires.
   - `CANDLES` (« Souffle les bougies », `birthdayOnly`) : bouton du compte à rebours, uniquement le jour J.
