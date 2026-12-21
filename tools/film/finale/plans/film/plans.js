@@ -11,42 +11,7 @@ PLANS.p03 = { dur: 6.99, fadeIn: 0, fadeOut: 0, build() { this.sky = makeSky({ a
   update(t) { this.sky.uniforms.t.value = t; const z = 0 - t * 0.35, y = groundY(0, z); this.p.position.set(0, y, z); pengWalk(this.p, t * 5.5, 0.8); this.p.position.y += Math.abs(Math.sin(t * 5.5)) * 0.015;
     look(1.6 - t * 0.06, y + 0.3, z + 5.2 + t * 0.2, -0.4, y + 2.0, z - 8, 40); this.snow.tick(t, cam.position); } };
 
-// p01 : le coin du feu. Un salon dans la pénombre, l'âtre, un fauteuil de dos, la fenêtre bleue.
-const fireMat = () => new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide, uniforms: { t: { value: 0 } }, vertexShader: 'varying vec2 u; void main(){ u = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
-  fragmentShader: `varying vec2 u; uniform float t;
-  float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-  float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }
-  float fb(vec2 p){ float s = 0., a = .5; for (int i = 0; i < 4; i++){ s += a * n(p); p *= 2.1; a *= .5; } return s; }
-  void main(){ vec2 p = u; float x = (p.x - .5) * 2.; float f = fb(vec2(p.x * 4., p.y * 3. - t * 2.2)) ; float w = 1. - p.y; float shape = w * (1. - x * x * (1.2 + p.y * 2.5)) + (f - .5) * .9 * (.3 + p.y); float v = smoothstep(.12, .75, shape);
-    vec3 c = mix(vec3(2.2, .32, .03), vec3(3.4, 1.9, .5), smoothstep(.35, .95, shape)); gl_FragColor = vec4(c * v, v); }` });
-PLANS.p01 = { dur: 7.66, fadeIn: 1, fadeOut: 0, expo: 0.8, halo: 1.1, build() { scene.background = col(0.004, 0.005, 0.01);
-    const wood = matte(col(0.035, 0.018, 0.012), 0.55), stone = matte(col(0.16, 0.15, 0.15), 0.95), dark = matte(col(0.01, 0.008, 0.008), 1);
-    const fl = new T.Mesh(new T.PlaneGeometry(20, 20), wood); fl.rotation.x = -Math.PI / 2; fl.receiveShadow = true; scene.add(fl);
-    const wall = new T.Mesh(new T.PlaneGeometry(20, 8), matte(col(0.022, 0.014, 0.014), 1)); wall.position.set(0, 4, -3); wall.receiveShadow = true; scene.add(wall);
-    // l'âtre : un manteau de grosses pierres rondes
-    const rd = rng(3); for (let i = 0; i < 26; i++) { const u = i / 25, a = Math.PI * u, x = -Math.cos(a) * 1.25, y = u < 0.22 ? lerp(0.15, 1.1, u / 0.22) : u > 0.78 ? lerp(1.1, 0.15, (u - 0.78) / 0.22) : 1.1 + Math.sin((u - 0.22) / 0.56 * Math.PI) * 0.75; const xx = u < 0.22 ? -1.25 : u > 0.78 ? 1.25 : x * 1.0;
-      const m = new T.Mesh(lump(0.25 + rd() * 0.05, 2, 0.12, 2, i, [1.05, 0.85, 0.9]), stone); m.position.set(xx, y, -2.72); m.rotation.set(rd(), rd(), rd()); m.castShadow = true; m.receiveShadow = true; scene.add(m); }
-    const hole = new T.Mesh(new T.PlaneGeometry(2.3, 1.8), dark); hole.position.set(0, 0.9, -2.95); scene.add(hole);
-    const mantel = new T.Mesh(loft([{ y: 0, rx: 1.75, rz: 0.2 }, { y: 0.05, rx: 1.8, rz: 0.24 }, { y: 0.16, rx: 1.8, rz: 0.24 }, { y: 0.2, rx: 1.75, rz: 0.2 }], { n: 8, m: 48, shape: (a) => 1 / Math.pow(Math.pow(Math.abs(Math.sin(a)), 6) + Math.pow(Math.abs(Math.cos(a)), 6), 1 / 6) }), wood); mantel.position.set(0, 2.05, -2.7); mantel.castShadow = true; scene.add(mantel);
-    for (const [x, r] of [[-0.45, 0.4], [0.3, -0.5]]) { const lg = new T.Mesh(sweep([[-0.7, 0, 0], [0, 0.03, 0], [0.7, 0, 0]], () => 0.11, { n: 8, m: 12 }), matte(col(0.05, 0.025, 0.015), 0.9)); lg.position.set(x * 0.4, 0.14, -2.5); lg.rotation.y = r; scene.add(lg); }
-    this.fire = fireMat(); for (let i = 0; i < 4; i++) { const f = new T.Mesh(new T.PlaneGeometry(1.5 - i * 0.2, 1.35 - i * 0.12), this.fire); f.position.set((i - 1.5) * 0.24, 0.78, -2.5 + i * 0.03); scene.add(f); (this.fl = this.fl || []).push(f); }
-    this.L = new T.PointLight(col(1, 0.42, 0.12), 5, 9, 2); this.L.position.set(0, 0.7, -2.1); this.L.castShadow = true; this.L.shadow.mapSize.set(1024, 1024); this.L.shadow.radius = 6; this.L.shadow.bias = -0.002; scene.add(this.L);
-    const gl = glow(col(1, 0.4, 0.1), 5, 0.5); gl.position.set(0, 0.9, -2.3); scene.add(gl); this.lueur = gl;
-    // la guirlande de sapin et ses petites lumières sur le manteau
-    const gar = new T.Mesh(sweep([[-1.6, 2.36, -2.5], [-0.9, 2.3, -2.45], [0, 2.36, -2.45], [0.9, 2.3, -2.45], [1.6, 2.36, -2.5]], (u) => 0.1 * Math.sin(Math.PI * u) + 0.02, { n: 40, m: 10 }), matte(col(0.02, 0.09, 0.05), 1)); scene.add(gar);
-    for (let i = 0; i < 9; i++) { const u = (i + 0.5) / 9, x = lerp(-1.6, 1.6, u), y = 2.38; const g2 = glow(i % 2 ? col(1, 0.75, 0.3) : col(1, 0.25, 0.15), 0.28, 2.2); g2.position.set(x, y, -2.33); scene.add(g2); }
-    // le fauteuil, de dos, au premier plan : un dossier rond et deux accoudoirs
-    const velvet = rimmed(matte(col(0.2, 0.025, 0.03), 0.9), [0.9, 0.3, 0.08], 2.2);
-    const back = new T.Mesh(loft([{ y: 0, rx: 0.62, rz: 0.2 }, { y: 0.5, rx: 0.68, rz: 0.24 }, { y: 1.05, rx: 0.6, rz: 0.2 }, { y: 1.3, rx: 0.38, rz: 0.13 }, { y: 1.36, rx: 0.02 }], { n: 20, m: 36 }), velvet); back.position.set(1.15, 0.35, 1.45); back.rotation.y = -0.35; back.castShadow = true; scene.add(back);
-    for (const sd of [-1, 1]) { const ear = new T.Mesh(loft([{ y: 0, rx: 0.13, rz: 0.3 }, { y: 0.5, rx: 0.15, rz: 0.36 }, { y: 0.95, rx: 0.12, rz: 0.3 }, { y: 1.1, rx: 0.02, rz: 0.05 }], { n: 16, m: 20 }), velvet); ear.position.set(1.15 + sd * 0.6, 0.45, 1.2); ear.rotation.y = -0.35; ear.castShadow = true; scene.add(ear); }
-    // un bonnet rouge posé sur le dossier : quelqu'un est assis là
-    this.tete = new T.Group(); this.tete.position.set(1.12, 1.5, 1.42); scene.add(this.tete); const surT = (m, x, y, z) => { m.position.set(x - 1.12, y - 1.5, z - 1.42); this.tete.add(m); return m; };
-    const hatR = new T.Mesh(pengKit().hat, matte(col(0.5, 0.03, 0.03), 0.95)); hatR.scale.setScalar(1.25); hatR.rotation.set(-0.25, 0, 0.25); surT(hatR, 1.1, 1.68, 1.42); const pomR = new T.Mesh(pengKit().pom, pengKit().white); pomR.scale.setScalar(1.3); surT(pomR, 1.02, 2.0, 1.22); const rimR = new T.Mesh(pengKit().rim, pengKit().white); rimR.scale.setScalar(1.27); rimR.rotation.set(-0.25, 0, 0.25); surT(rimR, 1.1, 1.68, 1.42);
-    // la fenêtre : la nuit bleue et la neige
-    const win = new T.Mesh(new T.PlaneGeometry(1.5, 2.0), new T.MeshBasicMaterial({ color: col(0.05, 0.14, 0.34) })); win.position.set(-3.4, 2.2, -2.97); scene.add(win); const wg = glow(col(0.2, 0.45, 1), 4, 0.35); wg.position.set(-3.4, 2.2, -2.8); scene.add(wg);
-    for (const [w, h, x, y] of [[1.7, 0.09, 0, 0], [0.09, 2.2, 0, 0], [1.7, 0.1, 0, 1.05], [1.7, 0.1, 0, -1.05], [0.1, 2.2, 0.8, 0], [0.1, 2.2, -0.8, 0]]) { const b = new T.Mesh(new T.BoxGeometry(w, h, 0.08), dark); b.position.set(-3.4 + x, 2.2 + y, -2.93); scene.add(b); }
-    const fill = new T.PointLight(col(0.2, 0.4, 1), 0.9, 7, 2); fill.position.set(-3, 2.4, -1.6); scene.add(fill); scene.add(new T.AmbientLight(col(0.08, 0.05, 0.05), 0.15)); },
-  update(t) { this.fire.uniforms.t.value = t; this.L.intensity = 5 * (0.85 + 0.15 * Math.sin(t * 11) * Math.sin(t * 7.3) + 0.08 * Math.sin(t * 23)); const u = sm(0, 7.66, t); look(lerp(-0.5, -0.1, u), lerp(1.55, 1.4, u), lerp(4.9, 3.7, u), 0.25, 1.25, -2.5, 34); } };
+// p01, p01b et p01c (le coin du feu) sont dans feu.js
 
 // p02 : l'Étoile se brise. Le grand sapin vu d'en bas, l'étoile éclate en vingt-quatre éclats.
 PLANS.p02 = { dur: 5.35, fadeIn: 0, fadeOut: 0, halo: 1.0, build() { this.sky = makeSky({ au: 0.7 }); scene.fog = new T.FogExp2(col(0.035, 0.07, 0.13), 0.006);
@@ -363,24 +328,6 @@ PLANS.p15 = { dur: 6.65, fadeIn: 0, fadeOut: 0, halo: 1.2, build() { this.sky = 
     povCam(this.p, 0.02 * Math.sin(t), lerp(0.05, 0.6, up), { fov: 70, bob: 0.01 * Math.sin(t * 9) * up }); this.snow.tick(t, cam.position); } };
 
 // ---------- les plans ajoutés pour la voix
-// p01b : retour au coin du feu, plus près. « Oui, oui. » (il hoche deux fois la tête) « Je vois tout. C'est mon métier. »
-const coup = (t, a, d) => { const u = (t - a) / d; return u <= 0 || u >= 1 ? 0 : Math.sin(Math.PI * u) ** 2; };
-const flambe = (P, t, k) => { P.fire.uniforms.t.value = t; P.L.intensity = 5 * (1 + 1.5 * k) * (0.85 + 0.15 * Math.sin(t * 11) * Math.sin(t * 7.3) + 0.08 * Math.sin(t * 23)); };
-PLANS.p01b = { dur: 4.4, fadeIn: 0, fadeOut: 0, expo: 0.85, halo: 0, build() { PLANS.p01.build.call(this); const L = new T.SpotLight(col(1, 0.5, 0.2), 3.6, 7, 0.23, 0.7, 2); L.position.set(-0.7, 2.75, -0.7); L.target.position.set(1.12, 1.9, 1.42); scene.add(L, L.target); this.Lt = L; },   // faisceau étroit : le bonnet seul ; pas de halo : de si près, il tachait l'accoudoir de rouge
-  update(t) { flambe(this, t + 20, 0); this.Lt.intensity = 3.6 * (0.9 + 0.1 * Math.sin(t * 11) * Math.sin(t * 7.3));
-    const oui = coup(t, 0.18, 0.52) + coup(t, 0.62, 0.5), met = sm(2.35, 2.75, t) * (1 - sm(3.3, 4.0, t)); this.tete.rotation.set(-0.16 * oui - 0.05 * met + 0.012 * Math.sin(t * 1.7), 0.22 * sm(1.25, 1.9, t) * (1 - sm(3.4, 4.3, t)), 0.09 * met); this.tete.position.y = 1.5 - 0.025 * oui;
-    const u = sm(-1, 5.4, t); look(lerp(0.15, 0.3, u), lerp(1.85, 1.8, u), lerp(4.1, 3.75, u), lerp(0.62, 0.72, u), 1.52, -0.5, 26); } };
-// p01c : « Allez… let's cook 2027 ! Ho, ho, ho ! » : le feu s'emballe, une gerbe d'étincelles, le noir sur la dernière seconde
-PLANS.p01c = { dur: 5.95, fadeIn: 0, fadeOut: 1, expo: 0.85, halo: 1.2, shutter: 1 / 30, build() { PLANS.p01.build.call(this); const rd = rng(27); this.et = [];
-    for (let i = 0; i < 420; i++) { const g = glow(col(1, 0.5 + rd() * 0.25, 0.12 + rd() * 0.12), 1, 4.5); const v = i < 190 ? 0 : 1; g.userData = { t0: (v ? 3.62 : 1.12) + rd() * (v ? 1.2 : 0.9) + (rd() < 0.25 ? 0.5 : 0), x: (rd() - 0.5) * 1.1, vx: (rd() - 0.5) * 3.4, vz: 0.6 + rd() * 5.2, vy: 1.6 + rd() * 3.4, s: 0.032 + rd() * rd() * 0.06, w: 5 + rd() * 9, ph: rd() * 6.28, d: 1.0 + rd() * 1.1 }; scene.add(g); this.et.push(g); } },
-  update(t) { const em = 0.75 * sm(0.95, 1.5, t) * (1 - 0.45 * sm(2.4, 3.4, t)) + 0.8 * sm(3.55, 3.95, t); flambe(this, t * 1.0 + 40 + em * 0.6, em);
-    this.fl.forEach((f, i) => { f.scale.set(1 + 0.22 * em, 1 + 0.62 * em * (1 + 0.12 * Math.sin(t * 9 + i * 2)), 1); f.position.y = 0.78 + 0.675 * 0.62 * em * 0.86; }); this.lueur.scale.setScalar(5 * (1 + 0.5 * em));
-    // les étincelles : elles jaillissent de l'âtre, freinent, montent en tournoyant et s'éteignent
-    for (const g of this.et) { const q = g.userData, k = t - q.t0; g.visible = k > 0 && k < q.d; if (!g.visible) continue; const f = (1 - Math.exp(-k * 1.7)) / 1.7; g.position.set(q.x + q.vx * f + 0.07 * Math.sin(k * q.w + q.ph) * k, 0.75 + q.vy * f + 0.25 * k, -2.3 + q.vz * f + 0.07 * Math.cos(k * q.w * 0.8 + q.ph) * k); g.scale.setScalar(q.s * (0.6 + 0.4 * Math.sin(k * 31 + q.ph)) * 1.7); g.material.opacity = sm(0, 0.06, k) * (1 - sm(0.55 * q.d, q.d, k)); }
-    // « Ho, ho, ho ! » : le bonnet tressaute trois fois ; sur « cook » il se redresse
-    const ho = coup(t, 3.70, 0.26) + coup(t, 3.96, 0.24) + coup(t, 4.12, 0.42); this.tete.position.y = 1.5 + 0.03 * sm(1.0, 1.4, t) + 0.045 * ho; this.tete.rotation.set(0.07 * ho - 0.05 * coup(t, 0.2, 0.6), 0, 0.05 * Math.sin(t * 1.3) + 0.05 * ho);
-    const u = sm(0, 5.95, t); look(lerp(-0.35, -0.2, u), lerp(1.5, 1.42, u), lerp(4.3, 3.7, u), 0.3, lerp(1.2, 1.3, u), -2.5, 36); } };
-
 // o0 : la fausse fin. Deux secondes et demie de noir, puis la nuit au-dessus du village : l'Étoile recollée scintille, une paillette s'en détache.
 PLANS.o0 = { dur: 9.65, fadeIn: 0, fadeOut: 0, halo: 0.9, expo: 0.82, fondu: (t) => sm(2.5, 5.2, t), build() { this.sky = makeSky({ au: 0.55 }); scene.fog = new T.FogExp2(col(0.035, 0.07, 0.13), 0.0055);
     const hf = (x, z) => 0.5 * fbm(x * 0.05, z * 0.05, 4) - 0.3; terrain(320, 200, hf, snowMat(70)); mountains({ r: 330, h: 85, seed: 5 }); moon([-24, 34, -20], 0.62, { size: 60 }); this.smoke = [];

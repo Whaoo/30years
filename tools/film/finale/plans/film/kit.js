@@ -221,18 +221,22 @@ function lamp(x, y, z, color, power, dist = 12, size = 1.2) { const l = new T.Po
 const mk = (mip) => new T.WebGLRenderTarget(W, H, { type: T.HalfFloatType, minFilter: mip ? T.LinearMipmapLinearFilter : T.LinearFilter, magFilter: T.LinearFilter, generateMipmaps: !!mip, depthBuffer: !mip });
 const rtA = mk(false), rtAcc = mk(true), oc = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1), quad = new T.PlaneGeometry(2, 2);
 const accS = new T.Scene(), accM = new T.MeshBasicMaterial({ map: rtA.texture, transparent: true, blending: T.AdditiveBlending, depthTest: false, depthWrite: false, toneMapped: false, fog: false }); accS.add(new T.Mesh(quad, accM));
-const postM = new T.ShaderMaterial({ depthTest: false, uniforms: { tex: { value: rtAcc.texture }, t: { value: 0 }, fade: { value: 1 }, expo: { value: 1 }, halo: { value: 0.7 }, white: { value: 0 } }, vertexShader: 'varying vec2 u; void main(){ u = uv; gl_Position = vec4(position.xy, 0., 1.); }',
-  fragmentShader: `varying vec2 u; uniform sampler2D tex; uniform float t, fade, expo, halo, white;
+const postM = new T.ShaderMaterial({ depthTest: false, uniforms: { tex: { value: rtAcc.texture }, t: { value: 0 }, fade: { value: 1 }, expo: { value: 1 }, halo: { value: 0.7 }, white: { value: 0 }, doux: { value: 0 } }, vertexShader: 'varying vec2 u; void main(){ u = uv; gl_Position = vec4(position.xy, 0., 1.); }',
+  fragmentShader: `varying vec2 u; uniform sampler2D tex; uniform float t, fade, expo, halo, white, doux;
   vec3 aces(vec3 x){ return clamp((x * (2.51 * x + .03)) / (x * (2.43 * x + .59) + .14), 0., 1.); }
   float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233)) + t * 37.) * 43758.5453); }
+  // halo sans facettes (doux = 1) : interpolation bicubique des niveaux flous, en quatre lectures
+  vec3 bic(float l){ vec2 s = vec2(textureSize(tex, int(l))), p = u * s - .5, f = fract(p); p -= f; vec2 f2 = f * f, f3 = f2 * f, w0 = (1. - 3. * f + 3. * f2 - f3) / 6., w1 = (4. - 6. * f2 + 3. * f3) / 6., w2 = (1. + 3. * f + 3. * f2 - 3. * f3) / 6., w3 = f3 / 6., g0 = w0 + w1, g1 = w2 + w3, a = (p - .5 + w1 / g0) / s, b = (p + 1.5 + w3 / g1) / s;
+    #define LU(q) max(textureLod(tex, q, l).rgb - 1., 0.)
+    return g0.y * (g0.x * LU(vec2(a.x, a.y)) + g1.x * LU(vec2(b.x, a.y))) + g1.y * (g0.x * LU(vec2(a.x, b.y)) + g1.x * LU(vec2(b.x, b.y))); }
   void main(){ vec2 d = u - .5; float r2 = dot(d, d);
     vec3 c = vec3(texture2D(tex, u + d * r2 * .010).r, texture2D(tex, u).g, texture2D(tex, u - d * r2 * .010).b);
-    vec3 b = vec3(0.); for (int i = 3; i < 8; i++) b += max(texture2D(tex, u, float(i)).rgb - 1.0, 0.) * (i < 5 ? .16 : .1); c += b * halo;
+    vec3 b = vec3(0.); for (int i = 3; i < 8; i++) b += (doux > .5 ? bic(float(i)) : max(texture2D(tex, u, float(i)).rgb - 1.0, 0.)) * (i < 5 ? .16 : .1); c += b * halo;
     c *= expo; c = aces(c); c = pow(c, vec3(.93, .96, 1.02)); c = pow(c, vec3(1. / 2.2));
     c *= 1. - .6 * smoothstep(.12, .62, r2); c += (h(gl_FragCoord.xy) - .5) * .03; c = mix(c * fade, vec3(1., .97, .9), white); gl_FragColor = vec4(c, 1.); }` });
 const postS = new T.Scene(); postS.add(new T.Mesh(quad, postM));
 const PLANS = {}; let PLAN = null;
 window.film = { plans: PLANS, frame(t, N = 6) { const P = PLAN, sh = P.shutter ?? 1 / 48; R.setRenderTarget(rtAcc); R.setClearColor(0, 1); R.clear(); accM.opacity = 1 / N;
-    for (let i = 0; i < N; i++) { P.update(t + ((i + 0.5) / N - 0.5) * sh); cam.updateProjectionMatrix(); cam.setViewOffset(W, H, (h2(i, 91) - 0.5), (h2(i, 92) - 0.5), W, H); R.setRenderTarget(rtA); R.autoClear = true; R.render(scene, cam); R.setRenderTarget(rtAcc); R.autoClear = false; R.render(accS, oc); R.autoClear = true; }
-    R.setRenderTarget(null); const u = postM.uniforms; u.t.value = t; u.expo.value = P.expo ?? 1; u.halo.value = P.halo ?? 0.7; u.white.value = P.white ? P.white(t) : 0; u.fade.value = Math.min(1, P.fadeIn === 0 ? 1 : t / (P.fadeIn || 0.4), P.fadeOut === 0 ? 1 : (P.dur - t) / (P.fadeOut || 0.35), P.fondu ? P.fondu(t) : 1); R.render(postS, oc); return true; } };
+    for (let i = 0; i < N; i++) { window.film.si = i; P.update(t + ((i + 0.5) / N - 0.5) * sh); cam.updateProjectionMatrix(); cam.setViewOffset(W, H, (h2(i, 91) - 0.5), (h2(i, 92) - 0.5), W, H); R.setRenderTarget(rtA); R.autoClear = true; R.render(scene, cam); R.setRenderTarget(rtAcc); R.autoClear = false; R.render(accS, oc); R.autoClear = true; }
+    R.setRenderTarget(null); const u = postM.uniforms; u.t.value = t; u.expo.value = P.expo ?? 1; u.halo.value = P.halo ?? 0.7; u.doux.value = P.doux || 0; u.white.value = P.white ? P.white(t) : 0; u.fade.value = Math.min(1, P.fadeIn === 0 ? 1 : t / (P.fadeIn || 0.4), P.fadeOut === 0 ? 1 : (P.dur - t) / (P.fadeOut || 0.35), P.fondu ? P.fondu(t) : 1); R.render(postS, oc); return true; } };
 function startPlan() { const id = new URLSearchParams(location.search).get('plan') || 'p03'; PLAN = PLANS[id]; PLAN.build(); window.film.dur = PLAN.dur; console.log('pret', id, performance.now() | 0); window.povReady = true; }
