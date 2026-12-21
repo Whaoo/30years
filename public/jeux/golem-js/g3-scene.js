@@ -174,7 +174,8 @@ void main() {
     W.herses = [0, 1, 2, 3].map((k) => { const l = []; for (let i = 0; i < 9; i++) { const a = k * Math.PI / 2 + lerp(-Cg.PORTE, Cg.PORTE, (i + 0.5) / 9), h = 2.6 + 0.9 * h2(i, k); l.push(place(chisel(loft([{ y: -0.5, rx: 0.62 }, { y: 0.4, rx: 0.56 }, { y: h * 0.6, rx: 0.34 }, { y: h, rx: 0.02 }], { n: 16, m: 18 }), 0.1, 0.9, i + k * 9), Math.cos(a) * Cg.RI, 0, Math.sin(a) * Cg.RI, i)); } const m = mesh(mergeG(l), iceS); m.visible = false; return m; });
     top('petites choses');
     // ---------- le Golem du film, à l'échelle du fort
-    W.golem = golem(); W.golem.scale.setScalar(0.75); add(W.golem); W.jambes = [W.golem.children[0], W.golem.children[1]]; { const vus = new Set(); W.golem.traverse((o) => { if (o.isMesh && !vus.has(o.material)) { vus.add(o.material); perce(o.material); } }); }
+    // le Golem du livre animé : bleu clair, couronne de pics (demande du commanditaire, 21/12)
+    W.golem = golem({ clair: true, pics: true }); W.golem.scale.setScalar(0.75); add(W.golem); W.jambes = [W.golem.children[0], W.golem.children[1]]; { const vus = new Set(); W.golem.traverse((o) => { if (o.isMesh && !vus.has(o.material)) { vus.add(o.material); perce(o.material); } }); }
     top('golem'); W.golemShadow = new T.Mesh(flatPlane(12), decalMat(SHADOW, col(1, 1, 1), 0.5, false)); W.golemShadow.position.y = 0.02; add(W.golemShadow);
     W.core = col(1, 0.52, 0.16);
     // les six fissures : leur place sur le corps, trouvée en lançant un rayon vers le Golem à genoux (pose de référence)
