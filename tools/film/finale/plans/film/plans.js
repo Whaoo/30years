@@ -366,8 +366,8 @@ PLANS.p15 = { dur: 6.65, fadeIn: 0, fadeOut: 0, halo: 1.2, build() { this.sky = 
 // p01b : retour au coin du feu, plus près. « Oui, oui. » (il hoche deux fois la tête) « Je vois tout. C'est mon métier. »
 const coup = (t, a, d) => { const u = (t - a) / d; return u <= 0 || u >= 1 ? 0 : Math.sin(Math.PI * u) ** 2; };
 const flambe = (P, t, k) => { P.fire.uniforms.t.value = t; P.L.intensity = 5 * (1 + 1.5 * k) * (0.85 + 0.15 * Math.sin(t * 11) * Math.sin(t * 7.3) + 0.08 * Math.sin(t * 23)); };
-PLANS.p01b = { dur: 4.4, fadeIn: 0, fadeOut: 0, expo: 0.85, halo: 1.1, build() { PLANS.p01.build.call(this); const L = new T.PointLight(col(1, 0.5, 0.2), 2.4, 7, 2); L.position.set(-0.7, 2.75, -0.7); scene.add(L); this.Lt = L; },
-  update(t) { flambe(this, t + 20, 0); this.Lt.intensity = 2.4 * (0.9 + 0.1 * Math.sin(t * 11) * Math.sin(t * 7.3));
+PLANS.p01b = { dur: 4.4, fadeIn: 0, fadeOut: 0, expo: 0.85, halo: 0, build() { PLANS.p01.build.call(this); const L = new T.SpotLight(col(1, 0.5, 0.2), 3.6, 7, 0.23, 0.7, 2); L.position.set(-0.7, 2.75, -0.7); L.target.position.set(1.12, 1.9, 1.42); scene.add(L, L.target); this.Lt = L; },   // faisceau étroit : le bonnet seul ; pas de halo : de si près, il tachait l'accoudoir de rouge
+  update(t) { flambe(this, t + 20, 0); this.Lt.intensity = 3.6 * (0.9 + 0.1 * Math.sin(t * 11) * Math.sin(t * 7.3));
     const oui = coup(t, 0.18, 0.52) + coup(t, 0.62, 0.5), met = sm(2.35, 2.75, t) * (1 - sm(3.3, 4.0, t)); this.tete.rotation.set(-0.16 * oui - 0.05 * met + 0.012 * Math.sin(t * 1.7), 0.22 * sm(1.25, 1.9, t) * (1 - sm(3.4, 4.3, t)), 0.09 * met); this.tete.position.y = 1.5 - 0.025 * oui;
     const u = sm(-1, 5.4, t); look(lerp(0.15, 0.3, u), lerp(1.85, 1.8, u), lerp(4.1, 3.75, u), lerp(0.62, 0.72, u), 1.52, -0.5, 26); } };
 // p01c : « Allez… let's cook 2027 ! Ho, ho, ho ! » : le feu s'emballe, une gerbe d'étincelles, le noir sur la dernière seconde
