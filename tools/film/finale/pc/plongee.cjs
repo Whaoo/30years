@@ -7,7 +7,7 @@
 const { chromium } = require(process.env.PW || 'C:/Users/louis/tools/pw/node_modules/playwright');
 const fs = require('fs'), path = require('path'), { spawnSync } = require('child_process');
 const RENDU = process.env.RENDU || 'C:/Users/louis/Documents/aiprojects/30years/rendu', FFMPEG = process.env.FFMPEG || 'C:/Users/louis/tools/ffmpeg-9.1-essentials_build/bin/ffmpeg.exe';
-const W = +(process.env.W || 1920), H = +(process.env.H || 1080), FPS = +(process.env.FPS || 24), SS = +(process.env.SS || 1);
+const W = +(process.env.W || 1920), H = +(process.env.H || 1080), FPS = +(process.env.FPS || 24), SS = +(process.env.SS || 1), SUF = process.env.SUFFIX || '', PLUS = +(process.env.PLUS || 0);   // SUFFIX : autre jeu de fichiers ; PLUS : images de marge à la fin
 const PUBLIC = path.join(__dirname, '../../../../public');
 const [mode, ...rest] = process.argv.slice(2);
 async function ouvre(b) {
@@ -30,11 +30,11 @@ const image = async (p, t, file) => { await p.evaluate((t) => window.plongee.ima
     console.log(rest.join(' '), ((Date.now() - t0) / 1000).toFixed(1) + ' s', p.errs.slice(0, 3).join(' | '));
   }
   if (mode === 'film') for (const pl of rest[0].split(',')) {
-    const p = await ouvre(b), dur = await p.evaluate(([pl, f, n]) => window.plongee.plan(pl, f, n), [pl, FPS, SS]), n = Math.round(dur * FPS), dir = `${RENDU}/images/${pl}`, L = `${RENDU}/livraison`, t0 = Date.now(); fs.mkdirSync(dir, { recursive: true }); fs.mkdirSync(L, { recursive: true });
+    const p = await ouvre(b), dur = await p.evaluate(([pl, f, n]) => window.plongee.plan(pl, f, n), [pl, FPS, SS]), n = Math.round(dur * FPS) + PLUS, dir = `${RENDU}/images/${pl}${SUF}`, L = `${RENDU}/livraison`, t0 = Date.now(); fs.mkdirSync(dir, { recursive: true }); fs.mkdirSync(L, { recursive: true });
     for (let i = 0; i < n; i++) await image(p, i / FPS, `${dir}/f${String(i).padStart(5, '0')}.jpg`);
-    const r = spawnSync(FFMPEG, ['-y', '-v', 'error', '-framerate', String(FPS), '-i', `${dir}/f%05d.jpg`, '-frames:v', String(n), '-c:v', 'libx264', '-crf', '14', '-preset', 'slow', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', `${L}/${pl}.mp4`]);
-    const idx = { a: 12, b: Math.floor(n / 2), c: n - (pl === 'o6' ? 34 : 13) }; for (const k in idx) fs.copyFileSync(`${dir}/f${String(idx[k]).padStart(5, '0')}.jpg`, `${L}/${pl}-${k}.jpg`);
-    console.log(`- ${pl} : ${n} images en ${((Date.now() - t0) / 1000).toFixed(0)} s, ${pl}.mp4 ${r.status ? 'ÉCHEC ' + String(r.stderr).slice(0, 200) : (fs.statSync(`${L}/${pl}.mp4`).size / 1e6).toFixed(1) + ' Mo'}${p.errs.length ? ' · erreurs de page : ' + p.errs.slice(0, 2).join(' | ') : ''}`); await p.close();
+    const r = spawnSync(FFMPEG, ['-y', '-v', 'error', '-framerate', String(FPS), '-i', `${dir}/f%05d.jpg`, '-frames:v', String(n), '-c:v', 'libx264', '-crf', '14', '-preset', 'slow', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', `${L}/${pl}${SUF}.mp4`]);
+    const idx = { a: 12, b: Math.floor(n / 2), c: n - (pl === 'o6' ? 34 : 13) }; for (const k in idx) fs.copyFileSync(`${dir}/f${String(idx[k]).padStart(5, '0')}.jpg`, `${L}/${pl}${SUF}-${k}.jpg`);
+    console.log(`- ${pl} : ${n} images en ${((Date.now() - t0) / 1000).toFixed(0)} s, ${pl}.mp4 ${r.status ? 'ÉCHEC ' + String(r.stderr).slice(0, 200) : (fs.statSync(`${L}/${pl}${SUF}.mp4`).size / 1e6).toFixed(1) + ' Mo'}${p.errs.length ? ' · erreurs de page : ' + p.errs.slice(0, 2).join(' | ') : ''}`); await p.close();
   }
   await b.close();
 })().catch((e) => { console.error('ERREUR', e); process.exit(1); });

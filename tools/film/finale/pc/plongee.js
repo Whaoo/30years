@@ -56,11 +56,11 @@
   const alea = (g) => AB.rng(g);
 
   /* ===== o1 · les paillettes tombent du ciel et passent dans l'eau, entre deux plaques ===== */
-  PL.o1 = { dur: 5, expo: 0.82, soft: 0, flou: 12, sub: () => null,
+  PL.o1 = { dur: 7.3, expo: 0.82, soft: 0, flou: 12, sub: () => null,
     init() {
-      const r = alea(11), n = (this.n = 64); this.a = paillettes(n); this.b = paillettes(n, true); this.q = [];
+      const r = alea(11), n = (this.n = 96); this.a = paillettes(n); this.b = paillettes(n, true); this.q = [];
       this.O = V(369.4, 0, 325.1); this.dir = V(0.175, 0, 0.985).normalize(); this.cote = V(this.dir.z, 0, -this.dir.x);      // le chenal, vu vers l'aurore
-      for (let i = 0; i < n; i++) { const av = -9 + r() * 24; this.q.push({ av, l: (r() - 0.5) * (4.2 + Math.max(0, av + 6) * 0.35) - 0.2, y: 1.2 + r() * 13, v: 1.7 + r() * 1.1, s: 0.034 + r() * r() * 0.062, w: 1 + r() * 2.2, ph: r() * 6.28, a: 0.12 + r() * 0.3 }); }
+      for (let i = 0; i < n; i++) { const av = -9 + r() * 24; this.q.push({ av, l: (r() - 0.5) * (4.2 + Math.max(0, av + 6) * 0.35) - 0.2, y: 1.6 + r() * 19.5, v: 1.7 + r() * 1.1, s: 0.034 + r() * r() * 0.062, w: 1 + r() * 2.2, ph: r() * 6.28, a: 0.12 + r() * 0.3 }); }
       this.lum = AB.LUM.add({ p: V(0, 1.0, -4).add(this.O), r: 14, c: [2.2, 1.3, 0.35], k: 1, src: 2.5 });
       const gr = new T.PlaneGeometry(2.4, 2.4).rotateX(-Math.PI / 2);      // les ronds dorés quand une paillette touche l'eau
       this.r = this.q.map(() => { const m = new T.Mesh(gr, new T.ShaderMaterial({ uniforms: { k: { value: 0 }, g: { value: 0 }, uTime: AB.U.uTime }, transparent: true, depthWrite: false, blending: T.AdditiveBlending, fog: false,
@@ -79,18 +79,18 @@
           const m = this.r[i]; m.visible = mouille && u < 1.6; if (m.visible) { m.position.x = x; m.position.z = z; m.scale.setScalar(0.06 + u * 0.6); m.material.uniforms.k.value = 0.75 * Math.exp(-u * 2.2); m.material.uniforms.g.value = u / 1.6; }
         }
       }); this.a.fini(); this.b.fini(); this.lum.k = 0.4 + Math.min(1.6, lu * 0.5);
-      const k = lis(0.5, 4.1, t), p = O.clone().addScaledVector(D, mix(-15.5, -13.6, k)).addScaledVector(C, 0.2); p.y = mix(1.9, 2.5, k);
+      const k = lis(1.1, 5.6, t), p = O.clone().addScaledVector(D, mix(-15.5, -13.6, k)).addScaledVector(C, 0.2); p.y = mix(1.9, 2.5, k);
       camera(p, p.clone().addScaledVector(D, 10).setY(p.y + mix(4.6, -2.7, k)), 50);
     } };
 
   /* ===== o2 · sous la surface : les rayons entre les plaques, L'Orque allume ses phares et pique vers le fond ===== */
-  PL.o2 = { dur: 6, jour: 0.25,
+  PL.o2 = { dur: 7.7, k: 6 / 7.7, jour: 0.25,
     K: [[-1.2, 25, -1.0, 250.5], [0, 19.5, -2.6, 251.5], [1.5, 13.0, -5.6, 253.5], [3, 6.8, -11.2, 258], [4.5, 2.2, -19, 264.5], [6, -1.2, -28.5, 272], [7.5, -4, -39, 280]],
     init() { this.cou = false; },
     avant(t) { P.ball = -1; if (t >= 0.1 && !this.cou) { this.cou = true; P.ball = 0; dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyX' })); } },
-    sub(t) { const s = trajet(t, this.K); s.phares = t < 1.7 ? 0 : t < 1.78 ? 0.8 : t < 1.9 ? 0.12 : 1; s.pitch *= 0.8; s.roll = -0.16 * lis(1.6, 3.2, t) * (1 - lis(4.2, 6, t)) + 0.02 * Math.sin(t * 1.3); return s; },
+    sub(t) { t *= this.k; const s = trajet(t, this.K); s.phares = t < 1.7 ? 0 : t < 1.78 ? 0.8 : t < 1.9 ? 0.12 : 1; s.pitch *= 0.8; s.roll = -0.16 * lis(1.6, 3.2, t) * (1 - lis(4.2, 6, t)) + 0.02 * Math.sin(t * 1.3); return s; },
     apres(t) {
-      const s = this.sub(t), c = v3(tr(t, [[-1.2, 35.5, -3.4, 256.5], [0, 31.5, -4.4, 257], [1.5, 25.5, -6.9, 258], [3, 18.2, -9.6, 259], [4.5, 11.4, -14.8, 260.5], [6, 6.6, -22.6, 264.5], [7.5, 3, -33, 271]]));
+      const s = this.sub(t); t *= this.k; const c = v3(tr(t, [[-1.2, 35.5, -3.4, 256.5], [0, 31.5, -4.4, 257], [1.5, 25.5, -6.9, 258], [3, 18.2, -9.6, 259], [4.5, 11.4, -14.8, 260.5], [6, 6.6, -22.6, 264.5], [7.5, 3, -33, 271]]));
       const d = V(Math.sin(s.yaw), 0, Math.cos(s.yaw)); camera(c, s.p.clone().addScaledVector(d, 2).add(V(0, mix(0.9, -1.6, lis(2, 5, t)), 0)), 58);
     } };
 
@@ -116,7 +116,7 @@
     } };
 
   /* ===== o5 · l'œil : une fente dorée dans le noir, puis l'iris ===== */
-  PL.o5 = { dur: 6, jour: 0.05, vol: 0.10, soft: 0, sub: () => ({ p: V(120, -285, 545), yaw: 0.5, phares: 0 }), cache: true,
+  PL.o5 = { dur: 3.5, jour: 0.05, vol: 0.10, soft: 0, sub: () => ({ p: V(120, -285, 545), yaw: 0.5, phares: 0 }), cache: true,
     init() {
       const o = A.FA.oct; o.updateMatrixWorld(true); const e = (this.e = o.ab.eyes[0]), R = e.R; this.p = e.g.getWorldPosition(V()); this.d = V(0, 0, 1).transformDirection(e.g.matrixWorld);
       e.up.visible = e.lo.visible = false;
@@ -157,15 +157,15 @@
     },
     apres(t) {
       const e = this.e, ud = A.FA.oct.ab; subG.visible = false; ud.mats[0].emissiveIntensity *= 0.05; ud.mats[1].emissiveIntensity = 0.0008;
-      const fr = 0.012 * Math.sin(t * 17) * lis(0.7, 1.1, t) * (1 - lis(1.6, 2.4, t)), op = 0.10 * lis(0.7, 1.5, t) + 0.90 * lis(1.7, 4.7, t) + fr, ha = mix(-0.045, 0.64, op), ba = mix(-0.055, -0.68, op); this.h(ha); this.b(ba);
-      this.u.value.set(ha, ba, 0.02 + 1.85 * lis(1.7, 3.2, t) - 1.05 * lis(3.7, 5.3, t), (0.40 + 0.04 * op) * (1 + 0.05 * Math.sin(t * 2.1)));
-      this.ref.value = lis(2.6, 3.8, t); this.l.k = 0.05 + 0.95 * op; this.l.c = [190, 150, 96];
-      e.ball.quaternion.identity(); const D = this.d, cote = V(D.z, 0, -D.x), c = this.p.clone().addScaledVector(D, mix(13.4, 11.9, lis(0, 6, t))).addScaledVector(cote, mix(1.6, 0.7, t / 6)); c.y += mix(-0.5, 0.35, t / 6);
+      const fr = 0.012 * Math.sin(t * 17) * lis(0.8, 1.1, t) * (1 - lis(1.4, 1.8, t)), op = 0.08 * lis(0.85, 1.35, t) + 0.92 * lis(1.35, 2.5, t) + fr, ha = mix(-0.045, 0.64, op), ba = mix(-0.055, -0.68, op); this.h(ha); this.b(ba);
+      this.u.value.set(ha, ba, 0.02 + 1.85 * lis(1.35, 2.1, t) - 1.05 * lis(2.4, 3.3, t), (0.40 + 0.04 * op) * (1 + 0.05 * Math.sin(t * 2.1)));
+      this.ref.value = lis(1.75, 2.35, t); this.l.k = 0.05 + 0.95 * op; this.l.c = [190, 150, 96];
+      e.ball.quaternion.identity(); const D = this.d, cote = V(D.z, 0, -D.x), c = this.p.clone().addScaledVector(D, mix(13.4, 11.9, lis(0, 3.5, t))).addScaledVector(cote, mix(1.6, 0.7, t / 3.5)); c.y += mix(-0.5, 0.35, t / 3.5);
       camera(c, this.p.clone().add(V(0, 0.25, 0)), 46, 0.05);
     } };
 
   /* ===== o6 · L'Orque, toute petite, descend vers une lueur dorée ===== */
-  PL.o6 = { dur: 5, jour: 0.10, soft: 0,
+  PL.o6 = { dur: 5.45, jour: 0.10, soft: 0,
     init() {
       const x = 40, z = 470, y = AB.groundY(x, z); this.f = V(x, y + 3, z);
       this.l = AB.LUM.add({ p: this.f.clone().add(V(0, 3, 0)), r: 90, c: [260, 140, 34], k: 1, src: 7 });
@@ -180,7 +180,7 @@
     apres(t) {
       this.q.forEach((q, i) => this.a.met(i, q.x + Math.sin(t * 0.5 + q.ph) * 0.8, q.y - t * 0.7, q.z + Math.cos(t * 0.4 + q.ph) * 0.8, q.s, (0.25 + 0.75 * Math.pow(0.5 + 0.5 * Math.sin(t * (2 + q.w * 2) + q.ph * 3), 2)) * 0.9, 0)); this.a.fini();
       const g = this.f; camera(v3(tr(t, [[0, g.x - 19, g.y + 82, g.z - 47], [5, g.x - 17.5, g.y + 77, g.z - 43]])), v3(tr(t, [[0, g.x - 3, g.y + 24, g.z - 7], [5, g.x - 2, g.y + 17, g.z - 5]])), 48); this.h.quaternion.copy(E.camera.quaternion); this.h.position.copy(g);
-      this.h.material.uniforms.k.value = 0.9 + 0.1 * Math.sin(t * 1.7); fondu = 1 - lis(3.95, 4.9, t);
+      this.h.material.uniforms.k.value = 0.9 + 0.1 * Math.sin(t * 1.7); fondu = 1 - lis(4.45, 5.38, t);
     } };
 
   /* ---------- repérages : caméra libre (plongee.vue = { c, v, f, s }) ---------- */

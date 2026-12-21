@@ -1,7 +1,7 @@
 // Cale la v2 sur les vraies voix : mesure les fichiers son, retrouve où commence chaque temps, propose (ou écrit) les durées de temps.js.
-//   node voix.cjs <dossier|fichiers…> [--ecrire[=autre-temps.js]] [--avant=1.2] [--apres=1.6] [--seuil=-38]
+//   node voix.cjs <dossier|fichiers…> [--ecrire[=autre-temps.js]] [--avant=1.2] [--apres=1.6] [--seuil=-38] [--debuts=0,5.26,…]
 // Deux cas, reconnus tout seuls : un fichier par temps (01…20 dans le nom, dans l'ordre), ou un ou plusieurs longs fichiers mis bout à bout :
-// les silences sont alors répartis entre les temps d'après la longueur des textes (programmation dynamique), et le tableau est à relire.
+// les silences sont alors répartis entre les temps d'après la longueur des textes (approximatif : tableau à relire), sauf si --debuts donne le début exact de chaque phrase.
 const fs = require('fs'), path = require('path'), { spawnSync } = require('child_process');
 const FF = process.env.FF || 'C:/Users/louis/tools/ffmpeg-9.1-essentials_build/bin/ffmpeg.exe', src = path.join(__dirname, 'temps.js'), code = fs.readFileSync(src, 'utf8'), { TEMPS } = new Function(code + '; return { TEMPS };')();
 const opt = (n, d) => { const a = process.argv.find((x) => x.startsWith(`--${n}=`)); return a ? +a.split('=')[1] : d; }, AVANT = opt('avant', 1.2), APRES = opt('apres', 1.6), SEUIL = opt('seuil', -38);
@@ -10,8 +10,11 @@ if (!F.length) { console.error('aucun fichier son'); process.exit(1); }
 // les passages parlés d'un fichier, en secondes
 function parle(f) { const r = spawnSync(FF, ['-hide_banner', '-i', f, '-af', `silencedetect=n=${SEUIL}dB:d=0.16`, '-f', 'null', '-'], { encoding: 'utf8' }).stderr, h = [...r.matchAll(/time=(\d+):(\d+):([\d.]+)/g)].pop(); if (!h) throw new Error(f + ' illisible'); const dur = +h[1] * 3600 + +h[2] * 60 + +h[3], S = []; let t = 0;
   for (const m of r.matchAll(/silence_(start|end): (-?[\d.]+)/g)) { if (m[1] === 'start') { if (+m[2] - t > 0.05) S.push([t, +m[2]]); t = dur; } else t = +m[2]; } if (dur - t > 0.05) S.push([t, dur]); return { dur, S }; }
-const n = TEMPS.length, V = F.map((f) => ({ f, ...parle(f) })); let deb, fin, mode;
-if (V.length === n) { mode = 'un fichier par temps'; let t = 0; deb = []; fin = []; for (const v of V) { deb.push(t + v.S[0][0]); fin.push(t + v.S[v.S.length - 1][1]); t += v.dur; } }
+const n = TEMPS.length, V = F.map((f) => ({ f, ...parle(f) })), DEB = (process.argv.find((x) => x.startsWith('--debuts=')) || '').split('=')[1]; let deb, fin, mode;
+if (DEB) { mode = 'débuts donnés'; const S = []; let t = 0; for (const v of V) { v.S.forEach((s) => S.push([t + s[0], t + s[1]])); t += v.dur; } deb = DEB.split(',').map(Number); if (deb.length !== n) { console.error(`${deb.length} débuts pour ${n} temps`); process.exit(1); }
+  // la page bouge un souffle avant la phrase (0,2 s au plus, pris sur le silence qui précède) ; la voix d'un temps finit au dernier passage parlé avant le suivant
+  fin = deb.map((d, k) => k < n - 1 ? Math.min(deb[k + 1], Math.max(...S.filter((s) => s[0] < deb[k + 1] - 0.05).map((s) => s[1]))) : S[S.length - 1][1]); deb = deb.map((d, k) => k ? d - Math.min(0.2, (d - fin[k - 1]) / 2) : d); }
+else if (V.length === n) { mode = 'un fichier par temps'; let t = 0; deb = []; fin = []; for (const v of V) { deb.push(t + v.S[0][0]); fin.push(t + v.S[v.S.length - 1][1]); t += v.dur; } }
 else { mode = `${V.length} fichier(s) découpé(s) aux silences`; const S = []; let t = 0; for (const v of V) { v.S.forEach((s) => S.push([t + s[0], t + s[1]])); t += v.dur; } const m = S.length; if (m < n) { console.error(`${m} passages parlés pour ${n} temps : baisser le seuil (--seuil=-45)`); process.exit(1); }
   const poids = TEMPS.map((b) => b.texte.replace(/[^\p{L}\p{N}]/gu, '').length + 3 * (b.texte.match(/[,;:]/g) || []).length + 6 * (b.texte.match(/[.!?…]/g) || []).length), tot = poids.reduce((a, b) => a + b), tv = S[m - 1][1] - S[0][0];
   // coût d'attribuer les passages i..j-1 au temps k : écart à la durée attendue, moins le silence qui suit
