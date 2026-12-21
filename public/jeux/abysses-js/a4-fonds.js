@@ -233,8 +233,8 @@
       const spots = M.eclats;
       spots.forEach((s, i) => {
         const y = AB.groundY(s[0], s[1]) + s[2], m = new T.Mesh(eg, em); m.position.set(s[0], y, s[1]);
-        const h = new T.Sprite(new T.SpriteMaterial({ map: halo, blending: T.AdditiveBlending, depthWrite: false, transparent: true, fog: false, color: new T.Color(1.6, 1.3, 0.8) })); h.scale.setScalar(7); m.add(h);
-        scene.add(m); G.eclats.push({ m, x: s[0], y, z: s[1], pris: false, i });
+        const h = new T.Sprite(new T.SpriteMaterial({ map: halo, depthWrite: false, transparent: true, fog: false, color: new T.Color(2.3, 1.75, 0.55) })); h.scale.setScalar(7);      // posé sur l'eau, pas ajouté : sur le bleu, une lueur dorée additionnée vire au rose m.add(h);
+        scene.add(m); G.eclats.push({ m, x: s[0], y, z: s[1], x0: s[0], y0: y, z0: s[1], pris: false, i });
       });
       G.eclatLight = new T.PointLight(0xffc860, 0, 30, 1.5); scene.add(G.eclatLight);
     }

@@ -230,7 +230,7 @@
       const bat = new T.Mesh(new T.SphereGeometry(0.078 * hB, 20, 14), ballMat); bat.position.y = (-BG.top + 0.12) * hB; sw.add(bat);
       beams.push(bell);
       const by = y + yB + bat.position.y, src = AB.LUM.add({ p: new T.Vector3(x, by, z), c: [1.0, 0.76, 0.44].map((c) => c * 1.3 * hB * hB), r: AB.clamp(hB * 8, 42, 115), a: [0, -1, 0], cos: 0.05 });
-      Wd.bells.push({ sw, bat, x, z, y: by, H, hB, i, t: -9, src });
+      Wd.bells.push({ sw, bat, x, z, y: by, H, hB, i, t: -9, src, ry });
     }
     const wall = new T.Mesh(toGeo(B), stone); wall.castShadow = wall.receiveShadow = true; scene.add(wall); Wd.wall = wall;
     for (const m of beams) { m.castShadow = true; m.receiveShadow = true; }

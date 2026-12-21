@@ -511,15 +511,27 @@ Ce fichier donne le contexte du projet à Claude Code. Le reste de la doc est da
   **Le cadeau du 25 décembre** (demande du commanditaire, 20/12) : ouvert le 25 à 9 h, ou dès la victoire de la porte 24 (demande du commanditaire, 21/12), à qui a rapporté les 24 éclats (`ABYSSES` dans `src/games/index.js`,
   `needShards` vérifié par `isUnlocked` ; avant, `openGame` dit combien il en manque). Où : talon « Le cadeau des 24 éclats » du jour 25 de l'accueil
   (sinon « Il t'en manque N » et la carte de la quête), bouton « Plonger sous la banquise » à la fin du film final (`dive` / `onDive` de `FilmPlayer.jsx`),
-  classement dans la rubrique « Décembre » dès le 25, même sans les éclats (`JEUX.abysses` = 7 800). Pas une porte : ni essais officiels ni éclats.
+  classement dans la rubrique « Décembre » dès le 25, même sans les éclats (`JEUX.abysses` = 8 500). Pas une porte : ni essais officiels ni éclats.
   La « Balade libre » n'envoie pas de score (sans limite d'air, elle finirait au maximum). Verrou côté site seulement : l'adresse directe reste ouverte.
   Exploration sous-marine en 3D réaliste (three.js r149 du site, aucun modèle ni texture importés, rien de repris d'un jeu existant : seulement le principe
   d'une plongée d'exploration). On pilote « L'Orque » (petit sous-marin d'exploration à la livrée d'orque, Flocon aux commandes ; « La Bulle » jaune du début reste en `?sub=0`) de la surface (−0 m) aux abysses (−320 m) :
-  observer 13 choses (rester à portée, bien en face, 1,8 s : fiche + points), retrouver les 12 éclats, descendre le plus bas possible ; 5 min d'air
+  photographier 13 choses (voir plus bas), retrouver les 12 éclats (ils viennent au sous-marin à moins de 8 m), descendre le plus bas possible ; 4 min 20 d'air, décompté une fois sous l'eau
   (+8 s par éclat, `AIR_ECLAT`, depuis le 21/12 : chercher, c'est aussi pouvoir descendre plus bas) ; **sonar** (R, bouton « Sonar » du téléphone, `sonar()` / `majSonar()` :
-  pendant 6 s un repère avec sa distance sur chaque éclat à 160 m et chaque observation à 220 m, 12 s de recharge ; on se perdait dans le noir),
+  pendant 6 s un repère qui nomme sans dévoiler (`ECHO` : « grand animal », « des os »…) et sa distance, pour chaque éclat à 160 m et chaque sujet à 220 m, même derrière soi (◀ ▶) ; 12 s de recharge ; on se perdait dans le noir),
   ou « Balade libre ». Ambiance voulue par le commanditaire (12/12) : sombre, et tout ce qui luit ressort (`JOUR` = 0,6 dans `a5-jeu.js` : jour bas de nuit polaire ;
-  noir vers 130 m), créatures spectaculaires. Score = observations (100 à 1 000) + éclats (150, 200 sous 150 m) + 2 par mètre de profondeur ; `postMessage` `30years:start` / `30years:score` (`?id=`).
+  noir vers 130 m), créatures spectaculaires. Score = photos (100 à 1 000) + éclats (150, 200 sous 150 m) + 2 par mètre de profondeur + 2 par seconde d'air rapportée (seulement si l'on remonte de soi-même ou si tout est trouvé) ; `postMessage` `30years:start` / `30years:score` (`?id=`).
+  **Refonte du 21/12 au soir** (demande du commanditaire, « Oui, tout », après le bilan `rendu/abysses/BILAN.md` du PC) :
+  - *La photo* (`voit` / `photo` / `cadre` / `prendre` dans `a5-jeu.js`) : il faut vraiment voir le sujet (à l'écran, pas derrière le sous-marin, le relief, un rocher, un pilier ni un iceberg : `libre`),
+    1,3 s dans le viseur. Au déclic la caméra le cadre 2 s (`Ph` ; cétacés et squelette de profil, cloche dans son arche, œil du Kraken ; écran debout : sujet dans le haut), le temps et l'air ralentissent, une lampe l'éclaire
+    s'il fait noir (`nv` : une lumière de `AB.LUM` que le halo de l'eau ignore, sinon l'image blanchit ; force par sujet : `ECLAIRAGE`). L'image va sur la fiche, dans le carnet (un album : J, P ou Échap, qui met l'air en pause ;
+    indices `INDICES` pour le reste) et sur l'écran de fin. Tout reste dans la page : rien n'est envoyé ni enregistré. Le Kraken se photographie à moins de 95 m, œil ouvert.
+  - *Le fil* (`a6b-guirlande.js`) : la guirlande tombée du village va du trou de départ à l'antre en passant entre les cloches et devant le squelette ; une ampoule tous les 15 m, une lueur qui court vers le bas, trois vraies lampes au plus.
+    La flèche suit `FIL` (carillon, cachalot s'il est par là, squelette, Kraken), puis les éclats, puis le reste ; en remontée ou à moins de 30 s d'air, elle mène au trou le plus proche (`TROUS`, deux ajoutés au-dessus du canyon et de l'antre).
+  - *Début et fin* : départ en surface face au village (déplacé dans l'axe du canyon, sapin illuminé), première photo, « X pour plonger ». Alerte à 30 s, bips à 10 s ; revenir en surface après −60 m termine la plongée (4 s pour changer d'avis), tout trouver aussi (`finish(true)`).
+    Balade libre : bouton « Terminer ». Une plongée dure 6 min au plus.
+  - *Kraken* : ventouses qui s'allument du bout des bras vers la tête (`uOct.w`), œil plus lumineux, battement de cœur sourd (`FA.eveil`).
+  - *Coulée* : elle glisse le long des pentes et ne s'arrête que sur du plat. Halo des éclats posé sur l'eau et non additionné (doré, il virait au rose sur le bleu).
+  - *Bugs corrigés* : dans `setI` (`a3b-especes.js`), l'échelle écrasait la position : tous les manchots et les poissons étaient au même point, hors de l'eau. `#boutons { display: grid }` l'emportait sur `.tac` : boutons tactiles visibles à la souris.
   Scripts, dans l'ordre : `a1-moteur.js` (le modèle de l'eau branché dans le « brouillard » de three.js : `fogColor` = (jour, caustiques, libre), `fogDensity` = le temps ;
   absorption rouge → vert → bleu avec la profondeur (`abAbsorb`), couleur de l'eau selon la direction (`abWater`), caustiques sur tout ce que le soleil éclaire (`abSun`),
   image en haute dynamique, halo, tons ACES) ; `a2-eau.js` (surface vue du dessous avec réfraction et réflexion totale, plaques de banquise et icebergs qui laissent
@@ -528,7 +540,7 @@ Ce fichier donne le contexte du projet à Claude Code. Le reste de la doc est da
   rorqual bleu de 28 m, méduses géantes, et le Kraken : une pieuvre à l'échelle 3,2 (bras de 110 m animés dans le shader, ventouses qui luisent) dont l'œil de 11 m
   (`F.oeil` : iris doré et pupille en barre calculés dans le shader, paupières) s'ouvre à moins de 200 m, cligne, suit le sous-marin et se rétracte sous les phares ;
   le fond s'aplanit autour de son antre (`calm` dans `AB.depthAt`) pour qu'on le voie de loin ; leurs trajets : `buildFauna`) ; `a4-fonds.js` (relief `AB.depthAt`, rochers, varech, anémones, lampes des abysses,
-  cheminées, squelette de baleine, éclats) ; `a6a-carillon.js` (le carillon englouti, voir « Rendu réaliste » plus bas) ; `a6-merveilles.js` (poussières d'or du carillon, chaînes de salpes
+  cheminées, squelette de baleine, éclats) ; `a6a-carillon.js` (le carillon englouti, voir « Rendu réaliste » plus bas) ; `a6b-guirlande.js` (le fil) ; `a6-merveilles.js` (poussières d'or du carillon, chaînes de salpes
   lumineuses en pleine eau, archipel vu de la surface, balancement et sonnerie des cloches) ; `a7-sousmarins.js` (trois autres sous-marins proposés le 12/12, le commanditaire n'aimant pas « La Bulle » : L'Orque, La Raie, Le Scaphandre ;
   il a choisi L'Orque, modèle par défaut ; `?sub=0|2|3` pour les autres ; phares communs : `AB.subEquip` ; le pilote `pilote()` est Flocon, en vrai manchot depuis le 14/12, voir « Rendu réaliste » : on le voit de face sur l'écran d'accueil) ; `a5-jeu.js` (sous-marin, phares, commandes clavier / souris / tactile, carnet, score, son synthétisé) ; `a9-studio.js`
   (`?studio=baleine|cachalot|orque|narval|manchot|poisson|pieuvre&cam=x,y,z,tx,ty,tz&w=lacet,tangage,roulis` : un animal seul, image fixe).
@@ -538,7 +550,7 @@ Ce fichier donne le contexte du projet à Claude Code. Le reste de la doc est da
   Commandes et plongée refaites le 12/12 (demande du commanditaire) : touches repérées par leur place (`e.code`) : Z Q S D ou flèches, E / A (ou Espace / C) pour monter
   et descendre à la main, X : coulée, V : remontée, Maj : turbo, L : phares ; téléphone : manette à gauche, à droite Monter, Couler et Turbo qui restent enclenchés
   (on peut donc couler et accélérer à la fois) et Phares. Ballasts `P.ball` (−1 coulée, 0 stable, +1 remontée, `ballast()`, pastille `#ball`) : ils s'arrêtent seuls
-  au fond, sous la glace ou en surface. Caméra : au-dessus et tournée vers le fond en coulée, dessous et tournée vers la surface en remontée (`P.vs`), champ qui
+  sur un fond plat, sous la glace ou en surface. Caméra : au-dessus et tournée vers le fond en coulée, dessous et tournée vers la surface en remontée (`P.vs`), champ qui
   s'élargit avec la vitesse, légère inclinaison en virage, secousse et bruit de coque aux chocs (`choc()`). Collisions : fond, glace (plafond dessous, mur en surface :
   `W.floeAt`), icebergs, rochers, cheminées, cloches, grands animaux (trois boules le long du corps), manteau du Kraken. Bulles (`bulles()`) : sillage et purge des ballasts.
   Les données lourdes d'un animal sont dans `objet.ab` (jamais dans `userData`, que `clone()` recopie en JSON). Console `window.abysses` : `state()`, `goto(x, y, z, cap)`,

@@ -34,7 +34,7 @@
   #fiche b { display: block; font: 700 21px/1.15 Fraunces, serif; color: var(--or); } #fiche em { display: block; font: italic 13px Lora, serif; opacity: 0.75; margin: 2px 0 6px; } #fiche span { font-size: 14px; line-height: 1.45; display: block; } #fiche u { text-decoration: none; display: block; margin-top: 6px; font-weight: 600; color: var(--or); }
   @keyframes pop { from { opacity: 0; transform: translateY(14px) scale(0.96); } }
   /* pendant la photo : l'interface s'efface, un viseur la remplace */
-  #hud > * { transition: opacity 0.2s; } #hud.photo > *:not(#fiche):not(#viseur):not(#flash) { opacity: 0 !important; }
+  #hud > * { transition: opacity 0.2s; } #hud.pause > * { opacity: 0 !important; } #hud.photo > *:not(#fiche):not(#viseur):not(#flash) { opacity: 0 !important; }
   #viseur { inset: 0; opacity: 0; } #hud.photo #viseur { opacity: 1; }
   #viseur i { position: absolute; width: 44px; height: 44px; border: 2px solid rgba(255, 255, 255, 0.75); }
   #viseur i:nth-child(1) { left: 12%; top: 12%; border-right: 0; border-bottom: 0; } #viseur i:nth-child(2) { right: 12%; top: 12%; border-left: 0; border-bottom: 0; }
@@ -69,16 +69,26 @@
   #liste { text-align: left; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(290px, 100%), 1fr)); gap: 9px; margin: 0 0 14px; } #liste div { display: flex; gap: 12px; align-items: center; background: rgba(223, 243, 255, 0.08); border-radius: 12px; padding: 10px 12px; font-size: 13px; line-height: 1.38; }
   #liste p { margin: 0; font-size: 13px; line-height: 1.38; opacity: 1; } #liste img, #liste s { width: 92px; height: 69px; flex: none; border: 3px solid #f4f1e8; border-bottom-width: 9px; border-radius: 2px; } #liste s { box-sizing: border-box; width: 98px; height: 81px; display: flex; align-items: center; justify-content: center; border-color: rgba(223, 243, 255, 0.22); text-decoration: none; font: 700 26px Fraunces, serif; opacity: 0.6; }
   #liste div.non p { font-style: italic; opacity: 0.72; } #liste b { display: block; color: var(--or); font: 700 16px Fraunces, serif; } #liste i { display: block; opacity: 0.7; font-size: 12px; }
+  #fin .carte { width: min(860px, 100%); margin: auto; }
+  #finPhotos { display: flex; flex-wrap: wrap; gap: 10px 9px; justify-content: center; margin: 0 0 12px; } #finPhotos figure { margin: 0; width: 104px; background: #f4f1e8; padding: 5px 5px 4px; border-radius: 3px; transform: rotate(var(--r, 0deg)); box-shadow: 0 3px 12px rgba(0, 0, 0, 0.5); }
+  #finPhotos img { display: block; width: 100%; } #finPhotos s { display: flex; aspect-ratio: 4 / 3; align-items: center; justify-content: center; background: rgba(4, 18, 32, 0.9); color: rgba(223, 243, 255, 0.5); text-decoration: none; font: 700 24px Fraunces, serif; } #finPhotos figcaption { font: 600 10px/1.2 Inter, sans-serif; color: #2a2418; margin-top: 4px; min-height: 12px; } #finPhotos .non { background: rgba(223, 243, 255, 0.16); box-shadow: none; } #finPhotos .non figcaption { color: inherit; opacity: 0.5; }
   #choixSub { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 0 0 10px; }
   @media (pointer: fine) { .tac { display: none !important; } }
-  @media (max-width: 560px) { #prof { font-size: 27px; } .pill { padding: 6px 10px; font-size: 13px; } #cap { bottom: 160px; } }
+  @media (max-width: 560px) { #prof { font-size: 27px; } .pill { padding: 6px 10px; font-size: 13px; } #finPhotos figure { width: 74px; } #finPhotos figcaption { display: none; } }
+  @media (max-height: 480px) { #finPhotos { gap: 6px; } #finPhotos figure { width: 62px; } #finPhotos figcaption { display: none; } table.sc td { padding: 3px 8px; } }
+  /* téléphone : la fiche passe entre la manette et les boutons (couché) ou au-dessus d'eux (debout) */
+  @media (pointer: coarse) {
+    #cap { max-width: calc(100vw - 340px); } #hud:has(#fiche:not([hidden])) #cap { opacity: 0; }
+    #fiche { left: calc(max(18px, env(safe-area-inset-left)) + 138px); right: calc(max(16px, env(safe-area-inset-right)) + 152px); width: auto; max-width: 430px; padding: 10px 13px; } #fiche img { width: 116px; } #fiche b { font-size: 18px; } #fiche span { font-size: 12.5px; }
+  }
+  @media (pointer: coarse) and (orientation: portrait) { #toast { top: calc(max(12px, env(safe-area-inset-top)) + 92px); max-width: 82vw; } #cap { left: max(14px, env(safe-area-inset-left)); bottom: 168px; transform: none; max-width: none; } #fiche { left: 12px; right: 12px; bottom: 262px; max-width: none; } }
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
 <div id="hud" hidden>
   <div class="tl"><div id="prof">0<small>m</small></div><div id="zone">La lumière</div><div id="ball" class="pill">● Stable</div><div id="jauge"><i></i></div></div>
-  <div class="tr"><span class="pill" id="temps">5:00</span><span class="pill or" id="ecl">✦ 0/12</span><button class="pill" id="bCarnet">Carnet 0/13</button></div>
+  <div class="tr"><button class="pill" id="bTerminer" hidden>Terminer</button><span class="pill" id="temps">4:20</span><span class="pill or" id="ecl">✦ 0/12</span><button class="pill" id="bCarnet">Carnet 0/13</button></div>
   <div id="viseur"><i></i><i></i><i></i><i></i></div><div id="flash"></div>
   <div id="scan" hidden><svg viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="42"/><circle id="scanArc" cx="50" cy="50" r="42"/></svg><div id="scanNom">Photo…</div></div>
   <div id="fiche" hidden></div>
@@ -91,16 +101,18 @@
 <div id="titre" class="ecran"><div class="carte">
   <h1>Sous la banquise</h1>
   <p class="it">Une plongée sous la nuit polaire, des derniers rayons jusqu'au noir des abysses.</p>
-  <p>Observe ce qui vit et ce qui luit (approche-toi, garde-le bien en face), retrouve les 12 éclats tombés à la mer, cherche le carillon englouti… et ce qui dort tout en bas. Tu as 5 minutes d'air, et chaque éclat t'en redonne 8 secondes. Perdu ? Le sonar montre ce qui reste à trouver autour.</p>
-  <p class="touches" id="aide">Z Q S D ou flèches : avancer, tourner · E / A : monter, descendre · X : coulée · V : remontée · Maj : turbo · L : phares · R : sonar · souris : regarder autour</p>
+  <p>Photographie ce qui vit et ce qui luit (approche-toi, garde-le bien en face), retrouve les 12 éclats tombés à la mer, et suis la guirlande du village jusqu'au carillon englouti… puis jusqu'à ce qui dort tout en bas. Un peu plus de 4 minutes d'air, 8 secondes de plus par éclat ; remonte avant la fin, l'air qui reste rapporte des points.</p>
+  <p class="touches" id="aide">Z Q S D ou flèches : avancer, tourner · E / A : monter, descendre · X : coulée · V : remontée · Maj : turbo · L : phares · R : sonar · J : carnet et pause · souris : regarder autour</p>
   <button class="go" id="bPlonger" disabled>Préparation de la plongée…</button><button class="go alt" id="bBalade" hidden>Balade libre, sans chrono</button>
 </div></div>
 <div id="fin" class="ecran" hidden><div class="carte">
   <h2 id="finTitre">Retour à la surface</h2>
+  <div id="finPhotos"></div>
   <table class="sc" id="finTable"></table>
+  <p class="it" id="finReste"></p>
   <button class="go" id="bRejouer">Replonger</button><button class="go alt" id="bLibre">Balade libre</button>
 </div></div>
-<div id="carnet" class="ecran" hidden><div class="carte"><h2>Le carnet de plongée</h2><div id="liste"></div><button class="go" id="bFermer">Reprendre</button></div></div>
+<div id="carnet" class="ecran" hidden><div class="carte"><h2>Le carnet de plongée</h2><div id="liste"></div><button class="go" id="bFermer">Reprendre la plongée</button><button class="go alt" id="bFinir">Terminer</button></div></div>
 <script src="lib/three.min.js"></script>
 <script src="abysses-js/a1-moteur.js"></script>
 <script src="abysses-js/a2-eau.js"></script>

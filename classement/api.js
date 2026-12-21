@@ -46,7 +46,7 @@ const JEUX = {
     livraisons: 8000, blindtest: 5000, 'train-tri': 8000, 'regate-colis': 90000, 'vol-nord': 20000, 'lanternes-fort': 3000, golem: 9000,
     // porte 16, « Le village en devinettes » : 1 000 (énigmes) + 125 (flocons gardés) + 360 (chrono) au plus
     enigmes: 1600,
-    abysses: 7800, // Sous la banquise : 13 observations (4 700) + 12 éclats (2 400) + 2 par mètre jusqu'à 320 m
+    abysses: 8500, // Sous la banquise : 13 photos (4 700) + 12 éclats (2 400 au plus) + 2 par mètre jusqu'à 320 m + 2 par seconde d'air rapportée (356 s au plus)
     chute: 11000, // La chute de l'Étoile : au plus ~10 330 (40 voiles en piqué, série de 40, 156 paillettes, 28 lanternes, tous les frôlés, lumière, cime, temps)
     chut: 5000, // Chut, le Golem dort : 4 salles (1 200) + jamais vu (600) + 16 paillettes (800) + 3 cœurs (600) + 3 par seconde sous 5 min
     // « Relais Express », grand jeu de décembre (jour à choisir) : le robot expert fait ~10 000 à 12 000 (tous les clients,
