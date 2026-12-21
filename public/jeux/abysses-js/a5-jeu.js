@@ -28,7 +28,7 @@
     surface: 'Là-haut, hors de l’eau.', carillon: 'Suis la guirlande : ses lumières y mènent.', pieuvre: 'Tout au bout de la guirlande.', cheminees: 'Une lueur orange au fond, à l’opposé du Kraken.', squelette: 'Tout blanc, posé au fond, au bord de la guirlande.',
   };
   const TAILLE = { baleine: 8, cachalot: 9, orque: 4.5, narval: 3.2, manchot: 1.7, poisson: 6, meduse: 3, rorqual: 15, surface: 190, carillon: 12, pieuvre: 15, cheminees: 10, squelette: 9 };
-  const ECLAIRAGE = { cachalot: 5, rorqual: 3.5, pieuvre: 1.9, carillon: 0.25, squelette: 0.5, cheminees: 0.45 };      // la lumière de la photo, selon la clarté du sujet
+  const ECLAIRAGE = { cachalot: 5, rorqual: 3.5, pieuvre: 1.9, carillon: 0.25, squelette: 0.5, cheminees: 0.45, meduse: 0.015 };      // la lumière de la photo, selon la clarté du sujet
   const ECHO = { baleine: 'grand animal', cachalot: 'grand animal', rorqual: 'très grand animal', orque: 'une bande', narval: 'une bande', manchot: 'une bande', poisson: 'un banc', meduse: 'ça flotte', surface: 'là-haut', carillon: 'des lumières', pieuvre: '???', cheminees: 'de la chaleur', squelette: 'des os' };
   // le fil de la plongée : la flèche mène d'une merveille à la suivante, dans cet ordre
   // l'eau libre : là où l'on peut faire surface (les deux derniers au-dessus du canyon et de l'antre, pour pouvoir remonter du Kraken)
@@ -286,16 +286,25 @@
      l'image prise à cet instant va sur la fiche et dans le carnet. */
   const Ph = { on: false, t: 0, D: 2.1, w: 0, rot: 0, dy: 0, id: '', g: null, C: new T.Vector3(), L: new T.Vector3(), o: { ref: new T.Vector3(), p: new T.Vector3() }, u: new T.Vector3(), c: new T.Vector3(), fov: 40, prise: false, lum: null }, vH = new T.Vector3(0, 1, 0);
   // le voit-on vraiment ? à l'écran, pas derrière le sous-marin, ni derrière le relief ou un iceberg (`tgt.p` : où il est)
+  const taille = (id, o) => TAILLE[id] * (id === 'meduse' ? o.k || 1 : 1);
   function voit(id) {
-    const c = E.camera, s = TAILLE[id], a = pr1.copy(tgt.p).project(c); if (a.z > 1 || Math.abs(a.x) > 0.84 || Math.abs(a.y) > 0.84) return false; if (id === 'surface') return true; if (P.surf) return false;
+    const c = E.camera, s = taille(id, tgt), a = pr1.copy(tgt.p).project(c); if (a.z > 1 || Math.abs(a.x) > 0.84 || Math.abs(a.y) > 0.84) return false; if (id === 'surface') return true; if (P.surf) return false;
     const dc = tgt.p.distanceTo(c.position), h = Math.tan(c.fov * Math.PI / 360), b = pr2.copy(P.pos).project(c), rs = 1.35 / (P.pos.distanceTo(c.position) * h), rt = s / (dc * h);
     if (Math.hypot((a.x - b.x) * c.aspect, a.y - b.y) + rt * 0.55 < rs) return false;
-    return libre(c.position, tgt.p, s);
+    return libre(c.position, tgt.p, s, id);
   }
   // rien entre deux points : ni relief, ni iceberg (on s'arrête à `s` mètres du second)
-  function libre(a, b, s) {
-    const n = 7, end = Math.max(0.2, 1 - s / a.distanceTo(b)); for (let i = 0; i <= n; i++) { pr2.copy(a).lerp(b, (i / n) * end); if (pr2.y < AB.groundY(pr2.x, pr2.z) - 0.6) return false; for (const q of W.bergs) if (pr2.y > q.bottom * 0.8 && Math.hypot(pr2.x - q.x, pr2.z - q.z) < q.r * 0.75) return false; for (const r of G.rocks) if (Math.abs(pr2.x - r.x) < r.r && Math.abs(pr2.z - r.z) < r.r && Math.abs(pr2.y - r.y) < r.r) return false; if (i < n) for (const q of MV.piers) if (Math.abs(pr2.x - q.x) < q.r && Math.abs(pr2.z - q.z) < q.r && Math.abs(pr2.y - q.y) < q.r * 1.6) return false; }
+  function libre(a, b, s, id) {
+    const n = 10, end = Math.max(0.2, 1 - s / a.distanceTo(b)); for (let i = 0; i <= n; i++) { pr2.copy(a).lerp(b, (i / n) * end); if (pr2.y < AB.groundY(pr2.x, pr2.z) - 0.6) return false; for (const q of W.bergs) if (pr2.y > q.bottom * 0.8 && Math.hypot(pr2.x - q.x, pr2.z - q.z) < q.r * 0.75) return false; for (const r of G.rocks) if (Math.abs(pr2.x - r.x) < r.r && Math.abs(pr2.z - r.z) < r.r && Math.abs(pr2.y - r.y) < r.r) return false; if (i < n) for (const q of MV.piers) if (Math.abs(pr2.x - q.x) < q.r && Math.abs(pr2.z - q.z) < q.r && Math.abs(pr2.y - q.y) < q.r * 1.6) return false;
+      if (id !== 'carillon') for (const q of MV.bells) if (Math.hypot(pr2.x - q.x, pr2.y - q.y - q.H * 0.1, pr2.z - q.z) < q.H * 0.36) return false; }      // une cloche et son arche
     return true;
+  }
+  // ce qui gâche un cadrage (0 : rien) : le sous-marin trop près ou dans le champ, la caméra dans un iceberg, quelque chose devant le sujet
+  function gene(id) {
+    const C = Ph.C, ds = C.distanceTo(P.pos), demi = Math.atan(Math.tan(Ph.fov * Math.PI / 360) * Math.min(4 / 3, E.camera.aspect)); let m = ds < 6 ? 4 : 0;
+    const ang = pr1.copy(Ph.L).sub(C).angleTo(pr2.copy(P.pos).sub(C)), bord = demi + Math.atan(2.4 / ds); if (ds < 40 && ang < bord) m += (1 - ang / bord) * (ds < C.distanceTo(Ph.L) ? 4 : 1.5) + (ds < 13 ? 0.6 : 0);      // devant le sujet, c'est pire qu'au bord
+    for (const q of W.bergs) if (C.y > q.bottom - 1 && Math.hypot(C.x - q.x, C.z - q.z) < q.r + 1.5) m += 4;
+    return libre(C, Ph.o.p, taille(id, Ph.o) * 0.6, id) ? m : m + 3;
   }
   function photo(g) {
     Object.assign(Ph, { on: true, t: 0, w: 0, id: g.id, g, prise: false, dy: innerHeight > innerWidth ? 0.4 : 0 }); Ph.o.ref.copy(tgt.p); Ph.o.p.copy(tgt.p); Ph.u.copy(P.pos).sub(tgt.p); if (Ph.u.lengthSq() < 0.01) Ph.u.set(0, 0, -1);
@@ -303,15 +312,16 @@
     const a0 = Math.atan2(Ph.u.x, Ph.u.z), d0 = Ph.u.length(), ess = []; let an = null, bd = 1e9; for (const a of FA.animals) if (a.nom === g.id) { const d = a.piv.position.distanceTo(tgt.p); if (d < bd) { bd = d; an = a; } }
     if (g.id === 'carillon') { let c = MV.bells[0]; for (const q of MV.bells) if (pr1.set(q.x, q.y, q.z).distanceTo(tgt.p) < pr2.set(c.x, c.y, c.z).distanceTo(tgt.p)) c = q; const q = Math.cos(a0 - c.ry) >= 0 ? 0 : Math.PI; for (const e of [0.3, -0.3, 0.6, -0.6, Math.PI + 0.3, Math.PI - 0.3]) ess.push(c.ry + q + e - a0); }      // la cloche se prend de face, dans son arche
     if (g.id === 'squelette') { const h = G.bones.rotation.y, q = Math.cos(a0 - h) >= 0 ? 0 : Math.PI; ess.push(h + q + 0.3 - a0, h + q - 0.3 - a0, h + Math.PI - q - a0); }      // couché : on le prend par le travers
-    if (an) { pr1.set(0, 0, 1).applyQuaternion(an.piv.quaternion); const h = Math.atan2(pr1.x, pr1.z), cote = Math.sin(a0 - h) >= 0 ? 1 : -1; ess.push(h + cote * 1.12 - a0, h - cote * 1.12 - a0); }
-    if (d0 < TAILLE[g.id] * 2.1 + 5) ess.push(0.95, -0.95); ess.push(0); Ph.rot = 0;
-    for (const r of ess) { Ph.rot = r; cadre(0); if (Ph.C.distanceTo(P.pos) > 6 && libre(Ph.C, Ph.o.p, TAILLE[g.id] * 0.6)) break; }
+    if (an) { pr1.set(0, 0, 1).applyQuaternion(an.piv.quaternion); const h = Math.atan2(pr1.x, pr1.z), cote = Math.sin(a0 - h) >= 0 ? 1 : -1; ess.push(h + cote * 1.12 - a0, h - cote * 1.12 - a0, h + cote * 1.75 - a0, h - cote * 1.75 - a0, h + cote * 0.5 - a0); }
+    if (d0 < taille(g.id, tgt) * 2.1 + 5) ess.push(0.95, -0.95); ess.push(0, 0.95, -0.95, 1.5, -1.5, 2.1, -2.1, 2.8); if (g.id === 'pieuvre' || g.id === 'surface') ess.length = 0;
+    let mieux = 0, mp = 1e9; for (const r of ess) { Ph.rot = r; cadre(0); const m = gene(g.id); if (m < mp) { mp = m; mieux = r; } if (!m) break; } Ph.rot = mieux;
     $('hud').classList.add('photo'); $('scan').hidden = true; Son.declic(); cadre(0);
   }
   // où se met la caméra, ce qu'elle regarde, sa focale
   function cadre(dt) {
-    const id = Ph.id, s = TAILLE[id], T0 = Ph.o.p, asp = Math.min(1, E.camera.aspect * 0.95); Ph.g.get(Ph.o); Ph.o.ref.copy(T0); let D;
+    Ph.g.get(Ph.o); const id = Ph.id, s = taille(id, Ph.o), T0 = Ph.o.p, asp = Math.min(1, E.camera.aspect * 0.95); Ph.o.ref.copy(T0); let D;
     if (id === 'pieuvre') {      // l'œil le plus proche, un peu de trois quarts, avec le front et les bras
+      FA.oct.ab.blink = 0; FA.oct.ab.next = Math.max(FA.oct.ab.next, time + 2);      // il ne cligne pas pendant la photo
       let bd = 1e9; for (const e of FA.oct.ab.eyes) { e.g.getWorldPosition(pr1); const d = pr1.distanceTo(P.pos); if (d < bd) { bd = d; Ph.L.copy(pr1); pr2.set(0, 0, 1).applyQuaternion(e.g.getWorldQuaternion(qv4)); } }
       pr1.set(0, 0, 1).applyQuaternion(FA.oct.getWorldQuaternion(qv4)); Ph.u.copy(pr2).addScaledVector(pr1, 0.75).setY(0.10).normalize(); D = 40; Ph.C.copy(Ph.L).addScaledVector(Ph.u, D);
     } else if (id === 'surface') { Ph.L.copy(T0).setY(T0.y * 0.62); Ph.u.copy(T0).sub(P.pos).setY(0).normalize(); D = P.pos.distanceTo(T0); Ph.C.copy(P.pos).addScaledVector(Ph.u, 24); Ph.C.y = 3; }

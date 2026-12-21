@@ -339,10 +339,10 @@
     // cachalots : ils plongent du crépuscule vers les abysses
     add(get('cachalot'), { nom: 'cachalot', cx: 30, cz: 430, rx: 170, rz: 150, d0: 70, d1: 150, v: 2.6, freq: 0.8, clear: 14 });
     add(clone('cachalot'), { nom: 'cachalot', cx: -60, cz: 520, rx: 150, rz: 110, d0: 120, d1: 120, v: 2.3, freq: 0.8, clear: 14, scale: 0.86 });
-    // orques : une troupe rapide le long de la banquise
-    for (let i = 0; i < 5; i++) add(i ? clone('orque') : get('orque'), { nom: 'orque', cx: -30, cz: 130, rx: 200, rz: 170, d0: 7, d1: 16, dn: 3, v: 5.2, freq: 2.2, scale: 0.8 + ((i * 7) % 5) * 0.07, off: [(i % 2 ? 1 : -1) * (3 + i * 2.2), -i * 0.8, -i * 4.5], link: i ? FA.animals.length - i : undefined, lag: i * 0.012 });
+    // orques : une troupe rapide le long de la banquise (ronde déplacée le 21/12 : elle traversait trois icebergs)
+    for (let i = 0; i < 5; i++) add(i ? clone('orque') : get('orque'), { nom: 'orque', cx: -70, cz: 190, rx: 200, rz: 170, d0: 7, d1: 16, dn: 3, v: 5.2, freq: 2.2, scale: 0.8 + ((i * 7) % 5) * 0.07, off: [(i % 2 ? 1 : -1) * (3 + i * 2.2), -i * 0.8, -i * 4.5], link: i ? FA.animals.length - i : undefined, lag: i * 0.012 });
     // narvals : sous la glace, près des trous
-    for (let i = 0; i < 6; i++) add(i ? clone('narval') : get('narval'), { nom: 'narval', cx: 150, cz: -110, rx: 80, rz: 64, d0: 5, d1: 12, dn: 2, v: 2.6, freq: 1.8, scale: 0.9 + (i % 3) * 0.08, off: [(i % 2 ? 1 : -1) * (1.5 + i), -i * 0.5, -i * 2.6], link: i ? FA.animals.length - i : undefined, lag: i * 0.02 });
+    for (let i = 0; i < 6; i++) add(i ? clone('narval') : get('narval'), { nom: 'narval', cx: 150, cz: -110, rx: 60, rz: 64, d0: 5, d1: 12, dn: 2, v: 2.6, freq: 1.8, scale: 0.9 + (i % 3) * 0.08, off: [(i % 2 ? 1 : -1) * (1.5 + i), -i * 0.5, -i * 2.6], link: i ? FA.animals.length - i : undefined, lag: i * 0.02 });
     // sans ombre portée, mais les grands animaux masquent bien la lumière : rien à faire de plus
 
     /* ----- en grand nombre : manchots et poissons ----- */
@@ -380,7 +380,7 @@
     T_('narval', 28, (o) => { let b = 1e9; for (const a of FA.animals) if (a.nom === 'narval') { const d = a.piv.position.distanceTo(o.ref); if (d < b) { b = d; o.p.copy(a.piv.position); } } });
     T_('manchot', 22, (o) => { let b = 1e9; for (const q of pengP) { const d = q.distanceTo(o.ref); if (d < b) { b = d; o.p.copy(q); } } });   // le plus proche (avant le 21/12 : toujours le premier)
     T_('poisson', 24, (o) => { let b = 1e9; for (const s of schools) { const d = pB.copy(s.c).distanceTo(o.ref); if (d < b) { b = d; o.p.copy(pB); } } });
-    T_('meduse', 16, (o) => { let b = 1e9; for (const j of jl) { const d = pB.set(j.x, j.y, j.z).distanceTo(o.ref); if (d < b) { b = d; o.p.copy(pB); } } });
+    T_('meduse', 16, (o) => { let b = 1e9; for (const j of jl) { const d = pB.set(j.x, j.y, j.z).distanceTo(o.ref); if (d < b) { b = d; o.p.copy(pB); o.k = (0.8 + 2 * j.s) / 3; } } });      // k : sa taille (de la petite méduse du départ aux géantes des abysses)
     T_('pieuvre', 150, (o) => { o.p.copy(oct.position); o.p.y += 17; });
     T_('cheminees', 48, (o) => { const v = G.vents[0]; o.p.set(v.x, v.y - 6, v.z); });
     T_('squelette', 30, (o) => { o.p.copy(G.bones.position); o.p.y += 1.5; });

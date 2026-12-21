@@ -531,7 +531,8 @@ Ce fichier donne le contexte du projet à Claude Code. Le reste de la doc est da
     Balade libre : bouton « Terminer ». Une plongée dure 6 min au plus.
   - *Kraken* : ventouses qui s'allument du bout des bras vers la tête (`uOct.w`), œil plus lumineux, battement de cœur sourd (`FA.eveil`).
   - *Coulée* : elle glisse le long des pentes et ne s'arrête que sur du plat. Halo des éclats posé sur l'eau et non additionné (doré, il virait au rose sur le bleu).
-  - *Bugs corrigés* : dans `setI` (`a3b-especes.js`), l'échelle écrasait la position : tous les manchots et les poissons étaient au même point, hors de l'eau. `#boutons { display: grid }` l'emportait sur `.tac` : boutons tactiles visibles à la souris.
+  - *Bugs corrigés* : dans `setI` (`a3b-especes.js`), l'échelle écrasait la position : tous les manchots et les poissons étaient au même point, hors de l'eau. `#boutons { display: grid }` l'emportait sur `.tac` : boutons tactiles visibles à la souris. Les rondes des orques et des narvals
+    traversaient des icebergs. La caméra essaie une douzaine d'angles et garde le moins gêné (`gene` : sous-marin dans le champ, iceberg, relief, arche) : contrôler un changement sur des albums entiers, pas sur une photo.
   Scripts, dans l'ordre : `a1-moteur.js` (le modèle de l'eau branché dans le « brouillard » de three.js : `fogColor` = (jour, caustiques, libre), `fogDensity` = le temps ;
   absorption rouge → vert → bleu avec la profondeur (`abAbsorb`), couleur de l'eau selon la direction (`abWater`), caustiques sur tout ce que le soleil éclaire (`abSun`),
   image en haute dynamique, halo, tons ACES) ; `a2-eau.js` (surface vue du dessous avec réfraction et réflexion totale, plaques de banquise et icebergs qui laissent
