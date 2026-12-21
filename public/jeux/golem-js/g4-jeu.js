@@ -4,7 +4,7 @@
   const G = GolemSim, Bot = GolemBot, C = G.C, QS = new URLSearchParams(location.search), ID = QS.get('id') || 'golem';
   const mobile = matchMedia('(pointer: coarse)').matches || /Android|iPhone|iPad/i.test(navigator.userAgent);
   const QUALS = {
-    haut: { name: 'haut', px: Math.min(devicePixelRatio || 1, 1.5), shadow: 2048, post: true, transmission: true, particles: 800, snow: 1500, lights: true, brazShadow: false, mobile: false },
+    haut: { name: 'haut', px: Math.min(devicePixelRatio || 1, 1.5), aa: 4, shadow: 2048, post: true, transmission: false, particles: 800, snow: 1500, lights: true, brazShadow: false, mobile: false },
     moyen: { name: 'moyen', px: 1, shadow: 1024, post: true, transmission: false, particles: 500, snow: 900, lights: true, brazShadow: false, mobile: false },
     bas: { name: 'bas', px: Math.min(devicePixelRatio || 1, 1.25) * 0.8, shadow: 1024, post: false, transmission: false, particles: 260, snow: 450, lights: true, brazShadow: false, mobile: true }
   };
@@ -21,29 +21,35 @@
     fragmentShader: `varying vec2 u; uniform sampler2D tex; uniform float t, expo, halo, fade, warm;
     vec3 aces(vec3 x){ return clamp((x * (2.51 * x + .03)) / (x * (2.43 * x + .59) + .14), 0., 1.); }
     float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233)) + t * 37.) * 43758.5453); }
+    // un niveau flou de l'image, lu en douceur (bicubique) : sans cela les halos larges se voient en carreaux
+    vec3 flou(float l){ vec2 s = vec2(textureSize(tex, int(l))), p = u * s - .5, f = fract(p); p -= f; vec2 w0 = (1. - f) * (1. - f) * (1. - f) / 6., w1 = (4. - 6. * f * f + 3. * f * f * f) / 6., w3 = f * f * f / 6., w2 = 1. - w0 - w1 - w3, g0 = w0 + w1, g1 = w2 + w3, a = (p + w1 / g0 - .5) / s, b = (p + w3 / g1 + 1.5) / s;
+      return g0.y * (g0.x * textureLod(tex, a, l).rgb + g1.x * textureLod(tex, vec2(b.x, a.y), l).rgb) + g1.y * (g0.x * textureLod(tex, vec2(a.x, b.y), l).rgb + g1.x * textureLod(tex, b, l).rgb); }
     void main(){ vec2 d = u - .5; float r2 = dot(d, d);
       vec3 c = vec3(texture2D(tex, u + d * r2 * .008).r, texture2D(tex, u).g, texture2D(tex, u - d * r2 * .008).b);
-      vec3 b = vec3(0.); for (int i = 3; i < 8; i++) b += max(texture2D(tex, u, float(i)).rgb - 1.0, 0.) * (i < 5 ? .16 : .1); c += b * halo;
+      vec3 b = vec3(0.); for (int i = 3; i < 8; i++) b += max(flou(float(i)) - 1.0, 0.) * (i < 5 ? .16 : .1); c += b * halo;
       c *= expo; c = aces(c); c = pow(c, vec3(.93, .96, 1.02)); c = pow(c, vec3(1. / 2.2));
       c *= 1. - .55 * smoothstep(.14, .7, r2); c += (h(gl_FragCoord.xy) - .5) * .025; gl_FragColor = vec4(c * fade, 1.); }` });
   postS.add(new T.Mesh(new T.PlaneGeometry(2, 2), postM));
   let PX = Q.px;
-  function resize() { const w = innerWidth, h = innerHeight; R.setPixelRatio(PX); R.setSize(w, h); cam.aspect = w / h; cam.fov = w < h ? 64 : 50; cam.updateProjectionMatrix();
-    if (Q.post) { if (rt) rt.dispose(); rt = new T.WebGLRenderTarget(Math.round(w * PX), Math.round(h * PX), { type: T.HalfFloatType, minFilter: T.LinearMipmapLinearFilter, magFilter: T.LinearFilter, generateMipmaps: true }); postM.uniforms.tex.value = rt.texture; } }
+  function resize() { const w = innerWidth, h = innerHeight; R.setPixelRatio(PX); R.setSize(w, h); cam.aspect = w / h; cam.fov = w < h ? 64 : 57; cam.updateProjectionMatrix();
+    if (Q.post) { if (rt) rt.dispose(); rt = new T.WebGLRenderTarget(Math.round(w * PX), Math.round(h * PX), { type: T.HalfFloatType, minFilter: T.LinearMipmapLinearFilter, magFilter: T.LinearFilter, generateMipmaps: true, samples: QS.has('aa') ? +QS.get('aa') : Q.aa || 0 }); postM.uniforms.tex.value = rt.texture; } }
   addEventListener('resize', resize); resize();
   // ---------- le monde
   let s = G.create(DAY), W = Monde.build(s.L, Q);
   if (!Q.transmission) W.golem.traverse((o) => { if (o.isMesh && o.material.transmission) { o.material.transmission = 0; o.material.needsUpdate = true; } });
   // ---------- la caméra : derrière Flocon, tournée vers le Golem (il reste toujours à l'image)
   const camP = new T.Vector3(0, 9, 24), camT = new T.Vector3(0, 3, 0), tmp = new T.Vector3();
-  let menuT = 0;
+  let menuT = 0, finCam = null;
   function placeCamera(dt, mode) {
     const p = s.p, portrait = innerWidth < innerHeight;
     let want, target;
     if (mode === 'menu') { menuT += dt; const a = Math.PI / 2 + Math.sin(menuT * 0.07) * 0.6; want = tmp.set(Math.cos(a) * 17, 4.2, Math.sin(a) * 17).clone(); target = new T.Vector3(0, 5.2, 0); }
-    else if (s.phase === 'fin') { const k = sm(0, 5, s.phaseT), Tb = s.L.table; want = new T.Vector3(lerp(p.x * 0.8, Tb.x - 3.5, k), lerp(6, 6.2, k), lerp(p.z * 0.8 + 6, Tb.z + 16.5, k)); target = new T.Vector3(lerp(0, Tb.x + 2.6, k), lerp(5, 3.6, k), lerp(0, Tb.z - 0.5, k)); }
+    // la fin : la caméra tourne autour du Golem (jamais à travers lui), puis avance vers la tablée quand il est parti s'asseoir
+    else if (s.phase === 'fin') { const Tb = s.L.table; if (!finCam || s.phaseT < finCam.t) { const a0 = Math.atan2(camP.z, camP.x), a1 = Math.atan2(10, -6); finCam = { a0, d: Math.atan2(Math.sin(a1 - a0), Math.cos(a1 - a0)), r0: Math.max(9, Math.hypot(camP.x, camP.z)), y0: camP.y }; } finCam.t = s.phaseT;
+      const k = sm(1.6, 6, s.phaseT), k2 = sm(5.2, 9.3, s.phaseT), a = finCam.a0 + finCam.d * k, r = lerp(finCam.r0, 12.5, sm(0, 3, s.phaseT)); want = new T.Vector3(lerp(Math.cos(a) * r, Tb.x - 6.2, k2), lerp(finCam.y0, 4.4, sm(0, 2, s.phaseT)), lerp(Math.sin(a) * r, Tb.z + 8.6, k2));
+      const g = W.golem.position, m = sm(3.2, 7.5, s.phaseT); target = new T.Vector3(lerp(g.x, Tb.x + 2.8, m), lerp(4.2, 3.2, m), lerp(g.z, Tb.z, m)); }
     else { const r = Math.hypot(p.x, p.z) || 1, ux = p.x / r, uz = p.z / r, D0 = (portrait ? 8.2 : 6.6) + (s.phase === 'acte3' ? 2.2 : 0) + (s.phase === 'intro' ? 7 * (1 - sm(0, 3.2, s.phaseT)) : 0), D = Math.min(D0, Math.max(2.8, 18.3 - r)), Hh = (portrait ? 5.2 : 3.9) + (s.phase === 'acte3' ? 1.8 : 0) + (D0 - D) * 0.55 + (s.phase === 'intro' ? 3 * (1 - sm(0, 3.2, s.phaseT)) : 0);
-      want = new T.Vector3(p.x + ux * D, Hh + p.y * 0.3, p.z + uz * D); const lookK = s.phase === 'acte3' ? 0.3 : 0.24; target = new T.Vector3(lerp(p.x, 0, lookK), 1.7 + (s.phase === 'acte3' ? 0.5 : 0), lerp(p.z, 0, lookK)); }
+      want = new T.Vector3(p.x + ux * D, Hh + p.y * 0.3, p.z + uz * D); const lookK = s.phase === 'acte3' ? 0.3 : 0.24; target = new T.Vector3(lerp(p.x, 0, lookK), 2.0 + (s.phase === 'acte3' ? 0.5 : 0), lerp(p.z, 0, lookK)); }
     const k = mode === 'menu' ? 1 : 1 - Math.exp(-dt * 5.5); camP.lerp(want, k); camT.lerp(target, k);
     const sh = W.shake * W.shake * 0.35; cam.position.set(camP.x + (Math.random() - 0.5) * sh, camP.y + (Math.random() - 0.5) * sh, camP.z + (Math.random() - 0.5) * sh); cam.up.set(0, 1, 0); cam.lookAt(camT);
   }
@@ -150,7 +156,7 @@
     <button id="go" class="btn">Commencer</button><p class="small">Jamais de fin brutale : un coup de froid coûte des points, la partie va toujours au bout.</p></div>`;
     $('go').onclick = () => { audioOn(); start(); }; }
   function start(opts = {}) {
-    s = G.create(DAY); scene.remove(...W.placed); W.placed.length = 0; screen.hidden = true; mode = 'jeu'; paused = false; played = !opts.bot; menuT = 0;
+    s = G.create(DAY); scene.remove(...W.placed); W.placed.length = 0; screen.hidden = true; mode = 'jeu'; paused = false; played = !opts.bot; menuT = 0; finCam = null; W.yaw0 = undefined;
     camP.set(0, 10, 26); if (!opts.bot && !film) try { if (window.parent !== window) window.parent.postMessage({ type: '30years:start', game: ID }, '*'); } catch (e) {}
   }
   function togglePause() { if (mode !== 'jeu' || s.over) return; paused = !paused; screen.hidden = !paused; if (paused) screen.innerHTML = `<div class="card small-card"><h2>Pause</h2><button id="resume" class="btn">Reprendre</button></div>`, $('resume').onclick = togglePause; }
@@ -174,7 +180,9 @@
   // si l'ordinateur peine : moins de pixels (jamais pendant un film)
   function adapt(dt) { if (film || QS.get('q')) return; perf.push(dt); if (perf.length < 90) return; const m = perf.sort((a, b) => a - b)[45]; perf = [];
     if (m > 1 / 38 && PX > 0.55) { PX = Math.max(0.55, PX * 0.85); resize(); } else if (m < 1 / 58 && PX < Q.px) { PX = Math.min(Q.px, PX * 1.08); resize(); } }
-  showTitle(); requestAnimationFrame(frame);
+  // tout dessiner une fois avant de jouer : la carte graphique prépare ses programmes maintenant, pas en pleine partie
+  function chauffe() { const caches = [], coupes = []; scene.traverse((o) => { if (!o.visible) { caches.push(o); o.visible = true; } if (o.frustumCulled) { coupes.push(o); o.frustumCulled = false; } }); render(0); caches.forEach((o) => { o.visible = true; }); if (Q.post) { R.setRenderTarget(rt); R.render(scene, cam); R.setRenderTarget(null); } else R.render(scene, cam); caches.forEach((o) => { o.visible = false; }); coupes.forEach((o) => { o.frustumCulled = true; }); }
+  chauffe(); showTitle(); requestAnimationFrame(frame);
   // ---------- console (essais, robot, film de l'épisode 18)
   window.golem = {
     get s() { return s; }, W, Q, DAY, state: () => ({ phase: s.phase, t: +s.t.toFixed(2), warm: Math.round(s.p.warm), braz: s.braz.filter((b) => b.lit).length, lant: s.lant.placed, cracks: s.cracks.i, score: G.scoreOf(s).total, stats: s.stats }),

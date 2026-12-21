@@ -2,6 +2,8 @@
 // et le Golem lui-même. Copié de tools/film/finale/plans/film/kit.js et plans.js (branche film-pc), sans la chaîne d'image du film.
 // Globales partagées avec les autres scripts de la page : T, R (rendu), scene, cam.
 const T = THREE;
+// un reflet peut valoir mille fois le blanc sur un seul pixel : le halo en ferait un carré ; on plafonne toutes les matières
+T.ShaderChunk.dithering_fragment += '\ngl_FragColor.rgb = min(gl_FragColor.rgb, vec3(7.));\n';
 const lerp = (a, b, t) => a + (b - a) * t, cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), sm = (a, b, x) => { const t = cl((x - a) / (b - a)); return t * t * (3 - 2 * t); };
 const h2 = (x, y) => { const n = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return n - Math.floor(n); };
 const vn = (x, y) => { const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi, u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf); return lerp(lerp(h2(xi, yi), h2(xi + 1, yi), u), lerp(h2(xi, yi + 1), h2(xi + 1, yi + 1), u), v); };
@@ -186,10 +188,10 @@ function pengHat(p, c) { const hm = knitMat(c); p.headG.children.forEach((m) => 
 function pengWalk(p, ph, k = 1) { p.rotation.z = Math.sin(ph) * 0.11 * k; p.fl.rotation.z = -0.1 - Math.max(0, Math.sin(ph)) * 0.5 * k - 0.12 * k; p.fr.rotation.z = 0.1 + Math.max(0, -Math.sin(ph)) * 0.5 * k + 0.12 * k; p.fl.rotation.x = Math.sin(ph) * 0.4 * k; p.fr.rotation.x = -Math.sin(ph) * 0.4 * k; p.headG.rotation.z = -Math.sin(ph) * 0.06 * k; p.footL.position.z = 0.1 + Math.sin(ph) * 0.09 * k; p.footR.position.z = 0.1 - Math.sin(ph) * 0.09 * k; p.footL.position.y = 0.012 + Math.max(0, Math.cos(ph)) * 0.05 * k; p.footR.position.y = 0.012 + Math.max(0, -Math.cos(ph)) * 0.05 * k; }
 
 // ---------- un sapin : des jupes de branches qui ploient, bord festonné, neige sur le dessus
-function firGeo(seed = 1, tiers = 7) { const rd = rng(seed), parts = [], cols = [];
+function firGeo(seed = 1, tiers = 7, nv = 14, mv = 44) { const rd = rng(seed), parts = [], cols = [];
   const trunk = loft([{ y: 0, rx: 0.07 }, { y: 0.5, rx: 0.05 }, { y: 1, rx: 0.01 }], { n: 6, m: 10 }); parts.push(trunk); for (let i = 0; i < trunk.attributes.position.count; i++) cols.push(0.05, 0.035, 0.03);
   for (let k = 0; k < tiers; k++) { const u = k / (tiers - 1), y0 = lerp(0.16, 0.84, u), r = lerp(0.36, 0.07, Math.pow(u, 0.85)) * (0.9 + 0.2 * rd()), hgt = lerp(0.24, 0.15, u), ph = rd() * 6.28, lob = 7 + Math.floor(rd() * 4);
-    const g = loft([{ y: y0 - hgt * 0.42, rx: r * 0.97 }, { y: y0 - hgt * 0.36, rx: r * 1.03 }, { y: y0 - hgt * 0.1, rx: r * 0.78 }, { y: y0 + hgt * 0.3, rx: r * 0.4 }, { y: y0 + hgt * 0.62, rx: r * 0.14 }, { y: y0 + hgt * 0.7, rx: 0.004 }], { n: 14, m: 44, shape: (a, v) => 1 + (0.16 * Math.sin(a * lob + ph) + 0.07 * Math.sin(a * lob * 2.3 + ph * 2)) * (1 - v) });
+    const g = loft([{ y: y0 - hgt * 0.42, rx: r * 0.97 }, { y: y0 - hgt * 0.36, rx: r * 1.03 }, { y: y0 - hgt * 0.1, rx: r * 0.78 }, { y: y0 + hgt * 0.3, rx: r * 0.4 }, { y: y0 + hgt * 0.62, rx: r * 0.14 }, { y: y0 + hgt * 0.7, rx: 0.004 }], { n: nv, m: mv, shape: (a, v) => 1 + (0.16 * Math.sin(a * lob + ph) + 0.07 * Math.sin(a * lob * 2.3 + ph * 2)) * (1 - v) });
     const p = g.attributes.position, nn = g.attributes.normal; for (let i = 0; i < p.count; i++) { const a = Math.atan2(p.getX(i), p.getZ(i)), rr = Math.hypot(p.getX(i), p.getZ(i)); p.setY(i, p.getY(i) - 0.5 * rr * rr / (r + 0.01) * (0.7 + 0.5 * Math.sin(a * lob + ph)));
       const sn = sm(0.28, 0.6, nn.getY(i) + 0.25 * fbm(a * 3 + k, rr * 9, 2)); cols.push(lerp(0.02, 0.8, sn), lerp(0.075, 0.86, sn), lerp(0.06, 0.97, sn)); } g.computeVertexNormals(); parts.push(g); }
   let n = 0, ni = 0; for (const g of parts) { n += g.attributes.position.count; ni += g.index.count; } const pos = new Float32Array(n * 3), idx = new Uint32Array(ni); let o = 0, oi = 0;
@@ -197,8 +199,9 @@ function firGeo(seed = 1, tiers = 7) { const rd = rng(seed), parts = [], cols = 
   const G = new T.BufferGeometry(); G.setAttribute('position', new T.BufferAttribute(pos, 3)); G.setAttribute('color', new T.Float32BufferAttribute(cols, 3)); G.setIndex(new T.BufferAttribute(idx, 1)); G.computeVertexNormals(); return G; }
 const FIRS = []; const FIRM = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, envMapIntensity: 0.7 });
 // forêt : liste de [x, y, z, hauteur] -> maillages instanciés (3 modèles)
-function forest(list) { if (!FIRS.length) for (let i = 0; i < 3; i++) FIRS.push(firGeo(11 + i * 7, 6 + i)); const by = [[], [], []]; list.forEach((f, i) => by[i % 3].push(f)); const d = new T.Object3D();
-  by.forEach((l, k) => { if (!l.length) return; const m = new T.InstancedMesh(FIRS[k], FIRM, l.length); l.forEach((f, i) => { d.position.set(f[0], f[1] - 0.15, f[2]); d.rotation.set(0, h2(i, k) * 6.28, 0); d.scale.set(f[3] * (0.9 + 0.3 * h2(i, 5)), f[3], f[3] * (0.9 + 0.3 * h2(i, 6))); d.updateMatrix(); m.setMatrixAt(i, d.matrix); }); m.castShadow = true; m.receiveShadow = true; scene.add(m); }); }
+// loin : au-delà de cette distance du centre, des sapins trois fois plus légers et sans ombre portée (elle tomberait hors de la cour)
+function forest(list, loin = 1e9) { if (!FIRS.length) for (let i = 0; i < 6; i++) FIRS.push(i < 3 ? firGeo(11 + i * 7, 6 + i) : firGeo(11 + (i - 3) * 7, 3 + i, 7, 28)); const by = [[], [], [], [], [], []]; list.forEach((f, i) => by[i % 3 + (Math.hypot(f[0], f[2]) > loin ? 3 : 0)].push(f)); const d = new T.Object3D();
+  by.forEach((l, k) => { if (!l.length) return; const m = new T.InstancedMesh(FIRS[k], FIRM, l.length); l.forEach((f, i) => { d.position.set(f[0], f[1] - 0.15, f[2]); d.rotation.set(0, h2(i, k) * 6.28, 0); d.scale.set(f[3] * (0.9 + 0.3 * h2(i, 5)), f[3], f[3] * (0.9 + 0.3 * h2(i, 6))); d.updateMatrix(); m.setMatrixAt(i, d.matrix); }); m.castShadow = k < 3; m.receiveShadow = k < 3; scene.add(m); }); }
 
 // ---------- les montagnes au loin : un anneau de crêtes enneigées que la brume efface
 function mountains(o = {}) { const r0 = o.r || 420, n = 220, rows = 14, hmax = o.h || 90, pos = [], colr = [], idx = [], seed = o.seed || 0;
