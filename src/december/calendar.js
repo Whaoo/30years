@@ -43,7 +43,7 @@ export const DOORS = [
         pitch: 'Pour fêter le port remis d’aplomb, Flocon mène la farandole sur la banquise ; l’éclat attend sous l’arche de glace.' },
     { d: 18, title: 'La grande tournée', game: 'chrono', tries: 2, shards: 1, island: 'port', kind: 'Grand jeu',
         pitch: 'Avant Noël, tout le réseau de l’archipel doit tourner : à toi de remettre la tournée en marche.' },
-    { d: 21, title: 'La Grande Glissade', game: 'slide', tries: 1, shards: 3, island: 'sapins', kind: 'Grand jeu',
+    { d: 21, title: 'La Grande Glissade', game: 'slide', tries: 2, shards: 3, island: 'sapins', kind: 'Grand jeu',
         pitch: 'La plus longue nuit de l’année : trois éclats brillent au nord, de l’autre côté de la banquise. Il faut y glisser, plaque après plaque.' },
     // (le 20/12, la piste du Golem, une deuxième course après le lac, a laissé sa place à un jeu d'infiltration : demande du commanditaire)
     { d: 22, title: 'Chut, le Golem dort', game: 'chut', tries: 1, shards: 1, island: 'sapins', kind: 'Infiltration',

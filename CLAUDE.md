@@ -507,10 +507,10 @@ Ce fichier donne le contexte du projet à Claude Code. Le reste de la doc est da
   de fin et d'abandon : « essai bonus 1/2 » pour qui avait dépassé ses N essais ; pour les autres, simplement « 6 premiers essais ».
   Le matin même, la porte était passée de 4 à 6 essais (11 h 34) : ça rendait officielles les parties 5 et 6 déjà jouées, d'où les bonus.
   Tests : `node tools/classement/test.mjs` (joueurs à 2, 5 et 50 parties avant l'heure).
-- **Une seule partie officielle** (portes 21, 22 et 23, demande du commanditaire le 20/12 : les plaques et les grottes du jour s'apprennent par cœur) :
+- **Une seule partie officielle** (portes 22 et 23 ; la porte 21 l'avait aussi, puis est passée à **2 essais** le 21/12 vers 11 h, à la demande du commanditaire, mêmes plaques aux deux ; demande du 20/12 : les plaques et les grottes du jour s'apprennent par cœur) :
   `tries: 1` dans `DOORS` ; textes au singulier partout où `off.max === 1` (« Une seule partie compte », `essaisTexte`) ; chaque jeu se joue
   jusqu'au bout (Glissade : « Passer » ; Mings : « Continuer » ; Chut : être vu coûte des points, plus de fin de partie) ; le mode tranquille
-  de la Glissade n'est proposé qu'après la partie officielle (`officielJoue`).
+  de la Glissade n'est proposé qu'après les parties officielles (`officielJoue`, d'après `tries` de la porte).
 - Fenêtre des jeux de porte sur téléphone (≤ 760 px, `game-panel.is-porte`, 17/12 : « le rendu mobile est moche ») : bandeau des essais
   sur une ligne (`game-essais__court`, la règle reste écrite), sans sur-titre ni paragraphe d'aide (chaque jeu montre ses règles).
 - **Quota de la base** (17/12 vers 15 h : « D1 row read requests are temporarily blocked », limite gratuite de 5 millions de lignes lues
