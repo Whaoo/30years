@@ -84,6 +84,12 @@ Ce fichier donne le contexte du projet à Claude Code. Le reste de la doc est da
   et la plongée annoncée (« Avec les vingt-quatre éclats, une dernière plongée t'attend sous la banquise… »). Rendu : `DEBIT=1050k python3 ep19.py render`
   (`epkit.py` lit `DEBIT`, 1650k par défaut). Voix du Père Noël prévue sur le plan des remerciements (53 → 68 s) : générée par le commanditaire
   avec ElevenLabs (offre gratuite : usage non commercial, citer ElevenLabs dans le film), à mêler à `music.wav` (flûte du thème baissée dessous).
+  **Depuis le 21/12, le film du 25 existe en deux versions** (le commanditaire garde les deux) : `ep19.mp4` (v1, en 3D : coin du feu du Père Noël,
+  souvenirs des portes, 2 min 36) et `ep19b.mp4` (v2, « le livre animé » : livre pop-up en cartons découpés, calé phrase par phrase sur la narration).
+  Les deux finissent par le même « one more thing » filmé dans Sous la banquise. Voix ElevenLabs (narration, merci, one more thing) déposées
+  par le commanditaire ; images rendues sur son PC par un agent Claude Code (branche `film-pc`, plans dans `tools/film/finale/`) ; musique et mixage
+  ici (`m.py`, `mix.py`). Environ 21 Mo chacun (sous la limite de 25 Mo par fichier de Cloudflare). `ALT` dans `episodes.js` : la liste des épisodes
+  montre « l'autre version », et la fin de chaque film propose l'autre.
   Un épisode n'est visible qu'à partir de son jour (9 h, heure de Paris ; `?date=` pour tester) et se revoit ensuite sans limite :
   depuis sa porte (« Revoir l'épisode »), la carte de la quête, ou la liste « Les épisodes » (`EpisodesList.jsx`, avec le teaser en tête :
   lien « Tous les épisodes » de la porte, menu « Plus » du téléphone).

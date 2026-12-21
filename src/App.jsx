@@ -466,13 +466,13 @@ function App() {
         if (g.door && isQuestSeason(now) && recapDu(now)) setRecap(id);
     };
     // Un épisode : sa vidéo s'il en a une, sinon l'épisode joué en direct dans l'archipel 3D ; jamais avant son jour (9 h)
-    const openEpisode = (n) => {
+    const openEpisode = (n, alt = false) => {
         if (!__TEST_MODE__ && !episodeOut(n, now)) {
             flash(`${n === FINAL_EP ? 'Le film final' : `L’épisode ${n}`} sort le ${episodeDate(n).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Europe/Paris' })} à 9 h.`);
             return;
         }
         setQuestOpen(false);
-        if (hasVideo(n)) setFilmOpen(episodeFilmId(n));
+        if (hasVideo(n)) setFilmOpen(episodeFilmId(n, alt));
         else setEpisodeOpen(n);
     };
     // la liste « Les épisodes », dès la sortie du premier (le 1er décembre à 9 h)
@@ -730,6 +730,8 @@ function App() {
                         }}
                         // le film final : la plongée sous la banquise, pour qui a les 24 éclats (sinon, combien il en manque)
                         dive={film.final ? { ok: shardCount() >= shardTotal, manque: shardTotal - shardCount() } : null}
+                        // le film du 25 existe en deux versions : on passe de l'une à l'autre à la fin
+                        onAlt={film.hasAlt ? () => setFilmOpen(episodeFilmId(film.ep, !film.alt)) : undefined}
                         onDive={() => {
                             setFilmOpen(null);
                             setPromoHidden(true);
