@@ -499,7 +499,9 @@ Ce fichier donne le contexte du projet à Claude Code. Le reste de la doc est da
   La « Balade libre » n'envoie pas de score (sans limite d'air, elle finirait au maximum). Verrou côté site seulement : l'adresse directe reste ouverte.
   Exploration sous-marine en 3D réaliste (three.js r149 du site, aucun modèle ni texture importés, rien de repris d'un jeu existant : seulement le principe
   d'une plongée d'exploration). On pilote « L'Orque » (petit sous-marin d'exploration à la livrée d'orque, Flocon aux commandes ; « La Bulle » jaune du début reste en `?sub=0`) de la surface (−0 m) aux abysses (−320 m) :
-  observer 13 choses (rester à portée, bien en face, 1,8 s : fiche + points), retrouver les 12 éclats, descendre le plus bas possible ; 5 min d'air,
+  observer 13 choses (rester à portée, bien en face, 1,8 s : fiche + points), retrouver les 12 éclats, descendre le plus bas possible ; 5 min d'air
+  (+8 s par éclat, `AIR_ECLAT`, depuis le 21/12 : chercher, c'est aussi pouvoir descendre plus bas) ; **sonar** (R, bouton « Sonar » du téléphone, `sonar()` / `majSonar()` :
+  pendant 6 s un repère avec sa distance sur chaque éclat à 160 m et chaque observation à 220 m, 12 s de recharge ; on se perdait dans le noir),
   ou « Balade libre ». Ambiance voulue par le commanditaire (12/12) : sombre, et tout ce qui luit ressort (`JOUR` = 0,6 dans `a5-jeu.js` : jour bas de nuit polaire ;
   noir vers 130 m), créatures spectaculaires. Score = observations (100 à 1 000) + éclats (150, 200 sous 150 m) + 2 par mètre de profondeur ; `postMessage` `30years:start` / `30years:score` (`?id=`).
   Scripts, dans l'ordre : `a1-moteur.js` (le modèle de l'eau branché dans le « brouillard » de three.js : `fogColor` = (jour, caustiques, libre), `fogDensity` = le temps ;

@@ -21,7 +21,7 @@
     cheminees: ['Cheminées des abysses', '', 'L’eau en sort à plus de 300 °C. Toute une vie s’y passe de soleil.', 300],
     squelette: ['Squelette de baleine', '', 'Tombée au fond, une baleine nourrit les abysses pendant des dizaines d’années.', 300],
   };
-  const DUREE = 300, ID = Q.get('id') || 'abysses', NB = Object.keys(FICHES).length, JOUR = 0.6;
+  const DUREE = 300, AIR_ECLAT = 8, ID = Q.get('id') || 'abysses', NB = Object.keys(FICHES).length, JOUR = 0.6;
   let subD = Q.get('sub') === null ? 1 : +Q.get('sub');      // L'Orque, choisi par le commanditaire ; ?sub=0 : La Bulle, 2 : La Raie, 3 : Le Scaphandre
   let E, W, G, FA, MV, S, state = 'titre', frozen = false, time = 0, lastHud = 0;
 
@@ -95,6 +95,7 @@
       o.connect(g); g.connect(this.out); g.connect(this.echo); o.start(t); o.stop(t + dur + 0.05);
     },
     ping() { this.tone(1320, 1300, 0.9, 0.12); },
+    sonar() { this.tone(1180, 1120, 1.6, 0.11); setTimeout(() => this.tone(1180, 1100, 1.2, 0.05), 420); },
     cloche(H) { const f = 520 / (1 + H * 0.06); [1, 2, 2.4, 3, 4.2].forEach((k, i) => this.tone(f * k, f * k * 0.995, 4.5 - i * 0.6, 0.12 / (i + 1))); }, eclat() { this.tone(660, 1320, 0.5, 0.12, 'triangle'); setTimeout(() => this.tone(990, 1980, 0.7, 0.1, 'triangle'), 140); },
     chant() { const b = 150 + Math.random() * 160; this.tone(b, b * (1.3 + Math.random() * 0.9), 1.6 + Math.random() * 1.4, 0.10); if (Math.random() < 0.6) setTimeout(() => this.tone(b * 2.1, b * 1.2, 1.4, 0.07), 900); },
     clics() { for (let i = 0; i < 7; i++) setTimeout(() => this.tone(2400, 1800, 0.03, 0.09, 'square'), i * (70 + Math.random() * 40)); },
@@ -140,6 +141,7 @@
       const k = map[e.code]; if (k) { In.keys[k] = true; e.preventDefault(); }
       if (e.repeat) return;
       if (e.code === 'KeyX') ballast(P.ball < 0 ? 0 : -1); if (e.code === 'KeyV') ballast(P.ball > 0 ? 0 : 1);
+      if (e.code === 'KeyR') sonar();
       if (e.code === 'KeyL') lampe(!P.lamp, true); if (e.code === 'KeyM') { Son.on = !Son.on; if (Son.out) Son.out.gain.value = Son.on ? 0.55 : 0; }
       if (e.code === 'Tab' || e.code === 'KeyJ') { e.preventDefault(); carnet(!$('carnet').hidden ? false : true); }
       if (e.code === 'Escape') carnet(false);
@@ -159,7 +161,7 @@
     const tap = (id, fn) => $(id).addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); fn(); });
     tap('bCoule', () => ballast(P.ball < 0 ? 0 : -1)); tap('bMonte', () => ballast(P.ball > 0 ? 0 : 1));
     tap('bTurbo', () => { P.turboOn = !P.turboOn; $('bTurbo').classList.toggle('on', P.turboOn); });
-    tap('bLampe', () => lampe(!P.lamp, true));
+    tap('bLampe', () => lampe(!P.lamp, true)); tap('bSonar', () => sonar());
   }
   // les ballasts : -1 la coulée, 0 stable, +1 la remontée
   function ballast(v) {
@@ -167,6 +169,30 @@
     $('bCoule').classList.toggle('on', v < 0); $('bMonte').classList.toggle('on', v > 0);
     const b = $('ball'); b.textContent = v < 0 ? '▼ Coulée' : v > 0 ? '▲ Remontée' : '● Stable'; b.className = 'pill' + (v ? ' or' : '');
     if (v && v !== avant && Bul.m) { bulles(P.pos.x, P.pos.y + 0.9, P.pos.z, 30, 1.8); Son.tone(v < 0 ? 220 : 160, v < 0 ? 90 : 320, 0.5, 0.08, 'sine'); }
+  }
+  // le sonar (demande du commanditaire, 21/12 : « regarde le gameplay et update-le » ; on se perdait dans le noir) :
+  // un ping, puis pendant 6 s un repère sur chaque éclat (160 m) et chaque observation (220 m) qui reste, avec sa distance ; 12 s de recharge
+  const Sonar = { t: -99, until: 0, els: [], v: new T.Vector3() };
+  function sonar() {
+    if (state !== 'plongee' || !$('carnet').hidden) return;
+    if (time - Sonar.t < 12) { toast(`Sonar en recharge : ${Math.ceil(12 - (time - Sonar.t))} s.`, 1.4); return; }
+    Sonar.t = time; Sonar.until = time + 6; Son.sonar(); const r = $('sonarRing'); r.classList.remove('on'); void r.offsetWidth; r.classList.add('on');
+  }
+  function majSonar() {
+    const on = state === 'plongee' && time < Sonar.until, list = [];
+    if (on) {
+      for (const e of G.eclats) if (!e.pris) { const d = e.m.position.distanceTo(P.pos); if (d < 160) list.push([e.m.position, '✦', d, 'or']); }
+      for (const g of FA.targets) if (!Sc.vus[g.id] && !(g.cond && !g.cond())) { g.get(tgt); const d = tgt.p.distanceTo(P.pos); if (d < 220) list.push([tgt.p.clone(), '◉', d, '']); }
+    }
+    const a = on ? Math.min(1, (Sonar.until - time) / 1.2) : 0;
+    while (Sonar.els.length < list.length) { const s = document.createElement('span'); s.className = 'sonar'; $('hud').appendChild(s); Sonar.els.push(s); }
+    Sonar.els.forEach((s, i) => {
+      const it = list[i]; if (!it) { s.hidden = true; return; }
+      const v = Sonar.v.copy(it[0]).project(E.camera); if (v.z > 1) { s.hidden = true; return; }
+      const x = Math.min(innerWidth - 40, Math.max(40, (v.x + 1) / 2 * innerWidth)), y = Math.min(innerHeight - 60, Math.max(70, (1 - v.y) / 2 * innerHeight));
+      s.hidden = false; s.className = 'sonar' + (it[3] ? ' or' : ''); s.textContent = `${it[1]} ${Math.round(it[2])} m`; s.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%)`; s.style.opacity = a;
+    });
+    const b = $('bSonar'); if (b) b.classList.toggle('off', time - Sonar.t < 12);
   }
   function lampe(on, manuel) { P.lamp = on; if (manuel) { P.lampAuto = false; toast(on ? 'Phares allumés.' : 'Phares éteints.', 1.6); } $('bLampe').classList.toggle('on', on); }
 
@@ -198,7 +224,7 @@
   let toastT = 0, ficheT = 0;
   function toast(txt, dur) { const t = $('toast'); t.textContent = txt; t.classList.add('on'); toastT = time + (dur || 4); }
   function ui() {
-    if (AB.mobile) $('aide').textContent = 'Manette à gauche : avancer et tourner · à droite : Couler, Monter et Turbo (ils restent enclenchés), Phares · glisse le doigt sur l’image pour regarder autour';
+    if (AB.mobile) $('aide').textContent = 'Manette à gauche : avancer et tourner · à droite : Couler, Monter et Turbo (ils restent enclenchés), Phares, Sonar · glisse le doigt sur l’image pour regarder autour';
     // le choix du sous-marin, sur l'écran d'accueil
     const noms = ['La Bulle'].concat(AB.subNoms || []), box = $('choixSub');
     if (box) noms.forEach((n, i) => { const b = document.createElement('button'); b.className = 'pill' + (i === subD ? ' or' : ''); b.textContent = n; b.addEventListener('click', () => { subD = i; E.scene.remove(S.g); S = buildSub(); E.scene.add(S.g); box.querySelectorAll('button').forEach((x, k) => x.classList.toggle('or', k === i)); }); box.appendChild(b); });
@@ -319,7 +345,7 @@
     if (play) rules(dt, t, depth, speed);
     if (t > toastT) $('toast').classList.remove('on'); if (ficheT && t > ficheT) { $('fiche').hidden = true; ficheT = 0; }
     Son.tick(depth, speed);
-    if (draw) E.render();
+    if (draw) { majSonar(); E.render(); }
   }
 
   /* ---------- les règles : observer, ramasser, compter ---------- */
@@ -330,7 +356,8 @@
     // éclats
     for (const e of G.eclats) if (!e.pris && e.m.position.distanceTo(P.pos) < 3.4) {
       e.pris = true; e.m.visible = false; Sc.eclats++; const pts = 150 + (-e.y > 150 ? 50 : 0); Sc.pts += pts; Son.eclat();
-      toast(Sc.eclats >= 12 ? 'Le douzième éclat ! Tous sont retrouvés.' : `Éclat ${Sc.eclats}/12 · +${pts}`, 3);
+      if (!Sc.libre) Sc.air += AIR_ECLAT;                         // chaque éclat redonne un peu d'air : chercher, c'est aussi pouvoir descendre plus bas
+      toast(Sc.eclats >= 12 ? 'Le douzième éclat ! Tous sont retrouvés.' : `Éclat ${Sc.eclats}/12 · +${pts}${Sc.libre ? '' : ` · +${AIR_ECLAT} s d’air`}`, 3);
     }
     // observation : la cible la plus proche, à portée et en face
     E.camera.getWorldDirection(tmp2); let best = null, bd = 1e9;
