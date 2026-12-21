@@ -635,6 +635,15 @@ Ce fichier donne le contexte du projet à Claude Code. Le reste de la doc est da
 - Tester sans Cloudflare : `node tools/classement/test.mjs` (API sur une base en mémoire) ;
   `npm run build && node tools/classement/serveur.mjs` sert `dist/` + l'API sur http://localhost:8788 (Node 22 ou plus).
 
+## Verrou de la production (demande du commanditaire, 22/12)
+
+- `functions/_middleware.js` + `classement/verrou.js` : avant leur heure, les adresses directes des jeux (`/jeux/chute`, `chut`, `golem`, `abysses` et leurs scripts),
+  des films et affiches à venir (`ep16` à `ep19b`) et `archipel.html?episode=N` renvoient à l'accueil (pages) ou répondent 404 (fichiers). Heures tirées de `DOORS` ;
+  le film du 25 et Sous la banquise s'ouvrent le 24 à 9 h ; « Chut » reste fermé tant qu'il n'a pas de porte. Ouvert sur les préversions de branches et en local.
+- `public/_routes.json` limite les adresses qui font tourner du code (offre gratuite : 100 000 par jour) : y ajouter toute nouvelle page à cacher, et garder `/api/*`.
+- Dans le site, `/mings` et les autres adresses directes n'ouvrent plus un jeu dont la porte est fermée (sauf mode test). Les titres à venir restent lisibles dans le code du site.
+- Tests : `node tools/classement/verrou.mjs` ; `VERROU=1 MAINTENANT=2026-12-22T08:00:00+01:00 node tools/classement/serveur.mjs` sert `dist/` comme la production.
+
 ## Règles à respecter
 
 - Performance : pas de `backdrop-filter`, animations en `transform`/`opacity`, décor masqué pendant un jeu (`.app.is-gaming`),

@@ -7,7 +7,7 @@ import { teaserFor } from '../utils/advent';
 import { themeStyle } from '../utils/theme';
 import { episodeNumber, essaisTexte } from '../december/calendar';
 import { decemberDays, decemberToday, lastOpenDoor } from '../december/pellicule';
-import { FINAL_EP, episodePoster } from '../december/episodes';
+import { FINAL_EP, episodePoster, posterAt } from '../december/episodes';
 import { loadQuest, officialOf, shardCount, shardTotal } from '../december/quest';
 import { getGame } from '../games';
 
@@ -103,7 +103,7 @@ function DialNoel({ sorted, now }) {
         const seen = !!q.eps[FINAL_EP];
         chip = j.out ? 'Noël · le film final' : 'Noël · à 9 h';
         title = 'L’Étoile sur le sapin';
-        poster = episodePoster(FINAL_EP);
+        poster = posterAt(FINAL_EP, now);
         lines = [
             { icon: 'film', text: j.out ? `Le film final · ${seen ? 'vu' : 'à voir'}` : 'Le film final à 9 h', on: j.out && !seen },
             { icon: 'shard', text: `La quête : ${shards} / ${shardTotal} éclats rapportés` }
@@ -111,7 +111,7 @@ function DialNoel({ sorted, now }) {
     } else if (p && j.state === 'ferme') {
         chip = `Porte ${p.d} · aujourd’hui à 9 h`;
         title = 'Prochainement';
-        poster = episodePoster(j.ep);
+        poster = posterAt(j.ep, now);
         lines = [
             { icon: 'film', text: `Épisode ${j.ep} à 9 h` },
             { icon: 'gamepad', text: `${p.kind} · ${essaisTexte(p)}` }
@@ -122,7 +122,7 @@ function DialNoel({ sorted, now }) {
         const seen = !!q.eps[j.ep];
         chip = `Porte ${p.d} · aujourd’hui`;
         title = p.title;
-        poster = episodePoster(j.ep);
+        poster = posterAt(j.ep, now);
         lines = [
             { icon: 'film', text: `Épisode ${j.ep} · ${seen ? 'vu' : 'à voir'}`, on: !seen },
             { icon: 'gamepad', text: `${g ? g.title : p.kind} · ${j.done ? 'éclat rapporté' : off.max === 1 ? (off.used ? 'partie officielle jouée' : 'une seule partie') : `essais ${off.used}/${off.max}`}`, on: !j.done }

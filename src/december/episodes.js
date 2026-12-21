@@ -29,6 +29,12 @@ export function finalEarly(now, q = loadQuest()) {
     return now >= day(FINAL_DOOR.d) && now < FINAL_DAY && !!w && (test || w.at >= +day(FINAL_DOOR.d));
 }
 export const episodeOut = (n, now) => n >= 1 && n <= FINAL_EP && (now >= episodeDate(n) || (n === FINAL_EP && finalEarly(now)));
+// l'affiche d'un épisode déjà sorti ; avant l'heure, celle du dernier sorti (en production, le serveur garde les autres : classement/verrou.js)
+export function posterAt(n, now) {
+    let k = n;
+    while (k > 1 && !episodeOut(k, now)) k--;
+    return episodePoster(k);
+}
 
 // identifiant du film d'un épisode pour le mode cinéma (FilmPlayer) : 'ep01'…
 export const episodeFilmId = (n, alt = false) => `ep${nn(n)}${alt ? 'b' : ''}`;
