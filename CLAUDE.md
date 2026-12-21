@@ -84,6 +84,16 @@ Ce fichier donne le contexte du projet à Claude Code. Le reste de la doc est da
   et la plongée annoncée (« Avec les vingt-quatre éclats, une dernière plongée t'attend sous la banquise… »). Rendu : `DEBIT=1050k python3 ep19.py render`
   (`epkit.py` lit `DEBIT`, 1650k par défaut). Voix du Père Noël prévue sur le plan des remerciements (53 → 68 s) : générée par le commanditaire
   avec ElevenLabs (offre gratuite : usage non commercial, citer ElevenLabs dans le film), à mêler à `music.wav` (flûte du thème baissée dessous).
+  **Depuis le 21/12, le film du 25 existe en deux versions** (le commanditaire garde les deux) : `ep19.mp4` (v1, en 3D : coin du feu du Père Noël,
+  souvenirs des portes, 2 min 36) et `ep19b.mp4` (v2, « le livre animé » : livre pop-up en cartons découpés, calé phrase par phrase sur la narration).
+  Les deux finissent par le même « one more thing » filmé dans Sous la banquise. Voix ElevenLabs (narration, merci, one more thing) déposées
+  par le commanditaire ; images rendues sur son PC par un agent Claude Code (branche `film-pc`, plans dans `tools/film/finale/`) ; musique et mixage
+  ici (`m.py`, `mix.py`). Environ 21 Mo chacun (sous la limite de 25 Mo par fichier de Cloudflare). `ALT` dans `episodes.js` : la liste des épisodes
+  montre « l'autre version », et la fin de chaque film propose l'autre.
+  **Le film final se débloque dès la victoire de la porte 24** (demande du commanditaire, 21/12) : `finalEarly` dans `episodes.js` (une partie finie
+  de « La nuit du Golem » depuis l'ouverture de la porte, `done.golem.at`) ; message « Porte 24 gagnée : le film final est débloqué ! », annonce du film
+  au retour sur l'accueil (« débloqué par ta victoire »), case du 25 de la pellicule, liste des épisodes et carte de la quête. Sous la banquise reste au 25 à 9 h :
+  la fin du film et la case du 25 le disent (« la plongée ouvre demain, 25 décembre, à 9 h »).
   Un épisode n'est visible qu'à partir de son jour (9 h, heure de Paris ; `?date=` pour tester) et se revoit ensuite sans limite :
   depuis sa porte (« Revoir l'épisode »), la carte de la quête, ou la liste « Les épisodes » (`EpisodesList.jsx`, avec le teaser en tête :
   lien « Tous les épisodes » de la porte, menu « Plus » du téléphone).
@@ -337,22 +347,29 @@ Ce fichier donne le contexte du projet à Claude Code. Le reste de la doc est da
     pour un joueur. Console `window.chut` : `state()`, `start()`, `salle(n)`, `newDay(jour)`, `freeze(true)` + `step(n)`, `bot({ seed, live })`.
     Son épisode (n° 16, refait le 20/12) : `tools/film/v4/ep16.py` + `ep16m.py`, partie filmée par `cap_chut.cjs` (le robot, 4 pas par image) ; le jeu étant en hauteur,
     le plan de jeu montre la salle entière à gauche et un gros plan qui suit Flocon à droite (`duo`).
-  - `GOLEM` (« La nuit du Golem », porte 24, 2 essais ; refait le 21/12, demande du commanditaire : piste « Rallumer le cœur », 4 à 5 min, « vraie qualité graphique ») :
+  - `GOLEM` (« La nuit du Golem », porte 24, 2 essais ; refait le 21/12, demande du commanditaire : piste « Rallumer le cœur », « vraie qualité graphique »,
+    puis le soir même « plus long, avec des éléments à chercher, une map plus grosse » ; grand fort fait par l'agent Claude Code du PC du commanditaire, branche `golem-pc`) :
     `public/jeux/golem.html?id=golem` + `public/jeux/golem-js/`, page autonome en 3D. On ne bat pas le Golem (le film du 25 dit qu'on lui garde une place à table) :
-    on le réchauffe. Trois actes dans la cour du fort (rayon 17 m) : 1. le réveil (rallumer 4 braseros en restant 2,4 s immobile à côté ; poings annoncés
-    par un cercle de fissures dorées, puis une petite onde ; piétinements = onde jusqu'aux remparts, à sauter) ; 2. la tempête (porter 8 lanternes jusqu'à la tablée
-    au nord ; rafales annoncées, abri derrière les blocs ; glaçons annoncés par leur ombre ; cailloux grognons qu'une boule de neige endort) ; 3. le cœur
-    (à genoux, il pivote lentement ; prendre une flamme à un brasero, se mettre face à la fissure qui bat et lancer quand sa poitrine s'illumine : fenêtre
-    du souffle qui raccourcit ; balayages du bras à sauter). Fin : yeux dorés, il va s'asseoir au bout de la tablée. Jamais de fin brutale : à zéro de chaleur,
-    retour au brasero allumé le plus proche (−150 points). Scripts : `g2-sim.js` (la partie, pas fixe 1/120 s, sans dessin, tourne sous Node), `g6-robot.js`
-    (robot : essais, calibrage, film), `g1-kit.js` (le kit 3D du film v1 : ciel, neige, glace, sapins, manchot, Golem ; copié de `tools/film/finale/plans/film/`),
-    `g3-scene.js` (la cour : remparts et blocs dans la glace fêlée du Golem, braseros, tablée, annonces au sol, ondes, particules ; ce qui cache Flocon s'efface),
-    `g4-jeu.js` (qualité `?q=haut|moyen|bas`, halo + tons ACES du film, caméra derrière Flocon tournée vers le Golem, commandes, sons, écrans, console `window.golem` :
-    `state()`, `start()`, `bot({ profile, live })`, `acte(n)`, `freeze(true)` + `step(n)`, `settle()`). Grondement : `golem-js/golem.mp3` (ElevenLabs).
-    Score = braseros 150 + lanternes 150 + fissures 250 (150 après un raté) + cailloux 30 + ondes sautées 15 (30 au plus) + 250 par acte sans un coup
-    + 500 sans coup de froid (−150 par coup de froid) + 4 par seconde sous 7 min. Mentions S 5 300, A 4 500, B 3 600 (`GRADES`) ; `JEUX.golem` = 9 000.
-    Calibrage : `node tools/golem/calibrer.mjs` (robots sur 12 jours : expert ~5 400 en 3 min 20, bon ~4 750 en 2 min 50, moyen ~4 000 ; un joueur : 4 à 5 min).
-    Le film de l'épisode 18 montre encore l'ancien jeu (à refilmer).
+    on le réchauffe. Le fort entier en cinq lieux reliés (esplanade de la porte, jardin gelé, vieille forge, tablée, grande cour) ; le Golem marche de lieu en lieu
+    (traces de pas, image qui tremble), les murs arrêtent ses ondes ; petite carte en haut à droite (où l'on est, où il est, ce qui reste à trouver par lieu).
+    1. le réveil : 4 fagots cachés sous 28 tas de neige (foncer dedans), à porter aux 4 braseros de la cour ; poings annoncés par un cercle doré puis petite onde,
+    piétinements = onde à sauter ; 2. la tempête : le vent disperse les 8 lanternes de la tablée dans tout le fort, 3 au plus sur la tête ; rafales (abri derrière
+    les blocs), glaçons annoncés par leur ombre, cailloux grognons qu'une boule de neige endort ; 3. le cœur : la cour fermée par des herses de glace, le Golem
+    à genoux pivote ; flamme prise à un brasero, lancée dans la fêlure qui bat quand sa poitrine s'illumine (6 fissures) ; balayages du bras à sauter.
+    Fin : il se tourne vers la caméra, yeux dorés, puis va s'asseoir au bout de la tablée. Bonus : 24 paillettes et 4 gravures (son histoire en 4 dessins).
+    Étincelles qui partent de Flocon vers ce qu'il cherche, de plus en plus loin. Vue qui suit Flocon et se tourne à la souris ou au doigt.
+    Jamais de fin brutale : à zéro de chaleur, retour au brasero allumé le plus proche (−150 points). Cachettes du jour tirées de la date ; le fort est le même pour tous.
+    Scripts : `g2-sim.js` (la partie, pas fixe 1/120 s, sans dessin, tourne sous Node), `g6-robot.js` (robot : essais, calibrage, film), `g1-kit.js` (le kit 3D du film v1 :
+    ciel, neige, glace, sapins, manchot, Golem ; copié de `tools/film/finale/plans/film/`), `g3-scene.js` (le fort, braseros, tablée, annonces au sol, ondes, particules ;
+    ce qui cache Flocon s'efface), `g4-jeu.js` (qualité choisie d'après la carte graphique au chargement, `?q=haut|moyen|bas` pour forcer, `30years:golem:q` ;
+    résolution réduite si ça rame ; halo + tons ACES du film ; commandes, sons, écrans, console `window.golem` : `state()`, `start()`, `bot({ profile, live })`,
+    `acte(n)`, `freeze(true)` + `step(n)`, `settle()`). Le canvas est mis en TÊTE du body (`prepend`) : en fin de body il recouvrait l'écran titre et son bouton.
+    Grondement : `golem-js/golem.mp3` (ElevenLabs). Score (`PTS`) = braseros 150 + lanternes 125 + fissures 250 (150 après un raté) + paillettes 25 + gravures 100
+    + cailloux 30 (12 au plus) + ondes sautées 15 (30 au plus) + 250 par acte sans un coup + 400 sans coup de froid (−150 par coup de froid) + 4 par seconde sous 8 min.
+    Mentions S 5 600, A 4 600, B 3 600 (`GRADES`) ; partie parfaite ~7 000 ; `JEUX.golem` = 9 000. Calibrage : `node tools/golem/calibrer.mjs` (`JOURS`, `PROFILS`, `DETAIL`) :
+    partie entière expert ~3 min 40, bon ~4 min 15, moyen ~5 min ; une personne cherche plus : 5 à 6 min (à confirmer). `tools/golem/carte.mjs` : le plan du fort.
+    Mesuré sur la Radeon 680M en 1080p : 63 à 80 images/s en `haut`. Le film de l'épisode 18 montre encore l'ancien jeu (à refilmer avec
+    `golem-essai-sans-interface.mp4` de l'agent).
   - `ADVENTURE` (« L'aventure de Flocon », `src/games/adventure/`) : l'aventure complète, hors quête (jusqu'au 21/12, la porte 24 en jouait la dernière vague, `golemOnly`). 6 vagues au nombre de monstres fini,
     puis le Golem (au plus 12 mini-golems), graine du jour, bonus de temps, écran de fin commun, « Reprendre la vague » après un K.O.
   - `QUIZ` (« Qui fête quand ? », `always`) : ouvert toute l'année depuis la liste des anniversaires.

@@ -31,7 +31,7 @@ import GamesNews from './components/GamesNews';
 import { ENVERS_BOARD, ENVERS_FROM, formatTime } from './envers/config';
 import { dismissGamesNews, gamesNewsActive } from './utils/gamesNews';
 import { TEASER, TEASER_DAY, teaserDue, teaserLater, teaserSeen, teaserWindow } from './components/teaserWindow';
-import { FINAL_EP, episodeDate, episodeFilmId, episodeOut, episodePoster, filmEpisode, hasVideo } from './december/episodes';
+import { FINAL_EP, episodeDate, episodeFilmId, episodeOut, episodePoster, filmEpisode, finalEarly, hasVideo } from './december/episodes';
 
 const HOUR = 3600000;
 
@@ -71,8 +71,9 @@ function episodeInfo(n) {
 // L'annonce du jour : le dernier épisode ouvert (ou le film final à partir du 25), tant qu'il n'est pas vu
 function episodePromo(now) {
     if (!isQuestSeason(now)) return null;
-    if (now >= FINAL_DAY) {
-        return { ep: 19, eyebrow: 'Le film final · 25 décembre', title: 'L’Étoile sur le sapin', poster: episodePoster(19),
+    // le film final : le 25, ou dès la victoire de la porte 24 (demande du commanditaire, 21/12)
+    if (now >= FINAL_DAY || finalEarly(now)) {
+        return { ep: 19, eyebrow: now >= FINAL_DAY ? 'Le film final · 25 décembre' : 'Le film final · débloqué par ta victoire', title: 'L’Étoile sur le sapin', poster: episodePoster(19),
             text: 'Les vingt-quatre éclats remontent vers le village, et l’Étoile se rallume au sommet du grand sapin. Joyeux Noël à toute l’équipe !' };
     }
     const p = currentDoor(now);
@@ -294,6 +295,11 @@ function App() {
                     ? `Dernier essai officiel joué (${b ? `bonus ${b}/${off.bonus}` : `${r}/${off.max}`}) : les parties suivantes ne compteront plus pour le classement`
                     : `${b ? `Essai bonus ${b}/${off.bonus}` : `Essai officiel ${r}/${off.max}`} : encore ${off.left} qui compte${off.left > 1 ? 'nt' : ''} pour le classement`;
             pendingToast.current = first ? `Porte ${p.d} : ${p.shards > 1 ? `${p.shards} éclats rapportés` : 'éclat rapporté'} ! ${essais}.` : `${essais}.`;
+            // la porte 24 gagnée : le film final est débloqué tout de suite (son annonce s'ouvre en fermant le jeu)
+            if (first && p === DOORS_BY_EP[DOORS_BY_EP.length - 1] && finalEarly(nowRef.current)) {
+                pendingToast.current = `Porte ${p.d} gagnée : le film final est débloqué ! ${essais}.`;
+                setPromoHidden(false);
+            }
         }
         const record = saveScore(id, score, g?.lowerIsBetter);
         if (record) setBests((b) => ({ ...b, [id]: score }));
@@ -466,13 +472,13 @@ function App() {
         if (g.door && isQuestSeason(now) && recapDu(now)) setRecap(id);
     };
     // Un épisode : sa vidéo s'il en a une, sinon l'épisode joué en direct dans l'archipel 3D ; jamais avant son jour (9 h)
-    const openEpisode = (n) => {
+    const openEpisode = (n, alt = false) => {
         if (!__TEST_MODE__ && !episodeOut(n, now)) {
             flash(`${n === FINAL_EP ? 'Le film final' : `L’épisode ${n}`} sort le ${episodeDate(n).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Europe/Paris' })} à 9 h.`);
             return;
         }
         setQuestOpen(false);
-        if (hasVideo(n)) setFilmOpen(episodeFilmId(n));
+        if (hasVideo(n)) setFilmOpen(episodeFilmId(n, alt));
         else setEpisodeOpen(n);
     };
     // la liste « Les épisodes », dès la sortie du premier (le 1er décembre à 9 h)
@@ -729,7 +735,10 @@ function App() {
                             setPromoHidden(true);
                         }}
                         // le film final : la plongée sous la banquise, pour qui a les 24 éclats (sinon, combien il en manque)
-                        dive={film.final ? { ok: shardCount() >= shardTotal, manque: shardTotal - shardCount() } : null}
+                        // vu le 24 (débloqué par la victoire) : la plongée ouvre le 25 à 9 h
+                        dive={film.final ? { ok: shardCount() >= shardTotal, manque: shardTotal - shardCount(), demain: now < FINAL_DAY } : null}
+                        // le film du 25 existe en deux versions : on passe de l'une à l'autre à la fin
+                        onAlt={film.hasAlt ? () => setFilmOpen(episodeFilmId(film.ep, !film.alt)) : undefined}
                         onDive={() => {
                             setFilmOpen(null);
                             setPromoHidden(true);
