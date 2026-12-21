@@ -384,8 +384,8 @@ Ce fichier donne le contexte du projet à Claude Code. Le reste de la doc est da
     + cailloux 30 (12 au plus) + ondes sautées 15 (30 au plus) + 250 par acte sans un coup + 400 sans coup de froid (−150 par coup de froid) + 4 par seconde sous 8 min.
     Mentions S 5 600, A 4 600, B 3 600 (`GRADES`) ; partie parfaite ~7 000 ; `JEUX.golem` = 9 000. Calibrage : `node tools/golem/calibrer.mjs` (`JOURS`, `PROFILS`, `DETAIL`) :
     partie entière expert ~3 min 40, bon ~4 min 15, moyen ~5 min ; une personne cherche plus : 5 à 6 min (à confirmer). `tools/golem/carte.mjs` : le plan du fort.
-    Mesuré sur la Radeon 680M en 1080p : 63 à 80 images/s en `haut`. Le film de l'épisode 18 montre encore l'ancien jeu (à refilmer avec
-    `golem-essai-sans-interface.mp4` de l'agent).
+    Mesuré sur la Radeon 680M en 1080p : 63 à 80 images/s en `haut`. Son épisode (n° 18, refait le 21/12 au soir) : `tools/film/v4/ep18c.py`, sur `golem-bleu-essai-sans-interface.mp4` de l'agent
+    (repères `J_GOLEM=1585` ralenti à 24 i/s, `J_CARTES=450,1440,1980,2520`, `J_PARTIE=1845` : l'acte 3 ; affiche 2190) ; musique de l'ancien film (`ep18m.py`). L'ancien film du combat reste dans `ep18.py`.
   - `ADVENTURE` (« L'aventure de Flocon », `src/games/adventure/`) : l'aventure complète, hors quête (jusqu'au 21/12, la porte 24 en jouait la dernière vague, `golemOnly`). 6 vagues au nombre de monstres fini,
     puis le Golem (au plus 12 mini-golems), graine du jour, bonus de temps, écran de fin commun, « Reprendre la vague » après un K.O.
   - `QUIZ` (« Qui fête quand ? », `always`) : ouvert toute l'année depuis la liste des anniversaires.
