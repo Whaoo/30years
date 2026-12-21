@@ -358,7 +358,7 @@ function App() {
     const boardGroups = enLigne
         ? [
             // la plongée du 25 : son classement se voit dès le 25, même sans les 24 éclats
-            { id: 'decembre', title: 'Décembre', games: [...general, ...(now >= FINAL_DAY ? [ABYSSES] : []), ...doorBoards] },
+            { id: 'decembre', title: 'Décembre', games: [...general, ...(now >= FINAL_DAY || finalEarly(now) ? [ABYSSES] : []), ...doorBoards] },
             { id: 'novembre', title: 'Novembre', games: [...todays, ...freeGames.filter((g) => !todays.includes(g)), ENVERS_BOARD] },
             { id: 'bonus', title: 'Bonus', games: advent.isDecember ? [QUIZ, CANDLES, ...bonusGames] : [QUIZ, CANDLES] },
         ].filter((gr) => gr.games.length)
@@ -735,8 +735,7 @@ function App() {
                             setPromoHidden(true);
                         }}
                         // le film final : la plongée sous la banquise, pour qui a les 24 éclats (sinon, combien il en manque)
-                        // vu le 24 (débloqué par la victoire) : la plongée ouvre le 25 à 9 h
-                        dive={film.final ? { ok: shardCount() >= shardTotal, manque: shardTotal - shardCount(), demain: now < FINAL_DAY } : null}
+                        dive={film.final ? { ok: shardCount() >= shardTotal, manque: shardTotal - shardCount() } : null}
                         // le film du 25 existe en deux versions : on passe de l'une à l'autre à la fin
                         onAlt={film.hasAlt ? () => setFilmOpen(episodeFilmId(film.ep, !film.alt)) : undefined}
                         onDive={() => {

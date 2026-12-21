@@ -230,13 +230,7 @@ function Une({ j, now, q, today, days, podium, shards, general, onGeneral, onPla
                             <span className="noel-talon__go"><Icon name="play" size={13} /> {seen ? 'Revoir' : 'Regarder'}</span>
                         </button>
                         {/* le cadeau des 24 éclats : la plongée sous la banquise (sinon, ce qui manque, et la carte pour les rattraper) */}
-                        {shards >= shardTotal && j.tot ? (
-                            <Talon onClick={onQuest} cap="Le cadeau des 24 éclats">
-                                <strong>{ABYSSES.title}</strong>
-                                <small>Tes 24 éclats sont rapportés : la plongée ouvre demain, 25 décembre, à 9 h.</small>
-                                <span className="noel-talon__go"><Icon name="map" size={13} /> Voir la carte</span>
-                            </Talon>
-                        ) : shards >= shardTotal ? (
+                        {shards >= shardTotal ? (
                             <Talon onClick={() => onPlay(ABYSSES.id)} cap="Le cadeau des 24 éclats">
                                 <strong>{ABYSSES.title}</strong>
                                 <small>Une plongée en sous-marin, de la banquise aux abysses.</small>

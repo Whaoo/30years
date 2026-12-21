@@ -1,6 +1,7 @@
 import { lazy } from 'react';
 import { DOORS, FINAL_DAY, SHARDS_TOTAL, day, doorByGame } from '../december/calendar';
 import { shardCount } from '../december/quest';
+import { finalEarly } from '../december/episodes';
 
 // Les 13 mini-jeux d'origine des portes (la banquise glissante, la tour de bonhommes et le relais express sont devenus des grands jeux : BANQUISE, TOWER, RELAIS) : depuis le calendrier « Les éclats de l'Étoile », ils vivent dans l'Historique
 // (« Novembre et bonus »), ouverts à tout moment, hors classement de la quête.
@@ -575,8 +576,9 @@ export const ENIGMES = frame({
 // Ouvert le 25 à 9 h (FINAL_DAY) à qui a rapporté les 24 éclats (`needShards`, voir isUnlocked) ; pas une porte : ni essais officiels ni éclats.
 // La « Balade libre » de la page n'envoie pas de score (sans limite d'air, elle finirait toujours au maximum).
 export const ABYSSES = {
-    id: 'abysses', title: 'Sous la banquise', short: 'Plongée', eyebrow: 'Le cadeau des 24 éclats · dès le 25 décembre', icon: 'fish', unit: 'pts',
-    frame: '/jeux/abysses.html?id=abysses', from: FINAL_DAY, needShards: SHARDS_TOTAL,
+    id: 'abysses', title: 'Sous la banquise', short: 'Plongée', eyebrow: 'Le cadeau des 24 éclats', icon: 'fish', unit: 'pts',
+    // ouvert aussi dès la victoire de la porte 24, en même temps que le film final (demande du commanditaire, 21/12 : le film dit « Dès aujourd'hui »)
+    frame: '/jeux/abysses.html?id=abysses', from: FINAL_DAY, early: finalEarly, needShards: SHARDS_TOTAL,
     pitch: 'Une plongée en sous-marin, de la banquise aux abysses',
     // pas de `help` : la page montre elle-même ses commandes, celles du clavier ou celles du téléphone
     component: lazy(() => import('./FrameGame'))
@@ -619,7 +621,7 @@ export function isUnlocked(game, advent, now = new Date(), ctx = {}) {
     if (game.always) return true;
     if (game.birthdayOnly) return !!ctx.isBirthday;
     if (game.needShards && (ctx.shards ?? shardCount()) < game.needShards) return false; // la plongée du 25 : les 24 éclats rapportés
-    if (game.from) return now >= game.from;
+    if (game.from) return now >= game.from || !!game.early?.(now);
     return false;
 }
 

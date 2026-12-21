@@ -92,8 +92,8 @@ Ce fichier donne le contexte du projet à Claude Code. Le reste de la doc est da
   montre « l'autre version », et la fin de chaque film propose l'autre.
   **Le film final se débloque dès la victoire de la porte 24** (demande du commanditaire, 21/12) : `finalEarly` dans `episodes.js` (une partie finie
   de « La nuit du Golem » depuis l'ouverture de la porte, `done.golem.at`) ; message « Porte 24 gagnée : le film final est débloqué ! », annonce du film
-  au retour sur l'accueil (« débloqué par ta victoire »), case du 25 de la pellicule, liste des épisodes et carte de la quête. Sous la banquise reste au 25 à 9 h :
-  la fin du film et la case du 25 le disent (« la plongée ouvre demain, 25 décembre, à 9 h »).
+  au retour sur l'accueil (« débloqué par ta victoire »), case du 25 de la pellicule, liste des épisodes et carte de la quête. Sous la banquise s'ouvre au même moment
+  à qui a les 24 éclats (`early: finalEarly` sur `ABYSSES`, vu par `isUnlocked`) : le film dit « Dès aujourd'hui ».
   Un épisode n'est visible qu'à partir de son jour (9 h, heure de Paris ; `?date=` pour tester) et se revoit ensuite sans limite :
   depuis sa porte (« Revoir l'épisode »), la carte de la quête, ou la liste « Les épisodes » (`EpisodesList.jsx`, avec le teaser en tête :
   lien « Tous les épisodes » de la porte, menu « Plus » du téléphone).
@@ -492,7 +492,7 @@ Ce fichier donne le contexte du projet à Claude Code. Le reste de la doc est da
   d'`app.css`) ; une victoire envoie le temps au classement `envers` (`ENVERS_BOARD`, aussi dans le bouton « Classements » en décembre).
 - « Sous la banquise » (`public/jeux/abysses.html` + `public/jeux/abysses-js/` (les scripts ; pas le même nom que la page : Cloudflare sert la page à l'adresse `/jeux/abysses`), demande du commanditaire, 12/12 : un jeu au rendu jamais fait ici ;
   adresse directe `/jeux/abysses.html`, `?q=haut|bas` pour forcer la qualité).
-  **Le cadeau du 25 décembre** (demande du commanditaire, 20/12) : ouvert le 25 à 9 h à qui a rapporté les 24 éclats (`ABYSSES` dans `src/games/index.js`,
+  **Le cadeau du 25 décembre** (demande du commanditaire, 20/12) : ouvert le 25 à 9 h, ou dès la victoire de la porte 24 (demande du commanditaire, 21/12), à qui a rapporté les 24 éclats (`ABYSSES` dans `src/games/index.js`,
   `needShards` vérifié par `isUnlocked` ; avant, `openGame` dit combien il en manque). Où : talon « Le cadeau des 24 éclats » du jour 25 de l'accueil
   (sinon « Il t'en manque N » et la carte de la quête), bouton « Plonger sous la banquise » à la fin du film final (`dive` / `onDive` de `FilmPlayer.jsx`),
   classement dans la rubrique « Décembre » dès le 25, même sans les éclats (`JEUX.abysses` = 7 800). Pas une porte : ni essais officiels ni éclats.
