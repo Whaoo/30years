@@ -346,6 +346,8 @@ Ce fichier donne le contexte du projet à Claude Code. Le reste de la doc est da
     Score = voiles 30 (+15 en piqué), meilleure série × 20, paillettes 10, lanternes 25, frôlés 20, lumière × 8, cime 600, douceur 300, temps (270 s − durée) × 5 ; mentions S 6 300,
     A 5 000, B 3 700 ; `JEUX.chute` = 11 000 (maximum théorique ~10 330). Calibrage : `node tools/chute/calibrer.mjs` (30 jours : expert ~7 050 en 2:38, bon ~6 050 en 3:14, moyen ~4 380 en 3:38).
     Console `window.chute` : `state()`, `start()`, `bot({ profile, live })`, `aller(distance)`, `freeze(true)` + `step(n)` ; URL : `?q=haut|moyen|bas`, `?date=`, `?film`, `?nu` (sans interface).
+    Son épisode (n° 16, 21/12 au soir) : `tools/film/v4/ep16c.py` + `ep16cm.py`, sur `chute-essai-sans-interface.mp4` de l'agent (repères `J_CHUTE=75`,
+    `J_CARTES=360,1080,1530,2070`, `J_PARTIE=2200`, affiche `J_AFFICHE=600` : la baleine d'aurore). Le film de « Chut » est gardé dans `tools/film/v4/ep16.py`.
   - `CHUT` (« Chut, le Golem dort », porte 22 jusqu'au 21/12, gardé en secours : `PORTE_22 = 'chut'` dans `december/calendar.js` le remet ; une seule partie officielle) : `public/jeux/chut.html?id=chut`, page autonome en hauteur (432 × 768). Le 20/12, le commanditaire
     n'a pas voulu d'une deuxième course (la piste du Golem, `circuit-golem`, qui reste dans le code sans porte). Infiltration vue de dessus, jeu original :
     quatre salles du fort (9 × 13 cases, tirées de la date de Paris, chemin vérifié), allumer les dalles de givre (2, 2, 3, 3) puis prendre l'éclat.
@@ -369,7 +371,8 @@ Ce fichier donne le contexte du projet à Claude Code. Le reste de la doc est da
     Fin : il se tourne vers la caméra, yeux dorés, puis va s'asseoir au bout de la tablée. Bonus : 24 paillettes et 4 gravures (son histoire en 4 dessins).
     Depuis le 21/12 au soir, le Golem du jeu a les couleurs du film « livre animé » (demande du commanditaire : plus visible) : glace bleu clair,
     couronne de 9 pics de glace d'une épaule à l'autre, neige sur les épaules (`golem({ clair: true, pics: true })` dans `g3-scene.js` ; `o.clair` de `iceGolemMat`,
-    avec une légère lumière propre pour rester bleu sous les braseros). Le fort garde sa glace sombre ; le film v1 garde l'ancien Golem.
+    avec une légère lumière propre pour rester bleu sous les braseros). Le fort garde sa glace sombre. Le film v1 du 25 a le même Golem depuis le 21/12 au soir (rendu par l'agent du PC, `film-pc` 9652d7e,
+    avec un réglage propre au film pour qu'il ne paraisse pas laiteux).
     Étincelles qui partent de Flocon vers ce qu'il cherche, de plus en plus loin. Vue qui suit Flocon et se tourne à la souris ou au doigt.
     Jamais de fin brutale : à zéro de chaleur, retour au brasero allumé le plus proche (−150 points). Cachettes du jour tirées de la date ; le fort est le même pour tous.
     Scripts : `g2-sim.js` (la partie, pas fixe 1/120 s, sans dessin, tourne sous Node), `g6-robot.js` (robot : essais, calibrage, film), `g1-kit.js` (le kit 3D du film v1 :
