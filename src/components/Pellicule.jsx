@@ -5,9 +5,9 @@ import { GamesMenu } from './Header';
 import { Candle, Garland, Snow } from './NoelDecor';
 import { DOORS, essaisTexte } from '../december/calendar';
 import { ISLANDS, decemberDays, decemberToday, lastOpenDoor, longDate } from '../december/pellicule';
-import { FINAL_EP, episodePoster } from '../december/episodes';
+import { FINAL_EP, episodePoster, posterAt } from '../december/episodes';
 import { loadQuest, officialOf, shardCount, shardTotal } from '../december/quest';
-import { formatScore, getGame } from '../games';
+import { ABYSSES, formatScore, getGame } from '../games';
 import { usePodium } from '../hooks/usePodium';
 import { MONTHS, WEEKDAYS, formatDay } from '../utils/birthdayLogic';
 import { getWeatherDescription, getWeatherIcon } from '../utils/weather';
@@ -24,12 +24,12 @@ const names = (list) => list.join(' et ');
 const plural = (n, w) => `${n} ${w}${n > 1 ? 's' : ''}`;
 const shardsTxt = (n) => (n > 1 ? `${n} éclats` : 'un éclat');
 
-const FINAL_TEXT = 'Les 24 éclats sont réunis : l’Étoile se reconstitue au sommet du grand sapin. Le film final, puis l’archipel en fête, à visiter librement.';
+const FINAL_TEXT = 'Les 24 éclats sont réunis : l’Étoile se reconstitue au sommet du grand sapin. Le film final, puis, pour qui a rapporté ses 24 éclats, une plongée sous la banquise.';
 
 // l'affiche du jour choisi : son épisode, sinon (jour sans porte) celle de la dernière porte ouverte
 function posterOf(j, now) {
-    if (j.final) return episodePoster(FINAL_EP);
-    if (j.door) return episodePoster(j.ep);
+    if (j.final) return posterAt(FINAL_EP, now);
+    if (j.door) return posterAt(j.ep, now);
     const p = lastOpenDoor(now);
     return episodePoster(p ? DOORS.indexOf(p) + 1 : 1);
 }
@@ -161,13 +161,13 @@ function Rail({ days, sel, railRef, onPick }) {
                 let text = null;
                 if (j.final) {
                     cls.push(j.out ? 'is-ouvert' : 'is-ferme');
-                    img = episodePoster(FINAL_EP);
+                    img = j.out ? episodePoster(FINAL_EP) : null;
                     tag = 'Le film final';
                     text = 'Noël';
                 } else if (j.door) {
                     cls.push(`is-${j.state}`);
                     if (j.done) cls.push('is-done');
-                    img = episodePoster(j.ep);
+                    img = j.state === 'ferme' ? null : episodePoster(j.ep);
                     tag = { fait: 'Joué', rattraper: 'À rattraper', jour: 'Aujourd’hui', ferme: j.time === 'jour' ? 'Aujourd’hui à 9 h' : `Épisode ${j.ep}` }[j.state];
                     text = j.state === 'ferme' ? j.door.kind : j.door.title;
                 } else cls.push(j.births.length ? 'is-paquet' : 'is-vide');
@@ -218,7 +218,7 @@ function Une({ j, now, q, today, days, podium, shards, general, onGeneral, onPla
         const seen = !!q.eps[FINAL_EP];
         return (
             <>
-                <Kicker>{j.out && j.time === 'jour' && <span className="is-live">À l’affiche aujourd’hui</span>}<span>{date}</span><span>Épisode {FINAL_EP} · le film final</span></Kicker>
+                <Kicker>{j.out && j.time === 'jour' && <span className="is-live">À l’affiche aujourd’hui</span>}{j.tot && <span className="is-live">Débloqué par ta victoire</span>}<span>{date}</span><span>Épisode {FINAL_EP} · le film final</span></Kicker>
                 <h1 className="noel-titre">{j.out ? 'L’Étoile sur le sapin' : 'Le film final'}</h1>
                 <p className="noel-pitch">{FINAL_TEXT}</p>
                 {j.out ? (
@@ -229,15 +229,24 @@ function Une({ j, now, q, today, days, podium, shards, general, onGeneral, onPla
                             <small>{seen ? 'Déjà vu : à revoir quand tu veux.' : 'Toute l’histoire se termine ici.'}</small>
                             <span className="noel-talon__go"><Icon name="play" size={13} /> {seen ? 'Revoir' : 'Regarder'}</span>
                         </button>
-                        <Talon onClick={onQuest} cap="La quête">
-                            <strong>{shards} / {shardTotal} éclats</strong>
-                            <small>La carte de l’archipel, tes portes et le classement général.</small>
-                            <span className="noel-talon__go"><Icon name="map" size={13} /> Voir la carte</span>
-                        </Talon>
+                        {/* le cadeau des 24 éclats : la plongée sous la banquise (sinon, ce qui manque, et la carte pour les rattraper) */}
+                        {shards >= shardTotal ? (
+                            <Talon onClick={() => onPlay(ABYSSES.id)} cap="Le cadeau des 24 éclats">
+                                <strong>{ABYSSES.title}</strong>
+                                <small>Une plongée en sous-marin, de la banquise aux abysses.</small>
+                                <span className="noel-talon__go"><Icon name="fish" size={13} /> Plonger</span>
+                            </Talon>
+                        ) : (
+                            <Talon onClick={onQuest} cap="Le cadeau des 24 éclats">
+                                <strong>{shards} / {shardTotal} éclats</strong>
+                                <small>Il t’en manque {shardTotal - shards} pour plonger sous la banquise. Les portes restent ouvertes jusqu’au 8 janvier.</small>
+                                <span className="noel-talon__go"><Icon name="map" size={13} /> Voir la carte</span>
+                            </Talon>
+                        )}
                         <PodiumTalon podium={podium} cap="Le classement de la quête" fmt={(s) => `${s} pts`} onOpen={onQuest} />
                     </div>
                 ) : (
-                    <p className="noel-note">Le 25 décembre à 9 h. {shards < shardTotal ? `Il te reste ${plural(shardTotal - shards, 'éclat')} à rapporter d’ici là.` : 'Tous tes éclats sont rapportés : bravo !'}</p>
+                    <p className="noel-note">Le 25 décembre à 9 h. {shards < shardTotal ? `Il te reste ${plural(shardTotal - shards, 'éclat')} à rapporter : avec les 24, une surprise t’attend.` : 'Tous tes éclats sont rapportés : une surprise t’attend.'}</p>
                 )}
             </>
         );

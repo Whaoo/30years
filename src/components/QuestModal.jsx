@@ -1,6 +1,7 @@
 import { forwardRef, useEffect, useMemo, useRef, useState } from 'react';
 import Icon from './Icons';
-import { DOORS, day, episodeNumber, FINAL_DAY } from '../december/calendar';
+import { DOORS, day, episodeNumber } from '../december/calendar';
+import { episodeOut } from '../december/episodes';
 import { doorState, loadQuest, officialOf, redeemCode, shardCount, shardTotal } from '../december/quest';
 import { formatScore, getGame } from '../games';
 import { moi } from '../utils/leaderboard';
@@ -81,7 +82,7 @@ export default function QuestModal({ now, onPlay, onEpisode, onClose }) {
         setMsg(`Porte ${p.d} validée : ${p.shards} éclat${p.shards > 1 ? 's' : ''} rapporté${p.shards > 1 ? 's' : ''}.`);
     };
 
-    const finalOpen = now >= FINAL_DAY;
+    const finalOpen = episodeOut(19, now);   // le 25, ou dès la victoire de la porte 24
     return (
         <div className="game-modal qmap-modal" role="dialog" aria-modal="true" aria-label="La quête des éclats" onWheel={(e) => e.stopPropagation()}
             onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>

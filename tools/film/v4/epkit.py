@@ -184,7 +184,7 @@ def main(cuts, dur, here, name, poster=None):
         for i in range(n): p.stdin.write(frame_at(cuts, i / FPS, i).tobytes())
         p.stdin.close(); p.wait()
         wav = here + 'music.wav'; mp4 = here + name + '.mp4'; log = here + 'p2'
-        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', out, '-c:v', 'libx264', '-preset', 'slow', '-b:v', '1650k', '-pass', '1', '-passlogfile', log, '-an', '-f', 'mp4', '/dev/null'], check=True)
-        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', out, '-i', wav, '-c:v', 'libx264', '-preset', 'slow', '-b:v', '1650k', '-pass', '2', '-passlogfile', log, '-pix_fmt', 'yuv420p',
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', out, '-c:v', 'libx264', '-preset', 'slow', '-b:v', os.environ.get('DEBIT', '1650k'), '-pass', '1', '-passlogfile', log, '-an', '-f', 'mp4', '/dev/null'], check=True)
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', out, '-i', wav, '-c:v', 'libx264', '-preset', 'slow', '-b:v', os.environ.get('DEBIT', '1650k'), '-pass', '2', '-passlogfile', log, '-pix_fmt', 'yuv420p',
                         '-c:a', 'aac', '-b:a', '128k', '-ar', '44100', '-movflags', '+faststart', '-shortest', mp4], check=True)
         print('ok', mp4, os.path.getsize(mp4))

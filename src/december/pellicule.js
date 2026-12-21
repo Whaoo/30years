@@ -1,4 +1,5 @@
 import { DOORS, FINAL_DAY, YEAR, day, doorByDay, doorOpen, episodeNumber } from './calendar';
+import { finalEarly } from './episodes';
 import { isCleared, loadQuest } from './quest';
 import { parisDay } from './seed';
 import { birthdays } from '../utils/birthdayLogic';
@@ -54,7 +55,7 @@ export function decemberDays(now, q = loadQuest()) {
             else j.state = isCleared(q, door.game) ? 'fait' : 'rattraper';
             j.done = isCleared(q, door.game);
         }
-        if (j.final) j.out = now >= FINAL_DAY;
+        if (j.final) { j.out = now >= FINAL_DAY || finalEarly(now, q); j.tot = j.out && now < FINAL_DAY; }   // tot : débloqué le 24 par la victoire
         days.push(j);
     }
     return days;

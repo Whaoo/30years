@@ -7,8 +7,8 @@ import UpcomingList from './components/UpcomingList';
 import GameTiles from './components/GameTiles';
 import GamesList from './components/GamesList';
 import GameModal from './components/GameModal';
-import { ADVENTURE, ALL_GAMES, CANDLES, CULTURE, DECEMBER_GAMES, FREE_GAMES, GAMES, GEO, MONTS, PAPI, QUIZ, dailyGames, getGame, isUnlocked } from './games';
-import { abandonAll, abandonTry, isCleared, loadQuest, recordTry, startTry } from './december/quest';
+import { ABYSSES, ADVENTURE, ALL_GAMES, CANDLES, CULTURE, DECEMBER_GAMES, FREE_GAMES, GAMES, GEO, MONTS, PAPI, QUIZ, dailyGames, getGame, isUnlocked } from './games';
+import { abandonAll, abandonTry, isCleared, loadQuest, recordTry, shardCount, shardTotal, startTry } from './december/quest';
 import { parisDay } from './december/seed';
 import { DOORS as DOORS_BY_EP, FINAL_DAY, QUEST_UNTIL, currentDoor, day, doorByGame, episodeNumber, isQuestSeason } from './december/calendar';
 import { clearBests, loadBests, saveScore } from './games/scores';
@@ -31,7 +31,7 @@ import GamesNews from './components/GamesNews';
 import { ENVERS_BOARD, ENVERS_FROM, formatTime } from './envers/config';
 import { dismissGamesNews, gamesNewsActive } from './utils/gamesNews';
 import { TEASER, TEASER_DAY, teaserDue, teaserLater, teaserSeen, teaserWindow } from './components/teaserWindow';
-import { FINAL_EP, episodeDate, episodeFilmId, episodeOut, episodePoster, filmEpisode, hasVideo } from './december/episodes';
+import { FINAL_EP, episodeDate, episodeFilmId, episodeOut, episodePoster, filmEpisode, finalEarly, hasVideo } from './december/episodes';
 
 const HOUR = 3600000;
 
@@ -71,8 +71,9 @@ function episodeInfo(n) {
 // L'annonce du jour : le dernier épisode ouvert (ou le film final à partir du 25), tant qu'il n'est pas vu
 function episodePromo(now) {
     if (!isQuestSeason(now)) return null;
-    if (now >= FINAL_DAY) {
-        return { ep: 19, eyebrow: 'Le film final · 25 décembre', title: 'L’Étoile sur le sapin', poster: episodePoster(19),
+    // le film final : le 25, ou dès la victoire de la porte 24 (demande du commanditaire, 21/12)
+    if (now >= FINAL_DAY || finalEarly(now)) {
+        return { ep: 19, eyebrow: now >= FINAL_DAY ? 'Le film final · 25 décembre' : 'Le film final · débloqué par ta victoire', title: 'L’Étoile sur le sapin', poster: episodePoster(19),
             text: 'Les vingt-quatre éclats remontent vers le village, et l’Étoile se rallume au sommet du grand sapin. Joyeux Noël à toute l’équipe !' };
     }
     const p = currentDoor(now);
@@ -146,7 +147,9 @@ function App() {
     // ?jeu=snowball ouvre directement un jeu (s'il est débloqué, ou toujours en mode test), /aventure ouvre le jeu d'aventure
     const [gameId, setGameId] = useState(() => {
         const fromPath = pathGame();
-        if (fromPath) return fromPath;
+        // en production, une adresse directe n'ouvre pas le jeu d'une porte encore fermée (/mings avant le 23…)
+        const fermee = !__TEST_MODE__ && getGame(fromPath)?.from > now;
+        if (fromPath && !fermee) return fromPath;
         const id = new URLSearchParams(window.location.search).get('jeu');
         const g = getGame(id);
         if (!g) return null;
@@ -294,6 +297,11 @@ function App() {
                     ? `Dernier essai officiel joué (${b ? `bonus ${b}/${off.bonus}` : `${r}/${off.max}`}) : les parties suivantes ne compteront plus pour le classement`
                     : `${b ? `Essai bonus ${b}/${off.bonus}` : `Essai officiel ${r}/${off.max}`} : encore ${off.left} qui compte${off.left > 1 ? 'nt' : ''} pour le classement`;
             pendingToast.current = first ? `Porte ${p.d} : ${p.shards > 1 ? `${p.shards} éclats rapportés` : 'éclat rapporté'} ! ${essais}.` : `${essais}.`;
+            // la porte 24 gagnée : le film final est débloqué tout de suite (son annonce s'ouvre en fermant le jeu)
+            if (first && p === DOORS_BY_EP[DOORS_BY_EP.length - 1] && finalEarly(nowRef.current)) {
+                pendingToast.current = `Porte ${p.d} gagnée : le film final est débloqué ! ${essais}.`;
+                setPromoHidden(false);
+            }
         }
         const record = saveScore(id, score, g?.lowerIsBetter);
         if (record) setBests((b) => ({ ...b, [id]: score }));
@@ -351,7 +359,8 @@ function App() {
     // rangés en rubriques dans la fenêtre « Classements » (BoardModal.jsx) : trop de pastilles d'un coup sinon
     const boardGroups = enLigne
         ? [
-            { id: 'decembre', title: 'Décembre', games: [...general, ...doorBoards] },
+            // la plongée du 25 : son classement se voit dès le 25, même sans les 24 éclats
+            { id: 'decembre', title: 'Décembre', games: [...general, ...(now >= FINAL_DAY || finalEarly(now) ? [ABYSSES] : []), ...doorBoards] },
             { id: 'novembre', title: 'Novembre', games: [...todays, ...freeGames.filter((g) => !todays.includes(g)), ENVERS_BOARD] },
             { id: 'bonus', title: 'Bonus', games: advent.isDecember ? [QUIZ, CANDLES, ...bonusGames] : [QUIZ, CANDLES] },
         ].filter((gr) => gr.games.length)
@@ -447,6 +456,11 @@ function App() {
                 flash(`${g.title} : porte du ${g.door} décembre, ouverture à 9 h.`);
                 return;
             }
+            if (g.needShards && now >= g.from) {
+                const manque = g.needShards - shardCount();
+                flash(`${g.title} : rapporte les ${g.needShards} éclats pour plonger (il t’en manque ${manque}).`);
+                return;
+            }
             flash(g.birthdayOnly ? 'Ce jeu n’apparaît que le jour d’un anniversaire.'
                 : g.from ? `${g.title} : disponible ${g.from.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })} à 9 h.`
                 : `${g.title} : disponible le ${g.door} décembre.`);
@@ -460,13 +474,13 @@ function App() {
         if (g.door && isQuestSeason(now) && recapDu(now)) setRecap(id);
     };
     // Un épisode : sa vidéo s'il en a une, sinon l'épisode joué en direct dans l'archipel 3D ; jamais avant son jour (9 h)
-    const openEpisode = (n) => {
+    const openEpisode = (n, alt = false) => {
         if (!__TEST_MODE__ && !episodeOut(n, now)) {
             flash(`${n === FINAL_EP ? 'Le film final' : `L’épisode ${n}`} sort le ${episodeDate(n).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Europe/Paris' })} à 9 h.`);
             return;
         }
         setQuestOpen(false);
-        if (hasVideo(n)) setFilmOpen(episodeFilmId(n));
+        if (hasVideo(n)) setFilmOpen(episodeFilmId(n, alt));
         else setEpisodeOpen(n);
     };
     // la liste « Les épisodes », dès la sortie du premier (le 1er décembre à 9 h)
@@ -721,6 +735,15 @@ function App() {
                         onClose={() => {
                             setFilmOpen(null);
                             setPromoHidden(true);
+                        }}
+                        // le film final : la plongée sous la banquise, pour qui a les 24 éclats (sinon, combien il en manque)
+                        dive={film.final ? { ok: shardCount() >= shardTotal, manque: shardTotal - shardCount() } : null}
+                        // le film du 25 existe en deux versions : on passe de l'une à l'autre à la fin
+                        onAlt={film.hasAlt ? () => setFilmOpen(episodeFilmId(film.ep, !film.alt)) : undefined}
+                        onDive={() => {
+                            setFilmOpen(null);
+                            setPromoHidden(true);
+                            openGame(ABYSSES.id);
                         }}
                         onPlay={() => {
                             setFilmOpen(null);
