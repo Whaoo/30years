@@ -49,21 +49,30 @@
     if (s.phase === 'trans2') return u < 0.75 ? sm(0.3, 0.68, u) : 1 - sm(0.8, 1.3, u);
     if (s.phase === 'fin') return u < 4.05 ? sm(3.5, 3.95, u) : 1 - sm(4.1, 4.7, u);
     if (p.cold > 0) return sm(0.4, 0.05, p.cold); if (p.inv > 1.1 && s.stats.colds) return sm(1.15, 1.55, p.inv); return 0; }
+  // un mur entre Flocon et la caméra ? elle prend de la hauteur pour regarder par-dessus (le trou de `perce` ne sert plus qu'au ras des murs)
+  const HAUTS = { sapin: 0, mat: 0, atre: 2.6, chaise: 0, tonneau: 1.3, buches: 2.0, statue: 1.9, haie: 1.7, fontaine: 1.7, caisses: 1.5, traineau: 1.2, enclume: 1.0 };
+  const PILIERS = s.L.murs.filter((w) => w.k === 'arc').flatMap((w) => [w.a0, w.a1].map((a) => ({ x: Math.cos(a) * w.r, z: Math.sin(a) * w.r })));
+  let haut = 0, libre = 0, cote = 0; const gene = (ux, uz, D, H0) => { const p = s.p; let H = 0; for (let d = 1.2; d < Math.min(D * 0.86, 8.5); d += 0.6) { const x = p.x + ux * d, z = p.z + uz * d; let h = G.distMurs(x, z) < 0.12 ? 1.95 : 0; for (const o of s.L.obst) { const ho = o.t !== undefined ? HAUTS[o.t] || 0 : o.h || 1.55; if (ho > h && G.len(o.x - x, o.z - z) < o.r + 0.1) h = ho; } for (const o of PILIERS) if (G.len(o.x - x, o.z - z) < 0.95) h = 3.0; if (h) H = Math.max(H, 0.45 + p.y + (h - 0.35) * D / d); } return cl(Math.min(H, 9.2) - H0, 0, 4.2); };
+  const monte = (ux, uz, D, dt) => { const v = gene(ux, uz, D, want.y); haut += (v - haut) * (1 - Math.exp(-dt * (v > haut ? 4.5 : 1.3))); want.y += haut; const q = haut * 0.16; want.x -= ux * q; want.z -= uz * q; };
   const suivi = (portrait) => { const p = s.p, g = s.g, pres = sm(17, 8, Math.hypot(p.x - g.x, p.z - g.z)), D0 = (portrait ? 9.2 : 7.6) + 2.0 * pres, ux = Math.cos(laisse.a), uz = Math.sin(laisse.a), b = p.x * ux + p.z * uz, D = Math.max(2.2, Math.min(D0, -b + Math.sqrt(Math.max(0, b * b - p.x * p.x - p.z * p.z + 34.8 * 34.8)))), H = (portrait ? 5.6 : 4.3) + 1.0 * pres + (D0 - D) * 0.8;
     want.set(p.x + ux * D, H + p.y * 0.3, p.z + uz * D); const av = 2.4 * D / D0; target.set(p.x - ux * av, 1.35 + 1.5 * pres * (D / D0) + p.y * 0.2, p.z - uz * av); return D; };
   function placeCamera(dt, vue) {
     const p = s.p, g = s.g, u = s.phaseT, portrait = innerWidth < innerHeight, Tb = s.L.table; let k = 1 - Math.exp(-dt * 9), coupe = false; montre = false; foyer.set(p.x, 0, p.z);
     if (vue === 'menu') { menuT += dt; const a = Math.PI / 2 + 0.35 + Math.sin(menuT * 0.06) * 0.75; want.set(Math.cos(a) * 26, 9.5, Math.sin(a) * 26); target.set(0, 3.2, 0); foyer.set(0, 0, 6); k = 1; }
-    else if (s.phase === 'intro') { suivi(portrait); const q = sm(0.2, C.T_INTRO - 0.2, u), e = target.clone(); want.lerp(new T.Vector3(-21, 21, 46), 1 - q); want.y += 5 * Math.sin(q * Math.PI) * 0.4; target.lerpVectors(new T.Vector3(0, 2, 0), e, q); foyer.lerpVectors(new T.Vector3(0, 0, 8), new T.Vector3(p.x, 0, p.z - 8), q); k = 1; laisse.a = Math.PI / 2; laisse.x = p.x; laisse.z = p.z + 7.6; }
+    else if (s.phase === 'intro') { suivi(portrait); const q = sm(0.2, C.T_INTRO - 0.2, u), e = target.clone(); want.lerp(new T.Vector3(-17.5, 25, 25), 1 - q); want.y += 2.4 * Math.sin(q * Math.PI); target.lerpVectors(new T.Vector3(0, 2, 0), e, q); foyer.lerpVectors(new T.Vector3(0, 0, 8), new T.Vector3(p.x, 0, p.z - 8), q); k = 1; laisse.a = Math.PI / 2; laisse.x = p.x; laisse.z = p.z + 7.6; }
     // l'acte 2 s'ouvre sur la tablée : le vent emporte les huit lanternes
     else if (s.phase === 'trans1' && u > 0.78) { const q = (u - 0.78) / (C.T_TR1 - 0.78); want.set(Tb.x - 5.4 + 1.4 * q, 1.9 + 0.7 * q, Tb.z + 6.2); target.set(Tb.x + 0.7, 1.1 + 2.8 * sm(0.18, 0.62, q), Tb.z); foyer.set(Tb.x, 0, Tb.z); k = 1; }
     // l'acte 3 s'ouvre dans la cour : le Golem revient et tombe à genoux
     else if (s.phase === 'trans2' && u > 0.72) { const q = sm(1.0, C.T_TR2, u); want.set(lerp(8.5, 0, q), lerp(2.2, 6.2, q), lerp(11, 18.2, q)); target.set(0, lerp(4.6, 2.5, q), lerp(g.z, 6.6, q)); foyer.set(0, 0, 0); k = 1; }
-    else if (s.phase === 'acte3') { montre = true; const r = Math.hypot(p.x, p.z) || 1, ux = p.x / r, uz = p.z / r, D = portrait ? 10.2 : 8.7; want.set(p.x + ux * D, (portrait ? 7.2 : 6.1) + p.y * 0.3, p.z + uz * D); target.set(lerp(p.x, 0, 0.3), 2.5, lerp(p.z, 0, 0.3)); foyer.set(0, 0, 0); k = 1 - Math.exp(-dt * 5.5); }
+    else if (s.phase === 'acte3') { montre = true; const r = Math.hypot(p.x, p.z) || 1, ux = p.x / r, uz = p.z / r, D = portrait ? 10.2 : 8.7; want.set(p.x + ux * D, (portrait ? 7.2 : 6.1) + p.y * 0.3, p.z + uz * D); monte(ux, uz, D, dt); target.set(lerp(p.x, 0, 0.3), 2.5, lerp(p.z, 0, 0.3)); foyer.set(0, 0, 0); k = 1 - Math.exp(-dt * 5.5); }
     // la fin : on tourne autour de lui pendant que ses yeux deviennent dorés, puis on l'attend à la tablée
     else if (s.phase === 'fin') { if (u < 4.02) { if (!finCam || u < finCam.t) finCam = { a: Math.atan2(camP.z, camP.x), r: Math.max(9, Math.hypot(camP.x, camP.z)), y: camP.y }; finCam.t = u; const a = finCam.a + 0.5 * sm(0.3, 4, u), r = lerp(finCam.r, 11, sm(0, 2.6, u)); want.set(Math.cos(a) * r, lerp(finCam.y, 4.0, sm(0, 2.4, u)), Math.sin(a) * r); target.set(0, lerp(2.5, 4.0, sm(0, 2, u)), 0); foyer.set(0, 0, 0); }
       else { const q = sm(4, C.T_FIN - 1, u); want.set(lerp(-8.6, -5.8, q), lerp(3.4, 3.9, q), lerp(Tb.z + 9.2, Tb.z + 7.8, q)); target.set(lerp(1.4, 2.6, q), lerp(2.4, 2.6, q), lerp(Tb.z + 3, Tb.z + 0.2, q)); foyer.set(2, 0, Tb.z + 3); if (portrait) want.multiplyScalar(1).add(new T.Vector3(-2, 1.4, 3.4)); } k = 1; }
-    else { montre = s.phase !== 'trans1'; const dx = laisse.x - p.x, dz = laisse.z - p.z; if (Math.hypot(dx, dz) > 0.5) laisse.a = Math.atan2(dz, dx); laisse.a += laisse.tour; laisse.tour = 0; const D = suivi(portrait); laisse.x = p.x + Math.cos(laisse.a) * Math.max(4, D); laisse.z = p.z + Math.sin(laisse.a) * Math.max(4, D); foyer.set(p.x - Math.cos(laisse.a) * 7, 0, p.z - Math.sin(laisse.a) * 7);
+    else { montre = s.phase !== 'trans1'; const dx = laisse.x - p.x, dz = laisse.z - p.z; if (Math.hypot(dx, dz) > 0.5) laisse.a = Math.atan2(dz, dx); if (laisse.tour) libre = 1.6; else libre -= dt; laisse.a += laisse.tour; laisse.tour = 0;
+      // le Golem ne se met jamais entre Flocon et la caméra : la vue tourne et le garde sur le côté (sauf si le joueur la tourne lui-même)
+      { const gd = Math.hypot(g.x - p.x, g.z - p.z), lim = 1.3 * sm(15.5, 9, gd), e = G.angDiff(laisse.a, Math.atan2(g.z - p.z, g.x - p.x)); if (Math.abs(e) > 1.7 || !cote) cote = e < 0 ? -1 : 1; if (libre <= 0 && Math.abs(e) < lim) laisse.a += cote * Math.min(dt * 2.3 * Math.min(1, (lim - Math.abs(e)) * 2.5 + 0.1), 0.2); else if (Math.abs(e) > 0.5) cote = e < 0 ? -1 : 1; }
+      const D = suivi(portrait); laisse.x = p.x + Math.cos(laisse.a) * Math.max(4, D); laisse.z = p.z + Math.sin(laisse.a) * Math.max(4, D); foyer.set(p.x - Math.cos(laisse.a) * 7, 0, p.z - Math.sin(laisse.a) * 7);
+      if (montre) monte(Math.cos(laisse.a), Math.sin(laisse.a), D, dt);
       if (s.phase === 'acte2' && u < 0.1) k = 1; if (p.inv > 1.5 && s.stats.colds) k = 1;
       const gx = want.x - g.x, gz = want.z - g.z, gd = Math.hypot(gx, gz); if (gd < 7) want.y = lerp(10.5, want.y, sm(4.6, 7, gd)); }   // jamais dans le Golem : la caméra passe au-dessus de lui
     if (coupe) k = 1; camP.lerp(want, k); camT.lerp(target, k);
@@ -124,7 +133,7 @@
   // ---------- l'interface
   const hud = $('hud'), toastEl = $('toast'), screen = $('screen'), hint = $('hint'), conte = $('conte');
   let toasts = [], toastT = 0, conteT = 0;
-  function toast(txt, cls = '') { if (toasts.length < 3) toasts.push({ txt, cls }); }
+  function toast(txt, cls = '') { const debut = (t) => t.split(' · ')[0], q = toasts[toasts.length - 1]; if (txt.includes(' · ') && q && debut(q.txt) === debut(txt)) q.txt = txt; else if (toasts.length < 3) toasts.push({ txt, cls }); }   // « 5 / 8 », « 6 / 8 », « 7 / 8 » d'un coup : on ne dit que le dernier
   const ACTS = { acte1: ['Acte I', 'Le réveil'], acte2: ['Acte II', 'La tempête'], acte3: ['Acte III', 'Le cœur'] };
   function bigTitle(a, b, sub) { const e = $('big'); e.innerHTML = `<small>${a}</small><b>${b}</b>${sub ? `<span>${sub}</span>` : ''}`; e.classList.remove('on'); void e.offsetWidth; e.classList.add('on'); }
   const fr = (t) => t.replace(/ ([:!?;»])/g, '\u00a0$1').replace(/« /g, '«\u00a0');   // la ponctuation française ne passe jamais seule à la ligne
@@ -206,7 +215,7 @@
     <button id="go" class="btn" disabled>Le fort se prépare…</button><p class="small">5 à 6 minutes. Jamais de fin brutale&nbsp;: un coup de froid coûte des points, la partie va toujours au bout.</p></div>`;
     $('go').onclick = () => { audioOn(); start(); }; if (pret) { $('go').disabled = false; $('go').textContent = 'Commencer'; } }
   function start(opts = {}) {
-    s = G.create(DAY); screen.hidden = true; if (mobile) pad.hidden = false; mode = 'jeu'; paused = false; played = !opts.bot; menuT = 0; finCam = null; toasts.length = 0; toastT = conteT = 0; conte.classList.remove('on'); W.yaw0 = undefined; W.temp = 0; W.tasK.fill(1); W.traces.forEach((q) => { q.m.visible = false; }); laisse.a = Math.PI / 2; laisse.x = s.p.x; laisse.z = s.p.z + 7; laisse.tour = 0;
+    s = G.create(DAY); screen.hidden = true; if (mobile) pad.hidden = false; mode = 'jeu'; paused = false; haut = 0; played = !opts.bot; menuT = 0; finCam = null; toasts.length = 0; toastT = conteT = 0; conte.classList.remove('on'); W.yaw0 = undefined; W.temp = 0; W.tasK.fill(1); W.traces.forEach((q) => { q.m.visible = false; }); laisse.a = Math.PI / 2; laisse.x = s.p.x; laisse.z = s.p.z + 7; laisse.tour = 0;
     if (!opts.bot && !film) try { if (window.parent !== window) window.parent.postMessage({ type: '30years:start', game: ID }, '*'); } catch (e) {}
   }
   const manette = (v) => { if (mobile) pad.hidden = !v; };

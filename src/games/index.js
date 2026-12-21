@@ -588,13 +588,13 @@ export const CHUT = frame({
     frame: '/jeux/chut.html?id=chut', pitch: 'Infiltration : traverser le fort sans réveiller le Golem',
     help: 'Flèches ou ZQSD (sur téléphone, glisse le doigt). Allume les dalles de givre, puis prends l’éclat. Quand le Golem ouvre un œil, fige-toi ou reste dans l’ombre d’un bloc ; évite la lueur des petits veilleurs.'
 });
-// Porte 24 : « La nuit du Golem » (refait le 21/12, demande du commanditaire : « Rallumer le cœur », 4 à 5 min, vraie qualité graphique).
+// Porte 24 : « La nuit du Golem » (refait le 21/12, demande du commanditaire : « Rallumer le cœur », puis « plus long, avec des éléments à chercher, une map plus grosse » : le fort entier, 5 à 6 min).
 // Page autonome en 3D (three.js) avec le Golem, Flocon et le ciel du film du 25 : public/jeux/golem.html + golem-js/.
 // Jusqu'au 21/12, la porte jouait la dernière vague de l'aventure de Flocon (`golemOnly`), qui reste dans AdventureGame.jsx.
 export const GOLEM = frame({
     id: 'golem', title: 'La nuit du Golem', short: 'Golem', icon: 'gift', unit: 'pts',
     frame: '/jeux/golem.html?id=golem', pitch: 'On ne bat pas le Golem : on lui rend sa chaleur',
-    help: 'ZQSD ou flèches, Espace pour sauter, clic pour lancer. Rallume les braseros, porte les lanternes à la tablée, puis lance une flamme dans chaque fissure quand sa poitrine s’illumine.'
+    help: 'ZQSD ou flèches, Espace pour sauter, clic pour lancer, glisser la souris pour tourner la vue. Cherche 4 fagots sous la neige et rallume les braseros, retrouve les 8 lanternes et rapporte-les à la tablée, puis lance une flamme dans chaque fissure quand sa poitrine s’illumine.'
 });
 // Les 18 jeux des portes, dans l'ordre du calendrier
 const BY_ID = {};
