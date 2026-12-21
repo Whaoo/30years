@@ -219,18 +219,6 @@ export const ADVENTURE = {
     component: lazy(() => import('./adventure/AdventureGame'))
 };
 
-export const GOLEM = porte({
-    id: 'golem',
-    quest: 'golem',
-    golemOnly: true,
-    title: 'La nuit du Golem',
-    short: 'Golem',
-    icon: 'gift',
-    unit: 'pts',
-    help: 'ZQSD ou flèches pour bouger, clic pour lancer une boule de neige (maintenir 1 s : boule glacée), Espace pour la canne à sucre, P pour la pause. Esquive ses frappes et vise son cœur rose quand il brille : le dernier éclat est dedans.',
-    component: lazy(() => import('./adventure/AdventureGame'))
-});
-
 // « La Grande Glissade » (l'ancienne « Banquise glissante » : identifiant `slide` gardé) : grand jeu de la porte 21 (2 essais, 3 éclats).
 // /banquise l'ouvre à tout moment pour tester.
 export const BANQUISE = porte({
@@ -298,7 +286,7 @@ export const MINGS = porte({
     component: lazy(() => import('./mings/MingsGame'))
 });
 
-export const QUEST_GAMES = [MONTS, REVEILLON, CHRONO, BANQUISE, GOLEM];
+export const QUEST_GAMES = [MONTS, REVEILLON, CHRONO, BANQUISE]; // GOLEM (porte 24) est une page autonome depuis le 21/12
 
 // Les missions de décembre (histoire « Le Réveillon de Mamie ») : le gros jeu du jour, à côté du mini-jeu de la porte.
 // Pas encore placées dans le calendrier : pour les essayer, ?jeu=boule, ?jeu=stand ou ?jeu=choeur en mode test
@@ -599,6 +587,14 @@ export const CHUT = frame({
     id: 'chut', title: 'Chut, le Golem dort', short: 'Chut !', icon: 'moon', unit: 'pts',
     frame: '/jeux/chut.html?id=chut', pitch: 'Infiltration : traverser le fort sans réveiller le Golem',
     help: 'Flèches ou ZQSD (sur téléphone, glisse le doigt). Allume les dalles de givre, puis prends l’éclat. Quand le Golem ouvre un œil, fige-toi ou reste dans l’ombre d’un bloc ; évite la lueur des petits veilleurs.'
+});
+// Porte 24 : « La nuit du Golem » (refait le 21/12, demande du commanditaire : « Rallumer le cœur », puis « plus long, avec des éléments à chercher, une map plus grosse » : le fort entier, 5 à 6 min).
+// Page autonome en 3D (three.js) avec le Golem, Flocon et le ciel du film du 25 : public/jeux/golem.html + golem-js/.
+// Jusqu'au 21/12, la porte jouait la dernière vague de l'aventure de Flocon (`golemOnly`), qui reste dans AdventureGame.jsx.
+export const GOLEM = frame({
+    id: 'golem', title: 'La nuit du Golem', short: 'Golem', icon: 'gift', unit: 'pts',
+    frame: '/jeux/golem.html?id=golem', pitch: 'On ne bat pas le Golem : on lui rend sa chaleur',
+    help: 'ZQSD ou flèches, Espace pour sauter, clic pour lancer, glisser la souris pour tourner la vue. Cherche 4 fagots sous la neige et rallume les braseros, retrouve les 8 lanternes et rapporte-les à la tablée, puis lance une flamme dans chaque fissure quand sa poitrine s’illumine.'
 });
 // Les 18 jeux des portes, dans l'ordre du calendrier
 const BY_ID = {};
