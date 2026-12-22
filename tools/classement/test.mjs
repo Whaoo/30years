@@ -252,6 +252,45 @@ else {
     if (avant === undefined) delete env.MAINTENANT; else env.MAINTENANT = avant;
 }
 
+// malus des rattrapages au classement général (22/12) : une partie officielle jouée à partir du 26 rapporte 80 % des points de
+// sa place, quelle que soit la porte ; les points gagnés jusqu'au 25 sont acquis (base neuve : seuls ces joueurs comptent)
+{
+    const { MALUS, MALUS_TXT } = await import('../../src/december/calendar.js');
+    assert.deepEqual([MALUS.depuis, MALUS.part, MALUS_TXT], ['2026-12-26', 0.8, '80\u00a0%']);
+    const e2 = { DB: d1Local(), CACHE_MS: '0' };
+    await onRequest({ request: new Request('https://30years.pages.dev/api/quete'), env: e2 }); // crée la table des départs
+    let num = 0; const ids = {};
+    const jouer = async (pseudo, jeu, score, jour, parti = jour) => { // parti : jour du départ (null : aucun départ reçu)
+        if (!ids[pseudo]) { ids[pseudo] = ++num; await e2.DB.prepare('INSERT INTO joueurs (id, pseudo, pseudo_cle, code) VALUES (?, ?, ?, ?)').bind(num, pseudo, pseudo.toLowerCase(), 'x').run(); }
+        if (parti) await e2.DB.prepare('INSERT INTO departs (joueur, jeu, jour, apres) VALUES (?1, ?2, ?3, (SELECT COALESCE(MAX(id), 0) FROM scores))').bind(ids[pseudo], jeu, parti).run();
+        if (score != null) await e2.DB.prepare('INSERT INTO scores (joueur, jeu, score, jour) VALUES (?, ?, ?, ?)').bind(ids[pseudo], jeu, score, jour).run();
+    };
+    const general = async (quand = '2027-01-03T12:00:00+01:00') => Object.fromEntries((await (await quete(e2, new Date(quand))).json()).joueurs.map((j) => [j.pseudo, [j.points, j.tard]]));
+    // porte 3 (stand, 2 essais) jouée le 3, le 20 et le 25 au soir : aucun malus, le jour de la porte ne compte pas
+    await jouer('A', 'stand', 900, '2026-12-03'); await jouer('B', 'stand', 600, '2026-12-20'); await jouer('C', 'stand', 300, '2026-12-25');
+    assert.deepEqual(await general(), { A: [100, 0], B: [67, 0], C: [33, 0] }, 'jusqu’au 25 compris : 100 % des points');
+    // D rattrape le 26 et bat tout le monde : 80 ; les autres gardent leurs points
+    await jouer('D', 'stand', 1000, '2026-12-26');
+    assert.deepEqual(await general(), { A: [100, 0], B: [67, 0], C: [33, 0], D: [80, 1] }, 'rattrapage gagnant : 80 points, rien de perdu pour les autres');
+    // E rattrape le 7 janvier, 4e sur 5 : round(0,8 × 40) = 32
+    await jouer('E', 'stand', 500, '2027-01-07');
+    assert.deepEqual((await general()).E, [32, 1]);
+    // un 2e essai officiel après le 25 : jamais moins qu'avant, et 80 % de la nouvelle place si c'est mieux
+    await jouer('C', 'stand', 200, '2026-12-28'); assert.deepEqual((await general()).C, [33, 0], 'moins bon : points gardés');
+    await jouer('B', 'stand', 1100, '2026-12-28'); assert.deepEqual((await general()).B, [80, 1], 'B passe 1er : 80 au lieu de 67');
+    await jouer('A', 'stand', 1200, '2026-12-28'); assert.deepEqual((await general()).A, [100, 0], 'A garde ses 100');
+    await jouer('B', 'stand', 5000, '2026-12-29'); assert.deepEqual((await general()).B, [67, 0], '3e essai hors officiel ; 2e sur 5 vaudrait 64 : B garde ses 67 du 20');
+    // partie commencée le 25 et finie après minuit : à temps ; sans départ, ou départ plus ancien : en retard
+    await jouer('F', 'monts', 500, '2026-12-26', '2026-12-25'); assert.deepEqual((await general()).F, [100, 0]);
+    await jouer('G', 'boule', 500, '2026-12-26', null); assert.deepEqual((await general()).G, [80, 1]);
+    await jouer('H', 'tower', null, null, '2026-12-08'); await jouer('H', 'tower', 500, '2026-12-26', null); assert.deepEqual((await general()).H, [80, 1]);
+    // chronos (le plus petit gagne) et ex aequo
+    await jouer('I', 'circuit-lac', 9000, '2026-12-02'); await jouer('J', 'circuit-lac', 8000, '2026-12-27'); await jouer('K', 'circuit-lac', 8000, '2026-12-27');
+    const g = await general(); assert.deepEqual([g.I, g.J, g.K], [[100, 0], [80, 1], [80, 1]]);
+    // les éclats ne changent pas
+    assert.equal((await (await quete(e2, new Date('2027-01-03T12:00:00+01:00'))).json()).joueurs.find((j) => j.pseudo === 'D').eclats, 1);
+}
+
 // sans base : message clair
 const sansBase = await onRequest({ request: new Request('https://x/api/config'), env: {} });
 assert.equal(sansBase.status, 503);
