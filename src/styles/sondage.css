@@ -13,5 +13,14 @@
 .vote__carte .vote__err { color: #9c2a2c; font-weight: 600; }
 .vote__ligne { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-top: 20px; align-items: baseline; text-align: left; font-size: 17px; font-weight: 600; } .vote__ligne b { font: 700 30px/1 'Fraunces', Georgia, serif; }
 .vote__ligne i { grid-column: 1 / -1; height: 14px; border-radius: 9px; overflow: hidden; background: #ddd2ba; } .vote__ligne em { display: block; height: 100%; background: #1c3a6e; transform-origin: 0 50%; transition: transform 0.5s; } .vote__ligne + .vote__ligne em { background: #9c2a2c; }
+/* le carton de victoire */
+.vote .vote__gagne { position: relative; overflow: hidden; padding: 30px 30px 28px; background: #1c3a6e; color: #fff; } .vote .vote__gagne.is-24 { background: #9c2a2c; }
+.vote .vote__gagne h2, .vote .vote__gagne p { position: relative; color: #fff; } .vote .vote__gagne .vote__sur { margin: 0; font: 600 italic 20px/1.2 'Lora', Georgia, serif; }
+.vote__jour { position: relative; display: block; margin: 2px 0 8px; font: 700 clamp(130px, 42vw, 190px)/0.95 'Fraunces', Georgia, serif; letter-spacing: -0.04em; color: #ffe08a; animation: vote-jour 0.7s 0.2s cubic-bezier(0.2, 1.6, 0.4, 1) both; }
+.vote .vote__gagne .vote__score { font-size: 18px; font-weight: 700; color: #ffe08a; }
+.vote .vote__ok { position: relative; margin-top: 20px; padding: 16px 40px; border: 0; border-radius: 99px; background: #ffe08a; color: #14264a; font: 700 18px/1 'Inter', 'DM Sans', system-ui, sans-serif; cursor: pointer; }
+.vote__confettis i { position: absolute; top: -16px; width: 8px; height: 13px; border-radius: 2px; background: #ffe08a; animation: vote-conf 2.6s var(--d) cubic-bezier(0.3, 0.2, 0.7, 1) both; } .vote__confettis i:nth-child(3n) { background: #fff; } .vote__confettis i:nth-child(4n) { background: #e8665f; }
+@keyframes vote-jour { from { opacity: 0; transform: scale(0.3) rotate(-14deg); } }
+@keyframes vote-conf { from { opacity: 1; transform: rotate(var(--r)); } 80% { opacity: 1; } to { opacity: 0; transform: translateY(560px) rotate(calc(var(--r) + 540deg)); } }
 @keyframes vote-fond { from { opacity: 0; } } @keyframes vote-carte { from { opacity: 0; transform: translateY(24px) scale(0.96); } }
-@media (prefers-reduced-motion: reduce) { .vote, .vote * { animation: none; transition: none; } }
+@media (prefers-reduced-motion: reduce) { .vote, .vote * { animation: none; transition: none; } .vote__confettis { display: none; } }

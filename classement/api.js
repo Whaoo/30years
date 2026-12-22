@@ -18,7 +18,7 @@
 //   POST /api/fantome       { jeu, score, data } + jeton → le fantôme du record d'un joueur (Col du Fuji), gardé s'il colle à son record
 //   GET  /api/fantome?jeu=… → le fantôme du meilleur record qui en a un : { pseudo, temps, premier, data }
 
-import { DOORS, QUEST_UNTIL, YEAR, day } from '../src/december/calendar.js';
+import { DOORS, QUEST_UNTIL, VOTE, YEAR, day } from '../src/december/calendar.js';
 
 // Les jeux du site (src/games/index.js) et un score maximal plausible pour chacun (garde-fou contre les envois trafiqués)
 const JEUX = {
@@ -477,7 +477,7 @@ async function voteEnvoi(env, request) {
     const s = Object.prototype.hasOwnProperty.call(SONDAGES, corps.sondage) ? SONDAGES[corps.sondage] : null;
     if (!s || !s.choix.includes(corps.choix)) return erreur('Choix inconnu.');
     if (!/^[a-f0-9]{24}$/.test(String(corps.votant))) return erreur('Requête illisible.');
-    if ((env.MAINTENANT ? new Date(env.MAINTENANT) : new Date()) >= new Date(s.fin)) return erreur('Le vote est terminé, merci !', 403);
+    if (VOTE || (env.MAINTENANT ? new Date(env.MAINTENANT) : new Date()) >= new Date(s.fin)) return erreur('Le vote est terminé, merci !', 403);
     await env.DB.prepare(SQL_VOTES).run();
     const joueur = await joueurDuJeton(env, request);
     const nav = `n:${corps.votant}`, qui = joueur ? `j:${joueur.id}` : nav;
@@ -505,7 +505,7 @@ async function voteLecture(env, url) {
 // la place rapporte round(100 × (N − place + 1) / N) points (N = joueurs classés sur cette porte), additionnés sur toutes les portes.
 // Éclats : ceux des portes où le joueur a fini au moins une partie (le site, lui, compte aussi les codes de passage).
 export async function quete(env, now = new Date()) {
-    const portes = DOORS.filter((p) => now >= day(p.d) && JEUX[p.game]);
+    const portes = DOORS.filter((p) => p.shards && now >= day(p.d) && JEUX[p.game]); // un jeu bonus (aucun éclat) ne compte pas
     if (!portes.length) return json({ joueurs: [] });
     await tableDeparts(env);
     const ids = portes.map((p) => `'${p.game}'`).join(', ');

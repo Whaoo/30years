@@ -16,6 +16,11 @@ export const day = (d, h = 9, m = 0) => new Date(`${YEAR}-12-${p2(d)}T${p2(h)}:$
 // game : identifiant du jeu (src/games/index.js) ; tries : essais officiels ; shards : éclats rendus
 // Le jeu de la porte 22 : 'chute' (La chute de l'Étoile) ou 'chut' (Chut, le Golem dort). Une seule ligne à changer pour revenir en arrière.
 const PORTE_22 = 'chute';
+// Le résultat du vote « bigpapa » (22/12) : null tant qu'il est ouvert, puis 23 ou 24, le jour du grand final. Une seule ligne à changer,
+// avec les films ep17 et ep18 qui vont avec (tools/film/v4/ : FINAL=23). 23 : le Golem passe le 23 avec les deux derniers éclats,
+// et Mings devient le jeu bonus du 24 (aucun éclat, hors classement général). 24 : rien ne bouge.
+export const VOTE = null;
+export const GRAND_FINAL = VOTE === 23 ? 23 : 24;
 export const DOORS = [
     { d: 1, title: 'La nuit où l’Étoile s’est brisée', game: 'course', tries: 4, shards: 1, island: 'igloo', kind: 'Course 3D',
         pitch: 'L’Étoile de Noël vole en éclats au-dessus de l’archipel, et une lettre arrive chez Mamie.' },
@@ -54,10 +59,17 @@ export const DOORS = [
             pitch: 'Un éclat brille au creux de la main du Golem. Il dort. Pour l’instant.' }
         : { d: 22, title: 'La chute de l’Étoile', game: 'chute', tries: 2, shards: 1, island: 'sapins', kind: 'Grand jeu',
             pitch: 'Le vingt-deuxième éclat n’est jamais retombé : il file encore dans le ciel du pôle. Flocon saute dessus et le ramène au grand sapin.' },
-    { d: 23, title: 'À la queue leu leu', game: 'mings', tries: 1, shards: 1, island: 'sapins', kind: 'Grand jeu',
-        pitch: 'Sous le fort du Golem, un éclat brille au fond des grottes de glace : les petits de l’école y vont à la queue leu leu, guide-les sans en perdre un.' },
-    { d: 24, title: 'La nuit de Noël', game: 'golem', tries: 2, shards: 1, island: 'sapins', kind: 'Final',
-        pitch: 'Le dernier éclat est dans son cœur, glacé : on ne va pas le battre, on va le réchauffer.' }
+    ...(GRAND_FINAL === 23 ? [
+        { d: 23, title: 'La nuit du Golem', game: 'golem', tries: 2, shards: 2, island: 'sapins', kind: 'Final',
+            pitch: 'Les deux derniers éclats sont dans son cœur, glacés : on ne va pas le battre, on va le réchauffer.' },
+        { d: 24, title: 'À la queue leu leu', game: 'mings', tries: 1, shards: 0, island: 'sapins', kind: 'Jeu bonus',
+            pitch: 'Un tout petit éclat, trop petit pour l’Étoile, est resté au fond des grottes de glace. Les petits de l’école veulent le voir : guide-les à la queue leu leu, sans en perdre un.' }
+    ] : [
+        { d: 23, title: 'À la queue leu leu', game: 'mings', tries: 1, shards: 1, island: 'sapins', kind: 'Grand jeu',
+            pitch: 'Sous le fort du Golem, un éclat brille au fond des grottes de glace : les petits de l’école y vont à la queue leu leu, guide-les sans en perdre un.' },
+        { d: 24, title: 'La nuit de Noël', game: 'golem', tries: 2, shards: 1, island: 'sapins', kind: 'Final',
+            pitch: 'Le dernier éclat est dans son cœur, glacé : on ne va pas le battre, on va le réchauffer.' }
+    ])
 ];
 export const SHARDS_TOTAL = DOORS.reduce((n, p) => n + p.shards, 0); // 24
 
@@ -84,6 +96,8 @@ export const bonusHeure = (p) => (p && p.bonus ? new Date(p.bonus.depuis).toLoca
 export const FINAL_DAY = day(25);
 export const QUEST_UNTIL = new Date(`${YEAR + 1}-01-09T00:00:00+01:00`);
 
+// la porte du grand final : sa victoire débloque le film et Sous la banquise
+export const FINAL_DOOR = DOORS.find((p) => p.game === 'golem');
 export const doorByDay = (d) => DOORS.find((p) => p.d === d) || null;
 export const doorByGame = (id) => DOORS.find((p) => p.game === id) || null;
 export const doorOpen = (p, now) => !!p && now >= day(p.d) && now < QUEST_UNTIL;

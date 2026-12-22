@@ -1,10 +1,10 @@
 // Avant l'heure, les adresses directes des jeux et des films à venir ne répondent pas (demande du commanditaire, 22/12).
 // Le site verrouille déjà ses portes ; ici, c'est le serveur qui garde les fichiers (functions/_middleware.js).
 // Seules les adresses de public/_routes.json passent par ce code : y ajouter celles d'une nouvelle page à cacher.
-import { DOORS, day } from '../src/december/calendar.js';
+import { DOORS, FINAL_DOOR, day } from '../src/december/calendar.js';
 
 const jeu = (id) => { const d = DOORS.find((q) => q.game === id); return d ? day(d.d) : null; }; // null : aucune porte, jamais ouvert
-const FIN = day(24); // le film du 25 et Sous la banquise s'ouvrent dès la victoire de la porte 24
+const FIN = day(FINAL_DOOR.d); // le film du 25 et Sous la banquise s'ouvrent dès la victoire du grand final (porte 23 ou 24, selon le vote)
 const PAGES = { chute: () => jeu('chute'), chut: () => jeu('chut'), golem: () => jeu('golem'), abysses: () => FIN };
 const episode = (n) => (n > DOORS.length ? FIN : n >= 1 ? day(DOORS[n - 1].d) : new Date(0));
 
