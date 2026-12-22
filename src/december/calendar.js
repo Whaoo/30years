@@ -95,6 +95,14 @@ export const bonusHeure = (p) => (p && p.bonus ? new Date(p.bonus.depuis).toLoca
 // Le 25 : le film final (l'Étoile reconstituée sur le grand sapin) et l'archipel en visite libre, sans score
 export const FINAL_DAY = day(25);
 export const QUEST_UNTIL = new Date(`${YEAR + 1}-01-09T00:00:00+01:00`);
+// Le malus des rattrapages au classement général (demande du commanditaire, 22/12) : une partie officielle jouée à partir du 26
+// (heure de Paris) rapporte 80 % des points de sa place ; ceux gagnés jusqu'au 25 sont acquis. Les éclats et les records ne changent pas.
+// Une seule date pour toutes les portes, jamais le jour de la porte. Le calcul est dans classement/api.js (quete) ;
+// changer `depuis` ou `part` suffit (textes compris) ; `part` = 1 annule le malus.
+export const MALUS = { depuis: `${YEAR}-12-26`, part: 0.8 };
+export const MALUS_TXT = MALUS.part < 1 ? `${Math.round(MALUS.part * 100)}\u00a0%` : null;
+export const MALUS_JOUR = Number(MALUS.depuis.slice(8)); // « à partir du 26 »
+export const malusActif = (now) => MALUS.part < 1 && now >= new Date(`${MALUS.depuis}T00:00:00+01:00`);
 
 // la porte du grand final : sa victoire débloque le film et Sous la banquise
 export const FINAL_DOOR = DOORS.find((p) => p.game === 'golem');

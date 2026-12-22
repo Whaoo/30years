@@ -111,6 +111,9 @@ Ce fichier donne le contexte du projet à Claude Code. Le reste de la doc est da
 - `BilletEtoile.jsx` + `src/styles/billet-etoile.css` : l'annonce du film final seulement, « l'Étoile recollée » (choix du commanditaire, 22/12, parmi cinq dessins de Claude Code, branche `designs-pc`) :
   24 éclats de glace volent et se rassemblent en étoile, l'or coule dans les fêlures, le film se voit à travers. « Tu as réchauffé le Golem » après la victoire, « Joyeux Noël » dès le 25.
   Bouton avec haut-parleur et « La vidéo a du son : monte le volume. » Pas de durée affichée.
+- `PixelBande.jsx` + `src/styles/pixel-bande.css` : clin d'œil en pixels (demande du commanditaire, 22/12), un bonhomme de neige et la grenouille « fricthefrog » assis sur la carte
+  des anniversaires dès le 23 à minuit ; un clic : ils sautent, bulle (« fricthefrog dit coucou ! », « fait avec Claude Code », « joyeux Noël ! »). Dessins originaux, un caractère par pixel ;
+  la mascotte de Claude Code n'est pas dessinée.
 - Vote « bigpapa » (demande du commanditaire, 22/12) : « Le grand final, on l'ouvre quand ? » 23 ou 24, à l'arrivée sur l'accueil jusqu'au 23/12 à 9 h
   (`src/utils/sondage.js`, `SondagePopup.jsx`, `POST` / `GET /api/vote`, table `votes` créée par l'API). Une voix par pseudo, sinon par navigateur. Résultats en direct : `/bigpapa` (totaux seulement).
   **Une ligne choisit la version : `VOTE` dans `december/calendar.js`** (`null` : vote ouvert ; 23 ou 24 : vote clos, le carton de victoire `VoteGagnant.jsx`, « le panneau de la banquise », choisi parmi deux dessins de Claude Code, s'affiche une fois).
@@ -691,6 +694,12 @@ Ce fichier donne le contexte du projet à Claude Code. Le reste de la doc est da
   au chargement et toutes les 2 min, dans l'ordre, 4 jours au plus) et le dit au joueur (« ton score est gardé »).
   Passer le compte Cloudflare en Workers Paid (5 $ par mois) lève la limite en quelques minutes : décision du commanditaire.
 - `GET /api/quete` : classement de la quête (points de place cumulés sur les portes ouvertes : round(100 × (N − place + 1) / N)).
+  **Malus des rattrapages** (demande du commanditaire, 22/12 : « si on joue après le 25 […] 80 % des points ») : `MALUS` dans `calendar.js`
+  (`depuis` = 26 décembre, heure de Paris, une seule date pour toutes les portes, jamais le jour de la porte ; `part` = 0,8 ; 1 = pas de malus,
+  textes compris). Pour chaque porte : les points gagnés jusqu'au 25 sont acquis (places comptées entre les scores faits à temps, donc un
+  rattrapage ne les baisse pas) ; un essai officiel joué ensuite rapporte round(0,8 × points de sa place au classement officiel complet) ;
+  on garde le meilleur des deux. Une partie commencée le 25 et finie le 26 est à temps. Éclats, records et classements par jeu : inchangés.
+  `tard` dans la réponse = nombre de portes comptées à 80 %. Un score gardé pendant une coupure (`30years:attente`) compte à la date où il arrive.
 - `POST /api/depart { jeu }` + jeton : une partie d'une porte ouverte commence (table `departs`, créée par l'API : `apres` = plus grand id
   de `scores` à ce moment). Classement « Officiel » et quête : le rang d'essai d'un score = parties commencées avant lui + scores arrivés
   sans départ (avant le 3/12, ou envoi raté) ; seuls les N premiers comptent, une partie abandonnée prend sa place sans score (`sqlEssais`).
