@@ -111,6 +111,9 @@ Ce fichier donne le contexte du projet à Claude Code. Le reste de la doc est da
 - `BilletEtoile.jsx` + `src/styles/billet-etoile.css` : l'annonce du film final seulement, « l'Étoile recollée » (choix du commanditaire, 22/12, parmi cinq dessins de Claude Code, branche `designs-pc`) :
   24 éclats de glace volent et se rassemblent en étoile, l'or coule dans les fêlures, le film se voit à travers. « Tu as réchauffé le Golem » après la victoire, « Joyeux Noël » dès le 25.
   Bouton avec haut-parleur et « La vidéo a du son : monte le volume. » Pas de durée affichée.
+- `PixelBande.jsx` + `src/styles/pixel-bande.css` : clin d'œil en pixels (demande du commanditaire, 22/12), un bonhomme de neige et la grenouille « fricthefrog » assis sur la carte
+  des anniversaires dès le 23 à minuit ; un clic : ils sautent, bulle (« fricthefrog dit coucou ! », « fait avec Claude Code », « joyeux Noël ! »). Dessins originaux, un caractère par pixel ;
+  la mascotte de Claude Code n'est pas dessinée.
 - Vote « bigpapa » (demande du commanditaire, 22/12) : « Le grand final, on l'ouvre quand ? » 23 ou 24, à l'arrivée sur l'accueil jusqu'au 23/12 à 9 h
   (`src/utils/sondage.js`, `SondagePopup.jsx`, `POST` / `GET /api/vote`, table `votes` créée par l'API). Une voix par pseudo, sinon par navigateur. Résultats en direct : `/bigpapa` (totaux seulement).
   **Une ligne choisit la version : `VOTE` dans `december/calendar.js`** (`null` : vote ouvert ; 23 ou 24 : vote clos, le carton de victoire `VoteGagnant.jsx`, « le panneau de la banquise », choisi parmi deux dessins de Claude Code, s'affiche une fois).
