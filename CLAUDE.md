@@ -108,6 +108,8 @@ Ce fichier donne le contexte du projet à Claude Code. Le reste de la doc est da
   Tout dépend de l'horloge du moteur (films enregistrables image par image) ; pas d'ombre dans la carte des ombres, une ombre ronde étirée à l'opposé du soleil.
   Dans la vue de l'archipel, une île à plus de 280 unités de la caméra cache ses bêtes (elles n'y feraient qu'un pixel).
   Les films écartent les bêtes d'un plan rapproché avec `clearPeople` (→ `hideFauna`). Mamie, Flocon et le Maire restent dans `5-films.js`.
+- `BilletDore.jsx` + `src/styles/billet-dore.css` : l'annonce du film final seulement (demande du commanditaire, 22/12 : dorée, différente des autres fenêtres) :
+  les 24 éclats convergent, l'Étoile se recolle, un billet de cinéma en or se déplie. Titre « Le film final est à toi » après la victoire du 24, « Le film final » dès le 25. Pas de durée affichée.
 - `FilmPromo.jsx` annonce l'épisode du jour tant qu'il n'est pas vu (« Plus tard » : jusqu'au lendemain). `TeaserPopup.jsx` + `teaserWindow.js` :
   l'annonce givrée du 30 novembre (13 h 30 → 1er décembre 9 h), vidéo `public/film/teaser.mp4` jouée par `FilmPlayer.jsx`.
 - `src/components/QuestModal.jsx` : la quête (jauge d'éclats de l'accueil de décembre, bouton « La quête » de l'en-tête) : carte 3D, les 18 portes, classement de la quête, code de passage.
