@@ -1,0 +1,40 @@
+/* Carton de victoire, version A : l'éphéméride (VoteA.jsx) */
+.voa { --nuit: #0e1638; --rouge: #c2343d; --encre: #121c48; --n: 290px; --tete: 74px; position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; overflow: hidden; padding: 22px 18px 30px; color: var(--encre); font-family: 'Inter', 'DM Sans', system-ui, sans-serif; background: radial-gradient(75% 75% at 50% 42%, transparent 30%, rgba(30, 2, 12, 0.55) 100%), repeating-linear-gradient(115deg, #a82a35 0 46px, #8c1d2a 46px 92px); animation: voa-fond 0.3s both; }
+.voa:focus { outline: none; } .voa.is-pose { overflow: hidden auto; }
+.voa__bloc { position: relative; width: min(500px, 100%); perspective: 1300px; animation: voa-pose 0.45s cubic-bezier(0.2, 1.2, 0.4, 1) both; }
+.voa__reliure { position: absolute; z-index: 5; left: -8px; right: -8px; top: 0; height: var(--tete); margin: 0; display: flex; align-items: center; justify-content: space-between; padding: 0 26px; border-radius: 14px; background: linear-gradient(#1f2d6b, #121c48 45%, var(--nuit)); color: #f7f3e9; font: 600 31px/1 'Fraunces', Georgia, serif; letter-spacing: -0.01em; box-shadow: 0 6px 10px rgba(24, 6, 14, 0.4), inset 0 2px 0 rgba(255, 255, 255, 0.2); }
+.voa__reliure i { width: 20px; height: 20px; border-radius: 50%; background: radial-gradient(circle at 50% 58%, #050a1e 0 40%, #ffd36e 45% 68%, #b98a2b 100%); }
+/* les pages qui restent, et les bouts de papier des jours arrachés */
+.voa__liasse { position: absolute; inset: 40px 0 0; border-radius: 4px 4px 12px 12px; background: #fff; box-shadow: 0 4px 0 -1px #e4ddcd, 0 5px 0 -1px #bdb5a3, 0 9px 0 -3px #ece5d6, 0 10px 0 -3px #bdb5a3, 0 14px 0 -5px #e4ddcd, 0 15px 0 -5px #a9a18f, 0 32px 40px rgba(30, 2, 12, 0.6); }
+.voa__souches { position: absolute; z-index: 4; left: 0; right: 0; top: calc(var(--tete) - 6px); height: 17px; background: #efe8d9; clip-path: polygon(0 0, 100% 0, 100% 60%, 96% 84%, 92% 58%, 87% 78%, 81% 52%, 76% 88%, 70% 62%, 64% 74%, 59% 50%, 53% 92%, 47% 64%, 41% 80%, 36% 54%, 30% 78%, 25% 60%, 19% 96%, 14% 66%, 9% 82%, 4% 56%, 0 76%); animation: voa-fond 0.1s 0.5s both; }
+.voa__page { position: relative; padding: calc(var(--tete) + 20px) 30px 26px; border-radius: 4px 4px 12px 12px; background: linear-gradient(rgba(60, 40, 10, 0.1), transparent 130px), #fff7e2; text-align: center; }
+.voa__date { position: relative; width: fit-content; margin: 0 auto; }
+.voa__date b, .voa__feuille b { display: block; font: 600 var(--n)/0.86 'Fraunces', Georgia, serif; letter-spacing: -0.055em; padding-right: 0.05em; }
+.voa__crayon { position: absolute; inset: -3% -17% -8%; width: 134%; height: 111%; overflow: visible; fill: none; stroke: #d3222a; stroke-width: 7; stroke-linecap: round; opacity: 0.86; animation: voa-entoure 0.4s 1.3s cubic-bezier(0.2, 1.4, 0.4, 1) both; }
+.voa h2 { margin: 26px 0 0; font: 600 38px/1.06 'Fraunces', Georgia, serif; letter-spacing: -0.02em; text-wrap: balance; animation: voa-monte 0.4s 1.45s both; }
+.voa__score { min-height: 38px; margin-top: 12px; display: flex; align-items: center; justify-content: center; gap: 16px; font-size: 34px; animation: voa-monte 0.4s 1.6s both; }
+.voa__score p { margin: 0; font: 600 20px/1 'Inter', 'DM Sans', system-ui, sans-serif; }
+.voa__score svg { height: 1em; fill: none; stroke-width: 3.6; stroke-linecap: round; overflow: visible; } .voa__score .is-pour { stroke: #d3222a; } .voa__score .is-contre { stroke: #2c5aa0; }
+.voa__mot { margin: 12px 0 0; font-size: 17px; line-height: 1.45; color: #4a4038; text-wrap: balance; animation: voa-monte 0.4s 1.7s both; } .voa__mot strong { font-weight: 700; color: var(--encre); }
+.voa .voa__ok { margin-top: 18px; padding: 17px 46px; border: 0; border-radius: 99px; background: #1b2a66; color: #fff; font: 700 19px/1 'Inter', 'DM Sans', system-ui, sans-serif; cursor: pointer; box-shadow: 0 4px 0 #0a1130; transition: transform 0.15s; animation: voa-monte 0.4s 1.8s backwards; }
+.voa .voa__ok:hover { transform: translateY(-2px); } .voa .voa__ok:active { transform: translateY(3px); }
+.voa__ok:focus-visible { outline: 3px solid #d3222a; outline-offset: 4px; }
+/* une feuille s'arrache par le coin et tombe */
+.voa__feuille { position: absolute; z-index: 2; inset: 40px 0 0; padding-top: calc(var(--tete) - 20px); border-radius: 4px 4px 12px 12px; background: #fff7e2; text-align: center; box-shadow: 0 2px 8px rgba(40, 20, 10, 0.28); opacity: 0; transform-origin: 100% 0; animation: voa-arrache 0.75s 0.85s cubic-bezier(0.5, 0, 0.7, 0.6) both; }
+.voa__feuille.is-1 { z-index: 3; transform-origin: 0 0; --s: -1; animation-delay: 0.42s; }
+.voa__feuille b { width: fit-content; margin: 0 auto; }
+.voa__eclats { stroke-width: 6; }
+.voa__pendu { position: absolute; z-index: 4; left: calc(100% - 30px); top: 40px; width: 66px; transform-origin: 50% 0; filter: drop-shadow(10px 12px 6px rgba(30, 2, 12, 0.45)); animation: voa-balance 5s ease-in-out infinite; }
+@media (max-width: 660px), (max-height: 640px) { .voa__pendu { display: none; } }
+@media (max-width: 760px) { .voa { --n: min(66vw, 34dvh); --tete: 64px; padding: 14px 20px 26px; } .voa__reliure { font-size: 27px; padding: 0 20px; } .voa__page { padding: calc(var(--tete) + 18px) 18px 22px; } .voa h2 { margin-top: 24px; font-size: 34px; } .voa__mot { font-size: 16px; } }
+@media (max-width: 760px) and (max-height: 700px) { .voa { --n: min(56vw, 30dvh); --tete: 56px; } .voa h2 { margin-top: 18px; font-size: 30px; } .voa__score { margin-top: 8px; font-size: 28px; } .voa__score p { font-size: 18px; } .voa__mot { margin-top: 8px; } .voa .voa__ok { margin-top: 14px; padding-block: 15px; } .voa__page { padding-bottom: 18px; } }
+/* fenêtre basse et téléphone couché : la date à gauche, le texte à droite */
+@media (max-height: 640px) and (min-width: 561px) { .voa { --n: min(250px, 50dvh); --tete: 54px; padding: 12px 24px 24px; } .voa__bloc { width: min(800px, 100%); } .voa__reliure { font-size: 25px; } .voa__page { display: grid; grid-template-columns: 1fr 1.15fr; align-items: center; gap: 20px; padding: calc(var(--tete) + 18px) 30px 20px; } .voa__crayon { inset: -4% -10% -8%; width: 120%; height: 112%; } .voa h2 { margin: 0; font-size: 32px; } .voa__score { margin-top: 10px; font-size: 28px; } .voa__score p { font-size: 18px; } .voa__mot { margin-top: 8px; font-size: 16px; } .voa .voa__ok { margin-top: 12px; padding: 14px 40px; font-size: 18px; } .voa__feuille b { margin-top: 14px; } }
+@media (min-width: 1500px) and (min-height: 860px) { .voa__bloc { zoom: 1.25; } }
+@keyframes voa-fond { from { opacity: 0; } }
+@keyframes voa-pose { from { opacity: 0; transform: translateY(-40px) rotate(-1.5deg); } }
+@keyframes voa-monte { from { opacity: 0; transform: translateY(12px); } }
+@keyframes voa-balance { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(4deg); } }
+@keyframes voa-entoure { from { opacity: 0; transform: scale(1.35) rotate(-14deg); } }
+@keyframes voa-arrache { 0% { opacity: 1; transform: none; } 30% { opacity: 1; transform: rotate(calc(var(--s, 1) * 4deg)) rotateX(-22deg); } 85% { opacity: 1; } 100% { opacity: 0; transform: translate(calc(var(--s, 1) * -120px), 90vh) rotate(calc(var(--s, 1) * 38deg)) rotateX(30deg); } }
+@media (prefers-reduced-motion: reduce) { .voa, .voa * { animation: none !important; transition: none !important; } .voa { overflow: hidden auto; } .voa__feuille { display: none; } }

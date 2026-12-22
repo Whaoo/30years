@@ -1,0 +1,40 @@
+/* Carton de victoire, version B : le panneau de la banquise (VoteB.jsx). Couleurs et matières de l'accueil de décembre (noel.css). */
+.vob { --nuit: #080f2a; --nuit2: #121c48; --blanc: #f7f3e9; --gris: #b9c2de; --or: #ffd36e; --rouge: #c2343d; --rouge2: #8c1d2a; --p: 290px; --ping: 104px; position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; overflow: hidden auto; padding: 78px 20px 26px; color: var(--blanc); font-family: 'Inter', 'DM Sans', system-ui, sans-serif; background: var(--nuit); animation: vob-fond 0.3s both; }
+.vob:focus { outline: none; }
+.vob__ciel { position: fixed; inset: 0; overflow: hidden; pointer-events: none; background: radial-gradient(60% 34% at 72% 14%, rgba(72, 190, 150, 0.3), transparent 72%), radial-gradient(46% 30% at 26% 24%, rgba(88, 118, 220, 0.34), transparent 72%), linear-gradient(var(--nuit), var(--nuit2) 72%); }
+.vob__banquise { position: absolute; left: 0; bottom: 0; width: 100%; height: 48%; }
+.vob__ciel .noel-snow { position: absolute; inset: 0; overflow: hidden; } .vob__ciel .noel-flake { position: absolute; top: -12px; border-radius: 50%; background: #fff; animation: vob-neige linear infinite; }
+.vob__ciel .noel-garland { position: absolute; left: 0; top: 0; transform: scale(1.5); transform-origin: 0 0; }
+/* le panneau : la carte de l'accueil, avec son ruban et le pingouin */
+.vob__panneau { position: relative; width: min(1040px, 100%); display: grid; grid-template-columns: auto 1fr; gap: 0 44px; align-items: center; padding: 38px 44px 38px; border-radius: 24px; background: #0e1638; border: 1px solid rgba(255, 255, 255, 0.2); box-shadow: 0 26px 60px rgba(3, 6, 22, 0.65); animation: vob-descend 0.5s cubic-bezier(0.2, 1.15, 0.4, 1) both; }
+.vob__panneau::before { content: ''; position: absolute; left: -1px; right: -1px; top: -1px; height: 16px; border-radius: 24px 24px 0 0; background: repeating-linear-gradient(115deg, var(--rouge) 0 18px, var(--rouge2) 18px 36px); }
+.vob__cordes { position: absolute; left: 20%; right: 20%; bottom: 100%; height: 70vh; border: solid #4a5588; border-width: 0 3px; }
+.vob__ping { position: absolute; right: 60px; bottom: calc(100% - 13px); line-height: 0; }
+.vob__sur { grid-column: 1 / -1; margin: 0 0 16px; font: italic 400 26px/1.2 'Lora', Georgia, serif; color: var(--or); }
+/* une palette : deux moitiés, et des moitiés qui basculent */
+.vob__palette { --haut: linear-gradient(#d5444d, #be323b); --bas: linear-gradient(#a62a33, #b8303a); position: relative; display: inline-block; width: calc(var(--p) * 0.72); height: var(--p); border-radius: calc(var(--p) * 0.07); background: #050a1e; perspective: calc(var(--p) * 3); font-size: calc(var(--p) * 0.98); }
+.vob__moitie { position: absolute; left: 0; right: 0; height: calc(50% - 1px); overflow: hidden; }
+.vob__moitie b { position: absolute; left: 0; right: 0; height: var(--p); text-align: center; font: 600 1em/calc(var(--p) * 1.01) 'Fraunces', Georgia, serif; color: #fff7e2; }
+.vob__moitie.is-haut { top: 0; border-radius: calc(var(--p) * 0.07) calc(var(--p) * 0.07) 0 0; transform-origin: 50% calc(100% + 1px); background: var(--haut); box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.3); } .vob__moitie.is-haut b { top: 0; }
+.vob__moitie.is-bas { bottom: 0; border-radius: 0 0 calc(var(--p) * 0.07) calc(var(--p) * 0.07); transform-origin: 50% -1px; background: var(--bas); } .vob__moitie.is-bas b { bottom: 0; }
+.vob__moitie.is-part { opacity: 0; transform: rotateX(-90deg); animation: vob-part var(--d) var(--t) linear both; } .vob__moitie.is-vient { animation: vob-vient var(--d) var(--t) linear both; }
+.vob__jour { display: flex; gap: 10px; }
+.vob__texte { min-width: 0; }
+.vob h2 { margin: 0; font: 600 40px/1.1 'Fraunces', Georgia, serif; letter-spacing: -0.02em; color: var(--blanc); } .vob h2 > span { display: block; }
+.vob h2 .vob__mots { --p: 86px; display: flex; gap: 5px; margin-top: 14px; letter-spacing: 0; } .vob__mots .vob__palette { --haut: linear-gradient(#34438a, #2a3773); --bas: linear-gradient(#222e64, #28356f); width: calc(var(--p) * 0.8); font-size: calc(var(--p) * 0.72); }
+.vob__score { min-height: 34px; margin-top: 18px; display: flex; align-items: center; flex-wrap: wrap; gap: 6px 16px; } .vob__score p { margin: 0; font-size: 20px; font-weight: 700; line-height: 1.2; } .vob__ampoules { flex: none; height: 34px; } .vob__ampoule { animation: vob-fond 0.2s var(--t) both; }
+.vob__mot { margin: 12px 0 0; font-size: 17px; line-height: 1.45; color: var(--gris); text-wrap: balance; } .vob__mot strong { font-weight: 700; color: var(--blanc); }
+.vob .vob__ok { margin-top: 18px; padding: 17px 48px; border: 0; border-radius: 99px; background: var(--rouge); color: #fff; font: 700 19px/1 'Inter', 'DM Sans', system-ui, sans-serif; cursor: pointer; box-shadow: 0 4px 0 #741622; transition: transform 0.15s; }
+.vob .vob__ok:hover { transform: translateY(-2px); } .vob .vob__ok:active { transform: translateY(3px); } .vob__ok:focus-visible { outline: 3px solid var(--blanc); outline-offset: 4px; }
+.vob__lu { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (max-width: 860px) { .vob { --p: min(54vw, 29dvh, 290px); --ping: 84px; padding: 86px 16px 22px; } .vob__panneau { grid-template-columns: 1fr; justify-items: center; width: min(480px, 100%); padding: 32px 18px 26px; text-align: center; } .vob__ping { right: 34px; } .vob__cordes { left: 32%; right: 32%; } .vob__sur { margin-bottom: 12px; font-size: 22px; } .vob__texte { margin-top: 20px; } .vob h2 { font-size: 31px; } .vob h2 .vob__mots { --p: min(14vw, 62px); justify-content: center; } .vob__score { justify-content: center; margin-top: 16px; } .vob__mot { font-size: 16px; } }
+@media (max-width: 860px) and (max-height: 700px) { .vob { --p: min(46vw, 25dvh); --ping: 66px; padding: 62px 16px 12px; } .vob__ciel .noel-garland { transform: none; } .vob__panneau { padding: 26px 16px 20px; } .vob__sur { margin-bottom: 8px; font-size: 20px; } .vob__texte { margin-top: 14px; } .vob h2 { font-size: 27px; } .vob h2 .vob__mots { --p: 48px; margin-top: 8px; } .vob__score { margin-top: 11px; } .vob__mot { margin-top: 8px; } .vob .vob__ok { margin-top: 13px; padding-block: 15px; } }
+/* fenêtre basse et téléphone couché */
+@media (max-height: 560px) and (min-width: 561px) { .vob { --p: min(210px, 49dvh); --ping: 58px; padding: 50px 20px 12px; } .vob__ciel .noel-garland { transform: none; } .vob__panneau { grid-template-columns: auto 1fr; justify-items: start; width: min(800px, 100%); gap: 0 30px; padding: 24px 28px 18px; text-align: left; } .vob__sur { margin-bottom: 6px; font-size: 19px; } .vob__texte { margin: 0; } .vob h2 { font-size: 27px; } .vob h2 .vob__mots { --p: 48px; margin-top: 7px; justify-content: flex-start; } .vob__score { justify-content: flex-start; margin-top: 9px; } .vob__score p { font-size: 18px; } .vob__mot { margin-top: 6px; font-size: 15px; } .vob .vob__ok { margin-top: 10px; padding: 14px 40px; font-size: 17px; } }
+@media (min-width: 1500px) and (min-height: 820px) { .vob__panneau { zoom: 1.3; } }
+@keyframes vob-fond { from { opacity: 0; } }
+@keyframes vob-descend { from { transform: translateY(-105vh); } }
+@keyframes vob-part { 0% { opacity: 1; transform: none; } 99% { opacity: 1; } 100% { opacity: 0; transform: rotateX(-90deg); } }
+@keyframes vob-vient { 0% { opacity: 0; transform: rotateX(90deg); } 1% { opacity: 1; } 100% { opacity: 1; transform: none; } }
+@keyframes vob-neige { from { transform: translate3d(0, -5vh, 0); } to { transform: translate3d(var(--dx), 108vh, 0); } }
+@media (prefers-reduced-motion: reduce) { .vob, .vob * { animation: none !important; transition: none !important; } .vob__ciel .noel-snow { display: none; } }
