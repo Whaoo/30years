@@ -466,6 +466,41 @@ async function avis(env, request) {
     return json({ ok: true });
 }
 
+// Votes (demande du commanditaire, 22/12) : une voix par pseudo, sinon par navigateur ; revoter remplace sa voix.
+// La lecture ne donne que des totaux, jamais qui a voté quoi.
+const SONDAGES = { bigpapa: { choix: ['23', '24'], fin: '2026-12-23T09:00:00+01:00', max: 400 } };
+const SQL_VOTES = `CREATE TABLE IF NOT EXISTS votes (
+    sondage TEXT NOT NULL, votant TEXT NOT NULL, choix TEXT NOT NULL, quand TEXT NOT NULL DEFAULT (datetime('now')), PRIMARY KEY (sondage, votant))`;
+async function voteEnvoi(env, request) {
+    const corps = await lireCorps(request);
+    if (!corps) return erreur('Requête illisible.');
+    const s = Object.prototype.hasOwnProperty.call(SONDAGES, corps.sondage) ? SONDAGES[corps.sondage] : null;
+    if (!s || !s.choix.includes(corps.choix)) return erreur('Choix inconnu.');
+    if (!/^[a-f0-9]{24}$/.test(String(corps.votant))) return erreur('Requête illisible.');
+    if ((env.MAINTENANT ? new Date(env.MAINTENANT) : new Date()) >= new Date(s.fin)) return erreur('Le vote est terminé, merci !', 403);
+    await env.DB.prepare(SQL_VOTES).run();
+    const joueur = await joueurDuJeton(env, request);
+    const nav = `n:${corps.votant}`, qui = joueur ? `j:${joueur.id}` : nav;
+    const n = await env.DB.prepare('SELECT COUNT(*) AS n FROM votes WHERE sondage = ?').bind(corps.sondage).first();
+    if (n.n >= s.max) return erreur('Merci, on a déjà assez de réponses !', 429);
+    const suite = [env.DB.prepare(`INSERT INTO votes (sondage, votant, choix) VALUES (?1, ?2, ?3)
+        ON CONFLICT (sondage, votant) DO UPDATE SET choix = excluded.choix, quand = datetime('now')`).bind(corps.sondage, qui, corps.choix)];
+    // il avait voté sans pseudo dans ce navigateur : une seule voix
+    if (joueur) suite.push(env.DB.prepare('DELETE FROM votes WHERE sondage = ? AND votant = ?').bind(corps.sondage, nav));
+    await env.DB.batch(suite);
+    return json({ ok: true });
+}
+async function voteLecture(env, url) {
+    const id = url.searchParams.get('sondage');
+    if (!Object.prototype.hasOwnProperty.call(SONDAGES, id)) return erreur('Vote inconnu.', 404);
+    await env.DB.prepare(SQL_VOTES).run();
+    const r = await env.DB.prepare("SELECT choix, COUNT(*) AS n, SUM(CASE WHEN votant LIKE 'j:%' THEN 1 ELSE 0 END) AS j FROM votes WHERE sondage = ? GROUP BY choix").bind(id).all();
+    const choix = Object.fromEntries(SONDAGES[id].choix.map((c) => [c, 0]));
+    let total = 0, avecPseudo = 0;
+    for (const t of r.results) { choix[t.choix] = t.n; total += t.n; avecPseudo += t.j; }
+    return json({ sondage: id, total, avecPseudo, choix });
+}
+
 // Le classement de la quête : pour chaque porte ouverte, les joueurs sont classés sur leur score officiel ;
 // la place rapporte round(100 × (N − place + 1) / N) points (N = joueurs classés sur cette porte), additionnés sur toutes les portes.
 // Éclats : ceux des portes où le joueur a fini au moins une partie (le site, lui, compte aussi les codes de passage).
@@ -610,6 +645,8 @@ export async function onRequest(context) {
         if (route === 'import' && m === 'POST') return await importer(env, request, url);
         if (route === 'admin' && m === 'POST') return await admin(env, request);
         if (route === 'avis' && m === 'POST') return await avis(env, request);
+        if (route === 'vote' && m === 'POST') return await voteEnvoi(env, request);
+        if (route === 'vote' && m === 'GET') return await voteLecture(env, url);
         if (route === 'fantome' && m === 'POST') return await envoyerFantome(env, request, url);
         if (route === 'fantome' && m === 'GET') return await fantome(env, url);
         if (route === 'quete' && m === 'GET') return await quete(env);
