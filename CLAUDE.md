@@ -113,7 +113,7 @@ Ce fichier donne le contexte du projet à Claude Code. Le reste de la doc est da
   Bouton avec haut-parleur et « La vidéo a du son : monte le volume. » Pas de durée affichée.
 - Vote « bigpapa » (demande du commanditaire, 22/12) : « Le grand final, on l'ouvre quand ? » 23 ou 24, à l'arrivée sur l'accueil jusqu'au 23/12 à 9 h
   (`src/utils/sondage.js`, `SondagePopup.jsx`, `POST` / `GET /api/vote`, table `votes` créée par l'API). Une voix par pseudo, sinon par navigateur. Résultats en direct : `/bigpapa` (totaux seulement).
-  **Une ligne choisit la version : `VOTE` dans `december/calendar.js`** (`null` : vote ouvert ; 23 ou 24 : vote clos, le carton de victoire `VoteGagnant` s'affiche une fois).
+  **Une ligne choisit la version : `VOTE` dans `december/calendar.js`** (`null` : vote ouvert ; 23 ou 24 : vote clos, le carton de victoire `VoteGagnant.jsx`, « le panneau de la banquise », choisi parmi deux dessins de Claude Code, s'affiche une fois).
   23 : le Golem ouvre le 23 (épisode 17, 2 éclats : les 24 sont possibles dès ce jour), Mings devient le jeu bonus du 24 (épisode 18, `shards: 0` : ni éclat, ni classement général, jamais « à rattraper »).
   24 : calendrier d'origine. `FINAL_DOOR` = la porte du Golem, où qu'elle soit (film final, Sous la banquise, verrou). Films de la version 23 : `FINAL=23 python3 ep18c.py render` et `FINAL=23 python3 ep17.py render`.
   Branches prêtes : `version-23` et `version-24`.

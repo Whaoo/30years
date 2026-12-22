@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import { lireVotes, voter } from '../utils/leaderboard';
 import { SONDAGE, aVote, votant } from '../utils/sondage';
 import { parisDay } from '../december/seed';
-import { VOTE, day } from '../december/calendar';
 import '../styles/sondage.css';
 
 // La question aux joueurs : le grand final le 23 ou le 24 ? (src/utils/sondage.js)
@@ -51,33 +50,6 @@ export default function SondagePopup({ now, onClose }) {
                         <button type="button" className="vote__tard" onClick={onClose}>Répondre plus tard</button>
                     </>
                 )}
-            </div>
-        </div>
-    );
-}
-
-// Le carton de victoire : le jour qui a gagné, le score du vote, et le rendez-vous
-export function VoteGagnant({ now, onClose }) {
-    const [r, setR] = useState(null);
-    useEffect(() => {
-        const onKey = (e) => { if (e.key === 'Escape') onClose(); };
-        window.addEventListener('keydown', onKey);
-        lireVotes(SONDAGE.id).then(setR, () => {});
-        return () => window.removeEventListener('keydown', onKey);
-    }, [onClose]);
-    const j = parisDay(now), ouvert = now >= day(VOTE);
-    const quand = ouvert ? 'C’est ouvert !' : j === `2026-12-${VOTE}` ? 'Rendez-vous ce matin à 9 h.' : j === `2026-12-${VOTE - 1}` ? 'Rendez-vous demain à 9 h.' : `Rendez-vous ${VOTE === 23 ? 'mercredi' : 'jeudi'} à 9 h.`;
-    const pour = r ? r.choix[VOTE] : 0, contre = r ? r.total - pour : 0;
-    return (
-        <div className="vote" role="dialog" aria-modal="true" aria-labelledby="vote-titre">
-            <div className={`vote__carte vote__gagne is-${VOTE}`}>
-                <div className="vote__confettis" aria-hidden="true">{Array.from({ length: 26 }, (_, i) => <i key={i} style={{ left: `${(i * 37) % 100}%`, '--d': `${0.5 + ((i * 7) % 12) / 9}s`, '--r': `${(i * 83) % 360}deg` }} />)}</div>
-                <p className="vote__sur">Vous avez choisi</p>
-                <b className="vote__jour">{VOTE}</b>
-                <h2 id="vote-titre">Le grand final, c’est {VOTE === 23 ? 'mercredi' : 'jeudi'}&nbsp;!</h2>
-                {pour > contre && <p className="vote__score">{pour} voix{contre ? ` contre ${contre}` : ''}</p>}
-                <p>{quand} {VOTE === 23 ? 'Le dernier jeu d’abord, puis la vidéo de fin pour ceux qui le terminent.' : 'D’ici là, le jeu de mercredi t’attend à 9 h.'}</p>
-                <button type="button" className="vote__ok" onClick={onClose}>{ouvert ? 'J’y vais' : 'J’y serai'}</button>
             </div>
         </div>
     );
