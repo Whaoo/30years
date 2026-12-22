@@ -59,7 +59,7 @@ function traces(rows) {
     return { w: rows[0].length, h: rows.length, d: Object.entries(par) };
 }
 const BANDE = [['neige', traces(NEIGE)], ['frog', traces(FROG)]];
-const MOTS = ['fricthefrog dit coucou !', 'fait avec Claude Code', 'joyeux Noël !'];
+const MOTS = ['fricthefrog dit coucou !', 'joyeux Noël !'];
 
 export default function PixelBande() {
     const [n, setN] = useState(0); // nombre de clics ; 0 : au repos
