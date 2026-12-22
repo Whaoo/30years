@@ -1,0 +1,59 @@
+/* Billet d'or, version C : la première (BilletC.jsx) */
+.bic { --bord: 8vw; --pan: 0.125; position: fixed; inset: 0; z-index: 60; overflow: hidden; color: #fff3d2; background: #160705; animation: bic-fond 0.25s both; }
+.bic:focus { outline: none; }
+.bic__ecran { position: absolute; inset: 5vh 0 -5vh; animation: bic-zoom 2.4s cubic-bezier(0.2, 0.6, 0.2, 1) both; }
+.bic__ecran img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 34% 0; }
+.bic__nuit { position: absolute; inset: 0; background: linear-gradient(180deg, transparent 44%, rgba(28, 6, 3, 0.62) 66%, rgba(20, 4, 2, 0.93) 88%); }
+.bic__poussiere { position: absolute; inset: 0; pointer-events: none; }
+.bic__poussiere i { position: absolute; width: 5px; height: 5px; border-radius: 50%; background: #ffdf8c; opacity: 0; animation: bic-poussiere var(--t) var(--d) linear infinite; }
+/* le rideau de satin : deux pans qui se resserrent sur les côtés, retenus par une embrasse rouge */
+.bic__rideau { position: absolute; top: 0; bottom: 0; width: 100vw; pointer-events: none; will-change: transform; }
+.bic__rideau svg { display: block; width: 100%; height: 100%; } .bic__rideau.is-d svg { transform: scaleX(-1); }
+.bic__rideau::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(40, 14, 0, 0.66) 0%, transparent 30%, transparent 58%, rgba(40, 14, 0, 0.55) 68%, transparent 80%, rgba(30, 10, 0, 0.6) 100%); -webkit-mask: linear-gradient(90deg, #000 50%, transparent 56%); mask: linear-gradient(90deg, #000 50%, transparent 56%); } .bic__rideau.is-d::after { transform: scaleX(-1); }
+.bic__rideau.is-g { left: 0; transform-origin: 0 0; transform: scaleX(var(--pan)); animation: bic-retenu 0.45s 1.2s cubic-bezier(0.3, 0, 0.2, 1) both; }
+.bic__rideau.is-d { right: 0; transform-origin: 100% 0; transform: scaleX(var(--pan)); animation: bic-retenu 0.45s 1.2s cubic-bezier(0.3, 0, 0.2, 1) both; }
+/* fermé : deux pans droits qui se plissent en s'ouvrant, puis s'effacent sous les pans retenus */
+.bic__droit { position: absolute; top: 0; bottom: 0; width: 51vw; opacity: 0; pointer-events: none; animation: bic-ouvre 1.05s 0.3s cubic-bezier(0.6, 0, 0.25, 1) both, bic-efface 0.4s 1.25s both; }
+.bic__droit.is-g { left: 0; transform-origin: 0 0; } .bic__droit.is-d { right: 0; transform-origin: 100% 0; } .bic__droit.is-d i { transform: scaleX(-1); }
+.bic__droit i { position: absolute; inset: 0; } .bic__droit::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(40, 14, 0, 0.66) 0%, transparent 32%, transparent 62%, rgba(30, 10, 0, 0.62) 100%); }
+.bic__embrasse { position: absolute; top: calc(66% - 13px); width: calc(100vw * var(--pan) * 0.6); height: 26px; pointer-events: none; background: linear-gradient(#d43039, #a3161f 45%, #650a11); border-block: 3px solid #ffe08a; animation: bic-fond 0.3s 1.5s both; }
+.bic__embrasse.is-g { left: 0; border-radius: 0 13px 16px 0; transform: rotate(-5deg); transform-origin: 0 50%; } .bic__embrasse.is-d { right: 0; border-radius: 13px 0 0 16px; transform: rotate(5deg); transform-origin: 100% 50%; }
+.bic__lambrequin { position: absolute; left: -3vw; right: -3vw; top: -2px; height: clamp(58px, 13vh, 112px); display: flex; pointer-events: none; animation: bic-tombe 0.6s 0.1s cubic-bezier(0.2, 1.2, 0.4, 1) both; }
+.bic__lambrequin svg { flex: 1; min-width: 0; height: 100%; margin: 0 -1.1vw; overflow: visible; filter: drop-shadow(0 5px 5px rgba(24, 6, 0, 0.55)); }
+/* le titre et le bouton, en bas de l'affiche */
+.bic__texte { position: absolute; left: calc(var(--bord) + 14px); right: calc(var(--bord) + 14px); bottom: 24px; display: flex; flex-direction: column; align-items: center; text-align: center; transition: opacity 0.35s; }
+.bic__sur { margin: 0; font: 600 21px/1.2 'Inter', 'DM Sans', system-ui, sans-serif; color: #ffe7ac; text-shadow: 0 1px 3px rgba(24, 5, 2, 0.95), 0 0 12px rgba(24, 5, 2, 0.8); animation: bic-monte 0.5s 1.1s both; }
+.bic h2 { margin: 2px 0 0; font: italic 400 min(9vw, 21vh, 190px)/1 'Lora', Georgia, serif; letter-spacing: -0.045em; white-space: nowrap; }
+.bic h2 b { position: relative; display: inline-block; padding: 0 0.06em 0.12em; margin: 0 -0.03em; font-weight: 400; color: transparent; background: linear-gradient(176deg, #fffbe6 12%, #ffe089 34%, #e8a92f 52%, #fff0b4 60%, #f2c04c 74%, #b97612 96%); -webkit-background-clip: text; background-clip: text; -webkit-text-stroke: 0.012em rgba(255, 238, 180, 0.55); filter: drop-shadow(0 3px 0 rgba(94, 44, 0, 0.9)) drop-shadow(0 8px 14px rgba(10, 2, 0, 0.7)); animation: bic-lettre 0.6s calc(1.15s + var(--i) * 0.09s) cubic-bezier(0.2, 0.9, 0.3, 1) both; }
+.bic__mot { margin: 7px 0 15px; font: 600 18px/1.4 'Inter', 'DM Sans', system-ui, sans-serif; color: #fff0cb; text-wrap: balance; animation: bic-monte 0.5s 1.6s both; }
+.bic__bas { display: grid; grid-template-columns: auto auto; column-gap: 28px; align-items: center; justify-items: start; text-align: left; }
+.bic .bic__go { grid-row: 1 / 3; display: inline-flex; align-items: center; gap: 14px; padding: 17px 38px 17px 32px; border: 0; border-radius: 6px; background: linear-gradient(178deg, #fff0b2, #f6c648 46%, #dc9c26); color: #3b1203; font: 600 29px/1 'Fraunces', Georgia, serif; white-space: nowrap; cursor: pointer; box-shadow: inset 0 2px 0 rgba(255, 253, 232, 0.9), 0 5px 0 #7c470a, 0 14px 26px rgba(0, 0, 0, 0.5); transition: transform 0.15s; animation: bic-monte 0.5s 1.75s backwards; }
+.bic__go svg { width: 36px; height: 36px; flex: none; color: #a3161f; }
+.bic .bic__go:hover { transform: translateY(-3px); } .bic .bic__go:active { transform: translateY(4px); }
+.bic__go:focus-visible, .bic__tard:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
+.bic__avec { margin: 0; align-self: end; font: 600 17px/1.3 'Inter', 'DM Sans', system-ui, sans-serif; color: #ffe7ac; animation: bic-monte 0.5s 1.85s both; }
+.bic .bic__tard { margin: 0 0 0 -8px; padding: 8px; align-self: start; border: 0; background: none; color: #f0d9a8; font: 600 16px/1 'Inter', 'DM Sans', system-ui, sans-serif; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; animation: bic-monte 0.5s 1.95s both; }
+.is-part .bic__droit { display: none; } .is-part .bic__rideau, .is-part .bic__lambrequin, .is-part .bic__embrasse { animation: none; transition: transform 0.5s ease-in, opacity 0.5s ease-in; } .is-part .bic__rideau { transform: scaleX(0.001); } .is-part .bic__embrasse { opacity: 0; } .is-part .bic__lambrequin { transform: translateY(-110%); } .is-part .bic__texte { opacity: 0; }
+/* téléphone debout : l'image en haut, le titre sur deux lignes */
+@media (max-width: 760px), (max-width: 1100px) and (orientation: portrait) {
+  .bic { --bord: 0px; --pan: 0.115; } .bic__ecran { inset: 34px 0 36%; } .bic__ecran img { object-position: 35% 0; }
+  .bic__nuit { background: linear-gradient(180deg, transparent 36%, #1c0603 62.5%); }
+  .bic__embrasse { top: calc(66% - 9px); height: 18px; border-block-width: 2px; } .bic__lambrequin { height: 62px; } .bic__lambrequin svg:nth-child(n + 6) { display: none; }
+  .bic__texte { bottom: 18px; } .bic__sur { font-size: 18px; } .bic h2 { font-size: min(15.6vw, 70px); line-height: 0.95; } .bic h2 > span { display: block; }
+  .bic__mot { margin: 12px 0 20px; padding: 0 44px; font-size: 16px; } .bic__bas { display: flex; flex-direction: column; text-align: center; } .bic .bic__go { padding: 17px 26px 17px 22px; font-size: 27px; } .bic__avec { margin-top: 18px; align-self: auto; font-size: 16px; } .bic .bic__tard { margin: 4px 0 0; align-self: auto; }
+}
+@media (max-width: 760px) and (max-height: 740px) { .bic__ecran { bottom: 44%; } .bic__nuit { background: linear-gradient(180deg, transparent 32%, #1c0603 54.5%); } .bic__texte { bottom: 8px; } .bic__mot { margin: 6px 0 12px; font-size: 15px; } .bic .bic__go { padding-block: 15px; } .bic__avec { margin-top: 14px; font-size: 15px; } }
+/* téléphone couché */
+@media (max-height: 500px) and (min-width: 561px) {
+  .bic__lambrequin { height: 46px; } .bic__texte { bottom: 12px; } .bic__sur { margin-left: 31vw; font-size: 16px; } .bic h2 { font-size: 9.2vw; } .bic__mot { margin-bottom: 10px; font-size: 15px; } .bic .bic__go { padding: 13px 28px 13px 22px; font-size: 24px; gap: 11px; } .bic__go svg { width: 28px; height: 28px; } .bic__avec { font-size: 15px; } .bic .bic__tard { padding: 5px 8px; font-size: 15px; } .bic__embrasse { height: 16px; top: calc(66% - 8px); border-block-width: 2px; }
+}
+@media (min-width: 1500px) and (min-height: 800px) { .bic__sur { font-size: 27px; } .bic__mot { margin-bottom: 22px; font-size: 24px; } .bic .bic__go { padding: 22px 48px 22px 40px; font-size: 38px; } .bic__go svg { width: 46px; height: 46px; } .bic__avec { font-size: 22px; } .bic .bic__tard { font-size: 20px; } }
+@keyframes bic-fond { from { opacity: 0; } }
+@keyframes bic-zoom { from { transform: scale(1.16); } }
+@keyframes bic-ouvre { from { transform: none; } to { transform: scaleX(calc(var(--pan) * 1.86)); } } @keyframes bic-efface { from { opacity: 1; } to { opacity: 0; } }
+@keyframes bic-retenu { from { opacity: 0; transform: scaleX(calc(var(--pan) * 1.5)); } 60% { opacity: 1; } }
+@keyframes bic-tombe { from { transform: translateY(-110%); } }
+@keyframes bic-monte { from { opacity: 0; transform: translateY(16px); } }
+@keyframes bic-lettre { from { opacity: 0; transform: translateY(0.35em) scale(0.92); } }
+@keyframes bic-poussiere { 0% { opacity: 0; transform: translate(0, 20px) scale(var(--s)); } 20%, 75% { opacity: 0.75; } 100% { opacity: 0; transform: translate(24px, -90px) scale(var(--s)); } }
+@media (prefers-reduced-motion: reduce) { .bic, .bic * { animation: none !important; transition: none !important; } .bic__poussiere { display: none; } }
