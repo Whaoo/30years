@@ -1,0 +1,17 @@
+/* Le vote « bigpapa » et ses résultats (SondagePopup.jsx) */
+.vote { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; overflow-y: auto; padding: 18px; background: rgba(6, 12, 28, 0.82); animation: vote-fond 0.25s both; }
+.vote__carte { box-sizing: border-box; width: min(500px, 100%); margin: auto; padding: 32px 30px 20px; border-radius: 24px; text-align: center; background: #f6efe0; color: #14264a; font-family: 'Inter', 'DM Sans', system-ui, sans-serif; animation: vote-carte 0.4s cubic-bezier(0.2, 1.2, 0.4, 1) both; }
+.vote h2 { margin: 0; font: 700 clamp(28px, 6vw, 36px)/1.08 'Fraunces', Georgia, serif; letter-spacing: -0.01em; text-wrap: balance; color: #14264a; }
+.vote__carte p { margin: 12px 0 0; font-size: 16px; line-height: 1.5; color: #3c4a68; text-wrap: pretty; }
+.vote__choix { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 22px; }
+.vote .vote__choix button { padding: 18px 10px 16px; border: 0; border-radius: 18px; background: #1c3a6e; color: #fff; cursor: pointer; transition: transform 0.15s; }
+.vote .vote__choix button:last-child { background: #9c2a2c; }
+.vote__choix button:hover { transform: translateY(-3px); } .vote__choix button:disabled { opacity: 0.6; cursor: wait; }
+.vote__choix b { display: block; font: 700 62px/1 'Fraunces', Georgia, serif; } .vote__choix span { display: block; margin-top: 8px; font-size: 15px; font-weight: 600; }
+.vote .vote__tard { margin-top: 14px; padding: 10px; border: 0; background: none; color: #3c4a68; font: 600 15px/1 'Inter', 'DM Sans', system-ui, sans-serif; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.vote button:focus-visible { outline: 3px solid #d08a17; outline-offset: 3px; }
+.vote__carte .vote__err { color: #9c2a2c; font-weight: 600; }
+.vote__ligne { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-top: 20px; align-items: baseline; text-align: left; font-size: 17px; font-weight: 600; } .vote__ligne b { font: 700 30px/1 'Fraunces', Georgia, serif; }
+.vote__ligne i { grid-column: 1 / -1; height: 14px; border-radius: 9px; overflow: hidden; background: #ddd2ba; } .vote__ligne em { display: block; height: 100%; background: #1c3a6e; transform-origin: 0 50%; transition: transform 0.5s; } .vote__ligne + .vote__ligne em { background: #9c2a2c; }
+@keyframes vote-fond { from { opacity: 0; } } @keyframes vote-carte { from { opacity: 0; transform: translateY(24px) scale(0.96); } }
+@media (prefers-reduced-motion: reduce) { .vote, .vote * { animation: none; transition: none; } }

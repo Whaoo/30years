@@ -39,6 +39,10 @@ async function api(chemin, { methode = 'GET', corps, jeton } = {}) {
     return data;
 }
 
+// Le vote « bigpapa » (src/utils/sondage.js)
+export const voter = (corps) => api('vote', { methode: 'POST', corps, jeton: moi()?.jeton });
+export const lireVotes = (id) => api('vote?sondage=' + encodeURIComponent(id));
+
 let configP = null;
 // { captcha: clé publique Turnstile ou null } ; null si le classement n'est pas disponible
 export function config() {

@@ -235,6 +235,21 @@ assert.deepEqual(r.data.top.filter((t) => ['Léa', 'Tom', 'Noé'].includes(t.pse
 const q3 = Object.fromEntries((await (await quete(env, new Date('2026-12-17T12:00:00+01:00'))).json()).joueurs.map((j) => [j.pseudo, j.points]));
 assert.ok(q3.Tom > q3['Léa'] && q3['Léa'] > q3['Noé'], 'le classement général suit les mêmes essais');
 
+// le vote « bigpapa » : une voix par navigateur, puis par pseudo ; revoter remplace ; fermé le 23 à 9 h
+{
+    const avant = env.MAINTENANT; env.MAINTENANT = '2026-12-22T13:00:00+01:00';
+    const v = (choix, n, jeton) => appel('POST', 'vote', { sondage: 'bigpapa', choix, votant: String(n).repeat(24) }, jeton);
+    const lire = async () => (await appel('GET', 'vote?sondage=bigpapa')).data;
+    assert.equal((await lire()).total, 0);
+    assert.equal((await v('23', 1)).status, 200); assert.equal((await v('24', 1)).status, 200); assert.equal((await v('23', 2)).status, 200);
+    assert.deepEqual(await lire(), { sondage: 'bigpapa', total: 2, avecPseudo: 0, choix: { 23: 1, 24: 1 } });
+    assert.equal((await v('23', 1, lea.jeton)).status, 200); assert.equal((await v('23', 3, lea.jeton)).status, 200);
+    assert.deepEqual(await lire(), { sondage: 'bigpapa', total: 2, avecPseudo: 1, choix: { 23: 2, 24: 0 } });
+    assert.equal((await v('25', 4)).status, 400); assert.equal((await appel('POST', 'vote', { sondage: 'bigpapa', choix: '23', votant: 'x' })).status, 400);
+    env.MAINTENANT = '2026-12-23T09:00:00+01:00'; assert.equal((await v('23', 5)).status, 403);
+    if (avant === undefined) delete env.MAINTENANT; else env.MAINTENANT = avant;
+}
+
 // sans base : message clair
 const sansBase = await onRequest({ request: new Request('https://x/api/config'), env: {} });
 assert.equal(sansBase.status, 503);
