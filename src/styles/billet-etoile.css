@@ -1,0 +1,55 @@
+/* Billet d'or, version E : l'Étoile recollée (BilletEtoile.jsx) */
+.bie { --s: min(112dvh, 60vw); --cx: 29.5vw; --cy: 54dvh; position: fixed; inset: 0; z-index: 60; overflow: hidden; color: #eaf7fd; background: #04101f; animation: bie-fond 0.3s both; }
+.bie:focus { outline: none; }
+/* la banquise, la nuit */
+.bie__nuit { position: absolute; inset: 0; background: radial-gradient(circle at var(--cx) var(--cy), rgba(94, 190, 226, 0.5) 0, rgba(30, 104, 150, 0.35) 30%, rgba(4, 16, 32, 0.3) 62%, rgba(3, 11, 24, 0.72) 100%), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1000' height='700'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.0032 .006' numOctaves='4' seed='19' stitchTiles='stitch' result='n'/%3E%3CfeDiffuseLighting in='n' surfaceScale='16' diffuseConstant='.95' lighting-color='%23123e63'%3E%3CfeDistantLight azimuth='225' elevation='50'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='1000' height='700' filter='url(%23n)'/%3E%3C/svg%3E") 0 0 / 1000px 700px, #0a2742; }
+.bie__scene { position: absolute; left: calc(var(--cx) - var(--s) / 2); top: calc(var(--cy) - var(--s) / 2); width: var(--s); height: var(--s); cursor: pointer; }
+.bie__lueur { position: absolute; inset: -12%; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 226, 150, 0.5), rgba(140, 216, 244, 0.25) 55%, transparent); animation: bie-fond 0.6s 1.15s both; }
+.bie__felures, .bie__bord, .bie__or { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.bie__felures { filter: drop-shadow(0 0 3px rgba(255, 200, 90, 0.8)); animation: bie-file 0.5s 1.15s cubic-bezier(0.1, 0.8, 0.3, 1) both; }
+.bie__eclat { position: absolute; animation: bie-vole 0.95s var(--d) cubic-bezier(0.3, 0.1, 0.2, 1) both; }
+.bie__eclat svg { display: block; width: 100%; height: 100%; }
+.bie__bord { filter: drop-shadow(0 0 7px rgba(150, 224, 250, 0.9)); animation: bie-fond 0.3s 1.15s both; }
+.bie__or { animation: bie-coule 0.5s 1.12s cubic-bezier(0.1, 0.8, 0.3, 1) both; }
+.bie__or.is-vif { filter: brightness(1.35) drop-shadow(0 0 6px rgba(255, 206, 100, 0.95)); opacity: 0; animation: bie-bat 3.4s 1.6s ease-in-out infinite; }
+.bie__eclair { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(circle at var(--cx) var(--cy), #fffdf0 0, rgba(255, 228, 150, 0.8) 22%, rgba(150, 224, 250, 0.35) 46%, transparent 70%); opacity: 0; animation: bie-eclair 0.6s 1.08s ease-out both; }
+.bie__texte { position: absolute; left: calc(var(--cx) + var(--s) * 0.5 + 6px); right: 3vw; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; align-items: flex-start; }
+.bie__sur { margin: 0; font: 600 21px/1.2 'Inter', 'DM Sans', system-ui, sans-serif; color: #ffd978; animation: bie-monte 0.45s 1.3s both; }
+/* des lettres de glace veinées d'or */
+.bie h2 { margin: 6px 0 0; font: 600 min(9.6vw, 18.5dvh)/0.9 'Fraunces', Georgia, serif; letter-spacing: -0.03em; }
+.bie h2 span { display: block; width: fit-content; padding: 0 0.06em 0.05em 0; color: transparent; -webkit-text-stroke: 0.009em rgba(255, 255, 255, 0.75);
+  background: linear-gradient(27deg, transparent 31.5%, #c98315 31.6%, #ffe695 32.1%, #dd9c26 32.6%, transparent 32.7%), linear-gradient(146deg, transparent 57.5%, #c98315 57.6%, #fff0b4 58%, #dd9c26 58.5%, transparent 58.6%), linear-gradient(172deg, #ffffff 8%, #d3f0fb 34%, #8fd0ea 52%, #eefaff 60%, #a8dcf0 78%, #5fb2d6 100%);
+  -webkit-background-clip: text; background-clip: text; filter: drop-shadow(0 2px 0 rgba(6, 44, 78, 0.95)) drop-shadow(0 7px 14px rgba(0, 8, 20, 0.7)); animation: bie-monte 0.5s 1.35s cubic-bezier(0.2, 0.9, 0.3, 1) both; }
+.bie h2 span + span { margin-top: -0.07em; animation-delay: 1.48s; } .bie h2 i { display: block; font-style: normal; }
+.bie__mot { margin: 14px 0 20px; max-width: 24em; font: 600 18px/1.45 'Inter', 'DM Sans', system-ui, sans-serif; color: #dcf1fa; text-wrap: pretty; animation: bie-monte 0.45s 1.6s both; }
+/* le bouton : un éclat d'or massif */
+.bie .bie__go { padding: 0; border: 0; background: none; color: #0a2540; cursor: pointer; filter: drop-shadow(0 5px 0 #8a5209) drop-shadow(0 12px 18px rgba(0, 0, 0, 0.55)); transition: transform 0.15s; animation: bie-monte 0.45s 1.7s backwards; }
+.bie__go span { display: flex; align-items: center; gap: 14px; padding: 20px 44px 20px 32px; font: 600 30px/1 'Fraunces', Georgia, serif; white-space: nowrap; clip-path: polygon(0 9%, 5% 0, 96% 0, 100% 40%, 96.5% 100%, 7% 100%, 1.2% 88%); background: linear-gradient(100deg, transparent 62%, rgba(255, 255, 255, 0.55) 62.2%, rgba(255, 255, 255, 0.12) 71%, transparent 71.2%), linear-gradient(64deg, rgba(255, 255, 255, 0.4) 14%, transparent 14.2%), linear-gradient(176deg, #fff3bd, #fbd061 42%, #e3a02a 88%); }
+.bie__go svg { width: 38px; height: 38px; flex: none; }
+.bie .bie__go:hover { transform: translateY(-3px); } .bie .bie__go:active { transform: translateY(3px); }
+.bie__go:focus-visible, .bie__tard:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
+.bie__avec { margin: 18px 0 0; font: 600 17px/1.3 'Inter', 'DM Sans', system-ui, sans-serif; color: #ffe7ac; animation: bie-monte 0.45s 1.8s both; }
+.bie .bie__tard { margin: 3px 0 0 -8px; padding: 8px; border: 0; background: none; color: #bfe0ee; font: 600 16px/1 'Inter', 'DM Sans', system-ui, sans-serif; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; animation: bie-monte 0.45s 1.9s both; }
+.is-part .bie__eclat { animation: bie-part 0.55s cubic-bezier(0.5, 0, 0.9, 0.5) both; } .is-part .bie__or, .is-part .bie__bord, .is-part .bie__felures, .is-part .bie__lueur { opacity: 0; animation: none; } .is-part .bie__texte { opacity: 0; transition: opacity 0.3s; }
+/* tenu debout : l'Étoile en haut, le texte dessous */
+@media (max-width: 760px), (max-width: 1100px) and (orientation: portrait) {
+  .bie { --s: min(106vw, 55dvh); --cx: 50vw; --cy: 26.5dvh; }
+  .bie__texte { left: 16px; right: 16px; top: auto; bottom: max(10px, 3dvh); transform: none; align-items: center; text-align: center; }
+  .bie__sur { font-size: 18px; } .bie h2 { margin-top: 2px; font-size: min(15.4vw, 9.4dvh); line-height: 0.96; } .bie h2 span { margin: 0 auto; padding-right: 0; } .bie h2 i { display: inline; } .bie h2 span + span { margin-top: 0; }
+  .bie__mot { margin: 10px 0 16px; font-size: 16px; line-height: 1.4; max-width: 21em; text-wrap: balance; } .bie__go span { padding: 18px 40px 18px 28px; font-size: 28px; } .bie__avec { margin-top: 15px; font-size: 16px; } .bie .bie__tard { margin: 2px 0 0; }
+}
+@media (max-width: 760px) and (max-height: 740px) { .bie__felures path:nth-of-type(n + 3) { display: none; } .bie { --s: min(106vw, 50dvh); --cy: 24.5dvh; } .bie__texte { bottom: 4px; } .bie__mot { margin: 6px 0 11px; font-size: 15px; } .bie__go span { padding-block: 15px; font-size: 26px; } .bie__avec { margin-top: 12px; font-size: 15px; } }
+/* téléphone couché */
+@media (max-height: 500px) and (min-width: 561px) {
+  .bie { --s: min(116dvh, 52vw); --cx: 26vw; } .bie__sur { font-size: 16px; } .bie h2 { margin-top: 2px; font-size: min(8.4vw, 18dvh); } .bie h2 i { display: inline; } .bie h2 span { white-space: nowrap; } .bie h2 span + span { margin-top: 0; } .bie__mot { margin: 9px 0 12px; font-size: 15px; line-height: 1.35; } .bie__go span { padding: 14px 34px 14px 24px; font-size: 25px; } .bie__go svg { width: 30px; height: 30px; } .bie__avec { margin-top: 12px; font-size: 15px; } .bie .bie__tard { padding: 6px 8px; font-size: 15px; }
+}
+@media (min-width: 1500px) and (min-height: 800px) { .bie__sur { font-size: 27px; } .bie__mot { margin: 20px 0 28px; font-size: 24px; } .bie__go span { padding: 26px 58px 26px 42px; font-size: 40px; } .bie__go svg { width: 48px; height: 48px; } .bie__avec { margin-top: 24px; font-size: 22px; } .bie .bie__tard { font-size: 20px; } }
+@keyframes bie-fond { from { opacity: 0; } }
+@keyframes bie-vole { from { opacity: 0; transform: translate(var(--x), var(--y)) rotate(var(--r)) scale(1.5); } 30% { opacity: 1; } 92% { transform: translate(0, 0) rotate(0) scale(1.03); } }
+@keyframes bie-coule { from { opacity: 0; transform: scale(0.72); } }
+@keyframes bie-file { from { opacity: 0; transform: scale(0.86); } }
+@keyframes bie-eclair { 0% { opacity: 0; } 25% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes bie-bat { 0%, 100% { opacity: 0; } 50% { opacity: 0.55; } }
+@keyframes bie-monte { from { opacity: 0; transform: translateY(18px); } }
+@keyframes bie-part { to { opacity: 0; transform: translate(calc(var(--x) * 0.8), calc(var(--y) * 0.8)) rotate(var(--r)) scale(2); } }
+@media (prefers-reduced-motion: reduce) { .bie, .bie * { animation: none !important; transition: none !important; } .bie__eclair { display: none; } }

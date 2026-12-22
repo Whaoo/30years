@@ -108,8 +108,9 @@ Ce fichier donne le contexte du projet à Claude Code. Le reste de la doc est da
   Tout dépend de l'horloge du moteur (films enregistrables image par image) ; pas d'ombre dans la carte des ombres, une ombre ronde étirée à l'opposé du soleil.
   Dans la vue de l'archipel, une île à plus de 280 unités de la caméra cache ses bêtes (elles n'y feraient qu'un pixel).
   Les films écartent les bêtes d'un plan rapproché avec `clearPeople` (→ `hideFauna`). Mamie, Flocon et le Maire restent dans `5-films.js`.
-- `BilletDore.jsx` + `src/styles/billet-dore.css` : l'annonce du film final seulement (demande du commanditaire, 22/12 : dorée, différente des autres fenêtres) :
-  les 24 éclats convergent, l'Étoile se recolle, un billet de cinéma en or se déplie. Titre « Le film final est à toi » après la victoire du 24, « Le film final » dès le 25. Pas de durée affichée.
+- `BilletEtoile.jsx` + `src/styles/billet-etoile.css` : l'annonce du film final seulement, « l'Étoile recollée » (choix du commanditaire, 22/12, parmi cinq dessins de Claude Code, branche `designs-pc`) :
+  24 éclats de glace volent et se rassemblent en étoile, l'or coule dans les fêlures, le film se voit à travers. « Tu as réchauffé le Golem » après la victoire, « Joyeux Noël » dès le 25.
+  Bouton avec haut-parleur et « La vidéo a du son : monte le volume. » Pas de durée affichée.
 - Vote « bigpapa » (demande du commanditaire, 22/12) : « Le grand final, on l'ouvre quand ? » 23 ou 24, à l'arrivée sur l'accueil jusqu'au 23/12 à 9 h
   (`src/utils/sondage.js`, `SondagePopup.jsx`, `POST` / `GET /api/vote`, table `votes` créée par l'API). Une voix par pseudo, sinon par navigateur. Résultats en direct : `/bigpapa` (totaux seulement).
   **Une ligne choisit la version : `VOTE` dans `december/calendar.js`** (`null` : vote ouvert ; 23 ou 24 : vote clos, le carton de victoire `VoteGagnant` s'affiche une fois).
