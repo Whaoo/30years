@@ -19,7 +19,7 @@ const PORTE_22 = 'chute';
 // Le résultat du vote « bigpapa » (22/12) : null tant qu'il est ouvert, puis 23 ou 24, le jour du grand final. Une seule ligne à changer,
 // avec les films ep17 et ep18 qui vont avec (tools/film/v4/ : FINAL=23). 23 : le Golem passe le 23 avec les deux derniers éclats,
 // et Mings devient le jeu bonus du 24 (aucun éclat, hors classement général). 24 : rien ne bouge.
-export const VOTE = null;
+export const VOTE = 23;
 export const GRAND_FINAL = VOTE === 23 ? 23 : 24;
 export const DOORS = [
     { d: 1, title: 'La nuit où l’Étoile s’est brisée', game: 'course', tries: 4, shards: 1, island: 'igloo', kind: 'Course 3D',
