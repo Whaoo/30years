@@ -84,14 +84,11 @@ Ce fichier donne le contexte du projet à Claude Code. Le reste de la doc est da
   et la plongée annoncée (« Avec les vingt-quatre éclats, une dernière plongée t'attend sous la banquise… »). Rendu : `DEBIT=1050k python3 ep19.py render`
   (`epkit.py` lit `DEBIT`, 1650k par défaut). Voix du Père Noël prévue sur le plan des remerciements (53 → 68 s) : générée par le commanditaire
   avec ElevenLabs (offre gratuite : usage non commercial, citer ElevenLabs dans le film), à mêler à `music.wav` (flûte du thème baissée dessous).
-  **Depuis le 21/12, le film du 25 existe en deux versions** (le commanditaire garde les deux) : `ep19.mp4` (v1, en 3D : coin du feu du Père Noël,
-  souvenirs des portes, 2 min 36) et `ep19b.mp4` (v2, « le livre animé » : livre pop-up en cartons découpés, calé phrase par phrase sur la narration).
-  Les deux finissent par le même « one more thing » filmé dans Sous la banquise. Voix ElevenLabs (narration, merci, one more thing) déposées
-  par le commanditaire ; images rendues sur son PC par un agent Claude Code (branche `film-pc`, plans dans `tools/film/finale/`) ; musique et mixage
-  ici (`m.py`, `mix.py`). Environ 21 Mo chacun (sous la limite de 25 Mo par fichier de Cloudflare). `ALT` dans `episodes.js` : la liste des épisodes
-  montre « l'autre version », et la fin de chaque film propose l'autre.
-  Dans la v2, depuis le 22/12, le Père Noël en papier apparaît au début (de dos), au clin d'œil (57 s) et à la fin (`v2/pere.js`, branche `pere-noel-pc` 2353cb2 ;
-  coiffure B et fauteuil lisse choisis par le commanditaire) ; feu présent tout du long mais doux, musique plus rare.
+  **Le film du 25 est « le livre animé »** (décision du commanditaire, 22/12 : une seule version) : `ep19.mp4`, 2 min 37, livre pop-up en cartons découpés,
+  calé phrase par phrase sur la narration, Père Noël en papier au début (de dos), au clin d'œil (57 s) et à la fin, puis le « one more thing » filmé dans Sous la banquise.
+  Voix ElevenLabs déposées par le commanditaire ; images rendues sur son PC par un agent Claude Code (`tools/film/finale/v2/`, branche `pere-noel-pc` 2353cb2) ;
+  musique et mixage ici (`mix.py` : feu présent mais doux). Environ 21 Mo (limite de Cloudflare : 25 Mo par fichier). L'ancienne version en 3D (v1) n'est plus
+  sur le site : dernière présence dans le commit de la mise en ligne du 22/12 (`ep19.mp4` de 349f64c).
   **Le film final se débloque dès la victoire de la porte 24** (demande du commanditaire, 21/12) : `finalEarly` dans `episodes.js` (une partie finie
   de « La nuit du Golem » depuis l'ouverture de la porte, `done.golem.at`) ; message « Porte 24 gagnée : le film final est débloqué ! », annonce du film
   au retour sur l'accueil (« débloqué par ta victoire »), case du 25 de la pellicule, liste des épisodes et carte de la quête. Sous la banquise s'ouvre au même moment
