@@ -10,7 +10,7 @@
 //   POST /api/score         { jeu, score } + jeton   → { rang, total, record, meilleur, jour: { rang, total } }
 //   GET  /api/classement?jeu=…&portee=tout|jour|officiel[&score=…] (+ jeton facultatif) → { top, total, moi, potentiel }
 //   GET  /api/essais?jeu=… + jeton → { avant } : parties commencées avant l'heure des essais bonus d'une porte (null : pas de bonus)
-//   GET  /api/quete         → { joueurs: [{ pseudo, points, eclats, portes }] } : le classement de la quête de décembre
+//   GET  /api/quete         → { joueurs: [{ pseudo, points, eclats, portes, tard }] } : le classement de la quête de décembre (tard : portes comptées à 80 %)
 //   POST /api/depart        { jeu } + jeton       → une partie d'une porte commence : elle compte comme un essai officiel
 //   POST /api/import        { records: { jeu: score } } + jeton → records déjà faits dans ce navigateur
 //   POST /api/admin         { action, … } + clé admin
@@ -18,7 +18,7 @@
 //   POST /api/fantome       { jeu, score, data } + jeton → le fantôme du record d'un joueur (Col du Fuji), gardé s'il colle à son record
 //   GET  /api/fantome?jeu=… → le fantôme du meilleur record qui en a un : { pseudo, temps, premier, data }
 
-import { DOORS, QUEST_UNTIL, VOTE, YEAR, day } from '../src/december/calendar.js';
+import { DOORS, MALUS, QUEST_UNTIL, VOTE, YEAR, day } from '../src/december/calendar.js';
 
 // Les jeux du site (src/games/index.js) et un score maximal plausible pour chacun (garde-fou contre les envois trafiqués)
 const JEUX = {
@@ -124,10 +124,11 @@ const compte = (o, n, m) => n <= o.essais || (!!o.bonus && m > 0 && n - 1 >= Mat
 // un départ (apres = plus grand id de score à ce moment) passe avant tout score d'id plus grand (clés 2 × id et 2 × apres + 1).
 // Pour chaque score : k = départs du joueur sur ce jeu avant lui, m = ceux d'après l'heure des essais bonus,
 // n = son rang d'essai (k, plus les scores arrivés sans aucun départ avant eux : avant le 3/12, ou envoi raté).
+// parti = jour du dernier départ avant ce score (pour une partie commencée le 25 et finie après minuit : voir quete).
 // jeux(a) : condition SQL sur la table d'alias a (jeu et ouverture de la porte) ; bonus(a) : heure des essais bonus.
 function sqlEssais(jeux, bonus = () => "'9999'") {
     return `SELECT e.*, e.k + SUM(CASE WHEN e.k = 0 THEN 1 ELSE 0 END) OVER (PARTITION BY e.jeu, e.joueur ORDER BY e.id ROWS UNBOUNDED PRECEDING) AS n FROM (
-        SELECT v.*, SUM(v.dep) OVER w AS k, SUM(v.depb) OVER w AS m FROM (
+        SELECT v.*, SUM(v.dep) OVER w AS k, SUM(v.depb) OVER w AS m, MAX(CASE WHEN v.dep = 1 THEN v.jour END) OVER w AS parti FROM (
             SELECT s.id, s.jeu, s.joueur, s.score, s.jour, s.id * 2 AS cle, 0 AS dep, 0 AS depb FROM scores s WHERE ${jeux('s')}
             UNION ALL
             SELECT NULL, d.jeu, d.joueur, NULL, d.jour, d.apres * 2 + 1, 1, CASE WHEN d.cree >= ${bonus('d')} THEN 1 ELSE 0 END FROM departs d WHERE ${jeux('d')}
@@ -504,6 +505,15 @@ async function voteLecture(env, url) {
 // Le classement de la quête : pour chaque porte ouverte, les joueurs sont classés sur leur score officiel ;
 // la place rapporte round(100 × (N − place + 1) / N) points (N = joueurs classés sur cette porte), additionnés sur toutes les portes.
 // Éclats : ceux des portes où le joueur a fini au moins une partie (le site, lui, compte aussi les codes de passage).
+// Malus (MALUS dans calendar.js) : jusqu'au 25, tout est comme ci-dessus. Ensuite, pour chaque porte :
+//   - les points gagnés jusqu'au 25 sont acquis : places comptées entre les seuls scores faits à temps, un rattrapage ne les baisse pas ;
+//   - un essai officiel joué à partir du 26 rapporte round(80 % des points de sa place au classement officiel complet) ;
+//   - le joueur garde le meilleur des deux : rejouer après le 25 ne fait jamais perdre de points.
+// Sans la première règle, sur une porte à 3 joueurs, un rattrapage gagnant (80) passerait devant l'ancien premier (75).
+// Une partie commencée le 25 et finie le 26 est à temps (`parti`).
+const VEILLE_MALUS = new Date(Date.parse(MALUS.depuis + 'T12:00:00Z') - 864e5).toISOString().slice(0, 10);
+const enRetard = (t) => t.jour >= MALUS.depuis && !(t.jour === MALUS.depuis && t.parti === VEILLE_MALUS);
+const pointsDePlace = (n, rang) => Math.round(100 * (n - rang + 1) / n);
 export async function quete(env, now = new Date()) {
     const portes = DOORS.filter((p) => p.shards && now >= day(p.d) && JEUX[p.game]); // un jeu bonus (aucun éclat) ne compte pas
     if (!portes.length) return json({ joueurs: [] });
@@ -513,9 +523,9 @@ export async function quete(env, now = new Date()) {
     const depuis = (a) => `CASE ${a}.jeu ${portes.map((p) => `WHEN '${p.game}' THEN '${OFFICIEL[p.game].depuis}'`).join(' ')} END`;
     const bonus = (a) => `CASE ${a}.jeu ${portes.map((p) => `WHEN '${p.game}' THEN '${OFFICIEL[p.game].bonus ? OFFICIEL[p.game].bonus.depuis : '9999'}'`).join(' ')} END`;
     // tous les joueurs se partagent ce calcul pendant 30 s (refait dès qu'un score d'une porte arrive : voir envoyerScore)
-    const r = await memo(env, `quete|${portes.map((p) => p.d).join(',')}`, 30000, async () => (await env.DB.prepare(`SELECT e.jeu, e.joueur, e.score, e.jour, e.n, e.m, j.pseudo
+    const r = await memo(env, `quete|${portes.map((p) => p.d).join(',')}`, 30000, async () => (await env.DB.prepare(`SELECT e.jeu, e.joueur, e.score, e.jour, e.n, e.m, e.parti, j.pseudo
         FROM (${sqlEssais((a) => `${a}.jeu IN (${ids}) AND ${a}.jour >= ${depuis(a)}`, bonus)}) e JOIN joueurs j ON j.id = e.joueur ORDER BY e.id`).all()));
-    const par = new Map(); // jeu → (joueur → scores de ses essais officiels)
+    const par = new Map(); // jeu → (joueur → { temps, tard } : son meilleur essai officiel jusqu'au 25, et depuis)
     const pseudos = new Map();
     for (const t of r.results) {
         const o = OFFICIEL[t.jeu];
@@ -523,20 +533,23 @@ export async function quete(env, now = new Date()) {
         pseudos.set(t.joueur, t.pseudo);
         if (!par.has(t.jeu)) par.set(t.jeu, new Map());
         const m = par.get(t.jeu);
-        if (!m.has(t.joueur)) m.set(t.joueur, []);
-        m.get(t.joueur).push(t.score);
+        if (!m.has(t.joueur)) m.set(t.joueur, { temps: null, tard: null });
+        const l = m.get(t.joueur), k = enRetard(t) ? 'tard' : 'temps';
+        if (l[k] == null || estMieux(t.jeu, t.score, l[k])) l[k] = t.score;
     }
     const tot = new Map();
     for (const p of portes) {
         const m = par.get(p.game);
         if (!m) continue;
-        const lignes = [...m].map(([joueur, l]) => ({ joueur, score: auMoins(p.game) ? Math.min(...l) : Math.max(...l) }));
-        lignes.sort((a, b) => (auMoins(p.game) ? a.score - b.score : b.score - a.score));
-        const n = lignes.length;
+        const lignes = [...m].map(([joueur, l]) => ({ joueur, ...l, score: l.temps == null || (l.tard != null && estMieux(p.game, l.tard, l.temps)) ? l.tard : l.temps }));
+        const aTemps = lignes.filter((l) => l.temps != null);
         lignes.forEach((l) => {
-            const rang = 1 + lignes.findIndex((x) => x.score === l.score); // ex aequo : même place
-            const t = tot.get(l.joueur) || { pseudo: pseudos.get(l.joueur), points: 0, eclats: 0, portes: 0 };
-            t.points += Math.round(100 * (n - rang + 1) / n); t.eclats += p.shards; t.portes += 1;
+            // place = 1 + ceux qui font mieux (ex aequo : même place)
+            const acquis = l.temps == null ? 0 : pointsDePlace(aTemps.length, 1 + aTemps.filter((x) => estMieux(p.game, x.temps, l.temps)).length);
+            const rattrape = l.tard == null ? 0 : Math.round(MALUS.part * pointsDePlace(lignes.length, 1 + lignes.filter((x) => x !== l && estMieux(p.game, x.score, l.tard)).length));
+            const t = tot.get(l.joueur) || { pseudo: pseudos.get(l.joueur), points: 0, eclats: 0, portes: 0, tard: 0 };
+            t.points += Math.max(acquis, rattrape); t.eclats += p.shards; t.portes += 1;
+            if (rattrape > acquis) t.tard += 1;
             tot.set(l.joueur, t);
         });
     }
