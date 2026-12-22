@@ -79,6 +79,8 @@ export default function VoteGagnant({ now, onClose }) {
     }, [onClose]);
     const j = parisDay(now), ouvert = now >= day(VOTE), jour = VOTE === 23 ? 'mercredi' : 'jeudi';
     const quand = ouvert ? 'C’est ouvert !' : j === `2026-12-${VOTE}` ? 'Rendez-vous ce matin à 9 h.' : j === `2026-12-${VOTE - 1}` ? 'Rendez-vous demain à 9 h.' : `Rendez-vous ${jour} à 9 h.`;
+    // le 24 : la phrase suit l'heure, le jeu de mercredi ouvre le 23 à 9 h
+    const dici = VOTE === 23 ? 'Le dernier jeu d’abord, puis la vidéo de fin pour ceux qui le terminent.' : ouvert ? '' : now >= day(23) ? 'D’ici là, le jeu de mercredi est ouvert.' : 'D’ici là, le jeu de mercredi t’attend à 9 h.';
     const pour = r ? r.choix[VOTE] : 0, contre = r ? r.total - pour : 0;
 
     return (
@@ -96,7 +98,7 @@ export default function VoteGagnant({ now, onClose }) {
                 <div className="vob__texte">
                     <h2 id="vob-titre"><span>Le grand final, c’est</span> <span className="vob__lu">{jour}&nbsp;!</span><span className="vob__mots">{[...jour].map((c, i) => <Palette key={i} suite={`${AVANT[(i * 5) % 14]}${AVANT[(i * 3 + 4) % 14]}${AVANT[(i * 7 + 2) % 14]}${c.toUpperCase()}`} debut={0.75 + i * 0.1} pas={0.11} />)}<Palette suite=" M !" debut={0.85 + jour.length * 0.1} pas={0.11} /></span></h2>
                     <div className="vob__score">{pour > contre && <>{pour + contre <= 12 && <Score pour={pour} contre={contre} />}<p>{pour} voix{contre ? ` contre ${contre}` : ''}</p></>}</div>
-                    <p className="vob__mot"><strong>{quand}</strong> {VOTE === 23 ? 'Le dernier jeu d’abord, puis la vidéo de fin pour ceux qui le terminent.' : 'D’ici là, le jeu de mercredi t’attend à 9 h.'}</p>
+                    <p className="vob__mot"><strong>{quand}</strong> {dici}</p>
                     <button type="button" className="vob__ok" onClick={onClose}>{ouvert ? 'J’y vais' : 'J’y serai'}</button>
                 </div>
             </div>
