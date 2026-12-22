@@ -51,7 +51,11 @@ export default function BilletDore({ gagne, poster, onWatch, onLater }) {
                         <p className="dore__sur">{gagne ? 'Tu as réchauffé le Golem' : 'Joyeux Noël'}</p>
                         <h2 id="dore-titre">Le film final{gagne ? <><br />est à toi</> : null}</h2>
                         <p className="dore__mot">Le Père Noël a ouvert le grand livre de décembre. C’est votre histoire qu’il raconte.</p>
-                        <button type="button" className="dore__go" onClick={onWatch}>Regarder le film</button>
+                        <button type="button" className="dore__go" onClick={onWatch} aria-label="Regarder le film, avec le son">
+                            <svg className="dore__son" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 4.5v-15L7 9Z" fill="currentColor" /><path d="M15.2 8.6a4.8 4.8 0 0 1 0 6.8M17.9 5.6a9 9 0 0 1 0 12.8" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
+                            Regarder le film
+                        </button>
+                        <p className="dore__avec">La vidéo a du son : monte le volume.</p>
                         <button type="button" className="dore__tard" onClick={onLater}>Plus tard</button>
                     </div>
                     <div className="dore__talon" aria-hidden="true"><span>Une place · avec le son</span></div>

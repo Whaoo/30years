@@ -6,6 +6,8 @@ from epkit import *
 
 HERE = FILMS + 'ep17/'; DUR = 46.5
 GLACE = (150, 170, 255)
+# FINAL=23 : le grand final passe le 23, ce film devient l'épisode 18 du jeudi 24 (jeu bonus, sans éclat)
+V23 = os.environ.get('FINAL') == '23'; SORTIE = FILMS + 'ep17-23/' if V23 else HERE
 KINDS = ['p1', 'p2', 'p3', 'p4', 'p5']
 _cache = {}
 def peng(name, h, amb):
@@ -19,7 +21,7 @@ def under(x, M, t, s):
     X, Y = tf(M, 960, 430); p = 0.6 + 0.25 * math.sin(t * 2.2)
     add(x, glow_pts([(X, Y, 120, (90, 150, 255), 0.35 * p * ease(t / 1.5)), (X, Y, 40, (160, 210, 255), 0.5 * p * ease(t / 1.5))], x.shape[1], x.shape[0], sigma=30), 1.0)
     if t > 2.0: eclat(x, X, Y, t, 0.7 * ease((t - 2.0) / 0.8), 0.5, col=(170, 210, 255))
-S1 = plate_shot(A, 'Sous le fort du Golem, un éclat brille au fond des grottes de glace.', z=(1.0, 1.12), center=(960, 420), fx=under, fade_in=1.0, cap=(1.2, 0.5), snow=(50, 101, 0.3))
+S1 = plate_shot(A, 'Un tout petit éclat, trop petit pour l’Étoile, est resté sous le fort.' if V23 else 'Sous le fort du Golem, un éclat brille au fond des grottes de glace.', z=(1.0, 1.12), center=(960, 420), fx=under, fade_in=1.0, cap=(1.2, 0.5), snow=(50, 101, 0.3))
 
 # ---------------------------------------------------------------- S2 · les petits entrent à la file dans la grotte
 B6 = plate('s6', 'nuit', 200, 0.45)
@@ -63,14 +65,14 @@ def kids(x, M, t, s):
 S2 = plate_shot(B6, 'Les petits de l’école veulent tous le voir.', z=(1.0, 1.05), center=(900, 520), fx=kids)
 
 # ---------------------------------------------------------------- S3 · titre
-S3 = title_shot('À la queue leu leu', 'ÉPISODE 17   ·   MERCREDI 23 DÉCEMBRE', GLACE)
+S3 = title_shot('À la queue leu leu', 'ÉPISODE 18   ·   JEUDI 24 DÉCEMBRE' if V23 else 'ÉPISODE 17   ·   MERCREDI 23 DÉCEMBRE', GLACE)
 
 # ---------------------------------------------------------------- S4 · les règles, sur les vraies grottes du jour
 TL = HERE + 'tl/'
 CARDS = [int(v) for v in os.environ.get('CARDS', '9,24,66,117').split(',')]
 LAB = os.environ.get('LABS', 'Grotte 1 · les deux planchers|Grotte 2 · le grand chenal|Grotte 4 · la crevasse|Grotte 6 · le cœur de la grotte').split('|')
 cards = [(load_rgb(TL + f'f{CARDS[k]:04d}.jpg'), 0.3 + 2.3 * k, LAB[k]) for k in range(4)]
-S4 = rules_shot('À LA QUEUE LEU LEU   ·   GRAND JEU', 'Guide les petits jusqu’à l’arche de l’éclat.',
+S4 = rules_shot('À LA QUEUE LEU LEU   ·   ' + ('JEU BONUS' if V23 else 'GRAND JEU'), 'Guide les petits jusqu’à l’arche de l’éclat.',
                 [('Ils marchent tout droit, et font demi-tour contre un mur.', 1.0, None),
                  ('Une chute trop haute ou l’eau glacée : ils rentrent au chaud.', 2.4, (232, 170, 140)),
                  ('Donne des rôles, en nombre limité : 75 à 80 % doivent arriver.', 3.8, None),
@@ -92,7 +94,7 @@ S5 = dialog_shot(BF, '— Ils marchent tout droit, à la queue leu leu… Donne 
                  center=(640, 320), blur=1.6, dim=0.85, props=props, snow=(70, 102, 0.4))
 
 # ---------------------------------------------------------------- S6 · le jeu
-S6 = game_shot(HERE + 'clip', 'À la queue leu leu  ·  grand jeu  ·  2 essais officiels')
+S6 = game_shot(HERE + 'clip', 'À la queue leu leu  ·  jeu bonus' if V23 else 'À la queue leu leu  ·  grand jeu  ·  une seule partie compte')
 
 CUTS = [(S1, 0.0, 6.5), (S2, 6.5, 13.0), (S3, 13.0, 18.0), (S4, 18.0, 28.0), (S5, 28.0, 36.0), (S6, 36.0, DUR)]
 
@@ -102,4 +104,4 @@ def poster():
     M = np.float32([[s, 0, -ox], [0, s, 0]]); kids(x, M, 3.0, s)
     x = (x * vignette(W, H, 0.35)).astype(np.uint8); return grain(x, 3)
 
-if __name__ == '__main__': main(CUTS, DUR, HERE, 'ep17', poster)
+if __name__ == '__main__': main(CUTS, DUR, SORTIE, 'ep18' if V23 else 'ep17', poster)

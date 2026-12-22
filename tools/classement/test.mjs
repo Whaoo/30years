@@ -235,8 +235,10 @@ assert.deepEqual(r.data.top.filter((t) => ['Léa', 'Tom', 'Noé'].includes(t.pse
 const q3 = Object.fromEntries((await (await quete(env, new Date('2026-12-17T12:00:00+01:00'))).json()).joueurs.map((j) => [j.pseudo, j.points]));
 assert.ok(q3.Tom > q3['Léa'] && q3['Léa'] > q3['Noé'], 'le classement général suit les mêmes essais');
 
-// le vote « bigpapa » : une voix par navigateur, puis par pseudo ; revoter remplace ; fermé le 23 à 9 h
-{
+// le vote « bigpapa » : une voix par navigateur, puis par pseudo ; revoter remplace ; fermé le 23 à 9 h, ou dès que VOTE est réglé (calendar.js)
+const { VOTE } = await import('../../src/december/calendar.js');
+if (VOTE) assert.equal((await appel('POST', 'vote', { sondage: 'bigpapa', choix: '23', votant: 'a'.repeat(24) })).status, 403);
+else {
     const avant = env.MAINTENANT; env.MAINTENANT = '2026-12-22T13:00:00+01:00';
     const v = (choix, n, jeton) => appel('POST', 'vote', { sondage: 'bigpapa', choix, votant: String(n).repeat(24) }, jeton);
     const lire = async () => (await appel('GET', 'vote?sondage=bigpapa')).data;

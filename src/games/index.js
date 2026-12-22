@@ -1,5 +1,5 @@
 import { lazy } from 'react';
-import { DOORS, FINAL_DAY, SHARDS_TOTAL, day, doorByGame } from '../december/calendar';
+import { DOORS, FINAL_DAY, GRAND_FINAL, SHARDS_TOTAL, day, doorByGame } from '../december/calendar';
 import { shardCount } from '../december/quest';
 import { finalEarly } from '../december/episodes';
 
@@ -213,7 +213,7 @@ export const ADVENTURE = {
     title: 'L’aventure de Flocon',
     short: 'Aventure',
     eyebrow: 'Grand jeu · hors quête',
-    always: true,
+    retire: true, // plus sur le site (demande du commanditaire, 22/12) : ne s'ouvre qu'en mode test
     icon: 'gift',
     unit: 'pts',
     help: 'ZQSD ou flèches pour bouger, clic pour lancer une boule de neige (maintenir 1 s : boule glacée), Espace pour la canne à sucre, P pour la pause. Le feu de camp soigne. 6 vagues, puis le Golem de givre : vise son cœur rose quand il brille.',
@@ -317,7 +317,7 @@ export const CHOEUR = {
     title: 'Le chœur du réveillon',
     short: 'Chœur',
     eyebrow: 'Bonus · hors quête',
-    always: true,
+    retire: true, // doublon de l’air de Papi
     mission: true,
     icon: 'music',
     unit: 'pts',
@@ -602,7 +602,7 @@ export const CHUTE = frame({
 // Jusqu'au 21/12, la porte jouait la dernière vague de l'aventure de Flocon (`golemOnly`), qui reste dans AdventureGame.jsx.
 export const GOLEM = frame({
     id: 'golem', title: 'La nuit du Golem', short: 'Golem', icon: 'gift', unit: 'pts',
-    frame: '/jeux/golem.html?id=golem', pitch: 'On ne bat pas le Golem : on lui rend sa chaleur',
+    frame: `/jeux/golem.html?id=golem${GRAND_FINAL === 23 ? '&final=23' : ''}`, pitch: 'On ne bat pas le Golem : on lui rend sa chaleur',
     help: 'ZQSD ou flèches, Espace pour sauter, clic pour lancer, glisser la souris pour tourner la vue. Cherche 4 fagots sous la neige et rallume les braseros, retrouve les 8 lanternes et rapporte-les à la tablée, puis lance une flamme dans chaque fissure quand sa poitrine s’illumine.'
 });
 // Les 18 jeux des portes, dans l'ordre du calendrier
@@ -624,7 +624,7 @@ export function getGame(id) {
 }
 
 export function isUnlocked(game, advent, now = new Date(), ctx = {}) {
-    if (!game) return false;
+    if (!game || game.retire) return false; // retiré du site : aucune adresse ne l'ouvre en production
     if (game.always) return true;
     if (game.birthdayOnly) return !!ctx.isBirthday;
     if (game.needShards && (ctx.shards ?? shardCount()) < game.needShards) return false; // la plongée du 25 : les 24 éclats rapportés

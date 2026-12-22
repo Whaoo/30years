@@ -2,7 +2,8 @@
 // petite carte, sons, écrans, score envoyé au site, robot et console (window.golem).
 (async () => {
   await new Promise((r) => setTimeout(r, 30));   // l'écran titre s'affiche avant que le fort ne se construise
-  const G = GolemSim, Bot = GolemBot, C = G.C, QS = new URLSearchParams(location.search), ID = QS.get('id') || 'golem';
+  const G = GolemSim, Bot = GolemBot, C = G.C, QS = new URLSearchParams(location.search), ID = QS.get('id') || 'golem',
+    V23 = QS.get('final') === '23'; // le grand final passé au 23 (vote des joueurs)
   const mobile = matchMedia('(pointer: coarse)').matches || /Android|iPhone|iPad/i.test(navigator.userAgent);
   const QUALS = {
     haut: { name: 'haut', px: Math.min(devicePixelRatio || 1, 1.5), aa: 4, shadow: 2048, post: true, particles: 900, snow: 1500, lights: true, mobile: false },
@@ -203,7 +204,7 @@
         case 'crackLit': toast(`Fissure rallumée · ${s.cracks.i} / ${C.CRACKS}`, 'gold'); chime([523, 659, 784, 1047], 0.08, 0.14); break;
         case 'miss': toast(e.wrong ? 'Pas en face de la fissure !' : e.early ? 'Trop tôt : attends que sa poitrine s’illumine.' : 'Trop tard : il a déjà soufflé.', 'cold'); tone(150, 0.4, 0.08, 'sawtooth'); break;
         case 'noflame': toast('Il te faut une flamme : passe à un brasero.'); break;
-        case 'win': bigTitle('Joyeux Noël', 'Le dernier éclat', 'Ses yeux deviennent dorés…'); chime([523, 659, 784, 1047, 1319], 0.18, 0.16); break;
+        case 'win': bigTitle('Joyeux Noël', V23 ? 'Les deux derniers éclats' : 'Le dernier éclat', 'Ses yeux deviennent dorés…'); chime([523, 659, 784, 1047, 1319], 0.18, 0.16); break;
         case 'tablee': bigTitle('', 'Une place à table', s.stats.grav === C.GRAVURES ? 'Cette fois, quelqu’un lui en avait gardé une.' : ''); chime([659, 784, 988, 1319], 0.22, 0.12); break;
         case 'over': showEnd(); break;
       }
@@ -213,8 +214,8 @@
   function toastTick(dt) { toastT -= dt; if (toastT <= 0 && toasts.length) { const q = toasts.shift(); toastEl.textContent = fr(q.txt); toastEl.className = 'on ' + q.cls; toastT = 2.0; } else if (toastT <= 0) toastEl.className = ''; if (conteT > 0) { conteT -= dt; if (conteT <= 0) conte.classList.remove('on'); } }
   // ---------- écrans : titre, pause, fin
   let mode = 'menu', paused = false, botOn = null, played = false;
-  function showTitle() { screen.hidden = false; screen.innerHTML = `<div class="card"><p class="eyebrow">Porte 24 · La nuit de Noël</p><h1>La nuit du Golem</h1>
-    <p class="lead">Le Golem s'est réveillé, seul dans son fort. Le dernier éclat est dans son cœur, glacé. On ne va pas le battre&nbsp;: on va le réchauffer.</p>
+  function showTitle() { screen.hidden = false; screen.innerHTML = `<div class="card"><p class="eyebrow">${V23 ? 'Porte 23 · Le grand final' : 'Porte 24 · La nuit de Noël'}</p><h1>La nuit du Golem</h1>
+    <p class="lead">Le Golem s'est réveillé, seul dans son fort. ${V23 ? 'Les deux derniers éclats sont dans son cœur, glacés' : 'Le dernier éclat est dans son cœur, glacé'}. On ne va pas le battre&nbsp;: on va le réchauffer.</p>
     <ol><li><b>Le réveil</b> Fonce dans les tas de neige pour trouver 4 fagots, et rallume les 4 braseros de la cour.</li>
     <li><b>La tempête</b> Le vent disperse les 8 lanternes dans tout le fort&nbsp;: retrouve-les, rapporte-les à la tablée.</li>
     <li><b>Le cœur</b> Prends une flamme, mets-toi face à la fissure qui bat, et lance quand sa poitrine s'illumine.</li></ol>
@@ -232,7 +233,7 @@
     const r = { total: s.score, detail: s.detail }, grade = s.grade, mm = Math.floor(s.stats.playT / 60), ss = Math.floor(s.stats.playT % 60);
     setTimeout(() => { manette(false); screen.hidden = false; screen.innerHTML = `<div class="card end"><p class="eyebrow">La nuit du Golem · ${mm} min ${String(ss).padStart(2, '0')}</p><h1>${r.total.toLocaleString('fr-FR')} <small>pts</small></h1><p class="grade g${grade}">Mention ${grade}</p>
       <table>${r.detail.map((d) => `<tr><td>${d[0]}</td><td>${d[1]}</td><td>${d[2] >= 0 ? '+' : ''}${d[2].toLocaleString('fr-FR')}</td></tr>`).join('')}</table>
-      <p class="lead">Le Golem a pris sa place au bout de la tablée. Le dernier éclat est rapporté.</p><button id="again" class="btn">Rejouer</button></div>`; $('again').onclick = () => start(); }, film ? 0 : 400);
+      <p class="lead">Le Golem a pris sa place au bout de la tablée. ${V23 ? 'Les deux derniers éclats sont rapportés' : 'Le dernier éclat est rapporté'}.</p><button id="again" class="btn">Rejouer</button></div>`; $('again').onclick = () => start(); }, film ? 0 : 400);
     if (played && !botOn && !film) try { if (window.parent !== window) window.parent.postMessage({ type: '30years:score', game: ID, score: s.score }, '*'); } catch (e) {}
   }
   // ---------- la boucle : pas fixe de 1/120 s, l'image quand le navigateur la demande
