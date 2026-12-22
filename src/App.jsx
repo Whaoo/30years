@@ -47,7 +47,7 @@ const QuestModal = lazy(() => import('./components/QuestModal'));
 const FilmPlayer = lazy(() => import('./components/FilmPlayer'));
 const EpisodePlayer = lazy(() => import('./components/EpisodePlayer'));
 const FilmPromo = lazy(() => import('./components/FilmPromo'));
-const BilletDore = lazy(() => import('./components/BilletDore'));
+const BilletEtoile = lazy(() => import('./components/BilletEtoile'));
 // le vote « bigpapa » (le grand final le 23 ou le 24 ?) et ses résultats (/bigpapa)
 const SondagePopup = lazy(() => import('./components/SondagePopup'));
 const VoteGagnant = lazy(() => import('./components/SondagePopup').then((m) => ({ default: m.VoteGagnant })));
@@ -736,9 +736,9 @@ function App() {
             )}
             {showPromo && !gameId && !questOpen && !board && !gamesList && !episodesOpen && (
                 <Suspense fallback={null}>
-                    {/* le film final a sa propre annonce : le billet d'or */}
+                    {/* le film final a sa propre annonce : l'Étoile recollée */}
                     {promoEp.ep === 19 ? (
-                        <BilletDore gagne={now < FINAL_DAY} poster={promoEp.poster} onWatch={() => openEpisode(19)} onLater={promoLater} />
+                        <BilletEtoile gagne={now < FINAL_DAY} poster={promoEp.poster} onWatch={() => openEpisode(19)} onLater={promoLater} />
                     ) : (
                         <FilmPromo promo={promoEp} watchLabel={`Regarder l’épisode ${promoEp.ep}`} onWatch={() => openEpisode(promoEp.ep)} onLater={promoLater} />
                     )}
