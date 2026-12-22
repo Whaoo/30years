@@ -46,6 +46,7 @@ const QuestModal = lazy(() => import('./components/QuestModal'));
 const FilmPlayer = lazy(() => import('./components/FilmPlayer'));
 const EpisodePlayer = lazy(() => import('./components/EpisodePlayer'));
 const FilmPromo = lazy(() => import('./components/FilmPromo'));
+const BilletDore = lazy(() => import('./components/BilletDore'));
 const EpisodesList = lazy(() => import('./components/EpisodesList'));
 // « Dans mon agenda » : les anniversaires à ajouter à l'agenda du téléphone ; /agenda ou ?agenda l'ouvre directement (lien à partager, QR code)
 const AgendaModal = lazy(() => import('./components/AgendaModal'));
@@ -483,6 +484,15 @@ function App() {
         if (hasVideo(n)) setFilmOpen(episodeFilmId(n));
         else setEpisodeOpen(n);
     };
+    // « Plus tard » : l'annonce revient le lendemain
+    const promoLater = () => {
+        try {
+            window.localStorage.setItem(laterKey(now), '1');
+        } catch {
+            /* stockage indisponible : l'annonce reviendra au prochain chargement */
+        }
+        setPromoHidden(true);
+    };
     // la liste « Les épisodes », dès la sortie du premier (le 1er décembre à 9 h)
     const openEpisodes = episodeOut(1, now) ? () => { setGamesList(false); setEpisodesOpen(true); } : null;
 
@@ -712,19 +722,12 @@ function App() {
             )}
             {showPromo && !gameId && !questOpen && !board && !gamesList && !episodesOpen && (
                 <Suspense fallback={null}>
-                    <FilmPromo
-                        promo={promoEp}
-                        watchLabel={promoEp.ep === 19 ? 'Regarder le film final' : `Regarder l’épisode ${promoEp.ep}`}
-                        onWatch={() => openEpisode(promoEp.ep)}
-                        onLater={() => {
-                            try {
-                                window.localStorage.setItem(laterKey(now), '1');
-                            } catch {
-                                /* stockage indisponible : l'annonce reviendra au prochain chargement */
-                            }
-                            setPromoHidden(true);
-                        }}
-                    />
+                    {/* le film final a sa propre annonce : le billet d'or */}
+                    {promoEp.ep === 19 ? (
+                        <BilletDore gagne={now < FINAL_DAY} poster={promoEp.poster} onWatch={() => openEpisode(19)} onLater={promoLater} />
+                    ) : (
+                        <FilmPromo promo={promoEp} watchLabel={`Regarder l’épisode ${promoEp.ep}`} onWatch={() => openEpisode(promoEp.ep)} onLater={promoLater} />
+                    )}
                 </Suspense>
             )}
             {film && (
