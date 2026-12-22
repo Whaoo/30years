@@ -50,7 +50,7 @@ const FilmPromo = lazy(() => import('./components/FilmPromo'));
 const BilletEtoile = lazy(() => import('./components/BilletEtoile'));
 // le vote « bigpapa » (le grand final le 23 ou le 24 ?) et ses résultats (/bigpapa)
 const SondagePopup = lazy(() => import('./components/SondagePopup'));
-const VoteGagnant = lazy(() => import('./components/SondagePopup').then((m) => ({ default: m.VoteGagnant })));
+const VoteGagnant = lazy(() => import('./components/VoteGagnant'));
 const SondageResultats = lazy(() => import('./components/SondagePopup').then((m) => ({ default: m.SondageResultats })));
 const EpisodesList = lazy(() => import('./components/EpisodesList'));
 // « Dans mon agenda » : les anniversaires à ajouter à l'agenda du téléphone ; /agenda ou ?agenda l'ouvre directement (lien à partager, QR code)
