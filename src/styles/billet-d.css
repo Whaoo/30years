@@ -1,0 +1,96 @@
+/* Billet d'or, version D : le billet dégelé (BilletD.jsx) */
+.bid { --encre: #0c3157; --h: min(432px, 100dvh - 226px); --med: min(408px, 35.5vw, var(--h) - 22px); --t: min(92px, 7.2vw); position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 40px; overflow: hidden auto; padding: 22px 32px 8px; color: var(--encre); background-color: #a9d5e7; animation: bid-fond 0.35s both; }
+.bid:focus { outline: none; }
+.bid__fenetre { position: fixed; inset: 0; pointer-events: none; background: radial-gradient(72% 78% at 50% 42%, rgba(255, 236, 180, 0.9) 26%, rgba(214, 238, 248, 0.5) 58%, rgba(110, 178, 208, 0.2) 78%, rgba(18, 82, 126, 0.72) 100%), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='900' height='600'%3E%3Cfilter id='f' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.0035 .0075' numOctaves='4' seed='8' stitchTiles='stitch' result='n'/%3E%3CfeDiffuseLighting in='n' surfaceScale='9' diffuseConstant='1.17' lighting-color='%239bcfe7'%3E%3CfeDistantLight azimuth='235' elevation='56'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='900' height='600' filter='url(%23f)'/%3E%3C/svg%3E") 0 0 / 900px 600px; }
+.bid__billet { position: relative; width: min(1130px, 100%); animation: bid-sort 1.1s both; }
+.bid__ombre { position: absolute; inset: 26px 10px -14px; border-radius: 20px; background: #06304f; opacity: 0.62; filter: blur(22px); animation: bid-fond 0.5s 1.6s both; }
+.bid__corps { position: relative; height: var(--h); display: grid; grid-template-columns: 1fr var(--med) 1fr; grid-template-rows: 1fr auto auto 1fr; align-items: end; }
+/* les bords dentelés, puis les demi-trous des perforations */
+.bid__bords { position: absolute; inset: 0; display: block; -webkit-mask: radial-gradient(circle 8px at 0 50%, transparent 96%, #000) 0 0 / 51% 27px no-repeat round, radial-gradient(circle 8px at 100% 50%, transparent 96%, #000) 100% 0 / 51% 27px no-repeat round; mask: radial-gradient(circle 8px at 0 50%, transparent 96%, #000) 0 0 / 51% 27px no-repeat round, radial-gradient(circle 8px at 100% 50%, transparent 96%, #000) 100% 0 / 51% 27px no-repeat round; }
+.bid__papier { position: absolute; inset: 0; overflow: hidden; border-radius: 10px 10px 0 0; -webkit-mask: radial-gradient(circle 4.5px at 50% 100%, transparent 94%, #000) 0 0 / 18px 100% round no-repeat; mask: radial-gradient(circle 4.5px at 50% 100%, transparent 94%, #000) 0 0 / 18px 100% round no-repeat;
+  background-color: #e2b13c;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8 .55' numOctaves='3' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .36 0 0 0 0 .2 0 0 0 0 0 0 0 0 1.5 -.62'/%3E%3C/filter%3E%3Crect width='260' height='260' filter='url(%23g)' opacity='.5'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='9'%3E%3Cpath d='M0 4.5Q9-1.5 18 4.5T36 4.5 54 4.5 72 4.5' fill='none' stroke='%230f3a63' stroke-opacity='.34' stroke-width='.8'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='76' height='9.6'%3E%3Cpath d='M0 4.8Q9.5 11 19 4.8T38 4.8 57 4.8 76 4.8' fill='none' stroke='%23fff6cf' stroke-opacity='.75' stroke-width='.8'/%3E%3C/svg%3E"),
+    linear-gradient(102deg, #dc9a1c 0%, #f3c44c 24%, #ffe391 38%, #ecb233 56%, #fad263 78%, #da961b 100%); }
+.bid__rosace { position: absolute; left: 50%; top: 50%; width: calc(var(--med) * 1.56); height: calc(var(--med) * 1.56); margin: calc(var(--med) * -0.78); color: var(--encre); opacity: 0.62; will-change: transform; animation: bid-tisse 2.2s 0.1s cubic-bezier(0.15, 0.7, 0.2, 1) both; --a: 80deg; }
+.bid__rosace.is-2 { color: #1f7fae; opacity: 0.6; --a: -110deg; } .bid__rosace.is-3 { color: #fff7d4; opacity: 0.95; --a: 150deg; }
+.bid__filet { position: absolute; inset: 15px 21px 14px; border: 2px solid var(--encre); border-radius: 6px; box-shadow: 0 0 0 3px rgba(255, 244, 200, 0.55), inset 0 0 0 3px rgba(255, 244, 200, 0.55), inset 0 0 0 4px var(--encre); opacity: 0.85; }
+.bid__lueur { position: absolute; inset: -20% auto -20% 0; width: 22%; background: linear-gradient(90deg, transparent, rgba(255, 253, 235, 0.5), transparent); transform: translateX(-180%) skewX(-18deg); animation: bid-lueur 5.4s 2.4s ease-in-out infinite; }
+/* le givre : une brume blanche sur les bords, les fougères de glace par-dessus, et la glace pleine qui recule à l'arrivée */
+.bid__brume { position: absolute; inset: 0; box-shadow: inset 0 0 22px 12px rgba(248, 253, 255, 0.96), inset 0 0 58px 20px rgba(214, 239, 249, 0.66); }
+.bid__givre { position: absolute; width: 520px; height: 250px; filter: drop-shadow(0 1px 0 rgba(48, 128, 170, 0.6)); }
+.bid__givre.is-c0 { left: 0; top: 0; } .bid__givre.is-c1 { right: 0; top: 0; transform: scaleX(-1); } .bid__givre.is-c2 { right: 0; bottom: 0; transform: scale(-1); } .bid__givre.is-c3 { left: 0; bottom: 0; transform: scaleY(-1); }
+.bid__glace { position: absolute; left: 50%; top: 50%; width: 460vmax; height: 460vmax; margin: -230vmax; opacity: 0; background: radial-gradient(circle, transparent 0 6%, rgba(233, 247, 253, 0.75) 9%, #eaf7fc 13%, #cfeaf5 40%); animation: bid-degel 1.5s 0.75s cubic-bezier(0.5, 0, 0.3, 1) both; }
+/* le titre, de part et d'autre de la médaille : lettres gravées, pleines en haut, hachurées en bas */
+.bid h2 { display: contents; }
+.bid__mot { position: relative; grid-row: 2; display: flex; flex-direction: column; align-items: center; font: 600 var(--t)/0.92 'Fraunces', Georgia, serif; text-transform: uppercase; letter-spacing: -0.02em; filter: drop-shadow(2px 3px 0 rgba(255, 255, 255, 0.9)); animation: bid-mot 0.6s 1.1s cubic-bezier(0.2, 0.9, 0.3, 1) both; --x: 60px; }
+.bid__mot.is-g { grid-column: 1; padding-left: 30px; } .bid__mot.is-d { grid-column: 3; padding-right: 30px; --x: -60px; }
+.bid__mot b { font-weight: 600; white-space: nowrap; color: transparent; -webkit-text-stroke: 0.018em var(--encre); background: linear-gradient(var(--encre) 52%, transparent 52%), repeating-linear-gradient(var(--encre) 0 2.6px, rgba(15, 58, 99, 0.12) 2.6px 4px); -webkit-background-clip: text; background-clip: text; }
+.bid__phrase { position: relative; grid-row: 3; margin: 16px 0 0; font: 600 18px/1.4 'Inter', 'DM Sans', system-ui, sans-serif; text-align: center; text-wrap: balance; color: #0a2a4a; animation: bid-fond 0.5s 1.5s both; }
+.bid__phrase.is-g { grid-column: 1; padding: 0 22px 0 52px; } .bid__phrase.is-d { grid-column: 3; padding: 0 52px 0 22px; align-self: start; }
+.bid__medaille { position: relative; grid-column: 2; grid-row: 1 / -1; align-self: center; width: var(--med); height: var(--med); padding: 0; border: 0; border-radius: 50%; background: #4a1512; cursor: pointer; box-shadow: 0 10px 24px rgba(10, 50, 84, 0.5); animation: bid-frappe 0.55s 0.95s cubic-bezier(0.3, 0, 0.2, 1) both; }
+.bid__medaille img { position: absolute; inset: 7%; width: 86%; height: 86%; border-radius: 50%; object-fit: cover; object-position: 27% 50%; transition: transform 0.4s; }
+.bid__medaille:hover img { transform: scale(1.03); }
+.bid__medaille svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.bid__legende { font: 600 24px 'Fraunces', Georgia, serif; letter-spacing: 0.02em; fill: #0c3157; }
+.bid__lu { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* la souche : le bouton */
+.bid .bid__souche { position: relative; display: block; width: 100%; height: 108px; padding: 0; border: 0; background: none; color: #fff; cursor: pointer; transform-origin: 50% 0; transition: transform 0.25s cubic-bezier(0.2, 1.4, 0.4, 1); animation: bid-souche 0.6s 1.5s cubic-bezier(0.25, 1.3, 0.4, 1) backwards; }
+.bid__bloc { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 14px 40px; padding: 0 40px; border-radius: 0 0 10px 10px; -webkit-mask: radial-gradient(circle 4.5px at 50% 0, transparent 94%, #000) 0 0 / 18px 100% round no-repeat; mask: radial-gradient(circle 4.5px at 50% 0, transparent 94%, #000) 0 0 / 18px 100% round no-repeat; background: linear-gradient(180deg, rgba(232, 249, 255, 0.55) 0, rgba(232, 249, 255, 0) 26%, rgba(5, 32, 60, 0.35) 100%), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='900' height='240'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.0042 .011' numOctaves='3' seed='12' stitchTiles='stitch' result='n'/%3E%3CfeDiffuseLighting in='n' surfaceScale='10' diffuseConstant='1.05' lighting-color='%231d6ba1' result='d'%3E%3CfeDistantLight azimuth='235' elevation='58'/%3E%3C/feDiffuseLighting%3E%3CfeSpecularLighting in='n' surfaceScale='12' specularConstant='.62' specularExponent='22' lighting-color='%23d8f3ff' result='s'%3E%3CfeDistantLight azimuth='215' elevation='50'/%3E%3C/feSpecularLighting%3E%3CfeComposite in='s' in2='d' operator='arithmetic' k2='.7' k3='1'/%3E%3C/filter%3E%3Crect width='900' height='240' filter='url(%23g)'/%3E%3C/svg%3E") 0 0 / 900px 240px, #17588a; }
+.bid__bloc { text-shadow: 0 1px 2px rgba(3, 26, 50, 0.9), 0 0 10px rgba(3, 26, 50, 0.55); }
+.bid__bloc::after { content: ''; position: absolute; inset: 14px 21px 13px; border: 1.5px solid rgba(255, 215, 118, 0.85); border-radius: 6px; pointer-events: none; }
+.bid__glacons { position: absolute; left: 10px; width: calc(100% - 20px); top: calc(100% - 3px); height: 78px; pointer-events: none; filter: drop-shadow(0 3px 3px rgba(10, 58, 94, 0.35)); }
+.bid__go { display: inline-flex; align-items: center; gap: 18px; font: 600 42px/1 'Fraunces', Georgia, serif; letter-spacing: -0.01em; white-space: nowrap; }
+.bid__go svg { width: 52px; height: 52px; flex: none; color: #ffd76a; }
+.bid__avec { padding-left: 40px; border-left: 2px solid rgba(255, 226, 150, 0.45); font: 600 18px/1.35 'Inter', 'DM Sans', system-ui, sans-serif; text-align: left; max-width: 13em; }
+.bid .bid__souche:hover { transform: translateY(5px) rotate(0.7deg); } .bid .bid__souche:active { transform: translateY(9px) rotate(1.2deg); }
+.bid__souche:focus-visible, .bid__medaille:focus-visible, .bid__tard:focus-visible { outline: 3px solid #0c3157; outline-offset: 4px; }
+.bid .bid__tard { position: relative; padding: 10px 14px; border: 0; background: none; color: #0c3157; font: 600 16px/1 'Inter', 'DM Sans', system-ui, sans-serif; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; animation: bid-fond 0.4s 1.9s both; }
+.bid__pastilles { position: fixed; inset: 0; overflow: hidden; pointer-events: none; }
+.bid__pastilles i { position: absolute; top: 71%; width: 9px; height: 9px; margin: -5px; border-radius: 50%; background: #e2a52c; opacity: 0; animation: bid-pastille 1.3s var(--d) cubic-bezier(0.4, 0.1, 0.9, 0.6) both; }
+.bid.is-dechire { overflow: hidden; } .is-dechire .bid__souche { animation: bid-dechire 0.6s cubic-bezier(0.5, 0, 0.8, 0.5) forwards; } .is-dechire .bid__corps { transform: translateY(-10px) rotate(-0.6deg); transition: transform 0.3s; }
+
+/* téléphone debout : la médaille au milieu, un mot au-dessus, un mot dessous */
+@media (max-width: 760px), (max-width: 1100px) and (orientation: portrait) {
+  .bid { --h: min(610px, 100dvh - 228px); --med: min(286px, 100dvh - 520px, 74vw); --t: clamp(34px, 10.7vw, 46px); padding: 14px 14px 4px; gap: 32px; } .bid__glacons { height: 38px; } .bid__givre { width: 330px; height: 159px; }
+  .bid__billet { max-width: 430px; }
+  .bid__corps { grid-template-columns: 1fr; grid-template-rows: 1fr auto auto auto auto auto 1fr; align-items: center; justify-items: center; }
+  .bid__mot.is-g { grid-column: 1; grid-row: 2; padding: 0; } .bid__mot.is-d { grid-column: 1; grid-row: 4; padding: 0; font-size: calc(var(--t) * 1.28); } .bid__mot { flex-direction: row; gap: 0.24em; }
+  .bid__medaille { grid-column: 1; grid-row: 3; margin: 12px 0 10px; }
+  .bid__phrase { font-size: 16px; line-height: 1.38; } .bid__phrase.is-g { grid-column: 1; grid-row: 5; margin-top: 10px; padding: 0 34px; } .bid__phrase.is-d { grid-column: 1; grid-row: 6; margin: 0; padding: 0 34px; }
+  .bid__rosace { top: 44%; } .bid__legende { font-size: 28px; }
+  .bid .bid__souche { height: 116px; } .bid__bloc { flex-direction: column; gap: 9px; padding: 6px 16px 0; } .bid__go { font-size: 30px; gap: 12px; } .bid__go svg { width: 36px; height: 36px; } .bid__avec { padding: 0; border: 0; max-width: none; font-size: 15px; text-align: center; }
+}
+@media (max-width: 760px) and (max-height: 740px) {
+  .bid { --h: calc(100dvh - 182px); --med: min(204px, 100dvh - 462px); padding: 10px 14px 2px; gap: 26px; } .bid__glacons { height: 31px; } .bid__legende { font-size: 33px; letter-spacing: 0; }
+  .bid__medaille { margin: 8px 0 6px; } .bid__phrase { font-size: 15px; } .bid__phrase.is-g { margin-top: 6px; } .bid .bid__souche { height: 98px; } .bid__go { font-size: 28px; } .bid__phrase.is-g, .bid__phrase.is-d { padding: 0 40px; } .bid__bloc::after { inset: 9px 18px 8px; }
+}
+/* téléphone couché */
+@media (max-height: 500px) and (min-width: 561px) {
+  .bid { --h: calc(100dvh - 148px); --med: min(250px, 100dvh - 156px); --t: clamp(38px, 6.6vw, 56px); padding: 10px 24px 2px; gap: 22px; } .bid__glacons { height: 54px; -webkit-mask: linear-gradient(#000 40%, transparent 62%); mask: linear-gradient(#000 40%, transparent 62%); } .bid__givre { width: 380px; height: 183px; } .bid__bloc::after { inset: 5px 15px 5px; }
+  .bid__corps { grid-template-columns: 1fr var(--med) 1fr; grid-template-rows: 1fr auto auto 1fr; justify-items: stretch; }
+  .bid__mot { flex-direction: column; gap: 0; } .bid__mot.is-g { grid-column: 1; grid-row: 2; padding-left: 20px; } .bid__mot.is-d { grid-column: 3; grid-row: 2; padding-right: 20px; font-size: var(--t); }
+  .bid__medaille { grid-column: 2; grid-row: 1 / -1; margin: 0; } .bid__rosace { top: 50%; } .bid__legende { font-size: 28px; }
+  .bid__phrase { font-size: 14px; } .bid__phrase.is-g { grid-column: 1; grid-row: 3; margin-top: 10px; padding: 0 12px 0 36px; } .bid__phrase.is-d { grid-column: 3; grid-row: 3; margin-top: 10px; padding: 0 36px 0 12px; }
+  .bid__filet { inset: 10px 17px 10px; }
+  .bid .bid__souche { height: 64px; } .bid__bloc { flex-direction: row; padding: 4px 24px 0; gap: 24px; } .bid__go { font-size: 26px; gap: 12px; } .bid__go svg { width: 32px; height: 32px; } .bid__avec { padding-left: 24px; border-left: 2px solid rgba(255, 226, 150, 0.45); font-size: 15px; } .bid .bid__tard { padding: 8px 14px; font-size: 15px; }
+}
+/* tablette debout */
+@media (min-width: 761px) and (max-width: 1100px) and (min-height: 1000px) and (orientation: portrait) { .bid__billet { zoom: 1.4; } }
+/* grands écrans : tout le billet grandit */
+@media (min-width: 1360px) and (min-height: 790px) { .bid__billet { zoom: 1.14; } }
+@media (min-width: 1640px) and (min-height: 880px) { .bid__billet { zoom: 1.36; } .bid .bid__tard { font-size: 20px; } }
+@keyframes bid-fond { from { opacity: 0; } }
+@keyframes bid-degel { 0% { opacity: 1; transform: scale(0.24); } 70% { opacity: 1; } 100% { opacity: 0; transform: scale(3.4); } }
+/* le billet sort de la machine en trois crans */
+@keyframes bid-sort { 0% { transform: translateY(calc(-50vh - 110%)); animation-timing-function: cubic-bezier(0.3, 0, 0.2, 1); } 26%, 34% { transform: translateY(calc(-32vh - 40%)); animation-timing-function: cubic-bezier(0.3, 0, 0.2, 1); } 58%, 66% { transform: translateY(-34%); animation-timing-function: cubic-bezier(0.3, 0, 0.2, 1); } 88% { transform: translateY(14px); } 100% { transform: none; } }
+@keyframes bid-tisse { from { transform: rotate(var(--a)); } }
+@keyframes bid-frappe { 0% { opacity: 0; transform: scale(1.7); } 55% { opacity: 1; transform: scale(0.95); } 100% { transform: none; } }
+@keyframes bid-mot { from { opacity: 0; transform: translateX(var(--x)); } }
+@keyframes bid-souche { from { opacity: 0; transform: perspective(900px) rotateX(-88deg); } 30% { opacity: 1; } }
+@keyframes bid-lueur { 0% { transform: translateX(-180%) skewX(-18deg); } 34%, 100% { transform: translateX(640%) skewX(-18deg); } }
+@keyframes bid-pastille { 0% { opacity: 0; transform: translate(0, 0) scale(var(--s)); } 10%, 70% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--x), 46vh) scale(var(--s)); } }
+@keyframes bid-dechire { 30% { transform: translateY(16px) rotate(2.4deg); } 100% { opacity: 0; transform: translate(-30px, 60vh) rotate(13deg); } }
+@media (prefers-reduced-motion: reduce) { .bid, .bid * { animation: none !important; transition: none !important; } .bid__pastilles, .bid__lueur { display: none; } }
