@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import '../styles/pixel-bande.css';
 
 // Le clin d'œil en pixels (demande du commanditaire, 22/12) : un bonhomme de neige et la grenouille « fricthefrog »,
-// assis sur la carte des anniversaires de l'accueil de décembre, dès le 23. Un clic : ils sautent et la grenouille parle.
+// assis sur la carte des anniversaires de l'accueil de décembre. Un clic : ils sautent et la grenouille parle.
 // Personnages originaux du projet, dessinés ici, un caractère par pixel.
 const C = { W: '#eef5fc', S: '#bcd3ec', K: '#1a1e2e', O: '#f2894a', Y: '#ffd36e', y: '#d9a53f', G: '#7cc77a', g: '#4c9a58', L: '#dcf2c4', R: '#d8413f', r: '#a92d31', T: '#8a6146', P: '#6f7fa8', p: '#4f5d84', F: '#f5a9a0' };
 const NEIGE = [
