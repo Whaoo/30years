@@ -15,6 +15,10 @@ export function ouverture(url) {
     p = p.toLowerCase().replace(/\/{2,}/g, '/');
     let m = /^\/jeux\/(chute|chut|golem|abysses)(?:-js\/.*|\.html|\/)?$/.exec(p);
     if (m) return PAGES[m[1]]();
+    // pages retirées du site (demande du commanditaire, 22/12) : le Train de Noël, et d'anciennes variantes de décembre des jeux de novembre
+    if (/^\/jeux\/train-de-noel(?:\.html|\/)?$/.test(p)) return null;
+    if (/^\/jeux\/col-du-fuji(?:\.html|\/)?$/.test(p) && ['village', 'quais', 'golem'].includes(url.searchParams.get('circuit'))) return null;
+    if (/^\/jeux\/(?:regate|lanternes|montgolfiere|vol-du-soir)(?:\.html|\/)?$/.test(p) && url.searchParams.has('id')) return null;
     m = /^\/film\/episodes\/ep(\d+)b?\.(?:mp4|jpg)$/.exec(p);
     if (m) return episode(+m[1]);
     if (/^\/jeux\/archipel(?:\.html|\/)?$/.test(p) && url.searchParams.has('episode')) return episode(Math.floor(+url.searchParams.get('episode')) || 0);
