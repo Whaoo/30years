@@ -52,6 +52,7 @@ export function decemberDays(now, q = loadQuest()) {
             j.ep = episodeNumber(door);
             if (now < day(d)) j.state = 'ferme';
             else if (d === today) j.state = 'jour';
+            else if (!door.shards) j.state = 'bonus'; // jeu bonus : rien à rattraper
             else j.state = isCleared(q, door.game) ? 'fait' : 'rattraper';
             j.done = isCleared(q, door.game);
         }

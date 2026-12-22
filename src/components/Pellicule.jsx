@@ -166,9 +166,9 @@ function Rail({ days, sel, railRef, onPick }) {
                     text = 'Noël';
                 } else if (j.door) {
                     cls.push(`is-${j.state}`);
-                    if (j.done) cls.push('is-done');
+                    if (j.done && j.door.shards) cls.push('is-done');
                     img = j.state === 'ferme' ? null : episodePoster(j.ep);
-                    tag = { fait: 'Joué', rattraper: 'À rattraper', jour: 'Aujourd’hui', ferme: j.time === 'jour' ? 'Aujourd’hui à 9 h' : `Épisode ${j.ep}` }[j.state];
+                    tag = { fait: 'Joué', rattraper: 'À rattraper', bonus: 'Jeu bonus', jour: 'Aujourd’hui', ferme: j.time === 'jour' ? 'Aujourd’hui à 9 h' : `Épisode ${j.ep}` }[j.state];
                     text = j.state === 'ferme' ? j.door.kind : j.door.title;
                 } else cls.push(j.births.length ? 'is-paquet' : 'is-vide');
                 if (j.d === sel) cls.push('is-sel');
@@ -286,7 +286,7 @@ function Une({ j, now, q, today, days, podium, shards, general, onGeneral, onPla
             <>
                 <Kicker><span>{date}</span><span>Épisode {j.ep}</span><span>{p.kind}</span></Kicker>
                 <h1 className="noel-titre">Prochainement</h1>
-                <p className="noel-pitch">Le titre et l’épisode se dévoilent {j.time === 'jour' ? 'aujourd’hui' : date} à 9 h, heure de Paris. {p.shards > 1 ? `${p.shards} éclats` : 'Un éclat'} à rapporter.</p>
+                <p className="noel-pitch">Le titre et l’épisode se dévoilent {j.time === 'jour' ? 'aujourd’hui' : date} à 9 h, heure de Paris. {!p.shards ? 'Un jeu bonus, hors classement général.' : p.shards > 1 ? `${p.shards} éclats à rapporter.` : 'Un éclat à rapporter.'}</p>
                 <p className="noel-note">{p.kind} · {essaisTexte(p)} · {island}</p>
                 {general.etat === 'pret' && general.top.length > 0 && onGeneral && <p className="noel-note"><GeneralLink general={general} onOpen={onGeneral} /></p>}
             </>
@@ -299,11 +299,11 @@ function Une({ j, now, q, today, days, podium, shards, general, onGeneral, onPla
     const off = officialOf(p.game, q, game?.lowerIsBetter);
     const seen = !!q.eps[j.ep];
     const fmt = (s) => (game ? formatScore(game, s) : String(s));
-    let gameTxt = `Finir une partie : ${shardsTxt(p.shards)} à rapporter.`;
+    let gameTxt = p.shards ? `Finir une partie : ${shardsTxt(p.shards)} à rapporter.` : 'Pour le plaisir : hors classement général, aucun éclat à rapporter.';
     const abandons = off.abandons ? ` (${off.abandons} abandonné${off.abandons > 1 ? 's' : ''})` : '';
     if (off.used > 0 && off.used < off.max) gameTxt = `Essais officiels utilisés : ${off.used}/${off.max}${abandons}` + (off.score != null ? ` · meilleur : ${fmt(off.score)}.` : '.');
     else if (off.used >= off.max) gameTxt = off.score != null ? `Score officiel : ${fmt(off.score)}. Tu peux rejouer pour ton record.` : `Essais officiels utilisés${abandons}, sans score. Tu peux rejouer pour ton record.`;
-    else if (j.done) gameTxt = 'Éclat rapporté.';
+    else if (j.done) gameTxt = p.shards > 1 ? 'Éclats rapportés.' : p.shards ? 'Éclat rapporté.' : 'Déjà joué.';
     // bien en vue : seuls les N premiers essais comptent pour le classement, et toute partie commencée en est un (même quittée)
     const fini = off.used >= off.max;
     const essais = off.max === 1 ? (fini ? 'Partie officielle jouée : les suivantes ne comptent plus' : 'Une seule partie compte : prends ton temps, va jusqu’au bout')
@@ -312,7 +312,7 @@ function Une({ j, now, q, today, days, podium, shards, general, onGeneral, onPla
     return (
         <>
             <Kicker>
-                {live ? <span className="is-live">À l’affiche aujourd’hui</span> : j.state === 'rattraper' ? <span className="is-rat">À rattraper</span> : <span>Éclat rapporté</span>}
+                {live ? <span className="is-live">À l’affiche aujourd’hui</span> : j.state === 'rattraper' ? <span className="is-rat">À rattraper</span> : <span>{!p.shards ? 'Jeu bonus' : p.shards > 1 ? 'Éclats rapportés' : 'Éclat rapporté'}</span>}
                 <span>{date}</span>
                 <span>Épisode {j.ep} sur {FINAL_EP}</span>
                 {island && <span>{island}</span>}
@@ -335,7 +335,7 @@ function Une({ j, now, q, today, days, podium, shards, general, onGeneral, onPla
                 <PodiumTalon podium={podium} cap={live ? 'Le classement du jour' : 'Le classement'} fmt={fmt} onOpen={onBoards ? () => onBoards(p.game) : null} />
             </div>
             <p className="noel-note">
-                {live ? 'Regarde l’épisode, puis à toi de jouer : finir une partie rend l’éclat.' : 'Tout reste jouable jusqu’au 8 janvier.'}{' '}
+                {live ? (p.shards ? `Regarde l’épisode, puis à toi de jouer : finir une partie rend ${p.shards > 1 ? 'les éclats' : 'l’éclat'}.` : 'Regarde l’épisode, puis à toi de jouer, juste pour le plaisir.') : 'Tout reste jouable jusqu’au 8 janvier.'}{' '}
                 <GeneralLink general={general} onOpen={onGeneral} />
             </p>
         </>
