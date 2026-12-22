@@ -1,5 +1,5 @@
 import { lazy } from 'react';
-import { DOORS, FINAL_DAY, FINAL_DOOR, GRAND_FINAL, SHARDS_TOTAL, day, doorByGame } from '../december/calendar';
+import { DOORS, FINAL_DAY, GRAND_FINAL, SHARDS_TOTAL, day, doorByGame } from '../december/calendar';
 import { shardCount } from '../december/quest';
 import { finalEarly } from '../december/episodes';
 
@@ -213,7 +213,7 @@ export const ADVENTURE = {
     title: 'L’aventure de Flocon',
     short: 'Aventure',
     eyebrow: 'Grand jeu · hors quête',
-    from: day(FINAL_DOOR.d), // il finit par un combat contre le Golem : fermé jusqu'au grand final (demande du commanditaire, 22/12)
+    retire: true, // plus sur le site (demande du commanditaire, 22/12) : ne s'ouvre qu'en mode test
     icon: 'gift',
     unit: 'pts',
     help: 'ZQSD ou flèches pour bouger, clic pour lancer une boule de neige (maintenir 1 s : boule glacée), Espace pour la canne à sucre, P pour la pause. Le feu de camp soigne. 6 vagues, puis le Golem de givre : vise son cœur rose quand il brille.',
@@ -317,7 +317,7 @@ export const CHOEUR = {
     title: 'Le chœur du réveillon',
     short: 'Chœur',
     eyebrow: 'Bonus · hors quête',
-    always: true,
+    retire: true, // doublon de l’air de Papi
     mission: true,
     icon: 'music',
     unit: 'pts',
@@ -624,7 +624,7 @@ export function getGame(id) {
 }
 
 export function isUnlocked(game, advent, now = new Date(), ctx = {}) {
-    if (!game) return false;
+    if (!game || game.retire) return false; // retiré du site : aucune adresse ne l'ouvre en production
     if (game.always) return true;
     if (game.birthdayOnly) return !!ctx.isBirthday;
     if (game.needShards && (ctx.shards ?? shardCount()) < game.needShards) return false; // la plongée du 25 : les 24 éclats rapportés
