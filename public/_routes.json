@@ -1,5 +1,5 @@
 {
   "version": 1,
-  "include": ["/api/*", "/jeux/chut*", "/jeux/golem*", "/jeux/abysses*", "/jeux/archipel*", "/film/episodes/ep16*", "/film/episodes/ep17*", "/film/episodes/ep18*", "/film/episodes/ep19*"],
+  "include": ["/api/*", "/jeux/chut*", "/jeux/golem*", "/jeux/abysses*", "/jeux/archipel*", "/jeux/train-de-noel*", "/jeux/col-du-fuji*", "/jeux/regate*", "/jeux/lanternes*", "/jeux/montgolfiere*", "/jeux/vol-du-soir*", "/film/episodes/ep16*", "/film/episodes/ep17*", "/film/episodes/ep18*", "/film/episodes/ep19*"],
   "exclude": []
 }

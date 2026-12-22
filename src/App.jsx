@@ -10,7 +10,7 @@ import GameModal from './components/GameModal';
 import { ABYSSES, ADVENTURE, ALL_GAMES, CANDLES, CULTURE, DECEMBER_GAMES, FREE_GAMES, GAMES, GEO, MONTS, PAPI, QUIZ, dailyGames, getGame, isUnlocked } from './games';
 import { abandonAll, abandonTry, isCleared, loadQuest, recordTry, shardCount, shardTotal, startTry } from './december/quest';
 import { parisDay } from './december/seed';
-import { DOORS as DOORS_BY_EP, FINAL_DAY, QUEST_UNTIL, currentDoor, day, doorByGame, episodeNumber, isQuestSeason } from './december/calendar';
+import { DOORS as DOORS_BY_EP, FINAL_DAY, FINAL_DOOR, QUEST_UNTIL, currentDoor, day, doorByGame, episodeNumber, isQuestSeason } from './december/calendar';
 import { clearBests, loadBests, saveScore } from './games/scores';
 import Pellicule from './components/Pellicule';
 import Gags from './components/Gags';
@@ -30,7 +30,7 @@ import { recapDu } from './utils/recap';
 import GamesNews from './components/GamesNews';
 import { ENVERS_BOARD, ENVERS_FROM, formatTime } from './envers/config';
 import { dismissGamesNews, gamesNewsActive } from './utils/gamesNews';
-import { SONDAGE, sondageAsked, sondageDu } from './utils/sondage';
+import { SONDAGE, resultatDu, resultatVu, sondageAsked, sondageDu } from './utils/sondage';
 import { TEASER, TEASER_DAY, teaserDue, teaserLater, teaserSeen, teaserWindow } from './components/teaserWindow';
 import { FINAL_EP, episodeDate, episodeFilmId, episodeOut, episodePoster, filmEpisode, finalEarly, hasVideo } from './december/episodes';
 
@@ -50,6 +50,7 @@ const FilmPromo = lazy(() => import('./components/FilmPromo'));
 const BilletDore = lazy(() => import('./components/BilletDore'));
 // le vote « bigpapa » (le grand final le 23 ou le 24 ?) et ses résultats (/bigpapa)
 const SondagePopup = lazy(() => import('./components/SondagePopup'));
+const VoteGagnant = lazy(() => import('./components/SondagePopup').then((m) => ({ default: m.VoteGagnant })));
 const SondageResultats = lazy(() => import('./components/SondagePopup').then((m) => ({ default: m.SondageResultats })));
 const EpisodesList = lazy(() => import('./components/EpisodesList'));
 // « Dans mon agenda » : les anniversaires à ajouter à l'agenda du téléphone ; /agenda ou ?agenda l'ouvre directement (lien à partager, QR code)
@@ -77,7 +78,8 @@ function episodeInfo(n) {
 function episodePromo(now) {
     if (!isQuestSeason(now)) return null;
     // le film final : le 25, ou dès la victoire de la porte 24 (demande du commanditaire, 21/12)
-    if (now >= FINAL_DAY || finalEarly(now)) {
+    // (déjà vu avant le 25, il laisse la place à l'épisode d'une porte ouverte après le grand final : le jeu bonus du 24)
+    if (now >= FINAL_DAY || (finalEarly(now) && !(loadQuest().eps[19] && currentDoor(now) !== FINAL_DOOR))) {
         return { ep: 19, eyebrow: now >= FINAL_DAY ? 'Le film final · 25 décembre' : 'Le film final · débloqué par ta victoire', title: 'L’Étoile sur le sapin', poster: episodePoster(19),
             text: 'Le Père Noël a rouvert le grand livre de décembre, et c’est votre histoire qu’il raconte. Approche, il fait meilleur près du feu. Avec le son !' };
     }
@@ -87,7 +89,7 @@ function episodePromo(now) {
     return { ep: n, eyebrow: episodeInfo(n).eyebrow, title: p.title, poster: episodePoster(n),
         text: n === 1
             ? `Cette nuit, l’Étoile de Noël s’est brisée en vingt-quatre éclats, tombés aux quatre coins de l’archipel. Le premier épisode${hasVideo(1) ? '' : ', en 3D'}, avec le son, puis la première course.`
-            : `${/[.!?…]$/.test(p.pitch) ? p.pitch : `${p.pitch}.`} L’épisode, puis à toi de jouer : ${p.shards > 1 ? `${p.shards} éclats` : 'un éclat'} à rapporter.` };
+            : `${/[.!?…]$/.test(p.pitch) ? p.pitch : `${p.pitch}.`} L’épisode, puis à toi de jouer : ${!p.shards ? 'un jeu bonus, pour le plaisir.' : p.shards > 1 ? `${p.shards} éclats à rapporter.` : 'un éclat à rapporter.'}` };
 }
 const laterKey = (now) => `30years:episodeLater:${parisDay(now)}`;
 
@@ -140,9 +142,9 @@ function App() {
         }
     });
     const promoEp = episodePromo(now);
-    const [sondage, setSondage] = useState(() => (sondageAsked() ? 'resultats' : sondageDu(nowWithOffset()) ? 'question' : null));
-    const fermerSondage = useCallback(() => setSondage(null), []);
-    const showSondage = sondage === 'resultats' || (sondage === 'question' && now < SONDAGE.fin);
+    const [sondage, setSondage] = useState(() => (sondageAsked() ? 'resultats' : sondageDu(nowWithOffset()) ? 'question' : resultatDu(nowWithOffset()) ? 'gagnant' : null));
+    const fermerSondage = useCallback(() => setSondage((s) => { if (s === 'gagnant') resultatVu(); return null; }), []);
+    const showSondage = sondage === 'resultats' || sondage === 'gagnant' || (sondage === 'question' && now < SONDAGE.fin);
     const showPromo = !showSondage && !promoHidden && !filmOpen && !episodeOpen && !!promoEp && !loadQuest().eps[promoEp.ep];
     const [teaserHidden, setTeaserHidden] = useState(false);
     const showTeaser = !teaserHidden && !filmOpen && !episodeOpen && teaserDue(now, loadQuest().films.teaser || teaserSeen());
@@ -155,8 +157,8 @@ function App() {
     // ?jeu=snowball ouvre directement un jeu (s'il est débloqué, ou toujours en mode test), /aventure ouvre le jeu d'aventure
     const [gameId, setGameId] = useState(() => {
         const fromPath = pathGame();
-        // en production, une adresse directe n'ouvre pas le jeu d'une porte encore fermée (/mings avant le 23…)
-        const fermee = !__TEST_MODE__ && getGame(fromPath)?.from > now;
+        // en production, une adresse directe n'ouvre qu'un jeu ouvert : ni porte fermée, ni jeu retiré (/aventure), ni bougies hors anniversaire
+        const fermee = !__TEST_MODE__ && !isUnlocked(getGame(fromPath), advent, now, { isBirthday: sorted[0].days === 0 });
         if (fromPath && !fermee) return fromPath;
         const id = new URLSearchParams(window.location.search).get('jeu');
         const g = getGame(id);
@@ -304,9 +306,9 @@ function App() {
                 : off.left === 0
                     ? `Dernier essai officiel joué (${b ? `bonus ${b}/${off.bonus}` : `${r}/${off.max}`}) : les parties suivantes ne compteront plus pour le classement`
                     : `${b ? `Essai bonus ${b}/${off.bonus}` : `Essai officiel ${r}/${off.max}`} : encore ${off.left} qui compte${off.left > 1 ? 'nt' : ''} pour le classement`;
-            pendingToast.current = first ? `Porte ${p.d} : ${p.shards > 1 ? `${p.shards} éclats rapportés` : 'éclat rapporté'} ! ${essais}.` : `${essais}.`;
-            // la porte 24 gagnée : le film final est débloqué tout de suite (son annonce s'ouvre en fermant le jeu)
-            if (first && p === DOORS_BY_EP[DOORS_BY_EP.length - 1] && finalEarly(nowRef.current)) {
+            pendingToast.current = first && p.shards ? `Porte ${p.d} : ${p.shards > 1 ? `${p.shards} éclats rapportés` : 'éclat rapporté'} ! ${essais}.` : `${essais}.`;
+            // la porte du grand final gagnée : le film final est débloqué tout de suite (son annonce s'ouvre en fermant le jeu)
+            if (first && p === FINAL_DOOR && finalEarly(nowRef.current)) {
                 pendingToast.current = `Porte ${p.d} gagnée : le film final est débloqué ! ${essais}.`;
                 setPromoHidden(false);
             }
@@ -729,7 +731,7 @@ function App() {
             )}
             {showSondage && !gameId && !filmOpen && !episodeOpen && !questOpen && !board && !gamesList && !episodesOpen && (
                 <Suspense fallback={null}>
-                    {sondage === 'resultats' ? <SondageResultats onClose={fermerSondage} /> : <SondagePopup now={now} onClose={fermerSondage} />}
+                    {sondage === 'resultats' ? <SondageResultats onClose={fermerSondage} /> : sondage === 'gagnant' ? <VoteGagnant now={now} onClose={fermerSondage} /> : <SondagePopup now={now} onClose={fermerSondage} />}
                 </Suspense>
             )}
             {showPromo && !gameId && !questOpen && !board && !gamesList && !episodesOpen && (

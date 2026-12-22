@@ -7,6 +7,8 @@ from epkit import *
 
 HERE = FILMS + 'ep18c/'; DUR = 46.5; SRC = HERE + 'jeu/'
 AMBRE = (255, 184, 110)
+# FINAL=23 : le grand final passe le 23, ce film devient l'épisode 17 du mercredi 23 (les deux derniers éclats)
+V23 = os.environ.get('FINAL') == '23'; SORTIE = FILMS + 'ep18c-23/' if V23 else HERE
 # repères dans la vidéo du jeu (images à 30 i/s)
 J = dict(golem=int(os.environ.get('J_GOLEM', 1585)),            # le Golem dans la cour, les braseros (S2, ralenti à 24 i/s)
          cartes=[int(v) for v in os.environ.get('J_CARTES', '450,1440,1980,2520').split(',')],
@@ -21,18 +23,18 @@ A = plate('s7x', 'nuit', 200, 0.45)
 def fort(x, M, t, s):
     X, Y = tf(M, 960, 235); p = 0.55 + 0.2 * math.sin(t * 1.7)
     add(x, glow_pts([(X, Y, 60, (120, 190, 255), 0.45 * p), (X, Y, 18, (200, 230, 255), 0.6 * p)], x.shape[1], x.shape[0], sigma=18), 1.0)
-S1 = plate_shot(A, 'Le soir de Noël, tout l’archipel regarde vers le fort du Golem.', z=(1.0, 1.14), center=(960, 300), fx=fort, fade_in=1.2, cap=(1.4, 0.5), snow=(80, 111, 0.4))
+S1 = plate_shot(A, 'Deux jours avant Noël, tout l’archipel regarde vers le fort du Golem.' if V23 else 'Le soir de Noël, tout l’archipel regarde vers le fort du Golem.', z=(1.0, 1.14), center=(960, 300), fx=fort, fade_in=1.2, cap=(1.4, 0.5), snow=(80, 111, 0.4))
 
 # ---------------------------------------------------------------- S2 · le Golem dans sa cour (images du jeu)
 def s2(t, D, i):
     x = cv2.resize(gv(J['golem'] + int(t * 24)), (W, CH), interpolation=cv2.INTER_AREA)
     x = (x * VIG).astype(np.uint8)
-    cap = 'Le dernier éclat est dans son cœur, glacé.' if t < 3.2 else 'On ne va pas le battre : on va le réchauffer.'
+    cap = ('Les deux derniers éclats sont dans son cœur, glacés.' if V23 else 'Le dernier éclat est dans son cœur, glacé.') if t < 3.2 else 'On ne va pas le battre : on va le réchauffer.'
     a = fade(t, 0.5, 2.9, 0.3) if t < 3.2 else fade(t - 3.2, 0.3, D - 3.2 - 0.3, 0.3)
     return frame_out(x, cap, capa=a, italic=True, i=i)
 
 # ---------------------------------------------------------------- S3 · titre
-S3 = title_shot('La nuit de Noël', 'ÉPISODE 18   ·   JEUDI 24 DÉCEMBRE', AMBRE)
+S3 = title_shot('La nuit du Golem', 'ÉPISODE 17   ·   MERCREDI 23 DÉCEMBRE', AMBRE) if V23 else title_shot('La nuit de Noël', 'ÉPISODE 18   ·   JEUDI 24 DÉCEMBRE', AMBRE)
 
 # ---------------------------------------------------------------- S4 · les règles, sur les vraies images du jeu
 def carte(k): return gv(k)[40:680, 140:1140]
@@ -83,4 +85,4 @@ def poster():
 
 if __name__ == '__main__':
     if sys.argv[1] == 'clip': clip()
-    else: main(CUTS, DUR, HERE, 'ep18', poster)
+    else: main(CUTS, DUR, SORTIE, 'ep17' if V23 else 'ep18', poster)

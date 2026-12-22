@@ -112,6 +112,10 @@ Ce fichier donne le contexte du projet à Claude Code. Le reste de la doc est da
   les 24 éclats convergent, l'Étoile se recolle, un billet de cinéma en or se déplie. Titre « Le film final est à toi » après la victoire du 24, « Le film final » dès le 25. Pas de durée affichée.
 - Vote « bigpapa » (demande du commanditaire, 22/12) : « Le grand final, on l'ouvre quand ? » 23 ou 24, à l'arrivée sur l'accueil jusqu'au 23/12 à 9 h
   (`src/utils/sondage.js`, `SondagePopup.jsx`, `POST` / `GET /api/vote`, table `votes` créée par l'API). Une voix par pseudo, sinon par navigateur. Résultats en direct : `/bigpapa` (totaux seulement).
+  **Une ligne choisit la version : `VOTE` dans `december/calendar.js`** (`null` : vote ouvert ; 23 ou 24 : vote clos, le carton de victoire `VoteGagnant` s'affiche une fois).
+  23 : le Golem ouvre le 23 (épisode 17, 2 éclats : les 24 sont possibles dès ce jour), Mings devient le jeu bonus du 24 (épisode 18, `shards: 0` : ni éclat, ni classement général, jamais « à rattraper »).
+  24 : calendrier d'origine. `FINAL_DOOR` = la porte du Golem, où qu'elle soit (film final, Sous la banquise, verrou). Films de la version 23 : `FINAL=23 python3 ep18c.py render` et `FINAL=23 python3 ep17.py render`.
+  Branches prêtes : `version-23` et `version-24`.
 - `FilmPromo.jsx` annonce l'épisode du jour tant qu'il n'est pas vu (« Plus tard » : jusqu'au lendemain). `TeaserPopup.jsx` + `teaserWindow.js` :
   l'annonce givrée du 30 novembre (13 h 30 → 1er décembre 9 h), vidéo `public/film/teaser.mp4` jouée par `FilmPlayer.jsx`.
 - `src/components/QuestModal.jsx` : la quête (jauge d'éclats de l'accueil de décembre, bouton « La quête » de l'en-tête) : carte 3D, les 18 portes, classement de la quête, code de passage.
@@ -643,6 +647,9 @@ Ce fichier donne le contexte du projet à Claude Code. Le reste de la doc est da
   le film du 25 et Sous la banquise s'ouvrent le 24 à 9 h ; « Chut » reste fermé tant qu'il n'a pas de porte. Ouvert sur les préversions de branches et en local.
 - `public/_routes.json` limite les adresses qui font tourner du code (offre gratuite : 100 000 par jour) : y ajouter toute nouvelle page à cacher, et garder `/api/*`.
 - Dans le site, `/mings` et les autres adresses directes n'ouvrent plus un jeu dont la porte est fermée (sauf mode test). Les titres à venir restent lisibles dans le code du site.
+- **Pages retirées** (demande du commanditaire, 22/12 : « bloquer les pages bonus sans date qui ne doivent plus être sur le site ») : `retire: true` dans `src/games/index.js`
+  (`/aventure`, le chœur du réveillon : ouverts seulement en mode test), et dans `verrou.js` le Train de Noël et les variantes `circuit=village|quais|golem`, `?id=` de la régate,
+  des lanternes, de la montgolfière et du vol du soir. `/bougies` ne s'ouvre que le jour d'un anniversaire. Une adresse directe n'ouvre que ce que `isUnlocked` ouvre.
 - Tests : `node tools/classement/verrou.mjs` ; `VERROU=1 MAINTENANT=2026-12-22T08:00:00+01:00 node tools/classement/serveur.mjs` sert `dist/` comme la production.
 
 ## Règles à respecter

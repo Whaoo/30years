@@ -79,10 +79,10 @@ export default function QuestModal({ now, onPlay, onEpisode, onClose }) {
         }
         setQ(loadQuest());
         setCode('');
-        setMsg(`Porte ${p.d} validée : ${p.shards} éclat${p.shards > 1 ? 's' : ''} rapporté${p.shards > 1 ? 's' : ''}.`);
+        setMsg(p.shards ? `Porte ${p.d} validée : ${p.shards} éclat${p.shards > 1 ? 's' : ''} rapporté${p.shards > 1 ? 's' : ''}.` : `Porte ${p.d} validée.`);
     };
 
-    const finalOpen = episodeOut(19, now);   // le 25, ou dès la victoire de la porte 24
+    const finalOpen = episodeOut(19, now);   // le 25, ou dès la victoire du grand final
     return (
         <div className="game-modal qmap-modal" role="dialog" aria-modal="true" aria-label="La quête des éclats" onWheel={(e) => e.stopPropagation()}
             onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
@@ -123,7 +123,7 @@ export default function QuestModal({ now, onPlay, onEpisode, onClose }) {
                                                 {off && off.score != null && getGame(p.game) && ` · ${formatScore(getGame(p.game), off.score)}`}
                                             </span>
                                         </span>
-                                        <span className="qdoor__shards" title={`${p.shards} éclat${p.shards > 1 ? 's' : ''}`}>
+                                        <span className="qdoor__shards" title={p.shards ? `${p.shards} éclat${p.shards > 1 ? 's' : ''}` : 'Jeu bonus'}>
                                             {Array.from({ length: p.shards }, (_, i) => <Icon key={i} name="shard" size={13} />)}
                                         </span>
                                         {s !== 'locked' && (
