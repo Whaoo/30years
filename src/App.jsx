@@ -30,6 +30,7 @@ import { recapDu } from './utils/recap';
 import GamesNews from './components/GamesNews';
 import { ENVERS_BOARD, ENVERS_FROM, formatTime } from './envers/config';
 import { dismissGamesNews, gamesNewsActive } from './utils/gamesNews';
+import { SONDAGE, sondageAsked, sondageDu } from './utils/sondage';
 import { TEASER, TEASER_DAY, teaserDue, teaserLater, teaserSeen, teaserWindow } from './components/teaserWindow';
 import { FINAL_EP, episodeDate, episodeFilmId, episodeOut, episodePoster, filmEpisode, finalEarly, hasVideo } from './december/episodes';
 
@@ -47,6 +48,9 @@ const FilmPlayer = lazy(() => import('./components/FilmPlayer'));
 const EpisodePlayer = lazy(() => import('./components/EpisodePlayer'));
 const FilmPromo = lazy(() => import('./components/FilmPromo'));
 const BilletDore = lazy(() => import('./components/BilletDore'));
+// le vote « bigpapa » (le grand final le 23 ou le 24 ?) et ses résultats (/bigpapa)
+const SondagePopup = lazy(() => import('./components/SondagePopup'));
+const SondageResultats = lazy(() => import('./components/SondagePopup').then((m) => ({ default: m.SondageResultats })));
 const EpisodesList = lazy(() => import('./components/EpisodesList'));
 // « Dans mon agenda » : les anniversaires à ajouter à l'agenda du téléphone ; /agenda ou ?agenda l'ouvre directement (lien à partager, QR code)
 const AgendaModal = lazy(() => import('./components/AgendaModal'));
@@ -136,7 +140,10 @@ function App() {
         }
     });
     const promoEp = episodePromo(now);
-    const showPromo = !promoHidden && !filmOpen && !episodeOpen && !!promoEp && !loadQuest().eps[promoEp.ep];
+    const [sondage, setSondage] = useState(() => (sondageAsked() ? 'resultats' : sondageDu(nowWithOffset()) ? 'question' : null));
+    const fermerSondage = useCallback(() => setSondage(null), []);
+    const showSondage = sondage === 'resultats' || (sondage === 'question' && now < SONDAGE.fin);
+    const showPromo = !showSondage && !promoHidden && !filmOpen && !episodeOpen && !!promoEp && !loadQuest().eps[promoEp.ep];
     const [teaserHidden, setTeaserHidden] = useState(false);
     const showTeaser = !teaserHidden && !filmOpen && !episodeOpen && teaserDue(now, loadQuest().films.teaser || teaserSeen());
     const [disco, setDisco] = useState(false);
@@ -718,6 +725,11 @@ function App() {
                             setTeaserHidden(true);
                         }}
                     />
+                </Suspense>
+            )}
+            {showSondage && !gameId && !filmOpen && !episodeOpen && !questOpen && !board && !gamesList && !episodesOpen && (
+                <Suspense fallback={null}>
+                    {sondage === 'resultats' ? <SondageResultats onClose={fermerSondage} /> : <SondagePopup now={now} onClose={fermerSondage} />}
                 </Suspense>
             )}
             {showPromo && !gameId && !questOpen && !board && !gamesList && !episodesOpen && (

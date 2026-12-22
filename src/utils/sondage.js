@@ -1,0 +1,25 @@
+// Le vote « bigpapa » (demande du commanditaire, 22/12) : la vidéo et le grand final, le 23 ou le 24 ?
+// Une fenêtre à l'arrivée sur l'accueil (SondagePopup.jsx), un vote par personne (POST /api/vote), résultats en direct sur /bigpapa.
+export const SONDAGE = { id: 'bigpapa', fin: new Date('2026-12-23T09:00:00+01:00') };
+const KEY = '30years:vote:bigpapa', NAV = '30years:votant';
+
+export const sondageAsked = () => window.location.pathname.replace(/\/+$/, '') === '/bigpapa';
+export function sondageDu(now) {
+    if (now >= SONDAGE.fin) return false;
+    try {
+        return !window.localStorage.getItem(KEY);
+    } catch {
+        return true;
+    }
+}
+export function aVote(choix) {
+    try { window.localStorage.setItem(KEY, choix); } catch { /* navigation privée : la question reviendra */ }
+}
+// un numéro au hasard par navigateur, pour ne compter qu'une fois ceux qui n'ont pas de pseudo
+let nav = null;
+export function votant() {
+    try { nav = window.localStorage.getItem(NAV) || nav; } catch { /* rien */ }
+    if (!nav) nav = [...window.crypto.getRandomValues(new Uint8Array(12))].map((b) => b.toString(16).padStart(2, '0')).join('');
+    try { window.localStorage.setItem(NAV, nav); } catch { /* rien */ }
+    return nav;
+}

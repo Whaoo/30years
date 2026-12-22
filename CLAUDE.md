@@ -110,6 +110,8 @@ Ce fichier donne le contexte du projet à Claude Code. Le reste de la doc est da
   Les films écartent les bêtes d'un plan rapproché avec `clearPeople` (→ `hideFauna`). Mamie, Flocon et le Maire restent dans `5-films.js`.
 - `BilletDore.jsx` + `src/styles/billet-dore.css` : l'annonce du film final seulement (demande du commanditaire, 22/12 : dorée, différente des autres fenêtres) :
   les 24 éclats convergent, l'Étoile se recolle, un billet de cinéma en or se déplie. Titre « Le film final est à toi » après la victoire du 24, « Le film final » dès le 25. Pas de durée affichée.
+- Vote « bigpapa » (demande du commanditaire, 22/12) : « Le grand final, on l'ouvre quand ? » 23 ou 24, à l'arrivée sur l'accueil jusqu'au 23/12 à 9 h
+  (`src/utils/sondage.js`, `SondagePopup.jsx`, `POST` / `GET /api/vote`, table `votes` créée par l'API). Une voix par pseudo, sinon par navigateur. Résultats en direct : `/bigpapa` (totaux seulement).
 - `FilmPromo.jsx` annonce l'épisode du jour tant qu'il n'est pas vu (« Plus tard » : jusqu'au lendemain). `TeaserPopup.jsx` + `teaserWindow.js` :
   l'annonce givrée du 30 novembre (13 h 30 → 1er décembre 9 h), vidéo `public/film/teaser.mp4` jouée par `FilmPlayer.jsx`.
 - `src/components/QuestModal.jsx` : la quête (jauge d'éclats de l'accueil de décembre, bouton « La quête » de l'en-tête) : carte 3D, les 18 portes, classement de la quête, code de passage.
