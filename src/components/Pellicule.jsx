@@ -4,7 +4,7 @@ import Penguin from './Penguin';
 import { GamesMenu } from './Header';
 import { Candle, Garland, Snow } from './NoelDecor';
 import PixelBande from './PixelBande';
-import { DOORS, MALUS_JOUR, MALUS_TXT, day, essaisTexte, malusActif } from '../december/calendar';
+import { DOORS, MALUS_JOUR, MALUS_TXT, essaisTexte, malusActif } from '../december/calendar';
 import { ISLANDS, decemberDays, decemberToday, lastOpenDoor, longDate } from '../december/pellicule';
 import { FINAL_EP, episodePoster, posterAt } from '../december/episodes';
 import { loadQuest, officialOf, shardCount, shardTotal } from '../december/quest';
@@ -128,7 +128,7 @@ export default function Pellicule({ now, sorted, weather = null, night = false, 
                     <Une j={j} now={now} q={q} today={today} days={days} podium={podium} shards={shards} general={general} onGeneral={onGeneral}
                         onPlay={onPlay} onEpisode={onEpisode} onQuest={onQuest} onBoards={onBoards} onPick={(d) => { center.current = 'smooth'; setSel(d); }} />
                 </section>
-                <Carton now={now} j={j} today={today} sorted={sorted} play={play} onWish={onWish} onAgenda={onAgenda} onAnnee={onAnnee} agendaNew={agendaNew} />
+                <Carton j={j} today={today} sorted={sorted} play={play} onWish={onWish} onAgenda={onAgenda} onAnnee={onAnnee} agendaNew={agendaNew} />
             </main>
 
             <footer className="noel-bande">
@@ -386,7 +386,7 @@ function shortDate(p) {
     return b.getMonth() === 11 ? `${WEEKDAYS[b.getDay()]} ${b.getDate()}` : `${b.getDate() === 1 ? '1er' : b.getDate()} ${MONTHS[b.getMonth()]}`;
 }
 
-function Carton({ j, now, today, sorted, play, onWish, onAgenda, onAnnee, agendaNew }) {
+function Carton({ j, today, sorted, play, onWish, onAgenda, onAnnee, agendaNew }) {
     const list = sorted.filter((p) => p.name !== 'Noël');
     const next = list[0];
     let cap;
@@ -410,7 +410,7 @@ function Carton({ j, now, today, sorted, play, onWish, onAgenda, onAnnee, agenda
     const ps = play.stateFor('noel');
     return (
         <aside className="noel-carton" aria-label="Anniversaires">
-            {now >= day(23, 0) && <PixelBande />}
+            <PixelBande />
             <button type="button" className="noel-carton__ping" onClick={() => play.click('noel')} aria-label="Le pingouin de Noël, cliquer pour le saluer">
                 {ps.bubble && <span className="bubble noel-carton__bulle" key={ps.bubble}>{ps.bubble}</span>}
                 <span className={ps.spinning ? 'spin' : 'pwrap'}>
