@@ -1,6 +1,6 @@
 import { forwardRef, useEffect, useMemo, useRef, useState } from 'react';
 import Icon from './Icons';
-import { DOORS, day, episodeNumber } from '../december/calendar';
+import { DOORS, MALUS_JOUR, MALUS_TXT, day, episodeNumber } from '../december/calendar';
 import { episodeOut } from '../december/episodes';
 import { doorState, loadQuest, officialOf, redeemCode, shardCount, shardTotal } from '../december/quest';
 import { formatScore, getGame } from '../games';
@@ -40,7 +40,7 @@ const QuestBoard = forwardRef(function QuestBoard({ rows }, ref) {
     return (
         <section className="qmap__board" aria-label="Classement de la quête" ref={ref}>
             <h4><Icon name="trophy" size={16} /> Classement de la quête</h4>
-            <p className="qmap__note">Chaque porte rapporte des points selon ta place (meilleur des essais officiels) : 100 pour le premier, un peu moins pour chaque suivant.</p>
+            <p className="qmap__note">Chaque porte rapporte des points selon ta place (meilleur des essais officiels) : 100 pour le premier, un peu moins pour chaque suivant.{MALUS_TXT && ` À partir du ${MALUS_JOUR} décembre, une partie officielle rapporte ${MALUS_TXT} des points de sa place.`}</p>
             <ol>
                 {rows.slice(0, 10).map((r, i) => (
                     <li key={r.pseudo} className={r.pseudo === me ? 'is-me' : ''}>
