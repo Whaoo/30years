@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import Icon from './Icons';
 import { TEASER } from './teaserWindow';
-import { allEpisodes, episodeAltPoster, episodePoster, FINAL_EP, hasAlt } from '../december/episodes';
+import { allEpisodes, episodePoster, FINAL_EP } from '../december/episodes';
 import { loadQuest } from '../december/quest';
 
 // « Les épisodes » : toutes les vidéos de l'histoire, à revoir quand on veut.
@@ -78,19 +78,6 @@ export default function EpisodesList({ now, onWatch, onTeaser, onClose }) {
                                     </span>
                                     <span className="glist__rec">{e.video ? 'vidéo' : 'en 3D'}{vu && <small className="eplist__vu"><Icon name="check" size={12} /> vu</small>}</span>
                                 </button>
-                                {hasAlt(e.n) && (
-                                    <button type="button" className="glist__item eplist__item" onClick={() => onWatch(e.n, true)} aria-label={`Regarder : ${label}, l’autre version, le livre animé`}>
-                                        <span className="eplist__thumb">
-                                            <img src={episodeAltPoster(e.n)} alt="" loading="lazy" onError={(ev) => { ev.currentTarget.style.display = 'none'; }} />
-                                            <Icon name="play" size={18} />
-                                        </span>
-                                        <span className="glist__txt">
-                                            <b>{label}<i>l’autre version</i></b>
-                                            <span>Le livre animé</span>
-                                        </span>
-                                        <span className="glist__rec">vidéo</span>
-                                    </button>
-                                )}
                             </li>
                         );
                     })}

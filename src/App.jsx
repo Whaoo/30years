@@ -74,7 +74,7 @@ function episodePromo(now) {
     // le film final : le 25, ou dès la victoire de la porte 24 (demande du commanditaire, 21/12)
     if (now >= FINAL_DAY || finalEarly(now)) {
         return { ep: 19, eyebrow: now >= FINAL_DAY ? 'Le film final · 25 décembre' : 'Le film final · débloqué par ta victoire', title: 'L’Étoile sur le sapin', poster: episodePoster(19),
-            text: 'Les vingt-quatre éclats remontent vers le village, et l’Étoile se rallume au sommet du grand sapin. Joyeux Noël à toute l’équipe !' };
+            text: 'Le Père Noël a rouvert le grand livre de décembre, et c’est votre histoire qu’il raconte. Approche, il fait meilleur près du feu. Avec le son !' };
     }
     const p = currentDoor(now);
     if (!p) return null;
@@ -474,13 +474,13 @@ function App() {
         if (g.door && isQuestSeason(now) && recapDu(now)) setRecap(id);
     };
     // Un épisode : sa vidéo s'il en a une, sinon l'épisode joué en direct dans l'archipel 3D ; jamais avant son jour (9 h)
-    const openEpisode = (n, alt = false) => {
+    const openEpisode = (n) => {
         if (!__TEST_MODE__ && !episodeOut(n, now)) {
             flash(`${n === FINAL_EP ? 'Le film final' : `L’épisode ${n}`} sort le ${episodeDate(n).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Europe/Paris' })} à 9 h.`);
             return;
         }
         setQuestOpen(false);
-        if (hasVideo(n)) setFilmOpen(episodeFilmId(n, alt));
+        if (hasVideo(n)) setFilmOpen(episodeFilmId(n));
         else setEpisodeOpen(n);
     };
     // la liste « Les épisodes », dès la sortie du premier (le 1er décembre à 9 h)
@@ -738,8 +738,6 @@ function App() {
                         }}
                         // le film final : la plongée sous la banquise, pour qui a les 24 éclats (sinon, combien il en manque)
                         dive={film.final ? { ok: shardCount() >= shardTotal, manque: shardTotal - shardCount() } : null}
-                        // le film du 25 existe en deux versions : on passe de l'une à l'autre à la fin
-                        onAlt={film.hasAlt ? () => setFilmOpen(episodeFilmId(film.ep, !film.alt)) : undefined}
                         onDive={() => {
                             setFilmOpen(null);
                             setPromoHidden(true);
