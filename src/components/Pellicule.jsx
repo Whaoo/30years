@@ -3,7 +3,7 @@ import Icon from './Icons';
 import Penguin from './Penguin';
 import { GamesMenu } from './Header';
 import { Candle, Garland, Snow } from './NoelDecor';
-import { DOORS, essaisTexte } from '../december/calendar';
+import { DOORS, MALUS_JOUR, MALUS_TXT, essaisTexte, malusActif } from '../december/calendar';
 import { ISLANDS, decemberDays, decemberToday, lastOpenDoor, longDate } from '../december/pellicule';
 import { FINAL_EP, episodePoster, posterAt } from '../december/episodes';
 import { loadQuest, officialOf, shardCount, shardTotal } from '../december/quest';
@@ -263,7 +263,7 @@ function Une({ j, now, q, today, days, podium, shards, general, onGeneral, onPla
                 <h1 className="noel-titre">{title}</h1>
                 <p className="noel-pitch">
                     {j.d > 25
-                        ? 'Les portes sont toutes ouvertes : c’est le moment de rattraper celles qui manquent, jusqu’au 8 janvier.'
+                        ? 'Les portes sont toutes ouvertes : c’est le moment de rattraper celles qui manquent, jusqu’au 8 janvier.' + (malusActif(now) ? ` Une partie officielle rapporte maintenant ${MALUS_TXT} des points au classement général.` : '')
                         : 'Le week-end, l’archipel se repose. Les éclats tombés pendant ces deux jours seront à rapporter lundi.'}
                 </p>
                 {missed.length > 0 && j.time !== 'avenir' && (
@@ -306,6 +306,8 @@ function Une({ j, now, q, today, days, podium, shards, general, onGeneral, onPla
     else if (j.done) gameTxt = p.shards > 1 ? 'Éclats rapportés.' : p.shards ? 'Éclat rapporté.' : 'Déjà joué.';
     // bien en vue : seuls les N premiers essais comptent pour le classement, et toute partie commencée en est un (même quittée)
     const fini = off.used >= off.max;
+    // le malus d'après Noël, annoncé tant qu'il reste une partie officielle à jouer sur cette porte
+    const malus = fini || !p.shards || !MALUS_TXT ? '' : ` ${malusActif(now) ? 'Depuis le' : 'À partir du'} ${MALUS_JOUR} décembre, une partie officielle rapporte ${MALUS_TXT} des points au classement général.`;
     const essais = off.max === 1 ? (fini ? 'Partie officielle jouée : les suivantes ne comptent plus' : 'Une seule partie compte : prends ton temps, va jusqu’au bout')
         : fini ? `${off.max}/${off.max} essais utilisés : les parties suivantes ne comptent plus`
         : off.decale ? `${off.bonus} essais bonus pour toi : toute partie commencée en est un` : `Seuls tes ${off.max} premiers essais comptent : toute partie commencée en est un`;
@@ -335,7 +337,7 @@ function Une({ j, now, q, today, days, podium, shards, general, onGeneral, onPla
                 <PodiumTalon podium={podium} cap={live ? 'Le classement du jour' : 'Le classement'} fmt={fmt} onOpen={onBoards ? () => onBoards(p.game) : null} />
             </div>
             <p className="noel-note">
-                {live ? (p.shards ? `Regarde l’épisode, puis à toi de jouer : finir une partie rend ${p.shards > 1 ? 'les éclats' : 'l’éclat'}.` : 'Regarde l’épisode, puis à toi de jouer, juste pour le plaisir.') : 'Tout reste jouable jusqu’au 8 janvier.'}{' '}
+                {live ? (p.shards ? `Regarde l’épisode, puis à toi de jouer : finir une partie rend ${p.shards > 1 ? 'les éclats' : 'l’éclat'}.` : 'Regarde l’épisode, puis à toi de jouer, juste pour le plaisir.') : `Tout reste jouable jusqu’au 8 janvier.${malus}`}{' '}
                 <GeneralLink general={general} onOpen={onGeneral} />
             </p>
         </>

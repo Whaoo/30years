@@ -5,7 +5,7 @@ import { config, essaisAvant, moi } from '../utils/leaderboard';
 import { questionPour } from '../utils/avis';
 import AvisPopup from './AvisPopup';
 import PseudoGate, { pseudoPlusTard } from './PseudoGate';
-import { QUEST_UNTIL, bonusActif, bonusHeure, day, doorByGame } from '../december/calendar';
+import { MALUS_JOUR, MALUS_TXT, QUEST_UNTIL, bonusActif, bonusHeure, day, doorByGame, malusActif } from '../december/calendar';
 import { loadQuest, officialOf, setAvant } from '../december/quest';
 
 const Leaderboard = lazy(() => import('./Leaderboard'));
@@ -45,6 +45,10 @@ function EssaisBandeau({ game, now }) {
     const meilleur = off.score != null ? ` Ton score officiel : ${formatScore(game, off.score)}.` : '';
     const officiel = off.score != null ? ` · officiel : ${formatScore(game, off.score)}` : '';
     const abandons = off.abandons ? ` (${off.abandons} abandonné${off.abandons > 1 ? 's' : ''})` : '';
+    // après Noël : une partie officielle ne rapporte plus que 80 % des points de sa place au classement général (MALUS)
+    const tard = malusActif(now) && p.shards > 0;
+    const malus = tard ? `, à ${MALUS_TXT} des points depuis le ${MALUS_JOUR} décembre` : '';
+    const malusCourt = tard ? ` · points à ${MALUS_TXT}` : '';
     return (
         <div className={`game-essais${fini ? ' is-fini' : ''}`} role="note" aria-live="polite">
             <span className="game-essais__pips" aria-hidden="true">
@@ -57,17 +61,17 @@ function EssaisBandeau({ game, now }) {
             {/* téléphone : la même chose sur une ligne (la règle reste écrite : seuls les N premiers essais comptent) */}
             <p className="game-essais__court">
                 {fini ? <><strong>Hors classement</strong> {une ? 'ta partie officielle est jouée' : off.bonus ? 'essais et bonus joués' : `tes ${n} essais officiels sont joués`}{officiel}</>
-                    : enCoursOfficiel ? <><strong>{off.courantBonus ? `Essai bonus ${off.courantBonus}/${off.bonus}` : une ? 'Partie officielle' : `Essai ${off.courant}/${max}`} en cours</strong> il compte même quitté{officiel}</>
-                        : off.prochainBonus ? <><strong>Essai bonus {off.prochainBonus}/{off.bonus}</strong> il compte pour le classement{officiel}</>
-                            : une ? <><strong>Une seule partie compte</strong> va jusqu’au bout{officiel}</>
-                                : <><strong>Seuls tes {max} premiers essais comptent</strong> prochain : {off.prochain}/{max}{officiel}</>}
+                    : enCoursOfficiel ? <><strong>{off.courantBonus ? `Essai bonus ${off.courantBonus}/${off.bonus}` : une ? 'Partie officielle' : `Essai ${off.courant}/${max}`} en cours</strong> il compte même quitté{malusCourt}{officiel}</>
+                        : off.prochainBonus ? <><strong>Essai bonus {off.prochainBonus}/{off.bonus}</strong> il compte pour le classement{malusCourt}{officiel}</>
+                            : une ? <><strong>Une seule partie compte</strong> va jusqu’au bout{malusCourt}{officiel}</>
+                                : <><strong>Seuls tes {max} premiers essais comptent</strong> prochain{'\u00a0'}:{'\u00a0'}{off.prochain}/{max}{malusCourt}{officiel}</>}
             </p>
             {fini ? (
                 <p className="game-essais__long"><strong>Hors classement</strong> {tous} {une ? 'est jouée' : 'sont joués'}{abandons} : les parties suivantes ne comptent plus pour le classement, seulement pour ton record.{meilleur}</p>
             ) : enCoursOfficiel ? (
-                <p className="game-essais__long"><strong>{courantTxt}</strong> Il compte même si tu quittes avant la fin. {regle} pour le classement{heure}.{meilleur}</p>
+                <p className="game-essais__long"><strong>{courantTxt}</strong> Il compte même si tu quittes avant la fin. {regle} pour le classement{heure}{malus}.{meilleur}</p>
             ) : (
-                <p className="game-essais__long"><strong>{regle}</strong> pour le classement{heure} · prochaine partie : {prochainTxt}{abandons}. Une partie compte dès qu’elle commence, même quittée avant la fin.{meilleur}</p>
+                <p className="game-essais__long"><strong>{regle}</strong> pour le classement{heure}{malus} · prochaine partie : {prochainTxt}{abandons}. Une partie compte dès qu’elle commence, même quittée avant la fin.{meilleur}</p>
             )}
         </div>
     );
