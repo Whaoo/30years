@@ -10,7 +10,7 @@ import { nowWithOffset } from '../hooks/useNow';
 // Sur téléphone, un bouton « Plein écran » (en plus de celui de la vidéo), qui passe l'écran en paysage quand c'est possible.
 const clampTime = (v, t) => Math.max(0, Math.min((v.duration || t) - 0.1, t));
 
-export default function FilmPlayer({ film, onClose, onPlay, dive, onDive, onAlt }) {
+export default function FilmPlayer({ film, onClose, onPlay, dive, onDive }) {
     const wrapRef = useRef(null);
     const videoRef = useRef(null);
     const hideTimer = useRef(0);
@@ -156,11 +156,6 @@ export default function FilmPlayer({ film, onClose, onPlay, dive, onDive, onAlt 
                     <button type="button" className="btn btn--ghost" onClick={() => { setEnded(false); videoRef.current.currentTime = 0; videoRef.current.play(); }}>
                         {film.ep && !film.final ? 'Revoir l’épisode' : 'Revoir le film'}
                     </button>
-                    {film.hasAlt && onAlt && (
-                        <button type="button" className="btn btn--ghost" onClick={onAlt}>
-                            {film.alt ? 'Voir la version en 3D' : 'Voir l’autre version : le livre animé'}
-                        </button>
-                    )}
                 </div>
             )}
         </div>

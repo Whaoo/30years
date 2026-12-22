@@ -6,7 +6,7 @@ const t = (s) => new Date(`2026-12-${s}:00+01:00`);
 const cas = [ // adresse, heure, caché ?
     [P + '/jeux/chute.html?id=chute', '22T08:59', 1], [P + '/jeux/chute', '22T08:59', 1], [P + '/jeux/chute?id=chute', '22T09:00', 0], [P + '/jeux/chute-js/c4-jeu.js', '22T08:00', 1], [P + '/jeux/chute-js/c4-jeu.js', '22T09:01', 0],
     [P + '/jeux/chut', '22T10:00', 1], [P + '/jeux/golem', '23T23:59', 1], [P + '/jeux/golem-js/golem.mp3', '23T12:00', 1], [P + '/jeux/golem.html', '24T09:00', 0], [P + '/jeux/abysses', '24T08:59', 1], [P + '/jeux/abysses', '24T09:00', 0], [P + '/jeux/%61bysses', '22T10:00', 1],
-    [P + '/film/episodes/ep16.mp4', '22T08:59', 1], [P + '/film/episodes/ep16.mp4', '22T09:00', 0], [P + '/film/episodes/ep17.jpg', '22T12:00', 1], [P + '/film/episodes/ep18.mp4', '24T09:00', 0], [P + '/film/episodes/ep19b.mp4', '24T08:00', 1], [P + '/film/episodes/ep19.mp4', '24T09:00', 0], [P + '/film/episodes/ep01.mp4', '22T00:00', 0],
+    [P + '/film/episodes/ep16.mp4', '22T08:59', 1], [P + '/film/episodes/ep16.mp4', '22T09:00', 0], [P + '/film/episodes/ep17.jpg', '22T12:00', 1], [P + '/film/episodes/ep18.mp4', '24T09:00', 0], [P + '/film/episodes/ep19.jpg', '24T08:00', 1], [P + '/film/episodes/ep19.mp4', '24T09:00', 0], [P + '/film/episodes/ep01.mp4', '22T00:00', 0],
     [P + '/jeux/archipel?episode=19', '22T10:00', 1], [P + '/jeux/archipel.html?episode=3', '22T10:00', 0], [P + '/jeux/archipel.html?quete=111', '22T00:00', 0],
     [P + '/api/quete', '22T00:00', 0], [P + '/jeux/lib/three.min.js', '22T00:00', 0], [D + '/jeux/golem', '22T00:00', 0], [H + '/jeux/golem', '22T00:00', 1]];
 const inc = JSON.parse(readFileSync(new URL('../../public/_routes.json', import.meta.url))).include.map((r) => r.replace('*', ''));
