@@ -2,10 +2,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 // Easter eggs des pingouins : bulles, expressions, salut, toupie, chapeau de fête.
 const LINES = [
-    ['Salut !', 'happy'],
-    ['Pas le ventre, merci.', 'surprised'],
-    ['Tu as de la glace ?', 'wink'],
-    ['Je suis en service, chut.', 'normal']
+    ['Joyeux Noël !', 'happy'],
+    ['Joyeuses fêtes !', 'wink']
 ];
 
 function without(obj, key) {
@@ -50,17 +48,17 @@ export function usePenguinPlay(onParty) {
     const click = useCallback((id) => {
         const n = (clicks.current[id] || 0) + 1;
         clicks.current[id] = n;
+        const [text, mood] = LINES[(n - 1) % LINES.length]; // rien d'autre que les vœux (demande du commanditaire, 24/12)
         if (n % 5 === 0) {
             setParty((p) => ({ ...p, [id]: !p[id] }));
             if (onParty) onParty();
-            say(id, 'Fête surprise !', 'happy');
+            say(id, text, 'happy');
             wave(id);
         } else if (n % 3 === 0) {
             setSpinId(id);
             schedule(timers, 'spin', () => setSpinId(null), 950);
-            say(id, 'Wouiii !', 'happy');
+            say(id, text, 'happy');
         } else {
-            const [text, mood] = LINES[(n - 1) % LINES.length];
             say(id, text, mood);
             if (n === 1) wave(id);
         }
