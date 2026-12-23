@@ -26,6 +26,7 @@
   #scan svg { width: 92px; height: 92px; transform: rotate(-90deg); } #scan circle { fill: none; stroke-width: 3; }
   #scan .bg { stroke: rgba(223, 243, 255, 0.22); } #scanArc { stroke: var(--or); stroke-linecap: round; stroke-dasharray: 264; stroke-dashoffset: 264; }
   #scanNom { font: italic 15px Lora, serif; margin-top: 4px; text-shadow: 0 1px 6px #000; }
+  #but { margin-top: 10px; width: max-content; max-width: min(250px, 44vw); padding: 8px 12px; border-radius: 14px; background: var(--nuit); font-size: 13.5px; line-height: 1.35; } #but[hidden] { display: none; } #but b { display: block; font-size: 12px; color: #ffd36e; } #but p { display: flex; gap: 5px; margin: 7px 0 0; } #but i { width: 18px; height: 5px; border-radius: 9px; background: rgba(255, 255, 255, 0.24); } #but i.on { background: #ffd36e; } #but.fait { animation: butfait 0.9s; } @keyframes butfait { 30% { transform: scale(1.08); box-shadow: 0 0 26px #ffd36e; } } @media (max-height: 480px) { #but { font-size: 12px; padding: 6px 9px; } #but p { margin-top: 4px; } }
   #toast { left: 50%; top: max(62px, calc(env(safe-area-inset-top) + 56px)); transform: translateX(-50%); width: max-content; max-width: min(560px, 88vw); box-sizing: border-box; text-align: center; font-size: 15px; line-height: 1.4; background: var(--nuit); border-radius: 14px; padding: 9px 16px; opacity: 0; transition: opacity 0.35s; }
   #toast.on { opacity: 1; }
   /* la fiche : la photo qu'on vient de prendre, en bas à gauche, hors du sujet */
@@ -87,7 +88,7 @@
 <body>
 <canvas id="c"></canvas>
 <div id="hud" hidden>
-  <div class="tl"><div id="prof">0<small>m</small></div><div id="zone">La lumière</div><div id="ball" class="pill">● Stable</div><div id="jauge"><i></i></div></div>
+  <div class="tl"><div id="prof">0<small>m</small></div><div id="zone">La lumière</div><div id="ball" class="pill">● Stable</div><div id="jauge"><i></i></div><div id="but" hidden><b></b><span></span><p></p></div></div>
   <div class="tr"><button class="pill" id="bTerminer" hidden>Terminer</button><span class="pill" id="temps">4:20</span><span class="pill or" id="ecl">✦ 0/12</span><button class="pill" id="bCarnet">Carnet 0/13</button></div>
   <div id="viseur"><i></i><i></i><i></i><i></i></div><div id="flash"></div>
   <div id="scan" hidden><svg viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="42"/><circle id="scanArc" cx="50" cy="50" r="42"/></svg><div id="scanNom">Photo…</div></div>

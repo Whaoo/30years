@@ -349,6 +349,11 @@
         c = aces(c);
         c = pow(c, vec3(1.0 / 2.2));
         c = mix(c, c * c * (3.0 - 2.0 * c), 0.25);
+        // les couleurs : les teintes pâles s'avivent, les ombres tirent vers le bleu canard, les lumières vers l'or
+        float lu = dot(c, vec3(0.299, 0.587, 0.114)), sa = max(c.r, max(c.g, c.b)) - min(c.r, min(c.g, c.b));
+        c = mix(vec3(lu), c, 1.0 + 0.22 * (1.0 - sa));
+        c += vec3(-0.010, 0.006, 0.016) * (1.0 - smoothstep(0.0, 0.45, lu)) + vec3(0.026, 0.012, -0.016) * smoothstep(0.55, 1.0, lu);
+        c = clamp(c, 0.0, 1.0);
         c += (hash(vUv * 917.0 + time) - 0.5) * 0.018;
         gl_FragColor = vec4(c, 1.0); }`, { t: { value: null }, b: { value: null }, v: { value: null }, sf: { value: null }, tD: { value: null }, uNear: { value: 0.3 }, uFar: { value: 1400 }, soft: { value: 0 }, vsz: { value: new T.Vector2(2, 2) }, exposure: { value: 1 }, bloom: { value: 0.5 }, time: { value: 0 }, dark: { value: 0 } });
 
