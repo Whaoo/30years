@@ -18,6 +18,7 @@
 //   POST /api/fantome       { jeu, score, data } + jeton → le fantôme du record d'un joueur (Col du Fuji), gardé s'il colle à son record
 //   GET  /api/fantome?jeu=… → le fantôme du meilleur record qui en a un : { pseudo, temps, premier, data }
 
+import { musique } from './musique.js';
 import { DOORS, MALUS, QUEST_UNTIL, RENDUES, VOTE, YEAR, day } from '../src/december/calendar.js';
 
 // Les jeux du site (src/games/index.js) et un score maximal plausible pour chacun (garde-fou contre les envois trafiqués)
@@ -643,6 +644,7 @@ async function fantome(env, url) {
 
 export async function onRequest(context) {
     const { request, env } = context;
+    if (new URL(request.url).pathname === '/api/musique') return musique(new URL(request.url));
     if (!env.DB) return erreur('Classement pas encore branché (base D1 « DB » manquante).', 503);
     const url = new URL(request.url);
     const route = url.pathname.replace(/^\/api\/?/, '').replace(/\/+$/, '');

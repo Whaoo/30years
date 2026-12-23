@@ -1,5 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Icon from './Icons';
+import MusiqueDuJour from './MusiqueDuJour';
+import { MUSIQUES } from '../december/musiques';
 import Penguin from './Penguin';
 import { GamesMenu } from './Header';
 import { Candle, Garland, Snow } from './NoelDecor';
@@ -125,7 +127,7 @@ export default function Pellicule({ now, sorted, weather = null, night = false, 
 
             <main className="noel-scene">
                 <section className="noel-une" aria-live="polite">
-                    <Une j={j} now={now} q={q} today={today} days={days} podium={podium} shards={shards} general={general} onGeneral={onGeneral}
+                    <Une paused={paused} j={j} now={now} q={q} today={today} days={days} podium={podium} shards={shards} general={general} onGeneral={onGeneral}
                         onPlay={onPlay} onEpisode={onEpisode} onFilmSansJouer={onFilmSansJouer} onQuest={onQuest} onBoards={onBoards} onPick={(d) => { center.current = 'smooth'; setSel(d); }} />
                 </section>
                 <Carton j={j} today={today} sorted={sorted} play={play} onWish={onWish} onAgenda={onAgenda} onAnnee={onAnnee} agendaNew={agendaNew} />
@@ -230,7 +232,7 @@ function GeneralLink({ general, onOpen }) {
     return <button type="button" className="noel-lien noel-general-lien" onClick={onOpen}><Icon name="trophy" size={13} /> {txt} ›</button>;
 }
 
-function Une({ j, now, q, today, days, podium, shards, general, onGeneral, onPlay, onEpisode, onFilmSansJouer, onQuest, onBoards, onPick }) {
+function Une({ paused, j, now, q, today, days, podium, shards, general, onGeneral, onPlay, onEpisode, onFilmSansJouer, onQuest, onBoards, onPick }) {
     const date = longDate(j.d);
 
     // le 25 : le film final
@@ -324,6 +326,7 @@ function Une({ j, now, q, today, days, podium, shards, general, onGeneral, onPla
 
     // porte ouverte : aujourd'hui, déjà jouée ou à rattraper
     const live = j.state === 'jour';
+    const beesong = MUSIQUES[j.d] || null;
     const filmFinal = p !== FINAL_DOOR ? null : onFilmSansJouer || (days.some((x) => x.final && x.out) ? () => onEpisode(FINAL_EP) : null);
     const game = getGame(p.game);
     const off = officialOf(p.game, q, game?.lowerIsBetter);
@@ -338,9 +341,10 @@ function Une({ j, now, q, today, days, podium, shards, general, onGeneral, onPla
     const fini = off.used >= off.max;
     // le malus d'après Noël, annoncé tant qu'il reste une partie officielle à jouer sur cette porte
     const malus = fini || !p.shards || !MALUS_TXT ? '' : ` ${malusActif(now) ? 'Depuis le' : 'À partir du'} ${MALUS_JOUR} décembre, une partie officielle rapporte ${MALUS_TXT} des points au classement général.`;
-    const essais = off.max === 1 ? (fini ? 'Partie officielle jouée : les suivantes ne comptent plus' : 'Une seule partie compte : prends ton temps, va jusqu’au bout')
-        : fini ? `${off.max}/${off.max} essais utilisés : les parties suivantes ne comptent plus`
-        : off.decale ? `${off.bonus} essais bonus pour toi : toute partie commencée en est un` : `Seuls tes ${off.max} premiers essais comptent : toute partie commencée en est un`;
+    // en bref (demande du commanditaire, 23/12 : « les gens ont compris maintenant ») ; le détail est rappelé dans la fenêtre du jeu
+    const essais = off.max === 1 ? (fini ? 'Partie officielle jouée' : '1 partie officielle')
+        : fini ? `${off.max} parties officielles jouées`
+        : off.decale ? `${off.bonus} parties officielles bonus` : `${off.max} parties officielles`;
     return (
         <>
             <Kicker>
@@ -351,17 +355,18 @@ function Une({ j, now, q, today, days, podium, shards, general, onGeneral, onPla
             </Kicker>
             <h1 className="noel-titre">{p.title}</h1>
             <p className="noel-pitch">{p.pitch}</p>
-            <div className={`noel-billet${filmFinal ? ' a-quatre' : ''}`}>
+            <div className={`noel-billet${beesong ? ' a-beesong' : ''}${filmFinal ? ' a-final' : ''}`}>
                 <button type="button" className="noel-talon is-principal" onClick={() => onEpisode(j.ep)}>
                     <span className="noel-talon__cap">Le film</span>
                     <strong>Épisode {j.ep}</strong>
-                    <small>{live && !seen ? 'Le feuilleton du jour, à voir avant de jouer.' : seen ? 'Déjà vu : à revoir quand tu veux.' : 'À voir avant de jouer.'}</small>
+                    {filmFinal ? !seen && <small>À voir avant de jouer.</small> : <small>{live && !seen ? 'Le feuilleton du jour, à voir avant de jouer.' : seen ? 'Déjà vu : à revoir quand tu veux.' : 'À voir avant de jouer.'}</small>}
                     <span className="noel-talon__go"><Icon name="play" size={13} /> {seen ? 'Revoir' : 'Regarder'}</span>
                 </button>
-                <Talon onClick={game ? () => onPlay(game.id) : null} cap={`${live ? 'Le jeu du jour' : 'Le jeu'} · ${p.kind}`}>
+                <Talon className="is-jeu" onClick={game ? () => onPlay(game.id) : null} cap={`${live ? 'Le jeu du jour' : 'Le jeu'} · ${p.kind}`}>
                     <strong>{game ? game.title : p.title}</strong>
+                    <svg className="noel-manette" viewBox="0 0 48 32" aria-hidden="true"><path fillRule="evenodd" d="M14 2h20c8 0 12 7 13 17 .6 7-2 11-6 11-5 0-6-7-11-7H18c-5 0-6 7-11 7-4 0-6.600-4-6-11C2 9 6 2 14 2Zm-1.500 5.500v3.500H9v4h3.500v3.500h4V15H20v-4h-3.500V7.500ZM32 7.500a2.500 2.500 0 1 0 0 5 2.500 2.500 0 0 0 0-5Zm5 6a2.500 2.500 0 1 0 0 5 2.500 2.500 0 0 0 0-5Z" /></svg>
                     <span className={`noel-essais${fini ? ' is-fini' : ''}`}>{essais}</span>
-                    <small>{gameTxt}</small>
+                    {(!filmFinal || off.used > 0) && <small>{gameTxt}</small>}
                     <span className="noel-talon__go"><Icon name="play" size={13} /> {off.used > 0 ? 'Rejouer' : 'Jouer'}</span>
                 </Talon>
                 {/* le film final, parmi les étiquettes de la porte 24 : récompense de la victoire, ou à voir sans avoir joué (avec le billet étoilé) */}
@@ -374,6 +379,7 @@ function Une({ j, now, q, today, days, podium, shards, general, onGeneral, onPla
                         <span className="noel-talon__go"><Icon name="play" size={13} /> {q.eps[FINAL_EP] ? 'Revoir' : 'Regarder'}</span>
                     </Talon>
                 )}
+                {beesong && <MusiqueDuJour key={j.d} m={beesong} paused={paused} />}
                 <PodiumTalon podium={podium} cap={live ? 'Le classement du jour' : 'Le classement'} fmt={fmt} onOpen={onBoards ? () => onBoards(p.game) : null} />
             </div>
             <p className="noel-note">
@@ -413,7 +419,7 @@ function PodiumTalon({ podium, cap, fmt, onOpen }) {
     else body = <small>Le classement ne répond pas pour le moment.</small>;
     const go = podium.moi ? `Tu es ${ord(podium.moi.rang)} sur ${podium.total} · tout voir` : 'Voir le classement';
     return (
-        <Talon onClick={onOpen} cap={cap}>
+        <Talon className="is-classement" onClick={onOpen} cap={cap}>
             {body}
             {onOpen && <span className="noel-talon__go">{go}</span>}
         </Talon>

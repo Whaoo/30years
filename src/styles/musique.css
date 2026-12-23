@@ -1,0 +1,57 @@
+/* La musique du jour, au-dessus du classement du jour (src/components/MusiqueDuJour.jsx) */
+.mus { position: relative; padding: 11px 16px 12px; border-radius: 22px; background: linear-gradient(160deg, #1f7a57, #125039); color: #fffaf0; box-shadow: 0 10px 30px rgba(4, 8, 26, 0.4); }
+.mus__haut { display: flex; align-items: center; gap: 6px; }
+.mus__cap { margin-right: auto; font-weight: 600; font-size: 12.5px; color: #ffd36e; white-space: nowrap; }
+.mus__service { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; color: #fff; transition: transform 0.15s; }
+.mus__service:hover { transform: scale(1.14); }
+.mus__service svg { width: 16px; height: 16px; }
+.mus__service.is-deezer { background: #a238ff; } .mus__service.is-spotify { background: #1ed760; color: #07180d; } .mus__service.is-youtube { background: #ff0033; }
+.mus__corps { margin-top: 7px; display: flex; align-items: center; gap: 11px; min-width: 0; }
+.noel .mus__disque { position: relative; flex: none; width: 48px; height: 48px; border-radius: 12px; overflow: hidden; background: #0d3a29; }
+.mus__disque img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.mus__disque i { position: absolute; inset: 8px; display: grid; place-items: center; border-radius: 50%; background: #ffd36e; color: #2a1c10; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4); }
+.mus__disque svg { width: 18px; height: 18px; fill: currentColor; }
+.mus__mot { min-width: 0; display: flex; flex-direction: column; }
+.mus__mot strong, .mus__mot small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mus__mot strong { font-family: 'Fraunces', Georgia, serif; font-weight: 600; font-size: 18px; line-height: 1.2; }
+.mus__mot small { font-size: 13px; color: #d3eadd; }
+.mus__bas { margin-top: 8px; display: flex; align-items: center; gap: 9px; font-size: 12px; }
+.mus__barre { flex: 1; min-width: 20px; height: 5px; border-radius: 9px; overflow: hidden; background: rgba(255, 255, 255, 0.24); }
+.mus__barre i { display: block; height: 100%; background: #ffd36e; transform-origin: left; transition: transform 0.25s linear; }
+.mus__temps { font-variant-numeric: tabular-nums; color: #d3eadd; white-space: nowrap; }
+.noel .mus__entier { font-weight: 700; color: #ffd36e; white-space: nowrap; text-decoration: underline; text-underline-offset: 2px; }
+
+.mus-lecteur { position: fixed; right: 22px; bottom: 22px; z-index: 60; width: min(400px, calc(100vw - 24px)); padding: 12px; border-radius: 22px; background: #0f1b45; border: 2px solid #ffd36e; color: #f7f3e9; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6); font: 500 13px/1.4 Inter, system-ui, sans-serif; }
+.mus-lecteur__haut { display: flex; gap: 6px; margin-bottom: 10px; }
+.mus-lecteur button { padding: 7px 13px; border: 0; border-radius: 99px; background: rgba(255, 255, 255, 0.1); color: #f7f3e9; font: 600 13px Inter, system-ui, sans-serif; cursor: pointer; }
+.mus-lecteur button[aria-pressed='true'] { background: #ffd36e; color: #2a1c10; }
+.mus-lecteur .mus-lecteur__fermer { margin-left: auto; width: 32px; padding: 0; font-size: 19px; }
+.mus-lecteur iframe { display: block; width: 100%; border: 0; border-radius: 12px; }
+.mus-lecteur iframe.is-spotify { height: 152px; } .mus-lecteur iframe.is-deezer { height: 150px; } .mus-lecteur iframe.is-youtube { aspect-ratio: 16 / 9; }
+.mus-lecteur p { margin: 9px 4px 2px; color: #c6cfe8; } .mus-lecteur a { color: #ffd36e; font-weight: 600; }
+
+@media (max-width: 900px) {
+  .mus { padding: 15px 18px 16px; } .mus__service { width: 38px; height: 38px; } .mus__service svg { width: 22px; height: 22px; }
+  .noel .mus__disque { width: 60px; height: 60px; } .mus__mot strong { font-size: 20px; line-height: 1.15; white-space: normal; } .noel .mus__entier { padding: 8px 0; font-size: 14px; }
+  .mus-lecteur { right: 12px; bottom: 12px; }
+}
+
+/* ordinateur : petite carte au-dessus du classement ; porte 24 : l'épisode et le jeu empilés, le film final en grand au milieu (disposition choisie par le commanditaire, 24/12) */
+@media (min-width: 901px) {
+  .noel .a-beesong { gap: 10px; }
+  .noel .a-beesong .is-principal { grid-area: e; } .noel .a-beesong .is-jeu { grid-area: g; } .noel .a-beesong .is-final { grid-area: f; } .noel .a-beesong .mus { grid-area: m; } .noel .a-beesong .is-classement { grid-area: c; }
+  .noel .noel-billet.a-beesong { grid-template: 'e g m' 'e g c' / 1fr 1.2fr 1.1fr; }
+  .noel .noel-billet.a-beesong.a-final { max-width: 940px; grid-template: 'e f m' 'g f c' / 1fr 1.3fr 1.1fr; }
+  .noel .a-beesong .noel-talon { min-height: 0; padding-top: 12px; padding-bottom: 12px; gap: 3px; } .noel .a-beesong .noel-talon__go { padding-top: 5px; }
+  .noel .a-beesong .is-final { padding: 16px 20px; gap: 6px; } .noel .a-beesong .is-final strong { font-size: 25px; } .noel .a-beesong .is-final small { font-size: 14px; }
+  .noel .a-beesong .is-classement .noel-talon__go { display: none; } .noel .a-beesong .noel-podium { font-size: 13.5px; }
+  .noel .a-beesong .mus { padding: 10px 14px 11px; } .noel .a-beesong .mus__corps { margin-top: 6px; gap: 10px; }
+  .noel .a-beesong .mus__disque { width: 46px; height: 46px; } .noel .a-beesong .mus__mot strong { font-size: 15px; line-height: 1.12; white-space: normal; }
+  .noel .a-beesong .mus__bas { margin-top: 7px; } .noel .a-beesong .mus__temps { display: none; }
+}
+@media (min-width: 901px) and (max-width: 1200px) {
+  .noel .noel-une:has(.a-beesong) .noel-pitch, .noel .noel-une:has(.a-beesong) .noel-kicker > span:nth-child(4) { display: none; }
+  .noel .a-beesong .noel-talon { padding-left: 14px; padding-right: 14px; } .noel .a-beesong .is-final strong { font-size: 21px; } .noel .a-beesong .noel-podium li { gap: 5px; font-size: 12.5px; }
+  .noel .a-beesong .mus { padding-left: 11px; padding-right: 11px; } .noel .a-beesong .mus__haut { gap: 4px; } .noel .a-beesong .mus__cap { font-size: 11.5px; letter-spacing: -0.01em; }
+  .noel .a-beesong .mus__service { width: 22px; height: 22px; } .noel .a-beesong .mus__service svg { width: 14px; height: 14px; } .noel .a-beesong .mus__mot strong { font-size: 14px; }
+}

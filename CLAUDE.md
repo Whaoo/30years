@@ -45,6 +45,10 @@ Ce fichier donne le contexte du projet à Claude Code. Le reste de la doc est da
   jauge d'éclats (la quête) ; sous le jour choisi, une ligne « Classement général : tu es 5e sur 12 (180 pts) » (ou qui mène) ouvre la pastille « Général » ; plus de lien « Anniversaires » (demande du commanditaire). Polices Fraunces, Lora (italique) et Inter (Google Fonts).
   Ordinateur : rien ne défile (sauf la pellicule, de côté) ; téléphone (≤ 900 px) : la page défile, la pellicule reste en haut ; paysage : l'affiche
   passe en fond. `AdventCalendar.jsx` et `GamesTile.jsx` (l'ancien accueil de décembre) ne sont plus utilisés.
+- « Beesong du jour » (demande du commanditaire, 23/12) : petite carte verte au-dessus du classement, `src/components/MusiqueDuJour.jsx` + `src/styles/musique.css`.
+  Une ligne par jour dans `src/december/musiques.js` (numéros Deezer, Spotify, YouTube) ; pas de ligne, pas de carte. L'extrait officiel de 30 s et la pochette viennent de Deezer par
+  `GET /api/musique?id=` (`classement/musique.js`, l'adresse du mp3 expire : ne jamais la figer). « En entier » ouvre les lecteurs intégrés. Jamais de son sans clic ; il s'arrête à l'ouverture d'un jeu ou d'un film.
+  Porte 24 : l'épisode et le jeu empilés, le film final en grand au milieu, Beesong puis classement à droite (disposition 1, choisie par le commanditaire). La manette marque la tuile du jeu.
 - `src/utils/theme.js` : saisons × moment de la journée × météo (Open-Meteo).
 - `src/december/` : décembre 2026, « Les éclats de l'Étoile », la source de vérité du calendrier et de la quête.
   - `calendar.js` : `DOORS`, une porte par jour ouvré du 1er au 24 (18 portes, rien le week-end), chacune avec UN jeu (`game`),
