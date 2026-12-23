@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Les films</title>
+<meta name="description" content="L'Écho et Là où vont les lanternes : deux courts métrages d'animation à regarder avec le son.">
+<meta name="theme-color" content="#080f2a">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Les films">
+<meta property="og:description" content="L'Écho et Là où vont les lanternes : deux courts métrages d'animation à regarder avec le son.">
+<meta property="og:image" content="https://30years.pages.dev/film/courts/echo/affiche.jpg">
+<meta property="og:url" content="https://30years.pages.dev/budgetanimation">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 34 34%22><circle cx=%2217%22 cy=%2217%22 r=%2216%22 fill=%22%23ffc15e%22/><path d=%22M17 6C12 6 9 10 9 16C9 22 12 27 17 27C22 27 25 22 25 16C25 10 22 6 17 6Z%22 fill=%22%231d2542%22/><ellipse cx=%2217%22 cy=%2221%22 rx=%225.5%22 ry=%226%22 fill=%22%23f4f7fb%22/><circle cx=%2214%22 cy=%2214%22 r=%221.8%22 fill=%22white%22/><circle cx=%2220%22 cy=%2214%22 r=%221.8%22 fill=%22white%22/><path d=%22M15 16.5Q17 15.5 19 16.5Q18.5 18.5 17 18.7Q15.5 18.5 15 16.5Z%22 fill=%22%23ff9f43%22/></svg>">
+<link rel="preload" as="image" href="/film/courts/echo/affiche.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;600&family=Lora:ital@1&display=swap">
+<style>
+/* Page à part, autonome : rien ici n'est partagé avec le reste du site (demande du commanditaire, 23/12). Mêmes couleurs et polices que l'accueil de décembre. */
+:root {
+  --nuit: #080f2a; --nuit2: #121c48; --carte: rgba(14, 22, 56, 0.9); --bord: rgba(255, 255, 255, 0.16);
+  --blanc: #f7f3e9; --gris: #b9c2dc; --or: #ffd36e; --or-pale: #ffe6a8; --encre: #2a1c10;
+  --titre: 'Fraunces', Georgia, serif; --texte: 'Inter', system-ui, sans-serif; --ital: 'Lora', Georgia, serif;
+  --pad: clamp(16px, 3vw, 44px);
+}
+* { box-sizing: border-box; }
+html { background: var(--nuit); color-scheme: dark; -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; align-items: center;
+  color: var(--blanc); font: 16px/1.5 var(--texte); background: linear-gradient(180deg, var(--nuit), var(--nuit2)); overflow-x: hidden;
+}
+/* la lumière du film déborde un peu dans la nuit de la page */
+.halo { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; background: linear-gradient(180deg, var(--nuit), var(--nuit2)); }
+.halo img { transition: opacity 0.6s; position: absolute; inset: -12%; width: 124%; height: 124%; object-fit: cover; filter: blur(60px) saturate(1.1); opacity: 0.3; }
+body { background: none; }
+
+.haut { width: 100%; padding: clamp(12px, 2.2vh, 20px) var(--pad); padding-top: max(clamp(12px, 2.2vh, 20px), env(safe-area-inset-top)); }
+.marque {
+  display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 5px 18px 5px 6px; border-radius: 99px;
+  background: var(--carte); border: 1px solid var(--bord); color: var(--blanc); text-decoration: none; font: 600 17px/1.2 var(--titre); transition: background 0.2s;
+}
+.marque:hover { background: rgba(30, 42, 92, 0.95); }
+.marque svg { width: 32px; height: 32px; flex: none; }
+
+main { --l: calc(100vw - 2 * var(--pad)); width: min(var(--l), calc((100vh - 282px) * var(--r))); width: min(var(--l), calc((100dvh - 282px) * var(--r))); min-width: min(var(--l), 520px); margin: auto 0; }
+.cadre { position: relative; aspect-ratio: var(--r); border-radius: 18px; overflow: hidden; background: #000; box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5); }
+.cadre video, .cadre > img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; object-fit: cover; }
+.cadre.joue > img { display: none; }
+
+/* ---------- lancer le film : toute l'affiche est un bouton ---------- */
+.cadre video:fullscreen { object-fit: contain; }
+[hidden] { display: none !important; }
+.lancer { position: absolute; inset: 0; width: 100%; border: 0; padding: 0; background: linear-gradient(180deg, rgba(8, 15, 42, 0) 45%, rgba(8, 15, 42, 0.5)); color: inherit; cursor: pointer; display: grid; place-items: center; }
+.rond { position: relative; width: clamp(76px, 9vw, 124px); aspect-ratio: 1; border-radius: 50%; background: var(--or); color: var(--encre); display: grid; place-items: center; box-shadow: 0 14px 40px rgba(8, 15, 42, 0.45); transition: transform 0.25s, background 0.25s; }
+.rond svg { width: 42%; height: 42%; margin-left: 7%; }
+.lancer:hover .rond { transform: scale(1.06); background: var(--or-pale); }
+/* dans le film, chaque note est un anneau de couleur qui voyage : le bouton en envoie quelques-uns */
+.rond i { position: absolute; inset: 0; border-radius: 50%; border: 5px solid var(--c); opacity: 0; animation: note 7.5s cubic-bezier(0.2, 0.6, 0.3, 1) infinite; animation-delay: var(--d); }
+@keyframes note { 0% { transform: scale(1); opacity: 0; } 3% { opacity: 0.95; } 38% { transform: scale(2.7); opacity: 0; } 100% { transform: scale(2.7); opacity: 0; } }
+.joue .lancer { display: none; }
+
+.attente { position: absolute; inset: 0; display: none; place-items: center; pointer-events: none; }
+.attente span { width: 58px; height: 58px; border-radius: 50%; border: 5px solid rgba(247, 243, 233, 0.28); border-top-color: var(--or); animation: tourne 0.9s linear infinite; }
+.charge .attente { display: grid; }
+@keyframes tourne { to { transform: rotate(1turn); } }
+
+.voile { position: absolute; inset: 0; display: none; place-content: center; justify-items: center; gap: 14px; padding: 20px; text-align: center; background: rgba(8, 15, 42, 0.72); }
+.fini .voile.fin, .panne .voile.erreur { display: grid; }
+.voile p { margin: 0; max-width: 26em; font: 600 clamp(20px, 2.6vw, 32px)/1.2 var(--titre); }
+.voile div { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+
+.bouton { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 48px; padding: 0 22px; border-radius: 99px; border: 1px solid transparent; background: var(--or); color: var(--encre); font: 600 16px/1 var(--texte); text-decoration: none; white-space: nowrap; cursor: pointer; transition: background 0.2s; }
+.bouton:hover { background: var(--or-pale); }
+.bouton.sobre { background: var(--carte); border-color: var(--bord); color: var(--blanc); }
+.bouton.sobre:hover { background: rgba(30, 42, 92, 0.95); }
+.bouton svg { width: 18px; height: 18px; }
+a:focus-visible, button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+.lancer:focus-visible { outline-offset: -6px; border-radius: 18px; }
+
+/* ---------- sous le film : son texte à gauche, tous les films à droite ---------- */
+.texte { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 24px 32px; align-items: start; padding: 20px 4px max(24px, env(safe-area-inset-bottom)); }
+h1 { margin: 0; font: 600 clamp(30px, 3vw, 44px)/1.1 var(--titre); }
+.accroche { margin: 6px 0 14px; font: italic 400 clamp(18px, 1.5vw, 21px)/1.4 var(--ital); color: var(--or-pale); text-wrap: balance; }
+.films { display: flex; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.film { display: block; width: clamp(150px, 13vw, 200px); padding: 0; border: 0; background: none; color: var(--gris); font: 600 14px/1.3 var(--texte); text-align: left; cursor: pointer; }
+.film span { display: block; aspect-ratio: 16 / 9; margin-bottom: 7px; border-radius: 10px; overflow: hidden; border: 3px solid transparent; background: var(--nuit); transition: border-color 0.2s; }
+.film img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 6px; }
+.film:hover { color: var(--blanc); }
+.film:hover span { border-color: var(--bord); }
+.film[aria-current="true"] { color: var(--or); }
+.film[aria-current="true"] span { border-color: var(--or); }
+
+@media (max-width: 700px) {
+  main { width: 100%; min-width: 0; margin: 0; }
+  .cadre { border-radius: 0; }
+  .lancer:focus-visible { border-radius: 0; }
+  .texte { grid-template-columns: minmax(0, 1fr); padding: 22px var(--pad) max(24px, env(safe-area-inset-bottom)); }
+  .texte .bouton { width: 100%; }
+  .films li { flex: 1 1 0; }
+  .film { width: 100%; }
+}
+/* téléphone couché : le film prend tout l'écran, le texte est dessous */
+@media (max-height: 480px) and (orientation: landscape) {
+  .haut { display: none; }
+  main { width: min(100vw, calc(100vh * var(--r))); width: min(100vw, calc(100dvh * var(--r))); }
+  .cadre { border-radius: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rond i { animation: none; }
+  .rond, .bouton { transition: none; }
+}
+</style>
+</head>
+<body>
+<div class="halo" aria-hidden="true"><img id="halo" src="/film/courts/echo/affiche.jpg" alt=""></div>
+
+<header class="haut">
+  <a class="marque" href="/">
+    <svg viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="16" fill="#ffc15e"/><path d="M17 6C12 6 9 10 9 16C9 22 12 27 17 27C22 27 25 22 25 16C25 10 22 6 17 6Z" fill="#1d2542"/><ellipse cx="17" cy="21" rx="5.5" ry="6" fill="#f4f7fb"/><circle cx="14" cy="14" r="1.8" fill="#fff"/><circle cx="20" cy="14" r="1.8" fill="#fff"/><path d="M15 16.5Q17 15.5 19 16.5Q18.5 18.5 17 18.7Q15.5 18.5 15 16.5Z" fill="#ff9f43"/></svg>
+    Les anniversaires
+  </a>
+</header>
+
+<main id="page">
+  <div class="cadre" id="cadre">
+    <video id="film" playsinline></video>
+    <img id="affiche" alt="">
+    <button class="lancer" id="lancer" type="button">
+      <span class="rond">
+        <i style="--c:#5f8fd6;--d:0.6s"></i><i style="--c:#f08a3c;--d:1.1s"></i><i style="--c:#f2c14b;--d:1.6s"></i><i style="--c:#d6453f;--d:2.1s"></i>
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 3.6c0-1.1 1.2-1.8 2.200-1.200l12.100 8.300c.9.6.9 2 0 2.600L8.200 21.600C7.200 22.200 6 21.500 6 20.400Z"/></svg>
+      </span>
+    </button>
+    <div class="attente"><span></span></div>
+    <div class="voile fin">
+      <p>C'est fini !</p>
+      <div><button class="bouton" id="autre" type="button"></button><button class="bouton sobre" id="revoir" type="button">Revoir</button></div>
+    </div>
+    <div class="voile erreur" role="alert">
+      <p>Le film n'arrive pas. Vérifie ta connexion.</p>
+      <div><button class="bouton" id="ressayer" type="button">Réessayer</button></div>
+    </div>
+  </div>
+  <div class="texte">
+    <div>
+      <h1 id="titre"></h1>
+      <p class="accroche" id="accroche"></p>
+      <button class="bouton sobre" id="plein" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+        Plein écran
+      </button>
+    </div>
+    <ul class="films" id="films"></ul>
+  </div>
+</main>
+<noscript>Cette page a besoin de JavaScript pour montrer les films.</noscript>
+
+<script src="/film/courts/courts.js"></script>
+<script>
+(() => {
+  'use strict';
+  const { FILMS, brancher, pleinEcran, sortirPleinEcran } = window.Courts; // la liste des films est dans courts.js
+  const $ = (id) => document.getElementById(id);
+  const v = $('film'), cadre = $('cadre');
+  const mettre = (nom, oui) => cadre.classList.toggle(nom, oui);
+  const suivantDe = (film) => FILMS[(FILMS.indexOf(film) + 1) % FILMS.length];
+  const boutons = new Map();
+  let film = null, arreter = null, lance = false;
+
+  function couper() {
+    if (arreter) arreter();
+    arreter = null; lance = false;
+    v.pause(); v.removeAttribute('src'); v.load();
+    ['joue', 'charge', 'fini', 'panne'].forEach((n) => mettre(n, false));
+  }
+  function panne() { mettre('charge', false); mettre('panne', true); }
+  function poser(f) {
+    couper();
+    film = f;
+    $('page').style.setProperty('--r', f.format);
+    $('affiche').src = f.affiche; $('halo').src = f.affiche; v.poster = f.affiche;
+    $('titre').textContent = f.titre; $('accroche').textContent = f.accroche;
+    $('lancer').setAttribute('aria-label', `Regarder ${f.titre}, avec le son`);
+    $('autre').textContent = `Regarder « ${suivantDe(f).titre} »`;
+    $('autre').hidden = FILMS.length < 2;
+    boutons.forEach((b, x) => b.setAttribute('aria-current', x === f));
+  }
+  function lire() {
+    const p = v.play(); // toujours appelé pendant le clic : c'est lui qui autorise le son
+    if (p && p.catch) p.catch((e) => { if (e.name === 'NotAllowedError') mettre('charge', false); });
+    v.focus({ preventScroll: true });
+  }
+  function lancer(t = 0) {
+    if (arreter) arreter();
+    lance = true;
+    mettre('joue', true); mettre('charge', true); mettre('fini', false); mettre('panne', false);
+    v.controls = true;
+    if (t > 1) v.addEventListener('loadedmetadata', () => { v.currentTime = t; }, { once: true });
+    arreter = brancher(v, film.liste, panne);
+    lire();
+  }
+
+  FILMS.forEach((f) => {
+    const b = Object.assign(document.createElement('button'), { className: 'film', type: 'button' });
+    const cadreImage = document.createElement('span'), li = document.createElement('li');
+    cadreImage.append(Object.assign(document.createElement('img'), { src: f.affiche, alt: '' }));
+    b.append(cadreImage, f.titre);
+    b.addEventListener('click', () => { if (f !== film || !lance) { poser(f); lancer(); } window.scrollTo({ top: 0, behavior: 'smooth' }); });
+    boutons.set(f, b); li.append(b); $('films').append(li);
+  });
+  poser(FILMS[0]);
+
+  $('lancer').addEventListener('click', () => lancer());
+  $('revoir').addEventListener('click', () => { mettre('fini', false); v.controls = true; v.currentTime = 0; lire(); });
+  $('autre').addEventListener('click', () => { poser(suivantDe(film)); lancer(); });
+  $('ressayer').addEventListener('click', () => lancer(v.currentTime));
+  $('plein').addEventListener('click', () => { if (!lance) lancer(); pleinEcran(v); });
+  v.addEventListener('playing', () => { mettre('charge', false); mettre('fini', false); mettre('panne', false); });
+  v.addEventListener('error', () => { if (v.getAttribute('src')) panne(); });
+  v.addEventListener('ended', () => { sortirPleinEcran(v); v.controls = false; mettre('fini', true); });
+  document.addEventListener('keydown', (e) => {
+    if (!lance || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key === 'f' || e.key === 'F') { if (document.fullscreenElement) sortirPleinEcran(v); else pleinEcran(v); }
+  });
+})();
+</script>
+</body>
+</html>
