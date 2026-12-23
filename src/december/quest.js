@@ -1,4 +1,4 @@
-import { DOORS, SHARDS_TOTAL, bonusActif, day, doorByGame, places, rangBonus, rangOfficiel } from './calendar';
+import { DOORS, RENDUES, SHARDS_TOTAL, bonusActif, day, doorByGame, places, rangBonus, rangOfficiel } from './calendar';
 import { hash32 } from './seed';
 
 // Progression de la quête, gardée dans ce navigateur (localStorage `30years:quest`).
@@ -15,9 +15,9 @@ export const SKIP_AFTER_FAILS = 3;
 export function loadQuest() {
     try {
         const raw = JSON.parse(window.localStorage.getItem(KEY) || '{}');
-        return { done: raw.done || {}, fails: raw.fails || {}, skipped: raw.skipped || {}, tries: raw.tries || {}, encours: raw.encours || {}, avant: raw.avant || {}, films: raw.films || {}, eps: raw.eps || {} };
+        return { done: raw.done || {}, fails: raw.fails || {}, skipped: raw.skipped || {}, tries: raw.tries || {}, encours: raw.encours || {}, avant: raw.avant || {}, films: raw.films || {}, eps: raw.eps || {}, rendues: raw.rendues || [] };
     } catch {
-        return { done: {}, fails: {}, skipped: {}, tries: {}, encours: {}, avant: {}, films: {}, eps: {} };
+        return { done: {}, fails: {}, skipped: {}, tries: {}, encours: {}, avant: {}, films: {}, eps: {}, rendues: [] };
     }
 }
 
@@ -63,6 +63,20 @@ export function abandonAll() {
     const q = loadQuest();
     if (!Object.keys(q.encours).length) return;
     q.encours = {};
+    saveQuest(q);
+}
+
+// Les parties rendues à ce joueur (RENDUES dans calendar.js) : la première partie abandonnée du jeu sort de ses essais, une fois.
+// À appeler après abandonAll (plus aucune partie en cours) ; ne fait rien pour les autres joueurs.
+export function rendreParties(pseudo) {
+    const q = loadQuest();
+    const ici = RENDUES.filter((r) => r.pseudo === pseudo && !q.rendues.includes(r.depart) && (q.tries[r.jeu] || []).includes(null));
+    if (!ici.length) return;
+    for (const r of ici) {
+        const k = q.tries[r.jeu].indexOf(null);
+        if (k >= 0) q.tries[r.jeu].splice(k, 1);
+        q.rendues.push(r.depart);
+    }
     saveQuest(q);
 }
 
