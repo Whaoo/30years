@@ -4,7 +4,7 @@ import Penguin from './Penguin';
 import { GamesMenu } from './Header';
 import { Candle, Garland, Snow } from './NoelDecor';
 import PixelBande from './PixelBande';
-import { DOORS, MALUS_JOUR, MALUS_TXT, essaisTexte, malusActif } from '../december/calendar';
+import { DOORS, FINAL_DOOR, MALUS_JOUR, MALUS_TXT, essaisTexte, malusActif } from '../december/calendar';
 import { ISLANDS, decemberDays, decemberToday, lastOpenDoor, longDate } from '../december/pellicule';
 import { FINAL_EP, episodePoster, posterAt } from '../december/episodes';
 import { loadQuest, officialOf, shardCount, shardTotal } from '../december/quest';
@@ -35,7 +35,7 @@ function posterOf(j, now) {
     return episodePoster(p ? DOORS.indexOf(p) + 1 : 1);
 }
 
-export default function Pellicule({ now, sorted, weather = null, night = false, play, paused = false, disco = false, shake = false, onPlay, onEpisode, onEpisodes, onQuest, onHistory, onBoards, onLogo, onAgenda, onAnnee, agendaNew = 0, onWish, menu = [] }) {
+export default function Pellicule({ now, sorted, weather = null, night = false, play, paused = false, disco = false, shake = false, onPlay, onEpisode, onEpisodes, onFilmSansJouer, onQuest, onHistory, onBoards, onLogo, onAgenda, onAnnee, agendaNew = 0, onWish, menu = [] }) {
     const q = loadQuest();
     const days = decemberDays(now, q);
     const today = decemberToday(now);
@@ -126,7 +126,7 @@ export default function Pellicule({ now, sorted, weather = null, night = false, 
             <main className="noel-scene">
                 <section className="noel-une" aria-live="polite">
                     <Une j={j} now={now} q={q} today={today} days={days} podium={podium} shards={shards} general={general} onGeneral={onGeneral}
-                        onPlay={onPlay} onEpisode={onEpisode} onQuest={onQuest} onBoards={onBoards} onPick={(d) => { center.current = 'smooth'; setSel(d); }} />
+                        onPlay={onPlay} onEpisode={onEpisode} onFilmSansJouer={onFilmSansJouer} onQuest={onQuest} onBoards={onBoards} onPick={(d) => { center.current = 'smooth'; setSel(d); }} />
                 </section>
                 <Carton j={j} today={today} sorted={sorted} play={play} onWish={onWish} onAgenda={onAgenda} onAnnee={onAnnee} agendaNew={agendaNew} />
             </main>
@@ -211,7 +211,7 @@ function GeneralLink({ general, onOpen }) {
     return <button type="button" className="noel-lien noel-general-lien" onClick={onOpen}><Icon name="trophy" size={13} /> {txt} ›</button>;
 }
 
-function Une({ j, now, q, today, days, podium, shards, general, onGeneral, onPlay, onEpisode, onQuest, onBoards, onPick }) {
+function Une({ j, now, q, today, days, podium, shards, general, onGeneral, onPlay, onEpisode, onFilmSansJouer, onQuest, onBoards, onPick }) {
     const date = longDate(j.d);
 
     // le 25 : le film final
@@ -247,7 +247,13 @@ function Une({ j, now, q, today, days, podium, shards, general, onGeneral, onPla
                         <PodiumTalon podium={podium} cap="Le classement de la quête" fmt={(s) => `${s} pts`} onOpen={onQuest} />
                     </div>
                 ) : (
+                    <>
+                    {onFilmSansJouer && <button type="button" className="noel-avant" onClick={onFilmSansJouer}>
+                    <Icon name="film" size={18} />
+                    <span><b>Voir le film final</b> même sans avoir joué</span>
+                </button>}
                     <p className="noel-note">Le 25 décembre à 9 h. {shards < shardTotal ? `Il te reste ${plural(shardTotal - shards, 'éclat')} à rapporter : avec les 24, une surprise t’attend.` : 'Tous tes éclats sont rapportés : une surprise t’attend.'}</p>
+                    </>
                 )}
             </>
         );
@@ -337,6 +343,10 @@ function Une({ j, now, q, today, days, podium, shards, general, onGeneral, onPla
                 </Talon>
                 <PodiumTalon podium={podium} cap={live ? 'Le classement du jour' : 'Le classement'} fmt={fmt} onOpen={onBoards ? () => onBoards(p.game) : null} />
             </div>
+            {onFilmSansJouer && p === FINAL_DOOR && <button type="button" className="noel-avant" onClick={onFilmSansJouer}>
+                <Icon name="film" size={18} />
+                <span><b>Voir le film final</b> même sans avoir joué</span>
+            </button>}
             <p className="noel-note">
                 {live ? (p.shards ? `Regarde l’épisode, puis à toi de jouer : finir une partie rend ${p.shards > 1 ? 'les éclats' : 'l’éclat'}.` : 'Regarde l’épisode, puis à toi de jouer, juste pour le plaisir.') : `Tout reste jouable jusqu’au 8 janvier.${malus}`}{' '}
                 <GeneralLink general={general} onOpen={onGeneral} />

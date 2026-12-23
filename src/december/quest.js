@@ -167,6 +167,13 @@ export function markEpisodeSeen(n) {
     return saveQuest(q);
 }
 
+// Un épisode redevient « pas vu » : le film final regardé sans jouer, puis la porte 24 gagnée (son billet de victoire s'ouvre quand même)
+export function oublieEpisode(n) {
+    const q = loadQuest();
+    delete q.eps[n];
+    return saveQuest(q);
+}
+
 // Éclats gagnés (sur 24)
 export function shardCount(q = loadQuest()) {
     return DOORS.filter((p) => isCleared(q, p.game)).reduce((n, p) => n + p.shards, 0);

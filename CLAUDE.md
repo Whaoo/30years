@@ -93,6 +93,10 @@ Ce fichier donne le contexte du projet à Claude Code. Le reste de la doc est da
   de « La nuit du Golem » depuis l'ouverture de la porte, `done.golem.at`) ; message « Porte 24 gagnée : le film final est débloqué ! », annonce du film
   au retour sur l'accueil (« débloqué par ta victoire »), case du 25 de la pellicule, liste des épisodes et carte de la quête. Sous la banquise s'ouvre au même moment
   à qui a les 24 éclats (`early: finalEarly` sur `ABYSSES`, vu par `isUnlocked`) : le film dit « Dès aujourd'hui ».
+  **Première partie du Golem** (demande du commanditaire, 23/12) : l'écran de fin montre le score sans « Rejouer », son bouton « Ouvrir mon billet étoilé »
+  (`?suite=1`, message `30years:suite`, `onSuite` dans `App.jsx`) ferme le jeu, ouvre le billet puis le film. Ensuite on rejoue librement, hors classement.
+  **Le film sans avoir joué** (même demande) : dès le 24 à 9 h, bouton « Voir le film final même sans avoir joué » sur la porte 24 et le 25 (`finalSansJouer`) ;
+  même billet, avec « Je compte sur toi pour faire le dernier jeu ! », et « Faire le dernier jeu » à la fin du film. Gagner ensuite rouvre le billet de victoire.
   Un épisode n'est visible qu'à partir de son jour (9 h, heure de Paris ; `?date=` pour tester) et se revoit ensuite sans limite :
   depuis sa porte (« Revoir l'épisode »), la carte de la quête, ou la liste « Les épisodes » (`EpisodesList.jsx`, avec le teaser en tête :
   lien « Tous les épisodes » de la porte, menu « Plus » du téléphone).
@@ -370,7 +374,7 @@ Ce fichier donne le contexte du projet à Claude Code. Le reste de la doc est da
     pour un joueur. Console `window.chut` : `state()`, `start()`, `salle(n)`, `newDay(jour)`, `freeze(true)` + `step(n)`, `bot({ seed, live })`.
     Son épisode (n° 16, refait le 20/12) : `tools/film/v4/ep16.py` + `ep16m.py`, partie filmée par `cap_chut.cjs` (le robot, 4 pas par image) ; le jeu étant en hauteur,
     le plan de jeu montre la salle entière à gauche et un gros plan qui suit Flocon à droite (`duo`).
-  - `GOLEM` (« La nuit du Golem », porte 24, 2 essais ; refait le 21/12, demande du commanditaire : piste « Rallumer le cœur », « vraie qualité graphique »,
+  - `GOLEM` (« La nuit du Golem », porte 24, une seule partie officielle depuis le 23/12 ; refait le 21/12, demande du commanditaire : piste « Rallumer le cœur », « vraie qualité graphique »,
     puis le soir même « plus long, avec des éléments à chercher, une map plus grosse » ; grand fort fait par l'agent Claude Code du PC du commanditaire, branche `golem-pc`) :
     `public/jeux/golem.html?id=golem` + `public/jeux/golem-js/`, page autonome en 3D. On ne bat pas le Golem (le film du 25 dit qu'on lui garde une place à table) :
     on le réchauffe. Le fort entier en cinq lieux reliés (esplanade de la porte, jardin gelé, vieille forge, tablée, grande cour) ; le Golem marche de lieu en lieu

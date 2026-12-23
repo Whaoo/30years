@@ -229,11 +229,14 @@
   }
   const manette = (v) => { if (mobile) pad.hidden = !v; };
   function togglePause() { if (mode !== 'jeu' || s.over) return; paused = !paused; screen.hidden = !paused; if (paused) { screen.innerHTML = `<div class="card small-card"><h2>Pause</h2><button id="resume" class="btn">Reprendre</button></div>`; $('resume').onclick = togglePause; } }
+  // première partie finie dans le site (?suite=1) : pas de « Rejouer », le bouton mène au billet du film final (src/App.jsx, onSuite)
+  const SUITE = QS.get('suite') === '1' && window.parent !== window;
   function showEnd() {
+    const suite = SUITE && played && !botOn;
     const r = { total: s.score, detail: s.detail }, grade = s.grade, mm = Math.floor(s.stats.playT / 60), ss = Math.floor(s.stats.playT % 60);
-    setTimeout(() => { manette(false); screen.hidden = false; screen.innerHTML = `<div class="card end"><p class="eyebrow">La nuit du Golem · ${mm} min ${String(ss).padStart(2, '0')}</p><h1>${r.total.toLocaleString('fr-FR')} <small>pts</small></h1><p class="grade g${grade}">Mention ${grade}</p>
+    setTimeout(() => { manette(false); screen.hidden = false; screen.innerHTML = `<div class="card end"><p class="eyebrow">La nuit du Golem · ${mm} min ${String(ss).padStart(2, '0')}</p><h1>${r.total.toLocaleString('fr-FR')} <small>pts</small></h1><p class="grade g${grade}">Mention ${grade}</p>${suite ? '<button id="suite" class="btn" style="margin:0 0 6px 10px">Ouvrir mon billet étoilé</button>' : ''}
       <table>${r.detail.map((d) => `<tr><td>${d[0]}</td><td>${d[1]}</td><td>${d[2] >= 0 ? '+' : ''}${d[2].toLocaleString('fr-FR')}</td></tr>`).join('')}</table>
-      <p class="lead">Le Golem a pris sa place au bout de la tablée. ${V23 ? 'Les deux derniers éclats sont rapportés' : 'Le dernier éclat est rapporté'}.</p><button id="again" class="btn">Rejouer</button></div>`; $('again').onclick = () => start(); }, film ? 0 : 400);
+      <p class="lead">Le Golem a pris sa place au bout de la tablée. ${V23 ? 'Les deux derniers éclats sont rapportés' : 'Le dernier éclat est rapporté'}.</p>${suite ? '' : '<button id="again" class="btn">Rejouer</button>'}</div>`; if (suite) $('suite').onclick = () => window.parent.postMessage({ type: '30years:suite', game: ID }, '*'); else $('again').onclick = () => start(); }, film ? 0 : 400);
     if (played && !botOn && !film) try { if (window.parent !== window) window.parent.postMessage({ type: '30years:score', game: ID, score: s.score }, '*'); } catch (e) {}
   }
   // ---------- la boucle : pas fixe de 1/120 s, l'image quand le navigateur la demande

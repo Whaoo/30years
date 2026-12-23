@@ -603,7 +603,7 @@ export const CHUTE = frame({
 export const GOLEM = frame({
     id: 'golem', title: 'La nuit du Golem', short: 'Golem', icon: 'gift', unit: 'pts',
     frame: `/jeux/golem.html?id=golem${GRAND_FINAL === 23 ? '&final=23' : ''}`, pitch: 'On ne bat pas le Golem : on lui rend sa chaleur',
-    help: 'ZQSD ou flèches, Espace pour sauter, clic pour lancer, glisser la souris pour tourner la vue. Cherche 4 fagots sous la neige et rallume les braseros, retrouve les 8 lanternes et rapporte-les à la tablée, puis lance une flamme dans chaque fissure quand sa poitrine s’illumine.'
+    help: 'ZQSD ou flèches, Espace pour sauter, clic pour lancer, glisser la souris pour tourner la vue. Cherche 4 fagots sous la neige et rallume les braseros, retrouve les 8 lanternes et rapporte-les à la tablée, puis lance une flamme dans la fissure rose quand elle devient blanche.'
 });
 // Les 18 jeux des portes, dans l'ordre du calendrier
 const BY_ID = {};

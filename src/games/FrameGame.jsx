@@ -7,7 +7,7 @@ import { proposerFantome, retenirFantome } from '../utils/leaderboard';
 // Un jeu à plusieurs classements (Col du Fuji : un par circuit) envoie aussi { type: '30years:circuit', board, label }
 // et ses scores sous « <jeu>-<n> » ; un record peut venir avec son fantôme ({ type: '30years:fantome', game, score, data }),
 // gardé jusqu'à l'envoi du score (src/utils/leaderboard.js). On n'écoute que notre propre cadre, sur la même origine.
-export default function FrameGame({ src, title, gameId, onScore, onStart, onBoard }) {
+export default function FrameGame({ src, title, gameId, onScore, onStart, onBoard, onSuite }) {
     const frame = useRef(null);
 
     useEffect(() => {
@@ -24,13 +24,15 @@ export default function FrameGame({ src, title, gameId, onScore, onStart, onBoar
             }
             // une partie commence (jeux de porte) : elle compte tout de suite comme un essai officiel
             if (d.type === '30years:start' && ok(d.game)) { if (onStart) onStart(); return; }
+            // la première partie finie de « La nuit du Golem » : son bouton de fin ouvre le billet du film final
+            if (d.type === '30years:suite' && ok(d.game)) { if (onSuite) onSuite(); return; }
             if (d.type !== '30years:score' || !ok(d.game)) return;
             const score = Math.round(Number(d.score));
             if (Number.isFinite(score) && score > 0) onScore(score, d.game);
         };
         window.addEventListener('message', onMessage);
         return () => window.removeEventListener('message', onMessage);
-    }, [gameId, onScore, onStart, onBoard]);
+    }, [gameId, onScore, onStart, onBoard, onSuite]);
 
     // le cadre prend le focus pour que le clavier serve tout de suite au jeu
     return <iframe ref={frame} className="frame-game" src={src} title={title} allow="fullscreen" allowFullScreen onLoad={() => frame.current?.focus()} />;

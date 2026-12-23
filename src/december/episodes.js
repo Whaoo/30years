@@ -24,6 +24,13 @@ export function finalEarly(now, q = loadQuest()) {
     const w = q.done[FINAL_DOOR.game], test = typeof __TEST_MODE__ !== 'undefined' && __TEST_MODE__;
     return now >= day(FINAL_DOOR.d) && now < FINAL_DAY && !!w && (test || w.at >= +day(FINAL_DOOR.d));
 }
+// « La nuit du Golem » déjà finie depuis l'ouverture de sa porte, quel que soit le jour
+export function golemFini(q = loadQuest()) {
+    const w = q.done[FINAL_DOOR.game], test = typeof __TEST_MODE__ !== 'undefined' && __TEST_MODE__;
+    return !!w && (test || w.at >= +day(FINAL_DOOR.d));
+}
+// Le film final en avant-première, sans avoir joué (demande du commanditaire, 23/12) : dès l'ouverture de la porte 24, par un bouton de l'accueil
+export const finalSansJouer = (now, q = loadQuest()) => now >= day(FINAL_DOOR.d) && now < FINAL_DAY && !golemFini(q);
 export const episodeOut = (n, now) => n >= 1 && n <= FINAL_EP && (now >= episodeDate(n) || (n === FINAL_EP && finalEarly(now)));
 // l'affiche d'un épisode déjà sorti ; avant l'heure, celle du dernier sorti (en production, le serveur garde les autres : classement/verrou.js)
 export function posterAt(n, now) {

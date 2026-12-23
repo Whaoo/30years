@@ -63,7 +63,7 @@ function Or({ className }) {
     );
 }
 
-export default function BilletEtoile({ gagne, poster, onWatch, onLater }) {
+export default function BilletEtoile({ gagne, sansJouer, poster, onWatch, onLater }) {
     const [image, setImage] = useState(!!poster);
     const [part, setPart] = useState(false);
     const boite = useRef(null), minuterie = useRef(0);
@@ -113,9 +113,9 @@ export default function BilletEtoile({ gagne, poster, onWatch, onLater }) {
             </div>
             <div className="bie__eclair" aria-hidden="true" />
             <div className="bie__texte">
-                <p className="bie__sur">{gagne ? 'Tu as réchauffé le Golem' : 'Joyeux Noël'}</p>
-                <h2 id="bie-titre"><span>Le film <i>final</i></span>{gagne && <> <span>est à toi</span></>}</h2>
-                <p className="bie__mot">Le Père Noël a ouvert le grand livre de décembre. C’est votre histoire qu’il raconte.</p>
+                <p className="bie__sur">{sansJouer ? 'Joyeux Noël, même sans avoir joué' : gagne ? 'Tu as réchauffé le Golem' : 'Joyeux Noël'}</p>
+                <h2 id="bie-titre"><span>Le film <i>final</i></span>{gagne && !sansJouer && <> <span>est à toi</span></>}</h2>
+                <p className="bie__mot">Le Père Noël a ouvert le grand livre de décembre. C’est votre histoire qu’il raconte.{sansJouer && <strong>Je compte sur toi pour faire le dernier jeu !</strong>}</p>
                 <button type="button" className="bie__go" onClick={lancer}>
                     <span>
                         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 4.5v-15L7 9Z" fill="currentColor" /><path d="M15.2 8.6a4.8 4.8 0 0 1 0 6.8M17.9 5.6a9 9 0 0 1 0 12.8" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>

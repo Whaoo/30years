@@ -8,7 +8,7 @@ import GameTiles from './components/GameTiles';
 import GamesList from './components/GamesList';
 import GameModal from './components/GameModal';
 import { ABYSSES, ADVENTURE, ALL_GAMES, CANDLES, CULTURE, DECEMBER_GAMES, FREE_GAMES, GAMES, GEO, MONTS, PAPI, QUIZ, dailyGames, getGame, isUnlocked } from './games';
-import { abandonAll, abandonTry, isCleared, loadQuest, recordTry, rendreParties, shardCount, shardTotal, startTry } from './december/quest';
+import { abandonAll, abandonTry, isCleared, loadQuest, oublieEpisode, recordTry, rendreParties, shardCount, shardTotal, startTry } from './december/quest';
 import { parisDay } from './december/seed';
 import { DOORS as DOORS_BY_EP, FINAL_DAY, FINAL_DOOR, QUEST_UNTIL, currentDoor, day, doorByGame, episodeNumber, isQuestSeason } from './december/calendar';
 import { clearBests, loadBests, saveScore } from './games/scores';
@@ -32,7 +32,7 @@ import { ENVERS_BOARD, ENVERS_FROM, formatTime } from './envers/config';
 import { dismissGamesNews, gamesNewsActive } from './utils/gamesNews';
 import { SONDAGE, resultatDu, resultatVu, sondageAsked, sondageDu } from './utils/sondage';
 import { TEASER, TEASER_DAY, teaserDue, teaserLater, teaserSeen, teaserWindow } from './components/teaserWindow';
-import { FINAL_EP, episodeDate, episodeFilmId, episodeOut, episodePoster, filmEpisode, finalEarly, hasVideo } from './december/episodes';
+import { FINAL_EP, episodeDate, episodeFilmId, episodeOut, episodePoster, filmEpisode, finalEarly, finalSansJouer, golemFini, hasVideo } from './december/episodes';
 
 const HOUR = 3600000;
 
@@ -142,6 +142,8 @@ function App() {
         }
     });
     const promoEp = episodePromo(now);
+    // le billet du film final ouvert par un bouton : 'gagne' (fin de la première partie du Golem) ou 'sansJouer' (accueil, même billet, autre mot)
+    const [billet, setBillet] = useState(null);
     const [sondage, setSondage] = useState(() => (sondageAsked() ? 'resultats' : sondageDu(nowWithOffset()) ? 'question' : resultatDu(nowWithOffset()) ? 'gagnant' : null));
     const fermerSondage = useCallback(() => setSondage((s) => { if (s === 'gagnant') resultatVu(); return null; }), []);
     const showSondage = sondage === 'resultats' || sondage === 'gagnant' || (sondage === 'question' && now < SONDAGE.fin);
@@ -167,6 +169,8 @@ function App() {
     });
     // Numéro d'essai donné aux pages de porte qui en tiennent compte (`withEssai`, ?essai=N : parties finies à cette porte + 1).
     // Figé à l'ouverture du jeu : sinon le cadre se rechargerait dès que le score de la partie est noté.
+    // La première partie du Golem enchaîne sur le billet et le film, sans « Rejouer » (?suite=1) ; figé à l'ouverture, sinon le cadre se rechargerait au score
+    const suiteAtOpen = useMemo(() => { const n = nowWithOffset(); return gameId === FINAL_DOOR.game && n >= day(FINAL_DOOR.d) && n < QUEST_UNTIL && !golemFini(); }, [gameId]);
     const essaiAtOpen = useMemo(() => (gameId ? (loadQuest().tries[gameId] || []).length + 1 : 1), [gameId]);
 
     const [gamesNewsHidden, setGamesNewsHidden] = useState(false);
@@ -310,6 +314,7 @@ function App() {
             // la porte du grand final gagnée : le film final est débloqué tout de suite (son annonce s'ouvre en fermant le jeu)
             if (first && p === FINAL_DOOR && finalEarly(nowRef.current)) {
                 pendingToast.current = `Porte ${p.d} gagnée : le film final est débloqué ! ${essais}.`;
+                oublieEpisode(FINAL_EP);
                 setPromoHidden(false);
             }
         }
@@ -493,6 +498,7 @@ function App() {
         if (hasVideo(n)) setFilmOpen(episodeFilmId(n));
         else setEpisodeOpen(n);
     };
+    const lancerFinal = () => { setBillet(null); setFilmOpen(episodeFilmId(FINAL_EP)); };
     // « Plus tard » : l'annonce revient le lendemain
     const promoLater = () => {
         try {
@@ -506,14 +512,21 @@ function App() {
     const openEpisodes = episodeOut(1, now) ? () => { setGamesList(false); setEpisodesOpen(true); } : null;
 
     // Les jeux de la quête reçoivent la date (graine du jour) et un retour vers la carte de la quête
+    // fin de la première partie du Golem : le score, puis son bouton ferme le jeu et ouvre le billet du film (un rechargement prévu attend)
+    const onSuite = () => {
+        pendingToast.current = '';
+        reloadPending.current = false;
+        closeGame();
+        setBillet('gagne');
+    };
     const gameProps = (id) => {
         if (id === CANDLES.id) return { people: isToday ? group : [] };
         const g = getGame(id);
         // en mode test, la date simulée suit dans le cadre (le Col du Fuji ouvre ses circuits selon la date)
         if (g?.frame) {
-            const params = [g.withEssai && `essai=${essaiAtOpen}`, DATE_PARAM && `date=${encodeURIComponent(DATE_PARAM)}`].filter(Boolean);
+            const params = [suiteAtOpen && 'suite=1', g.withEssai && `essai=${essaiAtOpen}`, DATE_PARAM && `date=${encodeURIComponent(DATE_PARAM)}`].filter(Boolean);
             const src = params.length ? `${g.frame}${g.frame.includes('?') ? '&' : '?'}${params.join('&')}` : g.frame;
-            return { src, title: g.title, gameId: g.id };
+            return { src, title: g.title, gameId: g.id, onSuite: suiteAtOpen ? onSuite : undefined };
         }
         if (g?.quest) {
             return {
@@ -574,6 +587,7 @@ function App() {
                     onPlay={openGame}
                     onEpisode={openEpisode}
                     onEpisodes={openEpisodes}
+                    onFilmSansJouer={finalSansJouer(now) ? () => setBillet('sansJouer') : null}
                     onQuest={isQuestSeason(now) ? () => setQuestOpen(true) : null}
                     onHistory={historyGames.length ? () => setGamesList(true) : null}
                     onBoards={openBoards ? (jeu) => { setGamesList(false); setBoard({ jeu: jeu && boardGames.some((g) => g.id === jeu) ? jeu : (doorGame || boardGames[0]).id, fin: null }); } : null}
@@ -734,11 +748,16 @@ function App() {
                     {sondage === 'resultats' ? <SondageResultats onClose={fermerSondage} /> : sondage === 'gagnant' ? <VoteGagnant now={now} onClose={fermerSondage} /> : <SondagePopup now={now} onClose={fermerSondage} />}
                 </Suspense>
             )}
-            {showPromo && !gameId && !questOpen && !board && !gamesList && !episodesOpen && (
+            {billet && !gameId && !filmOpen && (
+                <Suspense fallback={null}>
+                    <BilletEtoile gagne={billet === 'gagne'} sansJouer={billet === 'sansJouer'} poster={episodePoster(FINAL_EP)} onWatch={lancerFinal} onLater={() => { if (billet === 'gagne') promoLater(); setBillet(null); }} />
+                </Suspense>
+            )}
+            {showPromo && !billet && !gameId && !questOpen && !board && !gamesList && !episodesOpen && (
                 <Suspense fallback={null}>
                     {/* le film final a sa propre annonce : l'Étoile recollée */}
                     {promoEp.ep === 19 ? (
-                        <BilletEtoile gagne={now < FINAL_DAY} poster={promoEp.poster} onWatch={() => openEpisode(19)} onLater={promoLater} />
+                        <BilletEtoile gagne={now < FINAL_DAY} sansJouer={!golemFini()} poster={promoEp.poster} onWatch={() => openEpisode(19)} onLater={promoLater} />
                     ) : (
                         <FilmPromo promo={promoEp} watchLabel={`Regarder l’épisode ${promoEp.ep}`} onWatch={() => openEpisode(promoEp.ep)} onLater={promoLater} />
                     )}
@@ -755,6 +774,8 @@ function App() {
                         }}
                         // le film final : la plongée sous la banquise, pour qui a les 24 éclats (sinon, combien il en manque)
                         dive={film.final ? { ok: shardCount() >= shardTotal, manque: shardTotal - shardCount() } : null}
+                        // pas encore joué à la porte 24 : la fin du film y invite
+                        dernierJeu={film.final && !golemFini() ? () => { setPromoHidden(true); openGame(FINAL_DOOR.game); } : null}
                         onDive={() => {
                             setFilmOpen(null);
                             setPromoHidden(true);

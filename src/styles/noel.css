@@ -105,6 +105,11 @@
 .noel .noel-talon__go { margin-top: auto; padding-top: clamp(6px, 1.1vh, 10px); display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 14.5px; }
 .noel .noel-talon.is-principal { background: var(--or); }
 .noel .noel-talon.is-principal::after { content: ''; position: absolute; right: 22px; top: 0; width: 16px; height: 34px; background: var(--rouge); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%); }
+/* porte 24 : le film final, même sans avoir joué */
+.noel .noel-avant { margin-top: 12px; padding: 11px 20px; display: inline-flex; align-items: center; gap: 10px; border: 1.5px solid var(--or); border-radius: 999px; background: rgba(8, 15, 42, 0.55); color: #fff; font-size: 15px; text-align: left; transition: transform 0.15s, background 0.15s; }
+.noel .noel-avant b { color: var(--or); }
+.noel .noel-avant svg { flex: none; color: var(--or); }
+.noel .noel-avant:hover { transform: translateY(-2px); background: rgba(8, 15, 42, 0.8); }
 .noel .noel-podium { margin: 0; padding: 0; list-style: none; font-size: 14px; }
 .noel .noel-podium li { display: flex; gap: 8px; padding: 1.5px 0; min-width: 0; }
 .noel .noel-podium li span:first-child { flex: none; width: 14px; font-weight: 700; color: var(--rouge2); }

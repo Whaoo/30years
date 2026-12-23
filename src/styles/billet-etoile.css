@@ -22,6 +22,7 @@
   -webkit-background-clip: text; background-clip: text; filter: drop-shadow(0 2px 0 rgba(6, 44, 78, 0.95)) drop-shadow(0 7px 14px rgba(0, 8, 20, 0.7)); animation: bie-monte 0.5s 1.35s cubic-bezier(0.2, 0.9, 0.3, 1) both; }
 .bie h2 span + span { margin-top: -0.07em; animation-delay: 1.48s; } .bie h2 i { display: block; font-style: normal; }
 .bie__mot { margin: 14px 0 20px; max-width: 24em; font: 600 18px/1.45 'Inter', 'DM Sans', system-ui, sans-serif; color: #dcf1fa; text-wrap: pretty; animation: bie-monte 0.45s 1.6s both; }
+.bie__mot strong { display: block; margin-top: 8px; font-size: 1.12em; color: #ffd978; }
 /* le bouton : un éclat d'or massif */
 .bie .bie__go { padding: 0; border: 0; background: none; color: #0a2540; cursor: pointer; filter: drop-shadow(0 5px 0 #8a5209) drop-shadow(0 12px 18px rgba(0, 0, 0, 0.55)); transition: transform 0.15s; animation: bie-monte 0.45s 1.7s backwards; }
 .bie__go span { display: flex; align-items: center; gap: 14px; padding: 20px 44px 20px 32px; font: 600 30px/1 'Fraunces', Georgia, serif; white-space: nowrap; clip-path: polygon(0 9%, 5% 0, 96% 0, 100% 40%, 96.5% 100%, 7% 100%, 1.2% 88%); background: linear-gradient(100deg, transparent 62%, rgba(255, 255, 255, 0.55) 62.2%, rgba(255, 255, 255, 0.12) 71%, transparent 71.2%), linear-gradient(64deg, rgba(255, 255, 255, 0.4) 14%, transparent 14.2%), linear-gradient(176deg, #fff3bd, #fbd061 42%, #e3a02a 88%); }

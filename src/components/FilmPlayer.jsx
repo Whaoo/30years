@@ -10,7 +10,7 @@ import { nowWithOffset } from '../hooks/useNow';
 // Sur téléphone, un bouton « Plein écran » (en plus de celui de la vidéo), qui passe l'écran en paysage quand c'est possible.
 const clampTime = (v, t) => Math.max(0, Math.min((v.duration || t) - 0.1, t));
 
-export default function FilmPlayer({ film, onClose, onPlay, dive, onDive }) {
+export default function FilmPlayer({ film, onClose, onPlay, dive, onDive, dernierJeu }) {
     const wrapRef = useRef(null);
     const videoRef = useRef(null);
     const hideTimer = useRef(0);
@@ -142,7 +142,13 @@ export default function FilmPlayer({ film, onClose, onPlay, dive, onDive }) {
                     ) : (
                         <p className="cinema__note">Rapporte les 24 éclats pour plonger sous la banquise : il t’en manque {dive.manque}.</p>
                     ))}
-                    {film.final && dive?.ok ? null : film.final || film.teaser || !onPlay ? (
+                    {dernierJeu && (
+                        <button type="button" className="btn btn--primary btn--icon cinema__go" onClick={dernierJeu}>
+                            <Icon name="play" size={20} />
+                            Faire le dernier jeu
+                        </button>
+                    )}
+                    {film.final && (dive?.ok || dernierJeu) ? null : film.final || film.teaser || !onPlay ? (
                         <button type="button" className="btn btn--primary btn--icon cinema__go" onClick={onClose}>
                             <Icon name="close" size={20} />
                             Fermer
