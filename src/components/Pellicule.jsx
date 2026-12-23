@@ -324,6 +324,7 @@ function Une({ j, now, q, today, days, podium, shards, general, onGeneral, onPla
 
     // porte ouverte : aujourd'hui, déjà jouée ou à rattraper
     const live = j.state === 'jour';
+    const filmFinal = p !== FINAL_DOOR ? null : onFilmSansJouer || (days.some((x) => x.final && x.out) ? () => onEpisode(FINAL_EP) : null);
     const game = getGame(p.game);
     const off = officialOf(p.game, q, game?.lowerIsBetter);
     const seen = !!q.eps[j.ep];
@@ -350,7 +351,7 @@ function Une({ j, now, q, today, days, podium, shards, general, onGeneral, onPla
             </Kicker>
             <h1 className="noel-titre">{p.title}</h1>
             <p className="noel-pitch">{p.pitch}</p>
-            <div className="noel-billet">
+            <div className={`noel-billet${filmFinal ? ' a-quatre' : ''}`}>
                 <button type="button" className="noel-talon is-principal" onClick={() => onEpisode(j.ep)}>
                     <span className="noel-talon__cap">Le film</span>
                     <strong>Épisode {j.ep}</strong>
@@ -363,12 +364,18 @@ function Une({ j, now, q, today, days, podium, shards, general, onGeneral, onPla
                     <small>{gameTxt}</small>
                     <span className="noel-talon__go"><Icon name="play" size={13} /> {off.used > 0 ? 'Rejouer' : 'Jouer'}</span>
                 </Talon>
+                {/* le film final, parmi les étiquettes de la porte 24 : récompense de la victoire, ou à voir sans avoir joué (avec le billet étoilé) */}
+                {filmFinal && (
+                    <Talon className="is-final" onClick={filmFinal} cap="Le film final">
+                        <strong>L’Étoile sur le sapin</strong>
+                        {onFilmSansJouer
+                            ? <><span className="noel-spoiler">Attention, spoilers !</span><small>À voir même sans avoir joué.</small></>
+                            : <small>{q.eps[FINAL_EP] ? 'Déjà vu : à revoir quand tu veux.' : j.done ? 'Débloqué par ta victoire.' : 'Toute l’histoire se termine ici.'}</small>}
+                        <span className="noel-talon__go"><Icon name="play" size={13} /> {q.eps[FINAL_EP] ? 'Revoir' : 'Regarder'}</span>
+                    </Talon>
+                )}
                 <PodiumTalon podium={podium} cap={live ? 'Le classement du jour' : 'Le classement'} fmt={fmt} onOpen={onBoards ? () => onBoards(p.game) : null} />
             </div>
-            {onFilmSansJouer && p === FINAL_DOOR && <button type="button" className="noel-avant" onClick={onFilmSansJouer}>
-                <Icon name="film" size={18} />
-                <span><b>Voir le film final</b> sans avoir joué<small>Attention, spoilers !</small></span>
-            </button>}
             <p className="noel-note">
                 {live ? (p.shards ? `Regarde l’épisode, puis à toi de jouer : finir une partie rend ${p.shards > 1 ? 'les éclats' : 'l’éclat'}.` : 'Regarde l’épisode, puis à toi de jouer, juste pour le plaisir.') : `Tout reste jouable jusqu’au 8 janvier.${malus}`}{' '}
                 {p === FINAL_DOOR && days[j.d]?.final && days[j.d].out && <><button type="button" className="noel-lien" onClick={() => onPick(j.d + 1)}>La page du film final ›</button>{' '}</>}
@@ -378,10 +385,10 @@ function Une({ j, now, q, today, days, podium, shards, general, onGeneral, onPla
     );
 }
 
-function Talon({ onClick, cap, children }) {
+function Talon({ onClick, cap, className = '', children }) {
     const Tag = onClick ? 'button' : 'div';
     return (
-        <Tag type={onClick ? 'button' : undefined} className={`noel-talon${onClick ? '' : ' is-inerte'}`} onClick={onClick || undefined}>
+        <Tag type={onClick ? 'button' : undefined} className={`noel-talon${onClick ? '' : ' is-inerte'}${className ? ` ${className}` : ''}`} onClick={onClick || undefined}>
             <span className="noel-talon__cap">{cap}</span>
             {children}
         </Tag>

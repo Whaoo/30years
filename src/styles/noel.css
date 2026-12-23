@@ -106,6 +106,12 @@
 .noel .noel-talon.is-principal { background: var(--or); }
 .noel .noel-talon.is-principal::after { content: ''; position: absolute; right: 22px; top: 0; width: 16px; height: 34px; background: var(--rouge); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%); }
 /* porte 24 : le film final, même sans avoir joué */
+/* porte 24 : quatre étiquettes ; celle du film final reprend la nuit et l'or du billet étoilé */
+.noel .noel-billet.a-quatre { max-width: 980px; grid-template-columns: 1fr 1.25fr 1.1fr 1fr; }
+.noel .noel-talon.is-final { background: linear-gradient(160deg, #1d4f7c, #0f2550 70%); box-shadow: inset 0 0 0 2px var(--or); color: #fff; }
+.noel .noel-talon.is-final .noel-talon__cap, .noel .noel-talon.is-final .noel-talon__go { color: var(--or); }
+.noel .noel-talon.is-final small { color: #d5e2f7; }
+.noel .noel-spoiler { align-self: flex-start; margin: 2px 0; padding: 4px 10px; border-radius: 8px; background: var(--rouge); color: #fff; font: 800 13px/1.3 Inter, system-ui, sans-serif; }
 .noel .noel-avant { margin-top: 12px; padding: 11px 20px; display: inline-flex; align-items: center; gap: 10px; border: 1.5px solid var(--or); border-radius: 999px; background: rgba(8, 15, 42, 0.55); color: #fff; font-size: 15px; text-align: left; transition: transform 0.15s, background 0.15s; }
 .noel .noel-avant b { color: var(--or); }
 .noel .noel-avant small { display: block; margin-top: 2px; font-weight: 700; font-size: 13px; color: #ff9da2; }
@@ -210,6 +216,8 @@
 @media (min-width: 901px) and (max-width: 1200px) {
   .noel .noel-sous { display: none; }
   .noel .noel-billet { grid-template-columns: 1fr 1fr 1fr; }
+  /* pas la place pour quatre : le classement du jour reste dans le jeu et dans le menu */
+  .noel .noel-billet.a-quatre { grid-template-columns: 1fr 1.2fr 1.1fr; } .noel .a-quatre .noel-talon:last-child { display: none; } .noel .a-quatre .noel-talon { padding-left: 14px; padding-right: 14px; }
 }
 
 /* ---------- téléphone et petite tablette : la page défile, la pellicule reste en haut ---------- */
@@ -238,7 +246,7 @@
   .noel .noel-scene { order: 3; flex: none; margin-top: -44px; grid-template-columns: minmax(0, 1fr); gap: 104px; align-items: start; padding: 0 16px 28px; }
   .noel .noel-titre { font-size: clamp(34px, 11vw, 48px); max-width: none; }
   .noel .noel-pitch { font-size: 18px; }
-  .noel .noel-billet { grid-template-columns: minmax(0, 1fr); }
+  .noel .noel-billet, .noel .noel-billet.a-quatre { grid-template-columns: minmax(0, 1fr); }
   .noel .noel-talon { min-height: 0; }
   .noel .noel-carton { width: 100%; max-width: 520px; justify-self: center; }
   .noel .noel-carton__ping { bottom: calc(100% - 22px); }
@@ -256,7 +264,7 @@
   .noel .noel-scene { margin-top: 0; padding-top: 16px; grid-template-columns: minmax(0, 1fr) 290px; gap: 22px; align-items: start; }
   .noel .noel-titre { font-size: 36px; }
   .noel .noel-pitch { font-size: 16px; }
-  .noel .noel-billet { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .noel .noel-billet, .noel .noel-billet.a-quatre { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .noel .noel-carton { margin-top: 74px; }
 }
 @media (max-width: 380px) {

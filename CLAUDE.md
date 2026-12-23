@@ -95,7 +95,7 @@ Ce fichier donne le contexte du projet à Claude Code. Le reste de la doc est da
   à qui a les 24 éclats (`early: finalEarly` sur `ABYSSES`, vu par `isUnlocked`) : le film dit « Dès aujourd'hui ».
   **Première partie du Golem** (demande du commanditaire, 23/12) : l'écran de fin montre le score sans « Rejouer », son bouton « Ouvrir mon billet étoilé »
   (`?suite=1`, message `30years:suite`, `onSuite` dans `App.jsx`) ferme le jeu, ouvre le billet puis le film. Ensuite on rejoue librement, hors classement.
-  **Le film sans avoir joué** (même demande) : dès le 24 à 9 h, bouton « Voir le film final sans avoir joué · Attention, spoilers ! » sur la porte 24 et le 25 (`finalSansJouer`) ;
+  **Le film sans avoir joué** (même demande) : dès le 24 à 9 h, étiquette « Le film final · Attention, spoilers ! » parmi celles sur la porte 24 et le 25 (`finalSansJouer`) ;
   même billet, avec « Je compte sur toi pour faire le dernier jeu ! », et « Faire le dernier jeu » à la fin du film. Gagner ensuite rouvre le billet de victoire.
   Un épisode n'est visible qu'à partir de son jour (9 h, heure de Paris ; `?date=` pour tester) et se revoit ensuite sans limite :
   depuis sa porte (« Revoir l'épisode »), la carte de la quête, ou la liste « Les épisodes » (`EpisodesList.jsx`, avec le teaser en tête :
