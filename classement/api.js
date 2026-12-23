@@ -18,7 +18,7 @@
 //   POST /api/fantome       { jeu, score, data } + jeton → le fantôme du record d'un joueur (Col du Fuji), gardé s'il colle à son record
 //   GET  /api/fantome?jeu=… → le fantôme du meilleur record qui en a un : { pseudo, temps, premier, data }
 
-import { DOORS, MALUS, QUEST_UNTIL, VOTE, YEAR, day } from '../src/december/calendar.js';
+import { DOORS, MALUS, QUEST_UNTIL, RENDUES, VOTE, YEAR, day } from '../src/december/calendar.js';
 
 // Les jeux du site (src/games/index.js) et un score maximal plausible pour chacun (garde-fou contre les envois trafiqués)
 const JEUX = {
@@ -126,12 +126,14 @@ const compte = (o, n, m) => n <= o.essais || (!!o.bonus && m > 0 && n - 1 >= Mat
 // n = son rang d'essai (k, plus les scores arrivés sans aucun départ avant eux : avant le 3/12, ou envoi raté).
 // parti = jour du dernier départ avant ce score (pour une partie commencée le 25 et finie après minuit : voir quete).
 // jeux(a) : condition SQL sur la table d'alias a (jeu et ouverture de la porte) ; bonus(a) : heure des essais bonus.
+// Une partie rendue (RENDUES : plantage) est ignorée : son départ ne prend plus de place.
+const sqlRendues = RENDUES.map((r) => ` AND NOT (d.id = ${Number(r.depart)} AND d.jeu = '${r.jeu}')`).join('');
 function sqlEssais(jeux, bonus = () => "'9999'") {
     return `SELECT e.*, e.k + SUM(CASE WHEN e.k = 0 THEN 1 ELSE 0 END) OVER (PARTITION BY e.jeu, e.joueur ORDER BY e.id ROWS UNBOUNDED PRECEDING) AS n FROM (
         SELECT v.*, SUM(v.dep) OVER w AS k, SUM(v.depb) OVER w AS m, MAX(CASE WHEN v.dep = 1 THEN v.jour END) OVER w AS parti FROM (
             SELECT s.id, s.jeu, s.joueur, s.score, s.jour, s.id * 2 AS cle, 0 AS dep, 0 AS depb FROM scores s WHERE ${jeux('s')}
             UNION ALL
-            SELECT NULL, d.jeu, d.joueur, NULL, d.jour, d.apres * 2 + 1, 1, CASE WHEN d.cree >= ${bonus('d')} THEN 1 ELSE 0 END FROM departs d WHERE ${jeux('d')}
+            SELECT NULL, d.jeu, d.joueur, NULL, d.jour, d.apres * 2 + 1, 1, CASE WHEN d.cree >= ${bonus('d')} THEN 1 ELSE 0 END FROM departs d WHERE ${jeux('d')}${sqlRendues}
         ) v WINDOW w AS (PARTITION BY v.jeu, v.joueur ORDER BY v.cle ROWS UNBOUNDED PRECEDING)
     ) e WHERE e.dep = 0`;
 }

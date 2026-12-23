@@ -693,6 +693,8 @@ Ce fichier donne le contexte du projet à Claude Code. Le reste de la doc est da
   lignes lues, général ~52 000 → ~4 000. Le site garde les départs et les scores qui ne passent pas (`30years:attente`, `viderAttente`
   au chargement et toutes les 2 min, dans l'ordre, 4 jours au plus) et le dit au joueur (« ton score est gardé »).
   Passer le compte Cloudflare en Workers Paid (5 $ par mois) lève la limite en quelques minutes : décision du commanditaire.
+- **Partie rendue** (demande du commanditaire, 23/12 : la partie de Persil avait planté) : `RENDUES` dans `calendar.js` (`pseudo`, `jeu`, `depart` = id de la table
+  `departs` de production) : le serveur ignore ce départ (`sqlRendues`), le navigateur du joueur retire la partie abandonnée au chargement (`rendreParties`).
 - `GET /api/quete` : classement de la quête (points de place cumulés sur les portes ouvertes : round(100 × (N − place + 1) / N)).
   **Malus des rattrapages** (demande du commanditaire, 22/12 : « si on joue après le 25 […] 80 % des points ») : `MALUS` dans `calendar.js`
   (`depuis` = 26 décembre, heure de Paris, une seule date pour toutes les portes, jamais le jour de la porte ; `part` = 0,8 ; 1 = pas de malus,
