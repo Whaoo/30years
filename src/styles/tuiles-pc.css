@@ -46,3 +46,19 @@
   .noel .noel-sapin { width: 88px; height: 110px; right: 0; }
   .noel .noel-billet .is-jeu .noel-manette { width: 92px; height: 62px; }
 }
+/* toutes les autres portes, rangées comme celle du 24 (demande du commanditaire, 24/12) : l'épisode au-dessus du jeu, le classement en grand à côté */
+@media (min-width: 901px) {
+  .noel .noel-billet.a-porte { max-width: 760px; grid-template: 'e c' auto 'g c' 1fr / 1fr 1.08fr; gap: 10px; }
+  .noel .a-porte .is-principal { grid-area: e; min-height: clamp(84px, 12.6vh, 112px); } .noel .a-porte .is-jeu { grid-area: g; } .noel .a-porte .is-classement { grid-area: c; padding-left: 22px; padding-right: 22px; }
+  .noel .noel-billet.a-porte .is-classement .noel-talon__go { left: auto; right: 22px; top: clamp(12px, 1.8vh, 16px); font-size: 12.5px; line-height: inherit; }
+  .noel .noel-billet.a-porte .noel-podium { gap: 10px; }
+  .noel .noel-billet.a-porte .noel-podium li span:nth-child(2) { font-size: 16px; } .noel .noel-billet.a-porte .noel-podium li span:last-child { font-size: 13px; }
+  .noel .noel-billet.a-porte .noel-podium li span:first-child { height: 44px; border-radius: 14px 14px 0 0; font-size: 24px; }
+  .noel .noel-billet.a-porte .noel-podium li:nth-child(1) span:first-child { height: 112px; font-size: 40px; } .noel .noel-billet.a-porte .noel-podium li:nth-child(2) span:first-child { height: 76px; font-size: 30px; }
+}
+@media (min-width: 901px) and (max-height: 820px) {
+  .noel .noel-une:has(.a-porte) .noel-titre { font-size: clamp(38px, 7.2vh, 56px); max-width: none; }
+  .noel .noel-une:has(.a-porte) .noel-pitch { max-width: 60ch; }
+  .noel .noel-billet.a-porte .noel-podium li:nth-child(1) span:first-child { height: 92px; } .noel .noel-billet.a-porte .noel-podium li:nth-child(2) span:first-child { height: 62px; } .noel .noel-billet.a-porte .noel-podium li:nth-child(3) span:first-child { height: 38px; }
+}
+@media (min-width: 901px) and (max-width: 1200px) { .noel .noel-une:has(.a-porte) .noel-pitch, .noel .a-porte .is-principal small { display: none; } .noel .noel-une:has(.a-porte) .noel-titre { font-size: 40px; } }
