@@ -313,7 +313,7 @@ function Une({ j, now, q, today, days, podium, shards, general, onGeneral, onPla
     if (j.state === 'ferme') {
         return (
             <>
-                <Kicker><span>{date}</span><span>Épisode {j.ep}</span><span>{p.kind}</span></Kicker>
+                <Kicker><span>{date}</span>{p === FINAL_DOOR ? <span>Épisodes {j.ep} et {FINAL_EP} finaux</span> : <><span>Épisode {j.ep}</span><span>{p.kind}</span></>}</Kicker>
                 <h1 className="noel-titre">Prochainement</h1>
                 <p className="noel-pitch">Le titre et l’épisode se dévoilent {j.time === 'jour' ? 'aujourd’hui' : date} à 9 h, heure de Paris. {!p.shards ? 'Un jeu bonus, hors classement général.' : p.shards > 1 ? `${p.shards} éclats à rapporter.` : 'Un éclat à rapporter.'}</p>
                 <p className="noel-note">{p.kind} · {essaisTexte(p)} · {island}</p>
@@ -346,7 +346,7 @@ function Une({ j, now, q, today, days, podium, shards, general, onGeneral, onPla
             <Kicker>
                 {live ? <span className="is-live">À l’affiche aujourd’hui</span> : j.state === 'rattraper' ? <span className="is-rat">À rattraper</span> : <span>{!p.shards ? 'Jeu bonus' : p.shards > 1 ? 'Éclats rapportés' : 'Éclat rapporté'}</span>}
                 <span>{date}</span>
-                <span>Épisode {j.ep} sur {FINAL_EP}</span>
+                <span>{p === FINAL_DOOR ? `Épisodes ${j.ep} et ${FINAL_EP} finaux` : `Épisode ${j.ep} sur ${FINAL_EP}`}</span>
                 {island && <span>{island}</span>}
             </Kicker>
             <h1 className="noel-titre">{p.title}</h1>
