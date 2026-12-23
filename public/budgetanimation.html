@@ -86,7 +86,8 @@ h1 { margin: 0; font: 600 clamp(30px, 3vw, 44px)/1.1 var(--titre); }
 .films { display: flex; gap: 12px; margin: 0; padding: 0; list-style: none; }
 .film { display: block; width: clamp(150px, 13vw, 200px); padding: 0; border: 0; background: none; color: var(--gris); font: 600 14px/1.3 var(--texte); text-align: left; cursor: pointer; }
 .film span { display: block; aspect-ratio: 16 / 9; margin-bottom: 7px; border-radius: 10px; overflow: hidden; border: 3px solid transparent; background: var(--nuit); transition: border-color 0.2s; }
-.film img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 6px; }
+.film span { position: relative; }
+.film img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 6px; }
 .film:hover { color: var(--blanc); }
 .film:hover span { border-color: var(--bord); }
 .film[aria-current="true"] { color: var(--or); }
@@ -98,7 +99,7 @@ h1 { margin: 0; font: 600 clamp(30px, 3vw, 44px)/1.1 var(--titre); }
   .lancer:focus-visible { border-radius: 0; }
   .texte { grid-template-columns: minmax(0, 1fr); padding: 22px var(--pad) max(24px, env(safe-area-inset-bottom)); }
   .texte .bouton { width: 100%; }
-  .films li { flex: 1 1 0; }
+  .films li { flex: 1 1 0; min-width: 0; }
   .film { width: 100%; }
 }
 /* téléphone couché : le film prend tout l'écran, le texte est dessous */
