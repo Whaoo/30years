@@ -116,17 +116,8 @@
     base.addEventListener('pointermove', move); const up = (e) => { if (e.pointerId !== id) return; id = null; stick = { x: 0, y: 0 }; knob.style.transform = ''; }; base.addEventListener('pointerup', up); base.addEventListener('pointercancel', up);
     document.getElementById('bJump').addEventListener('pointerdown', (e) => { e.preventDefault(); edge.jump = true; audioOn(); });
     document.getElementById('bThrow').addEventListener('pointerdown', (e) => { e.preventDefault(); edge.throw = true; audioOn(); }); }
-  // ---------- sons (Web Audio, rien à télécharger sauf le grondement du Golem)
-  let AC = null, master, windG, fireG, golemBuf = null;
-  function audioOn() { if (AC || film) return; try { AC = new (window.AudioContext || window.webkitAudioContext)(); master = AC.createGain(); master.gain.value = 0.7; master.connect(AC.destination);
-      const nb = AC.createBuffer(1, AC.sampleRate * 2, AC.sampleRate), d = nb.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; AC.noise = nb;
-      const loop = (freq, q) => { const src = AC.createBufferSource(); src.buffer = nb; src.loop = true; const f = AC.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = q; const g = AC.createGain(); g.gain.value = 0; src.connect(f); f.connect(g); g.connect(master); src.start(); return g; };
-      windG = loop(420, 0.6); fireG = loop(2600, 0.4);
-      fetch('golem-js/golem.mp3').then((r) => r.arrayBuffer()).then((b) => AC.decodeAudioData(b)).then((b) => { golemBuf = b; }).catch(() => {}); } catch (e) { AC = null; } }
-  function noiseHit(dur, f0, f1, gain, type = 'lowpass') { if (!AC || gain < 0.004) return; const s0 = AC.createBufferSource(); s0.buffer = AC.noise; const f = AC.createBiquadFilter(); f.type = type; f.frequency.setValueAtTime(f0, AC.currentTime); f.frequency.exponentialRampToValueAtTime(Math.max(30, f1), AC.currentTime + dur); const g = AC.createGain(); g.gain.setValueAtTime(gain, AC.currentTime); g.gain.exponentialRampToValueAtTime(0.001, AC.currentTime + dur); s0.connect(f); f.connect(g); g.connect(master); s0.start(); s0.stop(AC.currentTime + dur); }
-  function tone(freq, dur, gain, type = 'sine', when = 0) { if (!AC || gain < 0.002) return; const o = AC.createOscillator(), g = AC.createGain(), t0 = AC.currentTime + when; o.type = type; o.frequency.value = freq; g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(gain, t0 + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur); o.connect(g); g.connect(master); o.start(t0); o.stop(t0 + dur + 0.05); }
-  const chime = (notes, gap = 0.09, g = 0.12) => notes.forEach((n, i) => { tone(n, 1.1, g, 'triangle', i * gap); tone(n * 2, 0.6, g * 0.3, 'sine', i * gap); });
-  function roar(gain = 0.9, at = 0) { if (!AC || !golemBuf) { noiseHit(1.8, 300, 60, 0.6); return; } const src = AC.createBufferSource(); src.buffer = golemBuf; const g = AC.createGain(); g.gain.value = gain; src.connect(g); g.connect(master); src.start(AC.currentTime, at, 4.5); g.gain.setValueAtTime(gain, AC.currentTime + 3.5); g.gain.linearRampToValueAtTime(0, AC.currentTime + 4.5); }
+  // ---------- sons : voir g5-son.js
+  const Son = GolemSon({ C, cam, T, film }), audioOn = () => Son.on();
   // ---------- la petite carte : les lieux, les murs, Flocon, le Golem, et combien de choses restent à trouver dans chaque lieu
   const $ = (id) => document.getElementById(id), carte = $('carte'), CX = 264, KM = (CX / 2 - 10) / 37, mx = (x) => CX / 2 + x * KM; carte.width = carte.height = CX; const cg = carte.getContext('2d', { willReadFrequently: true }), fond = document.createElement('canvas'); fond.width = fond.height = CX;
   { const g = fond.getContext('2d'); g.fillStyle = 'rgba(7,14,30,.74)'; g.beginPath(); g.arc(CX / 2, CX / 2, CX / 2 - 2, 0, 7); g.fill(); g.lineCap = 'round'; g.strokeStyle = '#8fb6e6'; g.lineWidth = 5; g.beginPath(); g.arc(CX / 2, CX / 2, 36.6 * KM, Math.PI / 2 + 0.12, Math.PI / 2 - 0.12 + 2 * Math.PI); g.stroke(); g.lineWidth = 4;
@@ -171,41 +162,41 @@
   }
   function onEvents() {
     for (const e of s.events) {
-      Monde.onEvent(W, s, e); const pres = e.d === undefined ? 1 : Math.max(0.08, 1 - e.d / 36);
+      Monde.onEvent(W, s, e); Son.ev(e, s);
       switch (e.type) {
         case 'phase': if (ACTS[e.phase]) bigTitle(ACTS[e.phase][0], ACTS[e.phase][1], e.phase === 'acte1' ? 'Trouve 4 fagots sous la neige, rallume les 4 braseros' : e.phase === 'acte2' ? `Le vent a emporté les ${C.LANTERNS} lanternes : rapporte-les à la tablée` : 'Rends sa chaleur à chaque fissure'); break;
-        case 'roar': roar(0.9, e.t > 6 ? 6 : 0); break;
-        case 'lieu': if (e.neuf) { toast(G.LIEUX[e.i]); chime([523, 784], 0.12, 0.05); } break;
-        case 'windup': if (e.kind === 'stomp') noiseHit(0.9, 120, 60, 0.25); else tone(110, 0.5, 0.06, 'sawtooth'); break;
-        case 'pas': noiseHit(0.55, 220, 40, 0.75 * pres * pres); tone(42, 0.35, 0.28 * pres * pres); break;
-        case 'fist': noiseHit(0.8, 900, 50, 0.9 * pres); tone(45, 0.6, 0.4 * pres); break;
-        case 'stomp': case 'genou': noiseHit(1.1, 700, 40, 1.0 * pres); tone(38, 0.9, 0.5 * pres); break;
-        case 'ice': noiseHit(0.35, 6000, 1500, 0.25, 'highpass'); tone(1900 + Math.random() * 900, 0.25, 0.05, 'triangle'); break;
-        case 'jump': tone(520, 0.12, 0.05, 'sine'); break;
-        case 'dodge': tone(880, 0.15, 0.04, 'triangle'); break;
-        case 'hit': noiseHit(0.3, 900, 200, 0.4); tone(180, 0.25, 0.1, 'square'); break;
-        case 'cold': toast('Brr… Flocon a trop froid : il se réchauffe, ça coûte des points.', 'cold'); chime([392, 330, 262], 0.12, 0.08); break;
-        case 'tas': noiseHit(0.35, 2400, 500, 0.3, 'bandpass'); if (e.quoi === 'bois') toast('Un fagot !', 'gold'); if (e.quoi === 'caillou') toast('Un caillou grognon ! Endors-le d’une boule de neige.', 'cold'); break;
-        case 'pail': tone(880 * Math.pow(2, [0, 2, 4, 7, 9][e.n % 5] / 12), 0.7, 0.09, 'triangle'); tone(1760 * Math.pow(2, [0, 2, 4, 7, 9][e.n % 5] / 12), 0.4, 0.03); if (e.n === C.PAILLETTES) toast('Les 24 paillettes de l’Étoile !', 'gold'); break;
-        case 'bois': chime([440, 554], 0.07, 0.08); break;
-        case 'grav': { conteT = 6; const g = $('gravure').getContext('2d', { willReadFrequently: true }); g.clearRect(0, 0, 384, 512); g.drawImage(Monde.GRAV[(e.n - 1) % 4].image, 0, 0); $('conteT').textContent = e.txt; $('conteN').textContent = `Gravure ${e.n} / ${C.GRAVURES}`; conte.classList.add('on'); chime([392, 494, 587, 740], 0.16, 0.09); break; }
-        case 'brazLit': { const n = s.stats.braz; toast(n < 4 ? `Brasero rallumé · ${n} / 4` : 'Les quatre braseros brûlent !', 'gold'); chime([523, 659, 784]); break; }
-        case 'souffle': noiseHit(3.2, 900, 200, 0.8, 'bandpass'); break;
-        case 'pick': chime([660, 880], 0.06, 0.07); if (e.n === C.MAXL) toast('Trois lanternes : c’est tout ce que Flocon peut porter.'); break;
+        case 'roar': break;
+        case 'lieu': if (e.neuf) { toast(G.LIEUX[e.i]); } break;
+        case 'windup': break;
+        case 'pas': break;
+        case 'fist': break;
+        case 'stomp': case 'genou': break;
+        case 'ice': break;
+        case 'jump': break;
+        case 'dodge': break;
+        case 'hit': break;
+        case 'cold': toast('Brr… Flocon a trop froid : il se réchauffe, ça coûte des points.', 'cold'); break;
+        case 'tas': if (e.quoi === 'bois') toast('Un fagot !', 'gold'); if (e.quoi === 'caillou') toast('Un caillou grognon ! Endors-le d’une boule de neige.', 'cold'); break;
+        case 'pail': if (e.n === C.PAILLETTES) toast('Les 24 paillettes de l’Étoile !', 'gold'); break;
+        case 'bois': break;
+        case 'grav': { conteT = 6; const g = $('gravure').getContext('2d', { willReadFrequently: true }); g.clearRect(0, 0, 384, 512); g.drawImage(Monde.GRAV[(e.n - 1) % 4].image, 0, 0); $('conteT').textContent = e.txt; $('conteN').textContent = `Gravure ${e.n} / ${C.GRAVURES}`; conte.classList.add('on'); break; }
+        case 'brazLit': { const n = s.stats.braz; toast(n < 4 ? `Brasero rallumé · ${n} / 4` : 'Les quatre braseros brûlent !', 'gold'); break; }
+        case 'souffle': break;
+        case 'pick': if (e.n === C.MAXL) toast('Trois lanternes : c’est tout ce que Flocon peut porter.'); break;
         case 'drop': toast(e.bois ? 'Le fagot est tombé !' : e.n > 1 ? 'Les lanternes sont tombées !' : 'La lanterne est tombée !', 'cold'); break;
-        case 'place': toast(`Lanterne rapportée · ${e.slot + 1} / ${C.LANTERNS}`, 'gold'); chime([587, 740, 880, 1175], 0.07); break;
+        case 'place': toast(`Lanterne rapportée · ${e.slot + 1} / ${C.LANTERNS}`, 'gold'); break;
         case 'gustWarn': toast('Rafale ! Vite, un abri.', 'cold'); break;
-        case 'peb': tone(160, 0.3, 0.06, 'sawtooth'); break;
-        case 'plouf': noiseHit(0.15, 1800, 500, 0.12, 'bandpass'); break;
-        case 'sleep': chime([784, 659], 0.1, 0.06); break;
-        case 'tired': chime([392, 494, 587], 0.15); break;
-        case 'flame': chime([988], 0.05, 0.05); break;
-        case 'throw': noiseHit(0.2, 2000, 600, 0.08, 'bandpass'); break;
-        case 'crackLit': toast(`Fissure rallumée · ${s.cracks.i} / ${C.CRACKS}`, 'gold'); chime([523, 659, 784, 1047], 0.08, 0.14); break;
-        case 'miss': toast(e.wrong ? 'Pas en face de la fissure !' : e.early ? 'Trop tôt : attends que sa poitrine s’illumine.' : 'Trop tard : il a déjà soufflé.', 'cold'); tone(150, 0.4, 0.08, 'sawtooth'); break;
+        case 'peb': break;
+        case 'plouf': break;
+        case 'sleep': break;
+        case 'tired': break;
+        case 'flame': break;
+        case 'throw': break;
+        case 'crackLit': toast(`Fissure rallumée · ${s.cracks.i} / ${C.CRACKS}`, 'gold'); break;
+        case 'miss': toast(e.wrong ? 'Pas en face de la fissure !' : e.early ? 'Trop tôt : attends que sa poitrine s’illumine.' : 'Trop tard : il a déjà soufflé.', 'cold'); break;
         case 'noflame': toast('Il te faut une flamme : passe à un brasero.'); break;
-        case 'win': bigTitle('Joyeux Noël', V23 ? 'Les deux derniers éclats' : 'Le dernier éclat', 'Ses yeux deviennent dorés…'); chime([523, 659, 784, 1047, 1319], 0.18, 0.16); break;
-        case 'tablee': bigTitle('', 'Une place à table', s.stats.grav === C.GRAVURES ? 'Cette fois, quelqu’un lui en avait gardé une.' : ''); chime([659, 784, 988, 1319], 0.22, 0.12); break;
+        case 'win': bigTitle('Joyeux Noël', V23 ? 'Les deux derniers éclats' : 'Le dernier éclat', 'Ses yeux deviennent dorés…'); break;
+        case 'tablee': bigTitle('', 'Une place à table', s.stats.grav === C.GRAVURES ? 'Cette fois, quelqu’un lui en avait gardé une.' : ''); break;
         case 'over': showEnd(); break;
       }
     }
@@ -220,15 +211,18 @@
     <li><b>La tempête</b> Le vent disperse les 8 lanternes dans tout le fort&nbsp;: retrouve-les, rapporte-les à la tablée.</li>
     <li><b>Le cœur</b> Prends une flamme, mets-toi face à la fissure rose, et lance quand sa poitrine s'illumine.</li></ol>
     <p class="keys">Sors des cercles dorés, saute les ondes. Les étincelles montrent le chemin. En bonus&nbsp;: 24 paillettes et 4 gravures.</p>
-    <p class="keys">${mobile ? 'Manette à gauche · <b>Sauter</b> et <b>Lancer</b> à droite · <b>glisse le doigt</b> pour tourner la vue' : '<b>ZQSD</b> ou flèches · <b>Espace</b> sauter · <b>clic</b> lancer · <b>glisser la souris</b> tourner la vue · <b>P</b> pause'}</p>
+    <p class="keys">${mobile ? 'Manette à gauche · <b>Sauter</b> et <b>Lancer</b> à droite · <b>glisse le doigt</b> pour tourner la vue' : '<b>ZQSD</b> ou flèches · <b>Espace</b> sauter · <b>clic</b> lancer · <b>glisser la souris</b> tourner la vue · <b>P</b> pause · <b>M</b> son'}</p>
     <button id="go" class="btn" disabled>Le fort se prépare…</button><p class="small">5 à 6 minutes. Jamais de fin brutale&nbsp;: un coup de froid coûte des points, la partie va toujours au bout.</p></div>`;
-    $('go').onclick = () => { audioOn(); start(); }; if (pret) { $('go').disabled = false; $('go').textContent = 'Commencer'; } }
+    $('go').onclick = () => { audioOn(); start(); Son.depart(); }; if (pret) { $('go').disabled = false; $('go').textContent = 'Commencer'; } }
   function start(opts = {}) {
     s = G.create(DAY); screen.hidden = true; if (mobile) pad.hidden = false; mode = 'jeu'; paused = false; haut = 0; played = !opts.bot; menuT = 0; finCam = null; toasts.length = 0; toastT = conteT = 0; conte.classList.remove('on'); W.yaw0 = undefined; W.temp = 0; W.tasK.fill(1); W.traces.forEach((q) => { q.m.visible = false; }); laisse.a = Math.PI / 2; laisse.x = s.p.x; laisse.z = s.p.z + 7; laisse.tour = 0;
     if (!opts.bot && !film) try { if (window.parent !== window) window.parent.postMessage({ type: '30years:start', game: ID }, '*'); } catch (e) {}
   }
+  // couper le son : bouton sous la carte, ou touche M ; le choix est gardé
+  const sonB = $('sonB'), sonVue = () => { sonB.classList.toggle('muet', Son.muet); sonB.setAttribute('aria-label', Son.muet ? 'Remettre le son (M)' : 'Couper le son (M)'); sonB.title = sonB.getAttribute('aria-label'); }; sonVue();
+  sonB.onclick = (e) => { audioOn(); Son.basculer(); sonVue(); sonB.blur(); }; addEventListener('keydown', (e) => { if (!e.repeat && e.key.toLowerCase() === 'm') { Son.basculer(); sonVue(); } });
   const manette = (v) => { if (mobile) pad.hidden = !v; };
-  function togglePause() { if (mode !== 'jeu' || s.over) return; paused = !paused; screen.hidden = !paused; if (paused) { screen.innerHTML = `<div class="card small-card"><h2>Pause</h2><button id="resume" class="btn">Reprendre</button></div>`; $('resume').onclick = togglePause; } }
+  function togglePause() { if (mode !== 'jeu' || s.over) return; paused = !paused; Son.pause(paused); screen.hidden = !paused; if (paused) { screen.innerHTML = `<div class="card small-card"><h2>Pause</h2><button id="resume" class="btn">Reprendre</button></div>`; $('resume').onclick = togglePause; } }
   // première partie finie dans le site (?suite=1) : pas de « Rejouer », le bouton mène au billet du film final (src/App.jsx, onSuite)
   const SUITE = QS.get('suite') === '1' && window.parent !== window;
   function showEnd() {
@@ -236,7 +230,7 @@
     const r = { total: s.score, detail: s.detail }, grade = s.grade, mm = Math.floor(s.stats.playT / 60), ss = Math.floor(s.stats.playT % 60);
     setTimeout(() => { manette(false); screen.hidden = false; screen.innerHTML = `<div class="card end"><p class="eyebrow">La nuit du Golem · ${mm} min ${String(ss).padStart(2, '0')}</p><h1>${r.total.toLocaleString('fr-FR')} <small>pts</small></h1><p class="grade g${grade}">Mention ${grade}</p>${suite ? '<button id="suite" class="btn" style="margin:0 0 6px 10px">Ouvrir mon billet étoilé</button>' : ''}
       <table>${r.detail.map((d) => `<tr><td>${d[0]}</td><td>${d[1]}</td><td>${d[2] >= 0 ? '+' : ''}${d[2].toLocaleString('fr-FR')}</td></tr>`).join('')}</table>
-      <p class="lead">Le Golem a pris sa place au bout de la tablée. ${V23 ? 'Les deux derniers éclats sont rapportés' : 'Le dernier éclat est rapporté'}.</p>${suite ? '' : '<button id="again" class="btn">Rejouer</button>'}</div>`; if (suite) $('suite').onclick = () => window.parent.postMessage({ type: '30years:suite', game: ID }, '*'); else $('again').onclick = () => start(); }, film ? 0 : 400);
+      <p class="lead">Le Golem a pris sa place au bout de la tablée. ${V23 ? 'Les deux derniers éclats sont rapportés' : 'Le dernier éclat est rapporté'}.</p>${suite ? '' : '<button id="again" class="btn">Rejouer</button>'}</div>`; if (suite) $('suite').onclick = () => window.parent.postMessage({ type: '30years:suite', game: ID }, '*'); else $('again').onclick = () => { start(); Son.depart(); }; }, film ? 0 : 400);
     if (played && !botOn && !film) try { if (window.parent !== window) window.parent.postMessage({ type: '30years:score', game: ID, score: s.score }, '*'); } catch (e) {}
   }
   // ---------- la boucle : pas fixe de 1/120 s, l'image quand le navigateur la demande
@@ -248,7 +242,7 @@
   }
   function render(dt) { Monde.sync(W, s, mode === 'jeu' ? dt : dt * 0.3); placeCamera(dt, mode === 'menu' ? 'menu' : 'jeu'); dessine(dt); }
   function dessine(dt) { Monde.vue(W, s, montre, foyer); hudUpdate(); toastTick(dt); const nr = noir();
-    if (AC) { const on = s.gust && s.gust.on > 0; windG.gain.value = lerp(windG.gain.value, s.phase === 'acte2' ? (on ? 0.5 : 0.12) : 0.05, 0.05); let fd = 1e9; s.L.braz.forEach((b, i) => { if (s.braz[i].lit) fd = Math.min(fd, Math.hypot(b.x - s.p.x, b.z - s.p.z)); }); fireG.gain.value = lerp(fireG.gain.value, fd < 1e8 ? 0.18 / (1 + fd * 0.3) : 0, 0.1); }
+    if (dt) Son.image(s, dt, mode === 'jeu');
     if (Q.post) { postM.uniforms.t.value = W.t; postM.uniforms.fade.value = (mode === 'menu' ? 0.85 : 1) * (1 - nr); R.setRenderTarget(rt); R.render(scene, cam); R.setRenderTarget(null); R.render(postS, oc); } else { $('noir').style.opacity = nr; R.render(scene, cam); } }
   // si l'ordinateur peine : moins de pixels (jamais pendant un film)
   function adapt(dt) { if (film || QS.get('q')) return; perf.push(dt); if (perf.length < 90) return; const m = perf.sort((a, b) => a - b)[45]; perf = [];
@@ -273,7 +267,7 @@
   // ---------- console (essais, robot, film de l'épisode 18)
   // golem.step(n) avance de n pas de 1/120 s, partie figée ; avec ?film, la caméra glisse comme en jeu (sinon elle se place d'un coup)
   window.golem = {
-    get s() { return s; }, W, Q, DAY, laisse, state: () => ({ phase: s.phase, t: +s.t.toFixed(2), warm: Math.round(s.p.warm), braz: s.stats.braz, lant: s.lant.placed, porte: s.p.lan.length, cracks: s.cracks.i, pail: s.stats.pail, grav: s.stats.grav, lieu: G.LIEUX[s.p.lieu], score: G.scoreOf(s).total, stats: s.stats }),
+    get s() { return s; }, W, Q, Son, DAY, laisse, state: () => ({ phase: s.phase, t: +s.t.toFixed(2), warm: Math.round(s.p.warm), braz: s.stats.braz, lant: s.lant.placed, porte: s.p.lan.length, cracks: s.cracks.i, pail: s.stats.pail, grav: s.stats.grav, lieu: G.LIEUX[s.p.lieu], score: G.scoreOf(s).total, stats: s.stats }),
     start: () => start(), bot(o = {}) { start({ bot: true }); botOn = Bot.make(G, o.profile || 'expert', o.seed || 1); if (!o.live) { let n = 0; while (!s.over && n < 120 * 900) { G.step(s, botOn.decide(s)); s.events.length = 0; n++; } const r = { score: s.score, grade: s.grade, time: +s.stats.playT.toFixed(1) }; botOn = null; return r; } return 'robot en jeu'; },
     stop() { botOn = null; },
     acte(n) { start({ bot: true }); botOn = null; const b = Bot.make(G, 'expert', 1), ph = n >= 3 ? 'acte3' : n >= 2 ? 'acte2' : 'acte1'; while (s.phase !== ph && s.t < 900) { G.step(s, b.decide(s)); s.events.length = 0; } this.settle(2); return s.phase; },
