@@ -116,6 +116,17 @@ export default function Penguin({
                     <circle cx="50" cy="-13" r="3.5" fill="#ffd84a" />
                 </g>
             )}
+            {/* masque et tuba : la plongée sous la banquise */}
+            {hat === 'plongeur' && (
+                <g>
+                    <path d="M77 40C88 40 89 32 89 22V-7" fill="none" stroke="#ff7a3d" strokeWidth="6" strokeLinecap="round" />
+                    <path d="M89 -1V-8" fill="none" stroke="#ffd36e" strokeWidth="6" strokeLinecap="round" />
+                    <path d="M19 27H81" stroke="#0b1024" strokeWidth="5" />
+                    <rect x="26" y="15" width="48" height="25" rx="11.5" fill="#8fe3ff" fillOpacity=".3" stroke="#ffd36e" strokeWidth="4" />
+                    <path d="M33 23Q36 19 42 19" fill="none" stroke="#fff" strokeOpacity=".85" strokeWidth="2.4" strokeLinecap="round" />
+                    <circle className="peng__bulle" cx="94" cy="-9" r="2.4" fill="#bff0ff" />
+                </g>
+            )}
             {star && SPARKLES.map((sp, i) => (
                 <g key={i} transform={`translate(${sp.x} ${sp.y}) scale(${sp.s})`}>
                     <path className="peng__sparkle" d={STAR_PATH} fill="#ffe27a" style={{ animationDelay: sp.delay }} />

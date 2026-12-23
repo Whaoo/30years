@@ -133,6 +133,8 @@
 }
 .noel .noel-carton::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 9px; border-radius: 24px 24px 0 0; background: repeating-linear-gradient(115deg, var(--rouge) 0 14px, var(--rouge2) 14px 28px); }
 .noel .noel-carton__ping { position: absolute; right: 18px; bottom: calc(100% - 20px); line-height: 0; }
+.noel .noel-carton__plonger { position: absolute; right: 100%; top: 38%; margin-right: 6px; padding: 7px 14px; border-radius: 99px; background: #ffd36e; color: #2a1c05; font: 700 13px/1 Inter, sans-serif; white-space: nowrap; box-shadow: 0 6px 16px rgba(4, 8, 24, .4); }
+.noel .is-plongeur:hover .noel-carton__plonger { background: #ffe19a; }
 .noel .noel-carton__bulle { position: absolute; right: 100%; top: 4px; margin-right: 4px; white-space: nowrap; font-size: 13px; padding: 6px 12px; border-radius: 14px; }
 .noel .noel-carton__cap { font-weight: 600; font-size: 13.5px; color: var(--or); }
 .noel .noel-carton__nom { margin: 8px 0 4px; font-family: var(--titre); font-weight: 600; font-size: clamp(36px, 5.1vh, 46px); line-height: 1; letter-spacing: -0.02em; overflow-wrap: anywhere; }
