@@ -369,7 +369,7 @@ function Une({ j, now, q, today, days, podium, shards, general, onGeneral, onPla
                     <Talon className="is-final" onClick={filmFinal} cap="Le film final">
                         <strong>L’Étoile sur le sapin</strong>
                         {onFilmSansJouer
-                            ? <><span className="noel-spoiler">Attention, spoilers !</span><small>À voir même sans avoir joué.</small></>
+                            ? <><span className="noel-spoiler">Attention, spoilers !</span><small>Pas le temps pour le jeu ? Alors clique pour quand même voir la vidéo.</small></>
                             : <small>{q.eps[FINAL_EP] ? 'Déjà vu : à revoir quand tu veux.' : j.done ? 'Débloqué par ta victoire.' : 'Toute l’histoire se termine ici.'}</small>}
                         <span className="noel-talon__go"><Icon name="play" size={13} /> {q.eps[FINAL_EP] ? 'Revoir' : 'Regarder'}</span>
                     </Talon>
