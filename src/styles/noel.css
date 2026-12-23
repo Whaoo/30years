@@ -108,6 +108,7 @@
 /* porte 24 : le film final, même sans avoir joué */
 .noel .noel-avant { margin-top: 12px; padding: 11px 20px; display: inline-flex; align-items: center; gap: 10px; border: 1.5px solid var(--or); border-radius: 999px; background: rgba(8, 15, 42, 0.55); color: #fff; font-size: 15px; text-align: left; transition: transform 0.15s, background 0.15s; }
 .noel .noel-avant b { color: var(--or); }
+.noel .noel-avant small { display: block; margin-top: 2px; font-weight: 700; font-size: 13px; color: #ff9da2; }
 .noel .noel-avant svg { flex: none; color: var(--or); }
 .noel .noel-avant:hover { transform: translateY(-2px); background: rgba(8, 15, 42, 0.8); }
 .noel .noel-podium { margin: 0; padding: 0; list-style: none; font-size: 14px; }
@@ -170,6 +171,8 @@
 .noel .noel-img.is-jour { flex-basis: 190px; border-color: var(--or); box-shadow: 0 0 30px rgba(255, 211, 110, 0.4); }
 .noel .noel-img.is-jour img { opacity: 1; }
 .noel .noel-img.is-jour.is-ferme .noel-img__t b { color: var(--or); }
+/* « 24 & 25 » : une seule grande case */
+.noel .noel-img.is-duo { flex-basis: 250px; } .noel .noel-img.is-duo::after { background: linear-gradient(180deg, rgba(8, 15, 42, 0.82), rgba(8, 15, 42, 0.25) 46%, rgba(8, 15, 42, 0.88) 66%, rgba(8, 15, 42, 0.96)); }
 .noel .noel-img.is-vide { flex-basis: 58px; background: rgba(255, 255, 255, 0.05); }
 .noel .noel-img.is-vide::after { display: none; }
 .noel .noel-img.is-vide .noel-img__n { left: 0; right: 0; top: calc(var(--h) / 2 - 22px); text-align: center; font-size: 20px; color: #6f7aa6; }
@@ -224,6 +227,7 @@
   .noel .noel-legende { display: none; }
   .noel .noel-img { --h: 92px; flex-basis: 120px; }
   .noel .noel-img.is-jour { flex-basis: 144px; }
+  .noel .noel-img.is-duo { flex-basis: 216px; }
   .noel .noel-img.is-vide { flex-basis: 46px; }
   .noel .noel-img.is-paquet { flex-basis: 108px; }
   .noel .noel-img.is-paquet .noel-img__t { font-size: 18px; }

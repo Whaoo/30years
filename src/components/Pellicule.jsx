@@ -156,6 +156,25 @@ function Rail({ days, sel, railRef, onPick }) {
     return (
         <div className="noel-rail" ref={railRef} onWheel={onWheel} role="group" aria-label="Les jours de décembre">
             {days.map((j) => {
+                // le 24 et le 25 (demande du commanditaire, 23/12) : une seule case « 24 & 25 », puisque le film final se voit dès le 24.
+                // Elle ouvre la porte 24, puis la page du film à partir du 25 ; chaque page a un lien vers l'autre.
+                if (j.final && days[j.d - 2]?.door === FINAL_DOOR) return null;
+                const noel = j.door === FINAL_DOOR && days[j.d]?.final ? days[j.d] : null;
+                if (noel) {
+                    const le25 = noel.time !== 'avenir';
+                    const jour = j.time === 'jour' || noel.time === 'jour';
+                    const poster = le25 && noel.out ? episodePoster(FINAL_EP) : j.state !== 'ferme' ? episodePoster(j.ep) : null;
+                    const mot = jour ? (j.state === 'ferme' ? 'Aujourd’hui à 9 h' : 'Aujourd’hui') : j.state === 'rattraper' ? 'À rattraper' : j.done ? 'Joué' : 'Le grand final';
+                    const c = ['noel-img', 'is-duo', jour ? 'is-jour' : `is-${noel.time}`, `is-${j.state}`, j.done ? 'is-done' : '', sel === j.d || sel === noel.d ? 'is-sel' : ''];
+                    return (
+                        <button key="noel" type="button" className={c.filter(Boolean).join(' ')} aria-pressed={sel === j.d || sel === noel.d} aria-label={`24 et 25 décembre : ${mot}, La nuit de Noël et Noël`} onClick={() => onPick(le25 ? noel.d : j.d)}>
+                            {poster && <img key={poster} src={poster} alt="" loading="lazy" onError={(e) => { e.currentTarget.style.display = 'none'; }} />}
+                            <span className="noel-img__n">{j.d} & {noel.d}</span>
+                            <span className="noel-img__j">{j.abbr} {noel.abbr}</span>
+                            <span className="noel-img__t"><b>{mot}</b>La nuit de Noël et Noël</span>
+                        </button>
+                    );
+                }
                 const cls = ['noel-img', `is-${j.time}`];
                 let img = null;
                 let tag = null;
@@ -223,6 +242,7 @@ function Une({ j, now, q, today, days, podium, shards, general, onGeneral, onPla
                 <h1 className="noel-titre">{j.out ? 'L’Étoile sur le sapin' : 'Le film final'}</h1>
                 <p className="noel-pitch">{FINAL_TEXT}</p>
                 {j.out ? (
+                    <>
                     <div className="noel-billet">
                         <button type="button" className="noel-talon is-principal" onClick={() => onEpisode(FINAL_EP)}>
                             <span className="noel-talon__cap">Le film</span>
@@ -246,11 +266,13 @@ function Une({ j, now, q, today, days, podium, shards, general, onGeneral, onPla
                         )}
                         <PodiumTalon podium={podium} cap="Le classement de la quête" fmt={(s) => `${s} pts`} onOpen={onQuest} />
                     </div>
+                    {days[j.d - 2]?.door === FINAL_DOOR && <p className="noel-note"><button type="button" className="noel-lien" onClick={() => onPick(j.d - 1)}>{days[j.d - 2].done ? 'Revoir la porte du 24' : 'Faire le dernier jeu : la porte du 24'} ›</button></p>}
+                    </>
                 ) : (
                     <>
                     {onFilmSansJouer && <button type="button" className="noel-avant" onClick={onFilmSansJouer}>
                     <Icon name="film" size={18} />
-                    <span><b>Voir le film final</b> même sans avoir joué</span>
+                    <span><b>Voir le film final</b> sans avoir joué<small>Attention, spoilers !</small></span>
                 </button>}
                     <p className="noel-note">Le 25 décembre à 9 h. {shards < shardTotal ? `Il te reste ${plural(shardTotal - shards, 'éclat')} à rapporter : avec les 24, une surprise t’attend.` : 'Tous tes éclats sont rapportés : une surprise t’attend.'}</p>
                     </>
@@ -345,10 +367,11 @@ function Une({ j, now, q, today, days, podium, shards, general, onGeneral, onPla
             </div>
             {onFilmSansJouer && p === FINAL_DOOR && <button type="button" className="noel-avant" onClick={onFilmSansJouer}>
                 <Icon name="film" size={18} />
-                <span><b>Voir le film final</b> même sans avoir joué</span>
+                <span><b>Voir le film final</b> sans avoir joué<small>Attention, spoilers !</small></span>
             </button>}
             <p className="noel-note">
                 {live ? (p.shards ? `Regarde l’épisode, puis à toi de jouer : finir une partie rend ${p.shards > 1 ? 'les éclats' : 'l’éclat'}.` : 'Regarde l’épisode, puis à toi de jouer, juste pour le plaisir.') : `Tout reste jouable jusqu’au 8 janvier.${malus}`}{' '}
+                {p === FINAL_DOOR && days[j.d]?.final && days[j.d].out && <><button type="button" className="noel-lien" onClick={() => onPick(j.d + 1)}>La page du film final ›</button>{' '}</>}
                 <GeneralLink general={general} onOpen={onGeneral} />
             </p>
         </>

@@ -32,7 +32,7 @@ Ce fichier donne le contexte du projet à Claude Code. Le reste de la doc est da
 
 - `src/utils/birthdayLogic.js` : la liste des anniversaires (`{ name, date: 'JJ-MM' }`, pas d'année, pas d'âge affiché).
 - `src/utils/advent.js` : les 25 portes du calendrier de l'Avent (vue « Avent » par défaut en décembre, verrouillée sinon).
-- Accueil de décembre (vue « Avent ») : « La Pellicule, version Noël », `src/components/Pellicule.jsx` + `src/styles/noel.css` (tout sous `.noel`),
+- Accueil de décembre (vue « Avent » ; le 24 et le 25 ne font qu’une case, « 24 & 25 », sur la pellicule) : « La Pellicule, version Noël », `src/components/Pellicule.jsx` + `src/styles/noel.css` (tout sous `.noel`),
   données des 31 jours dans `src/december/pellicule.js` (`decemberDays` : porte, état `ferme` / `jour` / `fait` / `rattraper`, anniversaires).
   En grand l'affiche de l'épisode du jour choisi, son titre, son résumé (italique) ; trois étiquettes : le film (regarder / revoir),
   le jeu (jouer, essais officiels), le classement (podium officiel de la porte et ta place, `src/hooks/usePodium.js` : vraie API, cache 1 min,
@@ -95,7 +95,7 @@ Ce fichier donne le contexte du projet à Claude Code. Le reste de la doc est da
   à qui a les 24 éclats (`early: finalEarly` sur `ABYSSES`, vu par `isUnlocked`) : le film dit « Dès aujourd'hui ».
   **Première partie du Golem** (demande du commanditaire, 23/12) : l'écran de fin montre le score sans « Rejouer », son bouton « Ouvrir mon billet étoilé »
   (`?suite=1`, message `30years:suite`, `onSuite` dans `App.jsx`) ferme le jeu, ouvre le billet puis le film. Ensuite on rejoue librement, hors classement.
-  **Le film sans avoir joué** (même demande) : dès le 24 à 9 h, bouton « Voir le film final même sans avoir joué » sur la porte 24 et le 25 (`finalSansJouer`) ;
+  **Le film sans avoir joué** (même demande) : dès le 24 à 9 h, bouton « Voir le film final sans avoir joué · Attention, spoilers ! » sur la porte 24 et le 25 (`finalSansJouer`) ;
   même billet, avec « Je compte sur toi pour faire le dernier jeu ! », et « Faire le dernier jeu » à la fin du film. Gagner ensuite rouvre le billet de victoire.
   Un épisode n'est visible qu'à partir de son jour (9 h, heure de Paris ; `?date=` pour tester) et se revoit ensuite sans limite :
   depuis sa porte (« Revoir l'épisode »), la carte de la quête, ou la liste « Les épisodes » (`EpisodesList.jsx`, avec le teaser en tête :

@@ -122,7 +122,7 @@ export default function BilletEtoile({ gagne, sansJouer, poster, onWatch, onLate
                         Regarder le film
                     </span>
                 </button>
-                <p className="bie__avec">La vidéo a du son : monte le volume.</p>
+                <p className="bie__avec">{sansJouer && 'Attention, spoilers ! '}La vidéo a du son : monte le volume.</p>
                 <button type="button" className="bie__tard" onClick={onLater}>Plus tard</button>
             </div>
         </div>
