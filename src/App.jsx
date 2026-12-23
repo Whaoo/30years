@@ -587,6 +587,7 @@ function App() {
                     onPlay={openGame}
                     onEpisode={openEpisode}
                     onEpisodes={openEpisodes}
+                    onPlonger={isUnlocked(ABYSSES, advent, now, { isBirthday: isToday }) ? () => openGame(ABYSSES.id) : null}
                     onFilmSansJouer={finalSansJouer(now) ? () => setBillet('sansJouer') : null}
                     onQuest={isQuestSeason(now) ? () => setQuestOpen(true) : null}
                     onHistory={historyGames.length ? () => setGamesList(true) : null}

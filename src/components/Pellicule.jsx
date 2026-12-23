@@ -37,7 +37,7 @@ function posterOf(j, now) {
     return episodePoster(p ? DOORS.indexOf(p) + 1 : 1);
 }
 
-export default function Pellicule({ now, sorted, weather = null, night = false, play, paused = false, disco = false, shake = false, onPlay, onEpisode, onEpisodes, onFilmSansJouer, onQuest, onHistory, onBoards, onLogo, onAgenda, onAnnee, agendaNew = 0, onWish, menu = [] }) {
+export default function Pellicule({ now, sorted, weather = null, night = false, play, paused = false, disco = false, shake = false, onPlay, onEpisode, onEpisodes, onFilmSansJouer, onPlonger, onQuest, onHistory, onBoards, onLogo, onAgenda, onAnnee, agendaNew = 0, onWish, menu = [] }) {
     const q = loadQuest();
     const days = decemberDays(now, q);
     const today = decemberToday(now);
@@ -130,7 +130,7 @@ export default function Pellicule({ now, sorted, weather = null, night = false, 
                     <Une paused={paused} j={j} now={now} q={q} today={today} days={days} podium={podium} shards={shards} general={general} onGeneral={onGeneral}
                         onPlay={onPlay} onEpisode={onEpisode} onFilmSansJouer={onFilmSansJouer} onQuest={onQuest} onBoards={onBoards} onPick={(d) => { center.current = 'smooth'; setSel(d); }} />
                 </section>
-                <Carton j={j} today={today} sorted={sorted} play={play} onWish={onWish} onAgenda={onAgenda} onAnnee={onAnnee} agendaNew={agendaNew} />
+                <Carton onPlonger={onPlonger} j={j} today={today} sorted={sorted} play={play} onWish={onWish} onAgenda={onAgenda} onAnnee={onAnnee} agendaNew={agendaNew} />
             </main>
 
             <footer className="noel-bande">
@@ -438,7 +438,7 @@ function shortDate(p) {
     return b.getMonth() === 11 ? `${WEEKDAYS[b.getDay()]} ${b.getDate()}` : `${b.getDate() === 1 ? '1er' : b.getDate()} ${MONTHS[b.getMonth()]}`;
 }
 
-function Carton({ j, today, sorted, play, onWish, onAgenda, onAnnee, agendaNew }) {
+function Carton({ onPlonger, j, today, sorted, play, onWish, onAgenda, onAnnee, agendaNew }) {
     const list = sorted.filter((p) => p.name !== 'Noël');
     const next = list[0];
     let cap;
@@ -463,10 +463,12 @@ function Carton({ j, today, sorted, play, onWish, onAgenda, onAnnee, agendaNew }
     return (
         <aside className="noel-carton" aria-label="Anniversaires">
             <PixelBande />
-            <button type="button" className="noel-carton__ping" onClick={() => play.click('noel')} aria-label="Le pingouin de Noël, cliquer pour le saluer">
+            {/* les 24 éclats réunis : le pingouin met son masque et son tuba, un clic ouvre la plongée (demande du commanditaire, 24/12) */}
+            <button type="button" className={`noel-carton__ping${onPlonger ? ' is-plongeur' : ''}`} onClick={onPlonger || (() => play.click('noel'))} aria-label={onPlonger ? `Plonger : ${ABYSSES.title}` : 'Le pingouin de Noël, cliquer pour le saluer'}>
+                {onPlonger && <span className="noel-carton__plonger">Plonger</span>}
                 {ps.bubble && <span className="bubble noel-carton__bulle" key={ps.bubble}>{ps.bubble}</span>}
                 <span className={ps.spinning ? 'spin' : 'pwrap'}>
-                    <Penguin hat={wish || ps.party ? 'party' : 'beanie'} hatColor="#d63a3a" scarf="#ffd36e" mood={ps.mood || 'normal'} wave={ps.waving} star={wish} size="clamp(64px, 11vh, 104px)" />
+                    <Penguin hat={onPlonger ? 'plongeur' : wish || ps.party ? 'party' : 'beanie'} hatColor="#d63a3a" scarf="#ffd36e" mood={ps.mood || 'normal'} wave={ps.waving} star={wish} size="clamp(64px, 11vh, 104px)" />
                 </span>
             </button>
             <div className="noel-carton__cap">{cap}</div>
