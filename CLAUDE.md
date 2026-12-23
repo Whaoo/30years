@@ -50,6 +50,7 @@ Ce fichier donne le contexte du projet à Claude Code. Le reste de la doc est da
   `GET /api/musique?id=` (`classement/musique.js`, l'adresse du mp3 expire : ne jamais la figer). « En entier » ouvre les lecteurs intégrés. Jamais de son sans clic ; il s'arrête à l'ouverture d'un jeu ou d'un film.
   Porte 24 : l'épisode et le jeu empilés, le film final en grand au milieu, Beesong puis classement à droite (disposition 1, choisie par le commanditaire). La manette marque la tuile du jeu.
 - Téléphone (≤ 640 px, debout) : `src/styles/telephone.css`, après `noel.css` : affiche en plein écran, bouton doré de l'épisode, tuiles vives, podium à trois marches, jours en barre collée en bas (demande du commanditaire, 24/12).
+- Ordinateur (≥ 901 px) : les mêmes tuiles vives dans `src/styles/tuiles-pc.css`, après `noel.css` et `telephone.css` (demande du commanditaire, 24/12).
 - `src/utils/theme.js` : saisons × moment de la journée × météo (Open-Meteo).
 - `src/december/` : décembre 2026, « Les éclats de l'Étoile », la source de vérité du calendrier et de la quête.
   - `calendar.js` : `DOORS`, une porte par jour ouvré du 1er au 24 (18 portes, rien le week-end), chacune avec UN jeu (`game`),
