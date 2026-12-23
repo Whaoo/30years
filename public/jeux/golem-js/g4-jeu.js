@@ -150,9 +150,6 @@
   // une flèche au bord de l'image vers un point qu'on ne voit pas
   function fleche(e, v, voir) { if (!voir) { e.hidden = true; return; } v.project(cam); const off = v.z > 1 || Math.abs(v.x) > 0.92 || Math.abs(v.y) > 0.9; e.hidden = !off; if (!off) return; let x = v.x, y = v.y; if (v.z > 1) { x = -x; y = -y; } const m = Math.max(Math.abs(x) / 0.85, Math.abs(y) / 0.72, 1e-3); x /= m; y /= m; e.style.left = `${(x * 0.5 + 0.5) * 100}%`; e.style.top = `${(-y * 0.5 + 0.5) * 100}%`; e.style.transform = `translate(-50%, -50%) rotate(${Math.atan2(-y * innerHeight, x * innerWidth)}rad)`; }
   const VF = new T.Vector3();
-  // au bout de 40 s d'acte 3, on montre où se placer : la lueur au sol (g3-scene.js) et un message qui dit de quel côté aller. Ni les règles ni les points ne changent.
-  const AIDE = 40, aide3 = () => s.phase === 'acte3' && s.phaseT > AIDE;
-  function coteFis() { const p = s.p, c = G.crackPos(s, s.cracks.i), a = Math.atan2(p.z, p.x); let d = (c.a - a) % (2 * Math.PI); if (d > Math.PI) d -= 2 * Math.PI; if (d < -Math.PI) d += 2 * Math.PI; return Math.abs(d) < 0.75 ? '' : d > 0 ? 'gauche' : 'droite'; }
   function hudUpdate() {
     if (window.golem && window.golem.hudOff) return;   // (mesure du coût de l'interface)
     const a = s.phase, p = s.p, jeu = a.startsWith('acte'); hud.hidden = !jeu || mode !== 'jeu';
@@ -167,7 +164,7 @@
     else if (f0 && a !== 'acte3' && dG < 17) h = f0.stomp ? 'Il va piétiner : saute quand l’onde arrive, ou passe derrière un mur !' : 'Sors du cercle doré, puis saute l’onde !';
     else if (a === 'acte1') h = p.lightK >= 0 ? 'Ne bouge plus : le brasero s’allume…' : p.bois ? 'Porte le fagot à un brasero éteint de la grande cour, et reste à côté.' : s.bois.some((b) => b.st === 'sol') ? 'Ramasse le fagot.' : ici ? 'Un fagot se cache ici : fonce dans les tas de neige, suis les étincelles.' : 'Plus de fagot ici : regarde la carte, va dans un autre lieu.';
     else if (a === 'acte2') h = s.gust && s.gust.warn > 0 ? 'Rafale ! Mets-toi derrière un mur ou un bloc de glace.' : s.gust && s.gust.on > 0 && !s.gust.ab ? 'Le vent te pousse : trouve un abri !' : s.pebs.some((q) => !q.sleep && Math.hypot(q.x - p.x, q.z - p.z) < 9) ? (mobile ? 'Un caillou grognon : touche « Lancer » pour l’endormir.' : 'Un caillou grognon : clique dessus pour l’endormir.') : p.lan.length >= C.MAXL || (p.lan.length && s.lant.placed + p.lan.length >= C.LANTERNS) ? 'Rapporte les lanternes à la tablée, au nord.' : ici ? 'Une lanterne luit par ici : cherche dans les recoins, suis les étincelles.' : p.lan.length ? 'Rapporte-les à la tablée, ou cherche encore : tu peux en porter 3.' : 'Plus de lanterne ici : regarde la carte, va dans un autre lieu.';
-    else if (a === 'acte3') h = !p.flame ? 'Prends une flamme à un brasero.' : aide3() ? (coteFis() ? `La fissure dorée est plus à ${coteFis()} : va jusqu’à la lueur.` : 'Tu es en face : lance quand sa poitrine s’illumine.') : 'Mets-toi face à la fissure qui bat, et lance quand sa poitrine s’illumine.';
+    else if (a === 'acte3') h = !p.flame ? 'Prends une flamme à un brasero.' : 'Mets-toi face à la fissure rose, et lance quand elle devient blanche.';
     met(hint, h); hint.hidden = !h || conteT > 0;
     fleche($('arrow'), VF.set(0, 0, 0), false); if (a === 'acte3' && W.cracks[s.cracks.i]) fleche($('arrow'), W.cracks[s.cracks.i].m.getWorldPosition(VF), true);
     fleche($('danger'), VF.set(s.g.x, 3, s.g.z), (a === 'acte1' || a === 'acte2') && dG < 17 && p.cold <= 0);
@@ -205,7 +202,7 @@
         case 'flame': chime([988], 0.05, 0.05); break;
         case 'throw': noiseHit(0.2, 2000, 600, 0.08, 'bandpass'); break;
         case 'crackLit': toast(`Fissure rallumée · ${s.cracks.i} / ${C.CRACKS}`, 'gold'); chime([523, 659, 784, 1047], 0.08, 0.14); break;
-        case 'miss': toast(e.wrong ? (aide3() && coteFis() ? `Pas en face : la fissure est plus à ${coteFis()} !` : 'Pas en face de la fissure !') : e.early ? 'Trop tôt : attends que sa poitrine s’illumine.' : 'Trop tard : il a déjà soufflé.', 'cold'); tone(150, 0.4, 0.08, 'sawtooth'); break;
+        case 'miss': toast(e.wrong ? 'Pas en face de la fissure !' : e.early ? 'Trop tôt : attends que sa poitrine s’illumine.' : 'Trop tard : il a déjà soufflé.', 'cold'); tone(150, 0.4, 0.08, 'sawtooth'); break;
         case 'noflame': toast('Il te faut une flamme : passe à un brasero.'); break;
         case 'win': bigTitle('Joyeux Noël', V23 ? 'Les deux derniers éclats' : 'Le dernier éclat', 'Ses yeux deviennent dorés…'); chime([523, 659, 784, 1047, 1319], 0.18, 0.16); break;
         case 'tablee': bigTitle('', 'Une place à table', s.stats.grav === C.GRAVURES ? 'Cette fois, quelqu’un lui en avait gardé une.' : ''); chime([659, 784, 988, 1319], 0.22, 0.12); break;
@@ -221,7 +218,7 @@
     <p class="lead">Le Golem s'est réveillé, seul dans son fort. ${V23 ? 'Les deux derniers éclats sont dans son cœur, glacés' : 'Le dernier éclat est dans son cœur, glacé'}. On ne va pas le battre&nbsp;: on va le réchauffer.</p>
     <ol><li><b>Le réveil</b> Fonce dans les tas de neige pour trouver 4 fagots, et rallume les 4 braseros de la cour.</li>
     <li><b>La tempête</b> Le vent disperse les 8 lanternes dans tout le fort&nbsp;: retrouve-les, rapporte-les à la tablée.</li>
-    <li><b>Le cœur</b> Prends une flamme, mets-toi face à la fissure qui bat, et lance quand sa poitrine s'illumine.</li></ol>
+    <li><b>Le cœur</b> Prends une flamme, mets-toi face à la fissure rose, et lance quand sa poitrine s'illumine.</li></ol>
     <p class="keys">Sors des cercles dorés, saute les ondes. Les étincelles montrent le chemin. En bonus&nbsp;: 24 paillettes et 4 gravures.</p>
     <p class="keys">${mobile ? 'Manette à gauche · <b>Sauter</b> et <b>Lancer</b> à droite · <b>glisse le doigt</b> pour tourner la vue' : '<b>ZQSD</b> ou flèches · <b>Espace</b> sauter · <b>clic</b> lancer · <b>glisser la souris</b> tourner la vue · <b>P</b> pause'}</p>
     <button id="go" class="btn" disabled>Le fort se prépare…</button><p class="small">5 à 6 minutes. Jamais de fin brutale&nbsp;: un coup de froid coûte des points, la partie va toujours au bout.</p></div>`;
@@ -246,7 +243,7 @@
     if (mode === 'jeu' && !paused) { acc += dt; while (acc >= G.DT) { const inp = botOn ? botOn.decide(s) : input(); G.step(s, inp); acc -= G.DT; } onEvents(); }
     render(paused ? 0 : dt); adapt(dt);
   }
-  function render(dt) { W.aide = aide3(); Monde.sync(W, s, mode === 'jeu' ? dt : dt * 0.3); placeCamera(dt, mode === 'menu' ? 'menu' : 'jeu'); dessine(dt); }
+  function render(dt) { Monde.sync(W, s, mode === 'jeu' ? dt : dt * 0.3); placeCamera(dt, mode === 'menu' ? 'menu' : 'jeu'); dessine(dt); }
   function dessine(dt) { Monde.vue(W, s, montre, foyer); hudUpdate(); toastTick(dt); const nr = noir();
     if (AC) { const on = s.gust && s.gust.on > 0; windG.gain.value = lerp(windG.gain.value, s.phase === 'acte2' ? (on ? 0.5 : 0.12) : 0.05, 0.05); let fd = 1e9; s.L.braz.forEach((b, i) => { if (s.braz[i].lit) fd = Math.min(fd, Math.hypot(b.x - s.p.x, b.z - s.p.z)); }); fireG.gain.value = lerp(fireG.gain.value, fd < 1e8 ? 0.18 / (1 + fd * 0.3) : 0, 0.1); }
     if (Q.post) { postM.uniforms.t.value = W.t; postM.uniforms.fade.value = (mode === 'menu' ? 0.85 : 1) * (1 - nr); R.setRenderTarget(rt); R.render(scene, cam); R.setRenderTarget(null); R.render(postS, oc); } else { $('noir').style.opacity = nr; R.render(scene, cam); } }
