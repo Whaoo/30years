@@ -8,7 +8,7 @@ import GameTiles from './components/GameTiles';
 import GamesList from './components/GamesList';
 import GameModal from './components/GameModal';
 import { ABYSSES, ADVENTURE, ALL_GAMES, CANDLES, CULTURE, DECEMBER_GAMES, FREE_GAMES, GAMES, GEO, MONTS, PAPI, QUIZ, dailyGames, getGame, isUnlocked } from './games';
-import { abandonAll, abandonTry, isCleared, loadQuest, recordTry, shardCount, shardTotal, startTry } from './december/quest';
+import { abandonAll, abandonTry, isCleared, loadQuest, recordTry, rendreParties, shardCount, shardTotal, startTry } from './december/quest';
 import { parisDay } from './december/seed';
 import { DOORS as DOORS_BY_EP, FINAL_DAY, FINAL_DOOR, QUEST_UNTIL, currentDoor, day, doorByGame, episodeNumber, isQuestSeason } from './december/calendar';
 import { clearBests, loadBests, saveScore } from './games/scores';
@@ -25,7 +25,7 @@ import { useWeather } from './hooks/useWeather';
 import { DATE_PARAM, nowWithOffset, useNow } from './hooks/useNow';
 import { useDialMode } from './hooks/useDialMode';
 import { usePenguinPlay } from './hooks/usePenguinPlay';
-import { config as classementEnLigne, envoyerDepart, importerSiBesoin, viderAttente } from './utils/leaderboard';
+import { config as classementEnLigne, envoyerDepart, importerSiBesoin, moi, viderAttente } from './utils/leaderboard';
 import { recapDu } from './utils/recap';
 import GamesNews from './components/GamesNews';
 import { ENVERS_BOARD, ENVERS_FROM, formatTime } from './envers/config';
@@ -277,7 +277,7 @@ function App() {
     const gameIdRef = useRef(gameId);
     gameIdRef.current = gameId;
     // Au chargement : une partie restée en cours (onglet fermé en pleine partie) devient un essai abandonné
-    useEffect(() => { abandonAll(); }, []);
+    useEffect(() => { abandonAll(); rendreParties(moi()?.pseudo); }, []);
     // Une partie d'une porte ouverte commence (le jeu le signale) : elle compte tout de suite comme un essai officiel,
     // ici et au classement (POST /api/depart). Renvoie l'état des essais, ou null hors porte.
     const onGameStart = useCallback((id) => {

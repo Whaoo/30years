@@ -291,6 +291,18 @@ else {
     assert.equal((await (await quete(e2, new Date('2027-01-03T12:00:00+01:00'))).json()).joueurs.find((j) => j.pseudo === 'D').eclats, 1);
 }
 
+// partie rendue après un plantage (RENDUES, 23/12) : le départ 513 de La Grande Glissade ne prend plus la place officielle
+{
+    const paul = (await appel('POST', 'pseudo', { pseudo: 'Paul R' })).data, rose = (await appel('POST', 'pseudo', { pseudo: 'Rose R' })).data;
+    const apres = (await env.DB.prepare('SELECT MAX(id) AS m FROM scores').first()).m;
+    const dep = (id, pseudo) => idDe(pseudo).then((j) => env.DB.prepare("INSERT INTO departs (id, joueur, jeu, jour, apres) VALUES (?, ?, 'slide', '2026-12-23', ?)").bind(id, j, apres).run());
+    await dep(513, 'Paul R'); await dep(514, 'Rose R'); // deux parties abandonnées, une seule est rendue
+    env.MAINTENANT = '2026-12-23T15:00:00Z';
+    for (const j of [paul, rose]) for (const score of [3000, 3900]) { await appel('POST', 'depart', { jeu: 'slide' }, j.jeton); assert.equal((await appel('POST', 'score', { jeu: 'slide', score }, j.jeton)).status, 200); }
+    const top = (await appel('GET', 'classement?jeu=slide&portee=officiel')).data.top.filter((t) => / R$/.test(t.pseudo));
+    assert.deepEqual(top.map((t) => [t.pseudo, t.score]), [['Paul R', 3000]], 'partie rendue : la suivante est officielle, et elle seule');
+}
+
 // sans base : message clair
 const sansBase = await onRequest({ request: new Request('https://x/api/config'), env: {} });
 assert.equal(sansBase.status, 503);

@@ -100,6 +100,10 @@ export const QUEST_UNTIL = new Date(`${YEAR + 1}-01-09T00:00:00+01:00`);
 // Une seule date pour toutes les portes, jamais le jour de la porte. Le calcul est dans classement/api.js (quete) ;
 // changer `depuis` ou `part` suffit (textes compris) ; `part` = 1 annule le malus.
 export const MALUS = { depuis: `${YEAR}-12-26`, part: 0.8 };
+// Parties rendues (demande du commanditaire, 23/12) : une partie coupée par un plantage ne compte plus comme un essai.
+// depart = son id dans la table `departs` de la production (le serveur l'ignore) ; le navigateur du joueur retire la partie
+// abandonnée de ses essais, une seule fois (rendreParties dans quest.js).
+export const RENDUES = [{ pseudo: 'Persil', jeu: 'slide', depart: 513 }]; // La Grande Glissade, 23/12 à 14 h 19
 export const MALUS_TXT = MALUS.part < 1 ? `${Math.round(MALUS.part * 100)}\u00a0%` : null;
 export const MALUS_JOUR = Number(MALUS.depuis.slice(8)); // « à partir du 26 »
 export const malusActif = (now) => MALUS.part < 1 && now >= new Date(`${MALUS.depuis}T00:00:00+01:00`);
