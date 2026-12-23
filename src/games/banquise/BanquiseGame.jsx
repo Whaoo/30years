@@ -5,6 +5,7 @@ import { getBest } from '../scores';
 import { dailyRng, makeRng, scoreCode } from '../../december/seed';
 import { drawButton, drawResults, gradeFor, hitButton } from '../../december/results';
 import { firstTryOfDay, loadQuest, markWon, passCode } from '../../december/quest';
+import { doorByGame } from '../../december/calendar';
 import {
     ARROW, DIR_NAMES, DX, DY, HOLE, ICE, LEVELS, ROCK, SNOW, THIN, WATER, WORLDS,
     ascii, bestDir, distOf, generate, generator, initial, move, parse, solution
@@ -1447,8 +1448,9 @@ function createBanquise(api, props) {
     return game;
 }
 
-// la partie officielle de la porte est-elle déjà jouée (ou commencée) dans ce navigateur ?
-const officielJoue = () => { try { return ((loadQuest().tries || {}).slide || []).length > 0; } catch (e) { return true; } };
+// les parties officielles de la porte sont-elles toutes jouées (ou commencées) dans ce navigateur ?
+// (porte 21 : 1 partie le matin du 21/12, puis 2 à la demande du commanditaire ; le mode tranquille n'arrive qu'après)
+const officielJoue = () => { try { return ((loadQuest().tries || {}).slide || []).length >= (doorByGame('slide')?.tries || 1); } catch (e) { return true; } };
 
 export default function BanquiseGame({ onScore, onStart, now, onExit }) {
     // Date figée à l'ouverture : l'horloge du site avance chaque minute, la partie ne doit pas redémarrer
