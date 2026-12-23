@@ -1,0 +1,94 @@
+/* L'accueil de décembre sur téléphone (demande du commanditaire, 24/12) : l'affiche en plein écran, un gros bouton pour l'épisode,
+   des tuiles vives côte à côte, un podium à trois marches, et les jours en barre sous le pouce. Vient après noel.css et musique.css. */
+.noel .noel-sapin { display: none; }
+@media (max-width: 640px) and (min-height: 501px) {
+  .noel { --fond: #0b1436; background: var(--fond); }
+  .noel .noel-haut { padding: 10px 12px 0; }
+  .noel .noel-marque { background: rgba(8, 15, 42, 0.55); backdrop-filter: blur(10px); }
+
+  .noel .noel-haut { flex-wrap: nowrap; gap: 6px; } .noel .noel-marque { padding: 4px 13px 4px 5px; gap: 8px; } .noel .noel-marque em, .noel .noel-meteo { display: none; }
+  .noel .noel-eclats { padding: 8px 13px; } .noel .noel-menu { flex: none; } .noel .noel-menu .jeux-menu__btn { padding: 0 2px 0 6px; background: none; } .noel .noel-menu .jeux-menu__btn[aria-expanded="true"] { color: var(--or); } .noel .noel-menu .jeux-menu__list button { padding: 10px 12px; }
+
+  /* l'affiche */
+  .noel .noel-ecran { order: 0; position: absolute; inset: 0 0 auto; width: 100%; height: 52vh; height: 52svh; aspect-ratio: auto; max-height: none; }
+  .noel .noel-ecran img { transform: none; height: calc(100% - 3px); object-position: 50% 40%; }
+  .noel .noel-ecran::after { background: linear-gradient(180deg, rgba(8, 15, 42, 0.6) 0%, rgba(8, 15, 42, 0) 20%, rgba(11, 20, 54, 0) 46%, rgba(11, 20, 54, 0.8) 80%, var(--fond) 100%); }
+  .noel .noel-scene { display: block; margin: 0; padding: 25vh 14px 22px; padding-top: 25svh; }
+  .noel .noel-kicker { gap: 6px; font-size: 13px; } .noel .noel-kicker > span { background: rgba(8, 15, 42, 0.6); border: 0; } .noel .noel-kicker .is-live { background: var(--or); } .noel .noel-kicker .is-rat { background: var(--rouge); }
+  .noel .noel-kicker > span:nth-child(n+3) { display: none; }
+  .noel .noel-titre { margin: 10px 0 8px; font-size: clamp(38px, 12.6vw, 56px); line-height: 0.97; }
+  .noel .noel-pitch { font-size: 17px; line-height: 1.4; }
+
+  /* les tuiles */
+  .noel .noel-billet { margin-top: 18px; max-width: none; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+  .noel .noel-billet > * { grid-column: 1 / -1; border-radius: 26px; box-shadow: none; }
+  .noel .noel-billet.a-final > :is(.is-jeu, .is-final) { grid-column: auto; min-height: 212px; }
+  .noel .noel-billet .noel-talon__cap { font-size: 13px; }
+
+  /* l'épisode : un gros bouton doré */
+  .noel .noel-billet .is-principal { flex-direction: row; align-items: center; gap: 0 14px; flex-wrap: wrap; min-height: 74px; padding: 12px 18px 12px 84px; border-radius: 99px; }
+  .noel .noel-billet .is-principal::after { display: none; }
+  .noel .noel-billet .is-principal .noel-talon__cap { display: none; }
+  .noel .noel-billet .is-principal strong { flex: 1 0 100%; font-size: 23px; }
+  .noel .noel-billet .is-principal small { font-size: 13.5px; }
+  .noel .noel-billet .is-principal .noel-talon__go { position: absolute; left: 10px; top: 50%; width: 56px; height: 56px; margin: -28px 0 0; padding: 0; justify-content: center; border-radius: 50%; background: var(--encre); color: var(--or); font-size: 0; }
+  .noel .noel-billet .is-principal .noel-talon__go svg { width: 24px; height: 24px; fill: currentColor; }
+
+  /* le jeu : rouge vif, la grande manette */
+  .noel .noel-billet .is-jeu { overflow: hidden; min-height: 170px; padding: 16px 16px 14px; background: var(--rouge); color: #fff7ea; }
+  .noel .noel-billet .is-jeu :is(.noel-talon__cap, small) { color: #ffd9d2; }
+  .noel .noel-billet .is-jeu strong { font-size: 24px; }
+  .noel .noel-billet .is-jeu .noel-essais { color: var(--or); }
+  .noel .noel-billet .is-jeu .noel-manette { right: -14px; bottom: -4px; width: 118px; height: 80px; fill: #e2555a; }
+  .noel .noel-billet:not(.a-final) .is-jeu small { max-width: 50%; }
+  .noel .noel-billet:not(.a-final) .is-jeu .noel-manette { right: 14px; bottom: 16px; width: 142px; height: 96px; }
+  .noel .noel-billet :is(.is-jeu, .is-final) .noel-talon__go { position: relative; align-self: flex-start; padding: 9px 15px 9px 12px; border-radius: 99px; background: #fff7ea; color: var(--rouge2); }
+
+  /* le film final : la nuit, le sapin et son étoile */
+  .noel .noel-billet .is-final { overflow: hidden; padding: 16px 16px 14px; background: linear-gradient(180deg, #17407a, #0f2a60); box-shadow: none; }
+  .noel .noel-billet .is-final strong { font-size: 24px; }
+  .noel .noel-billet .is-final small { display: none; } .noel .noel-billet .noel-spoiler { padding: 4px 9px; font-size: 12px; white-space: nowrap; }
+  .noel .noel-billet .is-final .noel-talon__go.noel-talon__go { background: var(--or); color: var(--encre); }
+  .noel .noel-sapin { display: block; position: absolute; right: -14px; bottom: -8px; width: 82px; height: 102px; }
+
+  /* Beesong : un mini-lecteur */
+  .noel .noel-billet .mus { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 10px; padding: 12px; }
+  .noel .mus .mus__haut { grid-area: 2 / 1 / 3 / 3; gap: 8px; } .noel .mus .mus__cap { font-size: 13px; padding-left: 4px; }
+  .noel .mus .mus__corps { margin: 0; gap: 12px; } .noel .mus .mus__disque { width: 62px; height: 62px; border-radius: 18px; }
+  .noel .mus .mus__disque i { inset: 11px; } .noel .mus .mus__mot strong { font-size: 18px; }
+  .noel .mus .mus__bas { margin: 0; align-self: center; } .noel .mus .mus__temps { display: none; }
+  .noel .mus .mus__barre { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; border-radius: 0; background: none; } .noel .noel-billet .mus { overflow: hidden; }
+  .noel .mus .mus__entier { padding: 9px 13px; border-radius: 99px; background: rgba(255, 255, 255, 0.14); color: #fff; text-decoration: none; font-size: 13.5px; }
+  .noel .mus .mus__service { width: 40px; height: 40px; }
+  .mus-lecteur { bottom: calc(92px + env(safe-area-inset-bottom)); }
+
+  /* le classement : un podium */
+  .noel .noel-billet .is-classement { padding: 16px 16px 0; overflow: hidden; background: #1a2658; color: var(--blanc); }
+  .noel .noel-billet .is-classement :is(.noel-talon__cap, small) { color: #c3cdec; }
+  .noel .noel-billet .is-classement .noel-talon__go { position: absolute; right: 16px; top: 14px; margin: 0; padding: 0; font-size: 13px; color: var(--or); }
+  .noel .noel-billet .is-classement > small { padding-bottom: 16px; }
+  .noel .noel-billet .noel-podium { display: flex; align-items: flex-end; gap: 8px; margin-top: 14px; }
+  .noel .noel-billet .noel-podium li { flex: 1 1 0; min-width: 0; flex-direction: column; align-items: center; gap: 0; padding: 0; text-align: center; }
+  .noel .noel-billet .noel-podium li:nth-child(1) { order: 2; } .noel .noel-billet .noel-podium li:nth-child(2) { order: 1; } .noel .noel-billet .noel-podium li:nth-child(3) { order: 3; }
+  .noel .noel-billet .noel-podium li span:nth-child(2) { max-width: 100%; font-weight: 700; font-size: 15px; }
+  .noel .noel-billet .noel-podium li span:last-child { margin: 0; font-size: 12.5px; color: #c3cdec; }
+  .noel .noel-billet .noel-podium li span:first-child { order: 9; width: 100%; height: 40px; margin-top: 7px; display: grid; place-items: center; border-radius: 14px 14px 0 0; background: #d98d5b; color: var(--encre); font: 600 22px var(--titre); }
+  .noel .noel-billet .noel-podium li:nth-child(1) span:first-child { height: 74px; background: var(--or); font-size: 32px; } .noel .noel-billet .noel-podium li:nth-child(2) span:first-child { height: 56px; background: #cfd8ee; font-size: 26px; }
+  .noel .noel-billet .noel-podium li.is-moi span:nth-child(2) { color: var(--or); }
+
+  .noel .noel-note { font-size: 0; margin-top: 14px; text-align: center; } .noel .noel-note > * { font-size: 14px; }
+  .noel .noel-carton { margin: 96px auto 0; }
+
+  /* les jours : une barre en bas, sous le pouce */
+  .noel .noel-bande { order: 9; position: sticky; top: auto; bottom: 0; margin-top: auto; padding-bottom: env(safe-area-inset-bottom); background: rgba(8, 15, 42, 0.94); border-top: 1px solid var(--bord); }
+  .noel .noel-bande::before { display: none; } .noel .noel-fil { display: none; }
+  .noel .noel-rail { padding: 9px 12px; gap: 7px; }
+  .noel .noel-bande .noel-img { flex: 0 0 52px; height: 58px; border-radius: 18px; border: 0; background: #1a2658; box-shadow: none; transform: none; opacity: 1; }
+  .noel .noel-bande .noel-img.is-duo { flex-basis: 104px; } .noel .noel-bande .noel-img.is-vide { flex-basis: 40px; background: none; }
+  .noel .noel-bande .noel-img.is-paquet { background: var(--rouge); } .noel .noel-bande .noel-img.is-paquet .noel-img__n.noel-img__n { top: 11px; padding: 0 8px; white-space: normal; font: 700 15px/18px var(--texte); color: #fff; }
+  .noel .noel-bande .noel-img :is(img, .noel-img__t, .noel-bougie), .noel .noel-bande .noel-img::before, .noel .noel-bande .noel-img::after { display: none; }
+  .noel .noel-bande .noel-img .noel-img__n { position: absolute; left: 0; right: 0; top: 9px; margin: 0; padding: 0; white-space: nowrap; text-align: center; font-size: 22px; line-height: 1; }
+  .noel .noel-bande .noel-img .noel-img__j { position: absolute; left: 0; right: 0; top: auto; bottom: 8px; text-align: center; font-size: 11.5px; line-height: 1; color: var(--gris); opacity: 1; }
+  .noel .noel-bande .noel-img.is-rattraper::after { content: ''; display: block; position: absolute; inset: auto auto 3px 50%; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; background: #ff6b6b; }
+  .noel .noel-bande .noel-img.is-sel.is-sel { background: var(--or); } .noel .noel-bande .noel-img.is-paquet.is-sel .noel-img__n.noel-img__n { color: var(--encre); } .noel .noel-bande .noel-img.is-sel :is(.noel-img__n, .noel-img__j) { color: var(--encre); }
+}

@@ -373,6 +373,7 @@ function Une({ paused, j, now, q, today, days, podium, shards, general, onGenera
                 {filmFinal && (
                     <Talon className="is-final" onClick={filmFinal} cap="Le film final">
                         <strong>L’Étoile sur le sapin</strong>
+                        <svg className="noel-sapin" viewBox="0 0 104 130" aria-hidden="true"><path fill="#1f7a57" d="M52 26c4 0 7 4 10 9l12 20c3 5 0 8-4 8h-2l16 25c3 5 0 9-5 9h-3l15 22c4 6 0 11-6 11H19c-6 0-10-5-6-11l15-22h-3c-5 0-8-4-5-9l16-25h-2c-4 0-7-3-4-8l12-20c3-5 6-9 10-9Z" /><path fill="#ffd36e" d="m52 3 5.500 11.500L70 16l-9.200 8.700L63.200 37 52 30.900 40.800 37l2.400-12.300L34 16l12.500-1.500Z" /><circle cx="42" cy="58" r="4.500" fill="#c2343d" /><circle cx="63" cy="80" r="4.500" fill="#ffd36e" /><circle cx="38" cy="98" r="5" fill="#ffd36e" /><circle cx="66" cy="112" r="5" fill="#c2343d" /></svg>
                         {onFilmSansJouer
                             ? <><span className="noel-spoiler">Attention, spoilers !</span><small>Pas le temps pour le jeu ? Alors clique pour quand même voir la vidéo.</small></>
                             : <small>{q.eps[FINAL_EP] ? 'Déjà vu : à revoir quand tu veux.' : j.done ? 'Débloqué par ta victoire.' : 'Toute l’histoire se termine ici.'}</small>}
