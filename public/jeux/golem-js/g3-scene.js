@@ -193,6 +193,9 @@ void main() {
     W.ringLight = add(new T.Mesh(new T.RingGeometry(0.55, 0.68, 40).rotateX(-Math.PI / 2), decalMat(null, col(1, 0.75, 0.35), 0)));
     W.boussole = add(new T.Mesh(new T.RingGeometry(0.72, 0.8, 32, 1, -0.42, 0.84).rotateX(-Math.PI / 2), decalMat(null, col(1.2, 0.8, 0.35), 0)));
     // ---------- ce qui apparaît et disparaît
+    // l'aide de l'acte 3 (après 40 s, voir g4-jeu.js) : une lueur douce et un rai de lumière là où se placer ; jamais un cercle, qui voudrait dire « danger »
+    const HALO = canvasTex(128, 128, (g, w) => { const gr = g.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, 'rgba(255,255,255,.95)'); gr.addColorStop(0.35, 'rgba(255,255,255,.8)'); gr.addColorStop(0.7, 'rgba(255,255,255,.3)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, w); });
+    W.place = add(new T.Mesh(flatPlane(5), decalMat(HALO, col(1, 0.36, 0.03), 0, false))); W.rai = glow(col(1, 0.46, 0.08), 1, 1.3); W.rai.material.blending = T.NormalBlending; W.rai.scale.set(2.4, 11, 1); W.rai.material.opacity = 0; add(W.rai);
     W.fists = pool(() => { const m = add(new T.Mesh(flatPlane(2), decalMat(CRACKS, col(1, 0.6, 0.2), 0))); return m; });
     W.waves = pool(() => add(new T.Mesh(new T.RingGeometry(0.88, 1.0, 96, 1).rotateX(-Math.PI / 2), decalMat(SPRAY, col(0.85, 0.95, 1.2), 0.9))));
     W.iceShadow = pool(() => add(new T.Mesh(flatPlane(2), decalMat(SHADOW, col(1, 1, 1), 0, false))));
@@ -275,6 +278,7 @@ void main() {
     W.golemShadow.position.set(gx, 0.04, gz); W.golemShadow.scale.setScalar(1 + 0.15 * kneel);
     for (const q of W.traces) { if (!q.m.visible) continue; q.t += dt; q.m.material.opacity = 0.42 * (1 - sm(6, 14, q.t)); if (q.t > 14) q.m.visible = false; }
     // les fissures : bleues et froides, la prochaine bat doucement et brille quand il inspire, les rallumées restent dorées
+    { const on = W.aide && s.phase === 'acte3' ? 1 : 0, a = S.crackPos(s, Math.min(s.cracks.i, Cg.CRACKS - 1)).a, x = Math.cos(a) * 7.2, z = Math.sin(a) * 7.2, y = groundY(x, z), k = 0.82 + 0.18 * Math.sin(t * 3.2); W.aideK = lerp(W.aideK || 0, on, Math.min(1, dt * 2.5)); W.place.visible = W.rai.visible = W.aideK > 0.01; W.place.position.set(x, y + 0.16, z); W.rai.position.set(x, y + 2.2, z); W.place.material.opacity = k * W.aideK; W.rai.material.opacity = 0.85 * k * W.aideK; }
     W.cracks.forEach((c, i) => { const done = s.cracks.lit.includes(i), cur = s.phase === 'acte3' && i === s.cracks.i, vis = s.phase === 'acte3' || (s.phase === 'trans2' && kneel > 0.4) || fin; c.m.visible = vis && !(fin && s.phaseT > 2.5 + i * 0.1); c.ring.visible = vis && cur; const F = W.fis.value[i]; F.w = lerp(F.w, !vis ? 0 : done ? 1.25 : cur ? 0.55 + 0.7 * inhale : 0.12, Math.min(1, dt * 4)); W.fisC.value[i].setRGB(...(done ? [1.7, 0.95, 0.3] : cur ? [lerp(0.35, 1.7, inhale), lerp(0.7, 1.0, inhale), lerp(1.5, 0.35, inhale)] : [0.25, 0.5, 1.2]));
       if (done) c.m.material.color.setRGB(0.9, 0.5, 0.17);
       else if (cur) { const k = 0.25 + 0.4 * inhale + 0.08 * Math.sin(t * 6); c.m.material.color.setRGB(0.4 + 1.0 * inhale, 0.6 + 0.3 * inhale, 1.1 - 0.7 * inhale); c.ring.material.color.setRGB(1.1 * k, 0.65 * k, 0.25 * k); }
