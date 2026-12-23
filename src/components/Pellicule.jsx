@@ -248,7 +248,7 @@ function Une({ paused, j, now, q, today, days, podium, shards, general, onGenera
                     <div className="noel-billet">
                         <button type="button" className="noel-talon is-principal" onClick={() => onEpisode(FINAL_EP)}>
                             <span className="noel-talon__cap">Le film</span>
-                            <strong>Le film final</strong>
+                            <strong>Le film final <HautParleur /></strong>
                             <small>{seen ? 'Déjà vu : à revoir quand tu veux.' : 'Toute l’histoire se termine ici.'}</small>
                             <span className="noel-talon__go"><Icon name="play" size={13} /> {seen ? 'Revoir' : 'Regarder'}</span>
                         </button>
@@ -377,7 +377,7 @@ function Une({ paused, j, now, q, today, days, podium, shards, general, onGenera
                         {onFilmSansJouer
                             ? <><span className="noel-spoiler">Attention, spoilers !</span><small>Pas le temps pour le jeu ? Alors clique pour quand même voir la vidéo.</small></>
                             : <small>{q.eps[FINAL_EP] ? 'Déjà vu : à revoir quand tu veux.' : j.done ? 'Débloqué par ta victoire.' : 'Toute l’histoire se termine ici.'}</small>}
-                        <span className="noel-talon__go"><Icon name="play" size={13} /> {q.eps[FINAL_EP] ? 'Revoir' : 'Regarder'}</span>
+                        <span className="noel-talon__go"><Icon name="play" size={13} /> {q.eps[FINAL_EP] ? 'Revoir' : 'Regarder'} <HautParleur /></span>
                     </Talon>
                 )}
                 {beesong && <MusiqueDuJour key={j.d} m={beesong} paused={paused} />}
@@ -391,6 +391,11 @@ function Une({ paused, j, now, q, today, days, podium, shards, general, onGenera
         </>
     );
 }
+
+// le film final se regarde avec le son (demande du commanditaire, 24/12)
+const HautParleur = () => (
+    <svg className="noel-hp" viewBox="0 0 24 24" role="img" aria-label="avec le son"><path fill="currentColor" d="M11.200 4.600v14.800c0 .9-1 1.300-1.600.8L5.200 16.300H3.500c-.8 0-1.500-.7-1.500-1.500V9.200c0-.8.7-1.500 1.500-1.500h1.700l4.400-3.900c.6-.5 1.600-.1 1.600.8Z" /><path fill="none" stroke="currentColor" strokeWidth="2.200" strokeLinecap="round" d="M15 8.800a4.500 4.500 0 0 1 0 6.400M18.200 5.800a8.800 8.800 0 0 1 0 12.400" /></svg>
+);
 
 function Talon({ onClick, cap, className = '', children }) {
     const Tag = onClick ? 'button' : 'div';

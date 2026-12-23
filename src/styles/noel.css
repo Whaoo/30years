@@ -109,6 +109,7 @@
 /* porte 24 : l'épisode et le jeu empilés ; le film final reprend la nuit et l'or du billet étoilé */
 /* la manette : la tuile où l'on joue (demande du commanditaire, 23/12) */
 .noel .noel-manette { position: absolute; right: 14px; bottom: 12px; width: 42px; height: 28px; fill: var(--rouge); transform: rotate(-8deg); }
+.noel .noel-hp { flex: none; width: 20px; height: 20px; } .noel strong .noel-hp { display: inline-block; margin-left: 4px; vertical-align: -2px; }
 .noel .noel-talon.is-final { background: linear-gradient(160deg, #1d4f7c, #0f2550 70%); box-shadow: inset 0 0 0 2px var(--or); color: #fff; }
 .noel .noel-talon.is-final .noel-talon__cap, .noel .noel-talon.is-final .noel-talon__go { color: var(--or); }
 .noel .noel-talon.is-final small { color: #d5e2f7; }
