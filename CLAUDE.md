@@ -121,6 +121,8 @@ Ce fichier donne le contexte du projet à Claude Code. Le reste de la doc est da
 - `BilletEtoile.jsx` + `src/styles/billet-etoile.css` : l'annonce du film final seulement, « l'Étoile recollée » (choix du commanditaire, 22/12, parmi cinq dessins de Claude Code, branche `designs-pc`) :
   24 éclats de glace volent et se rassemblent en étoile, l'or coule dans les fêlures, le film se voit à travers. « Tu as réchauffé le Golem » après la victoire, « Joyeux Noël » dès le 25.
   Bouton avec haut-parleur et « La vidéo a du son : monte le volume. » Pas de durée affichée.
+- `ChuteNeige.jsx` + `src/styles/chute-neige.css` : cinq clics sur un pingouin font tomber des flocons en décembre et janvier (demande du commanditaire, 24/12),
+  des confettis le reste de l'année ; les confettis des anniversaires ne changent pas.
 - `PixelBande.jsx` + `src/styles/pixel-bande.css` : clin d'œil en pixels (demande du commanditaire, 22/12), un bonhomme de neige et la grenouille « fricthefrog » assis sur la carte
   des anniversaires ; un clic : ils sautent, bulle (« fricthefrog dit coucou ! », « joyeux Noël ! » ; « fait avec Claude Code » retiré à la demande du commanditaire). Dessins originaux, un caractère par pixel ;
   la mascotte de Claude Code n'est pas dessinée.
