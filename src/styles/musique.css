@@ -66,65 +66,17 @@
 /* les lecteurs officiels se chevauchent quand ils sont étroits : on leur donne plus de place, puis on les réduit */
 .mus__cadre { display: block; width: 125%; height: 80px; border: 0; border-radius: 14px; transform: scale(0.8); transform-origin: 0 0; }
 @media (max-width: 900px) { .noel .noel-billet .mus.mus--tuile { gap: 10px; padding: 12px; } .noel .mus--tuile .mus__ligne { display: none; } .mus__boite { height: 152px; } .mus__cadre { width: 100%; height: 152px; transform: none; } }
-/* le clip YouTube : une grande carte par-dessus les étiquettes, baignée des couleurs du clip ; les étiquettes gardent leur place dessous */
-.mus-clip { position: relative; z-index: 3; border-radius: 26px; background: #0f4a35; color: #fffaf0; box-shadow: 0 18px 50px rgba(4, 8, 26, 0.55); transform-origin: 100% 40%; animation: mus-clip 0.36s cubic-bezier(0.2, 0.9, 0.3, 1.08); }
-@keyframes mus-clip { from { opacity: 0; transform: scale(0.7); } }
-.mus-clip__fond { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; }
-.mus-clip__fond img { position: absolute; inset: -12%; width: 124%; height: 124%; object-fit: cover; filter: blur(34px) saturate(1.5); opacity: 0.75; }
-.mus-clip__fond::after { content: ''; position: absolute; inset: 0; background: linear-gradient(100deg, rgba(15, 74, 53, 0.35), rgba(12, 62, 44, 0.9) 62%); }
-.mus-clip__video { position: relative; overflow: hidden; border-radius: 18px; background: #0a2f22; box-shadow: 0 10px 34px rgba(2, 14, 10, 0.5); }
+/* le clip YouTube : une petite fenêtre flottante en bas à droite, le reste de la page ne bouge pas */
+.mus-clip { position: fixed; right: 22px; bottom: 22px; z-index: 60; box-sizing: border-box; width: min(440px, calc(100vw - 24px)); padding: 10px; border-radius: 22px; background: linear-gradient(160deg, #1f7a57, #125039); color: #fffaf0; box-shadow: 0 0 0 2px #ffd36e, 0 20px 60px rgba(0, 0, 0, 0.6); font: 500 13px/1.3 Inter, system-ui, sans-serif; transform-origin: 100% 100%; animation: mus-clip 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.08); }
+@keyframes mus-clip { from { opacity: 0; transform: translateY(24px) scale(0.85); } }
+.mus-clip__haut { display: flex; align-items: center; gap: 10px; margin-bottom: 9px; padding-left: 6px; }
+.mus-clip__haut p { flex: 1; min-width: 0; margin: 0; } .mus-clip__haut :is(strong, small) { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mus-clip__haut strong { font: 600 17px/1.2 'Fraunces', Georgia, serif; } .mus-clip__haut small { font-size: 13px; color: #d3eadd; }
+.mus-clip__fermer { flex: none; display: grid; place-items: center; width: 38px; height: 38px; padding: 0; border: 0; border-radius: 50%; background: rgba(4, 30, 21, 0.5); color: #fffaf0; cursor: pointer; transition: background 0.15s; }
+.mus-clip__fermer:hover { background: rgba(4, 30, 21, 0.85); } .mus-clip__fermer svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; }
+.mus-clip__video { position: relative; overflow: hidden; aspect-ratio: var(--format); min-height: 200px; border-radius: 14px; background: #0a2f22; }
 .mus-clip__video .mus__cadre { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 0; transform: none; }
 .mus-clip__affiche { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; transition: opacity 0.5s, visibility 0s 0.5s; } .is-pret .mus-clip__affiche { opacity: 0; visibility: hidden; }
-.mus-clip__cote { position: relative; min-width: 0; display: flex; flex-direction: column; }
-.mus-clip__mots { display: flex; flex-direction: column; gap: 6px; }
-.mus-clip__mots strong { font: 600 clamp(26px, 9.5cqw, 34px)/1.08 'Fraunces', Georgia, serif; text-wrap: balance; } .mus-clip__mots small { font-size: 16px; color: #d9efe3; } .noel .mus-clip__mots a { font-size: 13.5px; font-weight: 600; color: #ffd36e; }
-/* les barres dansent quand le clip joue */
-.mus-clip__barres { display: flex; align-items: flex-end; gap: 4px; height: 24px; margin-bottom: 4px; }
-.mus-clip__barres i { width: 5px; height: 100%; border-radius: 3px; background: #ffd36e; transform: scaleY(0.2); transform-origin: 50% 100%; transition: transform 0.3s; }
-.mus-clip.is-joue .mus-clip__barres i { animation: mus-barre 0.9s ease-in-out infinite alternate; }
-.mus-clip__barres i:nth-child(2) { animation-duration: 0.62s !important; } .mus-clip__barres i:nth-child(3) { animation-duration: 0.78s !important; } .mus-clip__barres i:nth-child(4) { animation-duration: 0.54s !important; } .mus-clip__barres i:nth-child(5) { animation-duration: 0.84s !important; }
-@keyframes mus-barre { from { transform: scaleY(0.22); } to { transform: scaleY(1); } }
-.noel .mus-clip__fermer { position: absolute; top: 0; right: 0; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: rgba(4, 30, 21, 0.5); color: #fffaf0; transition: background 0.15s; }
-.noel .mus-clip__fermer:hover { background: rgba(4, 30, 21, 0.85); } .mus-clip__fermer svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; }
-.mus-clip__choix { display: flex; flex-wrap: wrap; gap: 8px; }
-.noel .mus-clip__choix button { display: flex; align-items: center; gap: 8px; padding: 5px 15px 5px 5px; border-radius: 99px; background: rgba(4, 30, 21, 0.5); color: #fffaf0; font: 600 14px Inter, system-ui, sans-serif; transition: background 0.15s; }
-.noel .mus-clip__choix button:hover { background: rgba(4, 30, 21, 0.85); } .noel .mus-clip__choix .mus__service { width: 28px; height: 28px; } .mus-clip__choix svg { width: 16px; height: 16px; }
-@media (min-width: 901px) {
-  /* les étiquettes se serrent à gauche, la carte prend la moitié droite : seul le classement est caché, le temps du clip */
-  .noel .noel-billet.a-beesong { position: relative; transition: grid-template-columns 0.3s ease-out; }
-  .noel .noel-billet.a-beesong:has(.mus-clip) { max-width: 1120px; grid-template-columns: minmax(0, 0.43fr) minmax(0, 0.57fr) minmax(0, 1fr); }
-  .noel .noel-billet:has(.mus-clip) > :is(.mus, .is-classement) { visibility: hidden; }
-  .noel .noel-billet.a-beesong:has(.mus-clip) .is-principal { padding-left: 80px; padding-right: 8px; } .noel .noel-billet.a-beesong:has(.mus-clip) .is-principal strong { font-size: 20px; }
-  .noel .a-beesong:has(.mus-clip) .noel-talon:not(.is-principal) { padding-left: 14px; padding-right: 14px; } .noel .a-beesong:has(.mus-clip) .is-jeu .noel-essais { display: none; } .noel .a-beesong:has(.mus-clip) .is-final strong { font-size: 21px; } .noel .a-beesong:has(.mus-clip) .is-final small { font-size: 13px; }
-  .mus-clip { position: absolute; inset: calc(-1 * var(--monte)) 0 0; grid-row: 1 / -1; grid-column: 3; container-type: size; box-shadow: none; }
-  .mus-clip__scene { position: absolute; inset: 0; padding: 12px; display: grid; grid-template: 'cap choix x' 36px 'video video video' 1fr 'mots mots mots' auto / 1fr auto auto; gap: 10px 8px; }
-  .mus-clip__cote { display: contents; } .mus-clip__cote .mus__cap { grid-area: cap; align-self: center; padding-left: 6px; font-size: 14px; } .noel .mus-clip__fermer { grid-area: x; position: static; }
-  .mus-clip__video { grid-area: video; place-self: center; height: min((100cqw - 24px) / var(--format), 100cqh - 142px); aspect-ratio: var(--format); }
-  .mus-clip__mots { position: relative; grid-area: mots; min-height: 52px; justify-content: center; gap: 3px; padding: 0 48px 0 6px; } .mus-clip__mots strong { font-size: 20px; line-height: 1.1; } .mus-clip__mots small { font-size: 14px; }
-  .mus-clip__barres { position: absolute; right: 6px; top: 50%; margin: -12px 0 0; }
-  .mus-clip__choix { grid-area: choix; align-items: center; } .noel .mus-clip__choix button { padding: 0; background: none; } .noel .mus-clip__choix button:hover { background: none; } .mus-clip__choix span { display: none; }
-}
-/* fenêtre étroite : les trois étiquettes s'empilent à gauche du clip */
-@media (min-width: 901px) and (max-width: 1200px) {
-  .noel .noel-billet.a-beesong:has(.mus-clip) { grid-template: 'e m' minmax(0, auto) 'g m' auto 'f m' auto / minmax(0, 1fr) minmax(0, 1.32fr); transition: none; }
-  .noel .noel-billet.a-beesong:has(.mus-clip) > :is(.mus, .is-classement) { display: none; }
-  .noel .a-beesong:has(.mus-clip) .noel-talon { padding-top: 9px; padding-bottom: 9px; } .noel .a-beesong:has(.mus-clip) .noel-talon :is(small, .noel-essais) { display: none; } .noel .a-beesong:has(.mus-clip) .is-final { gap: 4px; }
-  .noel .noel-billet.a-beesong:has(.mus-clip) .is-principal { padding-left: 52px; } .noel .noel-billet.a-beesong:has(.mus-clip) .is-principal .noel-talon__go { left: 9px; width: 32px; height: 32px; margin-top: -16px; } .noel .a-beesong:has(.mus-clip) .is-principal .noel-talon__go svg { width: 16px; height: 16px; }
-  .mus-clip { grid-column: 2; } .mus-clip__scene { padding: 10px; row-gap: 8px; } .mus-clip__mots { display: none; } .mus-clip__video { height: min((100cqw - 20px) / var(--format), 100cqh - 64px); }
-}
-@media (max-width: 900px) {
-  .noel .noel-billet .mus.mus--tuile.is-derriere { display: none; }
-  .mus-clip { grid-column: 1 / -1; padding: 12px; transform-origin: 50% 0; scroll-margin: 12px 0 100px; display: grid; grid-template: 'cap x' 44px 'video video' auto 'mots mots' auto 'choix choix' auto / 1fr auto; row-gap: 10px; }
-  .mus-clip__scene, .mus-clip__cote { display: contents; } .mus-clip__fond::after { background: linear-gradient(170deg, rgba(15, 74, 53, 0.45), rgba(12, 62, 44, 0.9) 75%); }
-  .mus-clip .mus__cap { position: relative; grid-area: cap; align-self: center; padding-left: 8px; font-size: 14px; } .noel .mus-clip__fermer { grid-area: x; position: relative; width: 44px; height: 44px; }
-  .mus-clip__video { grid-area: video; aspect-ratio: var(--format); min-height: 200px; }
-  .mus-clip__mots { position: relative; grid-area: mots; gap: 3px; padding: 2px 60px 0 8px; } .mus-clip__mots strong { font-size: 20px; line-height: 1.12; } .mus-clip__mots small { font-size: 14.5px; } .mus-clip__barres { position: absolute; right: 8px; top: 50%; margin: -12px 0 0; }
-  .mus-clip__choix { position: relative; grid-area: choix; flex-wrap: nowrap; } .noel .mus-clip__choix button { flex: 1; justify-content: center; min-height: 46px; font-size: 14.5px; }
-}
-/* téléphone couché : la vidéo à gauche, les mots à droite, le tout dans la hauteur de l'écran */
-@media (max-width: 900px) and (orientation: landscape) and (max-height: 500px) {
-  .mus-clip { grid-template: 'video cap x' 44px 'video mots mots' 1fr 'video choix choix' auto / auto 1fr auto; gap: 8px 12px; scroll-margin-bottom: 84px; }
-  .mus-clip__video { width: calc(204px * var(--format)); max-width: 300px; height: 204px; aspect-ratio: auto; } .mus-clip__mots { align-self: center; padding-right: 0; } .mus-clip__mots strong { font-size: 18px; } .mus-clip__barres { display: none; }
-  .mus-clip__choix { gap: 5px; } .noel .mus-clip__choix button { padding: 4px 8px 4px 4px; min-height: 40px; font-size: 13px; }
-}
-@media (prefers-reduced-motion: reduce) { .mus-clip, .mus-clip .mus-clip__barres i { animation: none !important; } }
+.mus-clip > a { display: block; padding: 9px 6px 1px; font-weight: 600; color: #ffd36e; }
+@media (max-width: 900px) { .mus-clip { right: 12px; bottom: 12px; width: 304px; } .mus-clip__fermer { width: 44px; height: 44px; } }
+@media (prefers-reduced-motion: reduce) { .mus-clip { animation: none; } }
