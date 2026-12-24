@@ -259,6 +259,7 @@
     $('liste').innerHTML = Object.keys(FICHES).map((k) => (Sc.vus[k] ? `<div>${Sc.photos[k] ? `<img src="${Sc.photos[k]}" alt="">` : ''}<p><b>${FICHES[k][0]}</b>${FICHES[k][1] ? '<i>' + FICHES[k][1] + '</i>' : ''}${FICHES[k][2]}</p></div>` : `<div class="non"><s>?</s><p>${INDICES[k]}</p></div>`)).join('');
   }
   function start(libre) {
+    butN = -1;
     Son.start(); if (Son.ctx && Son.ctx.state === 'suspended') Son.ctx.resume();
     Object.assign(Sc, { vus: {}, prog: {}, eclats: 0, pts: 0, prof: 0, air: DUREE, libre, nvus: 0, kraken: false, photos: {}, bonus: 0, surfT: 0, alerte: false, bipS: 99, fini: 0, plonge: false, dit: false, coeurT: 0 }); Ph.on = false; Ph.lum.k = 0; Ph.w = 0; $('hud').classList.remove('photo'); $('fiche').hidden = true; ficheT = 0;
     for (const e of G.eclats) { e.pris = false; e.m.visible = true; e.x = e.x0; e.y = e.y0; e.z = e.z0; e.m.position.set(e.x, e.y, e.z); }
@@ -450,9 +451,17 @@
   }
 
   /* ---------- les règles : observer, ramasser, compter ---------- */
-  let chantT = 0, obsT = 0;
+  let chantT = 0, obsT = 0, butN = -1;
+  // le but, toujours affiché : une étape à la fois, jusqu'au Kraken, puis la remontée ; pas le cachalot, qui voyage et que la flèche ne montre que de près (l'affichage seul, aucun point en plus)
+  const BUTS = [['Plonge sous la banquise', () => Sc.plonge], ['Photographie le carillon englouti', () => Sc.vus.carillon], ['Trouve le grand squelette', () => Sc.vus.squelette], ['Photographie le Kraken, tout au fond', () => Sc.vus.pieuvre], ['Explore encore, et garde de l’air pour remonter', () => false]];
+  function but() {
+    const b = $('but'); b.hidden = !!Sc.libre; if (Sc.libre) return; let n = BUTS.length - 1; while (n > 0 && !BUTS[n - 1][1]()) n--;      // la dernière étape franchie compte, même si une autre a été sautée ; l'air manque : on remonte
+    if (Sc.alerte) n = BUTS.length; if (n === butN) return; const plus = butN >= 0 && n > butN; butN = n; b.classList.toggle('vite', !!Sc.alerte); b.children[0].textContent = Sc.alerte ? 'L’air s’épuise' : `But ${n + 1} sur ${BUTS.length}`; b.children[1].textContent = Sc.alerte ? 'Remonte vite à la surface !' : BUTS[n][0]; b.children[2].innerHTML = BUTS.map((x, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('');
+    b.classList.remove('fait'); if (plus) { void b.offsetWidth; b.classList.add('fait'); }
+  }
   function rules(dt, t, depth, speed) {
     if (depth > Sc.prof) Sc.prof = depth;
+    but();
     if (!Sc.libre && Sc.plonge) {      // l'air ne compte qu'une fois sous l'eau
       Sc.air -= dt; if (Sc.air <= 0) { Sc.air = 0; finish(); return; }
       if (Sc.air < 30 && !Sc.alerte) { Sc.alerte = true; Son.alerte(); toast(`Plus que 30 secondes d’air. Remonte (${AB.mobile ? 'Monter' : 'V'}) : chaque seconde qui reste rapporte ${PTS_AIR} points.`, 6); } if (Sc.air > 34) Sc.alerte = false;

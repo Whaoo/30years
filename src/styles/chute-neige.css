@@ -1,0 +1,15 @@
+/* La neige des pingouins, en décembre et janvier (ChuteNeige.jsx) : seulement transform et opacity */
+.chute { position: fixed; inset: 0; z-index: 7; overflow: hidden; pointer-events: none; }
+.chute span { position: absolute; top: -48px; width: var(--t); height: var(--t); opacity: 0; animation: chute-neige var(--d) linear var(--r) both; }
+.chute svg { display: block; width: 100%; height: 100%; overflow: visible; fill: none; stroke: #fff; stroke-width: 1.5; stroke-linecap: round; }
+.chute .is-boule { border-radius: 50%; background: #fff; }
+.app:has(.jeux-menu__btn[aria-expanded="true"]) .chute { visibility: hidden; }
+@keyframes chute-neige {
+    0% { transform: translate3d(0, 0, 0) rotate(0deg); opacity: 0; }
+    8% { opacity: var(--o); }
+    35% { transform: translate3d(var(--x), 38vh, 0) rotate(calc(var(--a) * 0.35)); }
+    68% { transform: translate3d(calc(var(--x) * -0.4), 74vh, 0) rotate(calc(var(--a) * 0.7)); }
+    85% { opacity: var(--o); }
+    100% { transform: translate3d(calc(var(--x) * 0.6), 108vh, 0) rotate(var(--a)); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .chute { display: none; } }

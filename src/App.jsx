@@ -15,6 +15,7 @@ import { clearBests, loadBests, saveScore } from './games/scores';
 import Pellicule from './components/Pellicule';
 import Gags from './components/Gags';
 import Confetti from './components/Confetti';
+import ChuteNeige, { DUREE_NEIGE } from './components/ChuteNeige';
 import Dial from './components/Dial';
 import { MONTHS, birthdays, getSortedBirthdays } from './utils/birthdayLogic';
 import { agendaPeople } from './utils/agenda';
@@ -154,6 +155,7 @@ function App() {
     const [shake, setShake] = useState(false);
     const [toast, setToast] = useState('');
     const [confetti, setConfetti] = useState(0);
+    const [neige, setNeige] = useState(0); // la neige des pingouins (décembre et janvier)
     const [gag, setGag] = useState(null);
     const [bests, setBests] = useState(() => loadBests(ALL_GAMES.map((g) => g.id)));
     // ?jeu=snowball ouvre directement un jeu (s'il est débloqué, ou toujours en mode test), /aventure ouvre le jeu d'aventure
@@ -238,7 +240,16 @@ function App() {
         confettiTimer.current = setTimeout(() => setConfetti(0), 3400);
     }, []);
 
-    const play = usePenguinPlay(boom);
+    // Cinq clics sur un pingouin : la neige tombe en décembre et janvier, des confettis le reste de l'année
+    const neigeTimer = useRef();
+    const hiver = now.getMonth() === 11 || now.getMonth() === 0;
+    const fetePingouin = useCallback(() => {
+        if (!hiver) { boom(); return; }
+        clearTimeout(neigeTimer.current);
+        setNeige((k) => k + 1);
+        neigeTimer.current = setTimeout(() => setNeige(0), DUREE_NEIGE);
+    }, [hiver, boom]);
+    const play = usePenguinPlay(fetePingouin);
     const { wave, say } = play;
 
     const first = sorted[0];
@@ -326,6 +337,7 @@ function App() {
     useEffect(() => () => {
         clearTimeout(toastTimer.current);
         clearTimeout(confettiTimer.current);
+        clearTimeout(neigeTimer.current);
         clearTimeout(gagTimer.current);
     }, []);
 
@@ -690,6 +702,7 @@ function App() {
                 </div>
             )}
             {confetti > 0 && <Confetti key={confetti} />}
+            {neige > 0 && <ChuteNeige key={neige} />}
             <Gags gag={gag} people={sorted} />
             {envers && (
                 <Suspense fallback={<div className="envers envers--loading" />}>
