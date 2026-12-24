@@ -66,3 +66,13 @@
 /* les lecteurs officiels se chevauchent quand ils sont étroits : on leur donne plus de place, puis on les réduit */
 .mus__cadre { display: block; width: 125%; height: 80px; border: 0; border-radius: 14px; transform: scale(0.8); transform-origin: 0 0; }
 @media (max-width: 900px) { .noel .noel-billet .mus.mus--tuile { gap: 10px; padding: 12px; } .noel .mus--tuile .mus__ligne { display: none; } .mus__boite { height: 152px; } .mus__cadre { width: 100%; height: 152px; transform: none; } }
+/* YouTube : la tuile s'agrandit sur place ; la vidéo garde au moins 200 px de haut et touche les bords */
+.noel .noel-billet .mus.mus--tuile.is-grand { padding: 10px 0 0; overflow: hidden; }
+.noel .mus--tuile.is-grand .mus__haut { padding: 0 14px; } .noel .mus--tuile.is-grand .mus__ligne { display: none; }
+.noel .mus--tuile.is-grand .mus__boite { flex: 1 1 auto; height: auto; min-height: 204px; border-radius: 0; background: #000; }
+.noel .mus--tuile.is-grand .mus__cadre { width: 100%; height: 100%; min-height: 204px; border-radius: 0; transform: none; }
+@media (min-width: 901px) {
+  .noel .a-beesong .mus.is-grand { grid-row: m / c; grid-column: m; z-index: 2; box-sizing: border-box; min-height: var(--haut); min-width: 204px; justify-self: end; width: 100%; }
+  .noel .a-beesong .mus.is-grand .mus__haut { padding: 0 11px; }
+  .noel .a-beesong .mus.is-grand ~ .is-classement { visibility: hidden; }
+}
