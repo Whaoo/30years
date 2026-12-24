@@ -66,13 +66,41 @@
 /* les lecteurs officiels se chevauchent quand ils sont étroits : on leur donne plus de place, puis on les réduit */
 .mus__cadre { display: block; width: 125%; height: 80px; border: 0; border-radius: 14px; transform: scale(0.8); transform-origin: 0 0; }
 @media (max-width: 900px) { .noel .noel-billet .mus.mus--tuile { gap: 10px; padding: 12px; } .noel .mus--tuile .mus__ligne { display: none; } .mus__boite { height: 152px; } .mus__cadre { width: 100%; height: 152px; transform: none; } }
-/* YouTube : la tuile s'agrandit sur place ; la vidéo garde au moins 200 px de haut et touche les bords */
-.noel .noel-billet .mus.mus--tuile.is-grand { padding: 10px 0 0; overflow: hidden; }
-.noel .mus--tuile.is-grand .mus__haut { padding: 0 14px; } .noel .mus--tuile.is-grand .mus__ligne { display: none; }
-.noel .mus--tuile.is-grand .mus__boite { flex: 1 1 auto; height: auto; min-height: 204px; border-radius: 0; background: #000; }
-.noel .mus--tuile.is-grand .mus__cadre { width: 100%; height: 100%; min-height: 204px; border-radius: 0; transform: none; }
+/* le clip YouTube : une grande carte verte par-dessus les étiquettes voisines, qui gardent leur place dessous */
+.mus-clip { position: relative; z-index: 3; border-radius: 26px; background: linear-gradient(150deg, #23875f, #0f4a35); color: #fffaf0; box-shadow: 0 18px 50px rgba(4, 8, 26, 0.55); transform-origin: 100% 18%; animation: mus-clip 0.32s cubic-bezier(0.2, 0.9, 0.3, 1.12); }
+@keyframes mus-clip { from { opacity: 0; transform: scale(0.62); } }
+.mus-clip__video { position: relative; overflow: hidden; border-radius: 18px; background: #0a2f22; }
+.mus-clip__video .mus__cadre { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 0; transform: none; }
+.mus-clip__cote { position: relative; min-width: 0; display: flex; flex-direction: column; }
+.mus-clip__cote p { margin: 0; display: flex; flex-direction: column; gap: 4px; }
+.mus-clip__cote p strong { font: 600 24px/1.12 'Fraunces', Georgia, serif; text-wrap: balance; } .mus-clip__cote p small { font-size: 14.5px; color: #d3eadd; }
+.noel .mus-clip__fermer { position: absolute; top: 0; right: 0; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: rgba(4, 30, 21, 0.45); color: #fffaf0; transition: background 0.15s; }
+.noel .mus-clip__fermer:hover { background: rgba(4, 30, 21, 0.8); } .mus-clip__fermer svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; }
+.mus-clip__choix { display: flex; gap: 7px; }
+.noel .mus-clip__choix button { display: flex; align-items: center; gap: 7px; padding: 4px 13px 4px 4px; border-radius: 99px; background: rgba(4, 30, 21, 0.4); color: #fffaf0; font: 600 13px Inter, system-ui, sans-serif; transition: background 0.15s; }
+.noel .mus-clip__choix button:hover { background: rgba(4, 30, 21, 0.75); } .noel .mus-clip__choix .mus__service { width: 26px; height: 26px; } .mus-clip__choix svg { width: 15px; height: 15px; }
 @media (min-width: 901px) {
-  .noel .a-beesong .mus.is-grand { grid-row: m / c; grid-column: m; z-index: 2; box-sizing: border-box; min-height: var(--haut); min-width: 204px; justify-self: end; width: 100%; }
-  .noel .a-beesong .mus.is-grand .mus__haut { padding: 0 11px; }
-  .noel .a-beesong .mus.is-grand ~ .is-classement { visibility: hidden; }
+  .noel .noel-billet.a-beesong { position: relative; }
+  /* les étiquettes cachées par le clip ne reçoivent plus le clavier */
+  .noel .noel-billet:has(.mus-clip) > :is(.is-final, .is-classement, .mus), .noel .noel-billet:not(.a-final):has(.mus-clip) > .is-jeu { visibility: hidden; transition: visibility 0s 0.3s; }
+  .mus-clip { box-shadow: none; position: absolute; inset: 0; grid-row: 1 / -1; grid-column: 2 / 4; container-type: size; }
+  .mus-clip__scene { position: absolute; inset: 0; padding: 10px; display: flex; align-items: center; gap: 16px; }
+  .mus-clip__video { flex: none; width: min((100cqh - 20px) * var(--format), 100cqw - 200px); aspect-ratio: var(--format); }
+  .mus-clip__cote { flex: 1; align-self: stretch; padding: 4px 4px 4px 0; } .mus-clip__cote .mus__cap { line-height: 32px; }
+  .mus-clip__cote p { margin: auto 0; } .mus-clip__choix { flex-direction: column; align-items: flex-start; }
 }
+@media (min-width: 901px) and (max-width: 1200px) { .mus-clip { grid-column: 1 / 4; } .noel .noel-billet:has(.mus-clip) > :not(.mus-clip) { visibility: hidden; transition: visibility 0s 0.3s; } }
+@media (max-width: 900px) {
+  .noel .noel-billet .mus.mus--tuile.is-derriere { display: none; } .mus-clip { grid-column: 1 / -1; padding: 12px; transform-origin: 50% 0; scroll-margin: 12px 0 100px; }
+  .mus-clip__scene, .mus-clip__cote { display: contents; } .mus-clip { display: grid; grid-template: 'cap x' 44px 'video video' auto 'mots mots' auto 'choix choix' auto / 1fr auto; row-gap: 10px; }
+  .mus-clip .mus__cap { grid-area: cap; align-self: center; padding-left: 8px; font-size: 14px; } .noel .mus-clip__fermer { grid-area: x; position: static; width: 44px; height: 44px; }
+  .mus-clip__video { grid-area: video; aspect-ratio: var(--format); min-height: 200px; } .mus-clip__cote p { grid-area: mots; padding: 2px 8px 0; }
+  .mus-clip__cote p strong { font-size: 20px; } .mus-clip__choix { grid-area: choix; } .noel .mus-clip__choix button { flex: 1; justify-content: center; min-height: 46px; font-size: 14.5px; }
+}
+/* téléphone couché : la vidéo à gauche, les mots à droite, le tout dans la hauteur de l'écran */
+@media (max-width: 900px) and (orientation: landscape) and (max-height: 500px) {
+  .mus-clip { grid-template: 'video cap x' 44px 'video mots mots' 1fr 'video choix choix' auto / auto 1fr auto; gap: 8px 12px; scroll-margin-bottom: 84px; }
+  .mus-clip__video { width: calc(204px * var(--format)); max-width: 320px; height: 204px; aspect-ratio: auto; } .mus-clip__cote p { align-self: center; } .mus-clip__cote p strong { font-size: 18px; }
+  .mus-clip__choix { gap: 5px; } .noel .mus-clip__choix button { padding: 4px 8px 4px 4px; min-height: 40px; font-size: 13px; }
+}
+@media (prefers-reduced-motion: reduce) { .mus-clip { animation: none; } }
