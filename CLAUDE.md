@@ -5,7 +5,7 @@ Ce fichier donne le contexte du projet à Claude Code. Le reste de la doc est da
 ## L'essentiel
 
 - C'est **d'abord un site d'anniversaires** pour les collègues : prochain anniversaire, compte à rebours, liste des suivants. Les jeux sont un bonus, jamais au premier plan.
-- Une seule page plein écran, **jamais de scroll** (la molette sert uniquement aux gags des pingouins).
+- Une seule page plein écran, **jamais de scroll** (les gags des pingouins à la molette ont été retirés, demande du commanditaire, 24/12).
 - Textes de l'interface en **français**, ton doux et complice, jamais robotique.
 - Les pingouins sont des **personnages originaux** du projet. Ne pas dessiner ni imiter de personnages connus (Pingu, etc.).
 
