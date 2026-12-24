@@ -452,11 +452,11 @@
 
   /* ---------- les règles : observer, ramasser, compter ---------- */
   let chantT = 0, obsT = 0, butN = -1;
-  // le but, toujours affiché : une étape à la fois, jusqu'au Kraken, puis la remontée (l'affichage seul, aucun point en plus)
-  const BUTS = [['Plonge sous la banquise', () => Sc.plonge], ['Photographie le carillon englouti', () => Sc.vus.carillon], ['Photographie le cachalot dans le noir', () => Sc.vus.cachalot], ['Trouve le grand squelette', () => Sc.vus.squelette], ['Photographie le Kraken, tout au fond', () => Sc.vus.pieuvre], ['Remonte à la surface avant la fin de l’air', () => false]];
+  // le but, toujours affiché : une étape à la fois, jusqu'au Kraken, puis la remontée ; pas le cachalot, qui voyage et que la flèche ne montre que de près (l'affichage seul, aucun point en plus)
+  const BUTS = [['Plonge sous la banquise', () => Sc.plonge], ['Photographie le carillon englouti', () => Sc.vus.carillon], ['Trouve le grand squelette', () => Sc.vus.squelette], ['Photographie le Kraken, tout au fond', () => Sc.vus.pieuvre], ['Explore encore, et garde de l’air pour remonter', () => false]];
   function but() {
-    const b = $('but'); b.hidden = !!Sc.libre; if (Sc.libre) return; let n = 0; while (n < BUTS.length - 1 && BUTS[n][1]()) n++;
-    if (n === butN) return; const plus = butN >= 0 && n > butN; butN = n; b.children[0].textContent = `But ${n + 1} sur ${BUTS.length}`; b.children[1].textContent = BUTS[n][0]; b.children[2].innerHTML = BUTS.map((x, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('');
+    const b = $('but'); b.hidden = !!Sc.libre; if (Sc.libre) return; let n = BUTS.length - 1; while (n > 0 && !BUTS[n - 1][1]()) n--;      // la dernière étape franchie compte, même si une autre a été sautée ; l'air manque : on remonte
+    if (Sc.alerte) n = BUTS.length; if (n === butN) return; const plus = butN >= 0 && n > butN; butN = n; b.classList.toggle('vite', !!Sc.alerte); b.children[0].textContent = Sc.alerte ? 'L’air s’épuise' : `But ${n + 1} sur ${BUTS.length}`; b.children[1].textContent = Sc.alerte ? 'Remonte vite à la surface !' : BUTS[n][0]; b.children[2].innerHTML = BUTS.map((x, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('');
     b.classList.remove('fait'); if (plus) { void b.offsetWidth; b.classList.add('fait'); }
   }
   function rules(dt, t, depth, speed) {
