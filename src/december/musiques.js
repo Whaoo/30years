@@ -18,3 +18,5 @@ export const lecteurMusique = {
     spotify: (id) => `https://open.spotify.com/embed/track/${id}?utm_source=generator&theme=0`,
     youtube: (id) => `https://www.youtube-nocookie.com/embed/${id}?rel=0`
 };
+// l'image du clip, chez YouTube : demandée seulement quand on ouvre le clip
+export const afficheClip = (id) => `https://i.ytimg.com/vi/${id}/mqdefault.jpg`;
