@@ -37,7 +37,7 @@ function posterOf(j, now) {
     return episodePoster(p ? DOORS.indexOf(p) + 1 : 1);
 }
 
-export default function Pellicule({ now, sorted, weather = null, night = false, play, paused = false, disco = false, shake = false, onPlay, onEpisode, onEpisodes, onFilmSansJouer, onPlonger, onQuest, onHistory, onBoards, onLogo, onAgenda, onAnnee, agendaNew = 0, onWish, menu = [] }) {
+export default function Pellicule({ now, sorted, weather = null, night = false, play, paused = false, disco = false, onPlay, onEpisode, onEpisodes, onFilmSansJouer, onPlonger, onQuest, onHistory, onBoards, onLogo, onAgenda, onAnnee, agendaNew = 0, onWish, menu = [] }) {
     const q = loadQuest();
     const days = decemberDays(now, q);
     const today = decemberToday(now);
@@ -92,7 +92,7 @@ export default function Pellicule({ now, sorted, weather = null, night = false, 
     const phoneMenu = menu;
 
     return (
-        <div className={`noel${disco ? ' is-disco' : ''}${shake ? ' is-shaking' : ''}`}>
+        <div className={`noel${disco ? ' is-disco' : ''}`}>
             <div className={`noel-ecran${screen}`} aria-hidden="true">
                 <img key={poster} src={poster} alt="" onError={(e) => { e.currentTarget.style.visibility = 'hidden'; }} />
             </div>
@@ -149,7 +149,7 @@ export default function Pellicule({ now, sorted, weather = null, night = false, 
 
 // ------------------------------------------------------------------ la pellicule des 31 jours
 function Rail({ days, sel, railRef, onPick }) {
-    // la molette fait défiler la pellicule de côté (et ne déclenche pas les gags des pingouins)
+    // la molette fait défiler la pellicule de côté
     const onWheel = (e) => {
         e.stopPropagation();
         const r = e.currentTarget;

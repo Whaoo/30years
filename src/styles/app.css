@@ -63,7 +63,6 @@ html, body, #root { height: 100%; }
   grid-template-rows: auto minmax(0, 1fr) auto;
   gap: clamp(10px, 2vh, 20px);
 }
-.layout.is-shaking { animation: shake 0.6s ease-in-out; }
 
 /* Cartes translucides. Pas de backdrop-filter (flou d'arrière-plan) : très coûteux pour le GPU
    quand le décor derrière est animé, c'était la principale cause de saccades. */
@@ -523,26 +522,6 @@ html, body, #root { height: 100%; }
 .confetti { position: absolute; left: 0; right: 0; top: 0; height: 0; z-index: 7; pointer-events: none; }
 .confetti span { position: absolute; top: 0; border-radius: 2px; }
 
-/* ---------- Running gags (molette) ---------- */
-.gags { position: absolute; inset: 0; z-index: 6; overflow: hidden; pointer-events: none; }
-.gag { position: absolute; display: flex; }
-.gag--slide { left: 0; bottom: 5vh; align-items: center; gap: 12px; animation: slideAcross 2.7s cubic-bezier(0.35, 0.1, 0.4, 1) forwards; }
-.gag__lines { display: flex; flex-direction: column; gap: 9px; }
-.gag__lines span { display: block; height: 4px; border-radius: 4px; background: rgba(255, 255, 255, 0.7); }
-.gag__rot { margin: 0 16px; line-height: 0; transform: rotate(90deg); }
-.gag--peek { right: 16%; bottom: 0; align-items: flex-start; gap: 10px; animation: peek 2.7s ease-in-out forwards; }
-.gag--drop { top: 0; left: 24%; flex-direction: column; align-items: center; animation: drop 2.8s ease-in-out forwards; }
-.gag__rope { display: block; width: 3px; height: 28vh; background: rgba(255, 255, 255, 0.85); }
-.gag__hang { position: relative; line-height: 0; }
-.gag-bubble {
-  background: #fff; color: #14172b;
-  font-size: 16px; font-weight: 700; line-height: 1.3; white-space: nowrap;
-  padding: 8px 14px; border-radius: 16px;
-}
-.gag--slide .gag-bubble { align-self: flex-start; }
-.gag--peek .gag-bubble { margin-top: 2vh; }
-.gag-bubble--side { position: absolute; left: 100%; top: 30%; margin-left: 10px; }
-
 /* ---------- Vue Speed Dial (Vivaldi) ---------- */
 .dial {
   position: relative; width: 100vw; height: 100vh; overflow: hidden;
@@ -893,9 +872,6 @@ html, body, #root { height: 100%; }
 @keyframes fall { 0% { transform: translate3d(0, -5vh, 0) rotate(0deg); opacity: 0; } 10% { opacity: 0.9; } 100% { transform: translate3d(0, 105vh, 0) rotate(300deg); opacity: 0.2; } }
 @keyframes rise { 0% { transform: translate3d(0, 105vh, 0) scale(0.6); opacity: 0; } 15% { opacity: 0.9; } 100% { transform: translate3d(0, -5vh, 0) scale(1.3); opacity: 0; } }
 @keyframes confetti { 0% { transform: translateY(-20px) rotate(0deg); opacity: 1; } 100% { transform: translateY(100vh) rotate(720deg); opacity: 0; } }
-@keyframes slideAcross { 0% { transform: translateX(-30vw); } 100% { transform: translateX(125vw); } }
-@keyframes peek { 0% { transform: translateY(100%); } 18%, 78% { transform: translateY(32%); } 100% { transform: translateY(100%); } }
-@keyframes drop { 0% { transform: translateY(-100%); } 24% { transform: translateY(5%); } 32% { transform: translateY(-2%); } 38%, 76% { transform: translateY(0); } 100% { transform: translateY(-100%); } }
 
 /* ---------- Petits écrans : toujours une seule page ---------- */
 @media (max-width: 760px) {

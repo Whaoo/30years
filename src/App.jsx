@@ -13,7 +13,6 @@ import { parisDay } from './december/seed';
 import { DOORS as DOORS_BY_EP, FINAL_DAY, FINAL_DOOR, QUEST_UNTIL, currentDoor, day, doorByGame, episodeNumber, isQuestSeason } from './december/calendar';
 import { clearBests, loadBests, saveScore } from './games/scores';
 import Pellicule from './components/Pellicule';
-import Gags from './components/Gags';
 import Confetti from './components/Confetti';
 import ChuteNeige, { DUREE_NEIGE } from './components/ChuteNeige';
 import Dial from './components/Dial';
@@ -152,11 +151,9 @@ function App() {
     const [teaserHidden, setTeaserHidden] = useState(false);
     const showTeaser = !teaserHidden && !filmOpen && !episodeOpen && teaserDue(now, loadQuest().films.teaser || teaserSeen());
     const [disco, setDisco] = useState(false);
-    const [shake, setShake] = useState(false);
     const [toast, setToast] = useState('');
     const [confetti, setConfetti] = useState(0);
     const [neige, setNeige] = useState(0); // la neige des pingouins (décembre et janvier)
-    const [gag, setGag] = useState(null);
     const [bests, setBests] = useState(() => loadBests(ALL_GAMES.map((g) => g.id)));
     // ?jeu=snowball ouvre directement un jeu (s'il est débloqué, ou toujours en mode test), /aventure ouvre le jeu d'aventure
     const [gameId, setGameId] = useState(() => {
@@ -219,9 +216,6 @@ function App() {
     const reloadPending = useRef(false);
     const toastTimer = useRef();
     const confettiTimer = useRef();
-    const gagTimer = useRef();
-    const gagCount = useRef(0);
-    const gagBusy = useRef(false);
     const logoClicks = useRef(0);
     const lockTries = useRef(0);
 
@@ -338,7 +332,6 @@ function App() {
         clearTimeout(toastTimer.current);
         clearTimeout(confettiTimer.current);
         clearTimeout(neigeTimer.current);
-        clearTimeout(gagTimer.current);
     }, []);
 
     // Le pingouin du prochain anniversaire salue à l'arrivée
@@ -420,28 +413,6 @@ function App() {
         // une victoire ouvre le classement (le score y part) : le rechargement horaire attend qu'on le ferme
         if (reloadPending.current && result?.kind !== 'win') window.location.reload();
     }, [boom, flash]);
-
-    // Molette : pas de scroll, mais des gags
-    const onWheel = useCallback((e) => {
-        if (gameOpen.current) return;
-        if (gagBusy.current) return;
-        gagBusy.current = true;
-        gagCount.current += 1;
-        const n = gagCount.current;
-        let kind = n % 2 === 1 ? 'slide' : 'peek';
-        if (e.deltaY < 0) kind = 'drop';
-        setGag({ kind, n });
-        gagTimer.current = setTimeout(() => {
-            gagBusy.current = false;
-            setGag(null);
-        }, 2900);
-        if (n === 7) {
-            setDisco(true);
-            setShake(true);
-            flash('Sept scrolls pour rien ? Mode aurore débloqué.');
-            setTimeout(() => setShake(false), 700);
-        }
-    }, [flash]);
 
     const closeBoard = useCallback(() => {
         setBoard(null);
@@ -583,7 +554,7 @@ function App() {
     const covered = !!gameId || !!board || !!filmOpen || episodeOpen > 0 || questOpen || gamesList || episodesOpen || agendaOpen || anneeOpen;
 
     return (
-        <div className={`app${gameId || filmOpen || episodeOpen || enversCovered ? ' is-gaming' : ''}`} style={themeStyle(theme)} onWheel={onWheel}>
+        <div className={`app${gameId || filmOpen || episodeOpen || enversCovered ? ' is-gaming' : ''}`} style={themeStyle(theme)}>
             {isAvent ? (
                 // Décembre : « La Pellicule, version Noël » (l'épisode du jour, son jeu, son classement, les anniversaires, les 31 jours)
                 <Pellicule
@@ -594,7 +565,6 @@ function App() {
                     play={play}
                     paused={covered}
                     disco={disco}
-                    shake={shake}
                     menu={menuGames}
                     onPlay={openGame}
                     onEpisode={openEpisode}
@@ -620,7 +590,7 @@ function App() {
                     <Background theme={theme} disco={disco} />
                     {!gameId && <WeatherParticles type={theme.weatherParticles} />}
 
-                    <div className={`layout${shake ? ' is-shaking' : ''}`}>
+                    <div className="layout">
                         <Header
                             theme={theme}
                             weather={weather}
@@ -703,7 +673,6 @@ function App() {
             )}
             {confetti > 0 && <Confetti key={confetti} />}
             {neige > 0 && <ChuteNeige key={neige} />}
-            <Gags gag={gag} people={sorted} />
             {envers && (
                 <Suspense fallback={<div className="envers envers--loading" />}>
                     <EnversGame onClose={closeEnvers} />
