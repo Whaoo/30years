@@ -6,7 +6,7 @@ import Penguin from './Penguin';
 import { GamesMenu } from './Header';
 import { Candle, Garland, Snow } from './NoelDecor';
 import PixelBande from './PixelBande';
-import { DOORS, FINAL_DOOR, MALUS_JOUR, MALUS_TXT, essaisTexte, malusActif } from '../december/calendar';
+import { DOORS, FINAL_DOOR, MALUS_JOUR, MALUS_TXT, day, essaisTexte, malusActif } from '../december/calendar';
 import { ISLANDS, decemberDays, decemberToday, lastOpenDoor, longDate } from '../december/pellicule';
 import { FINAL_EP, episodePoster, posterAt } from '../december/episodes';
 import { loadQuest, officialOf, shardCount, shardTotal } from '../december/quest';
@@ -41,7 +41,7 @@ export default function Pellicule({ now, sorted, weather = null, night = false, 
     const q = loadQuest();
     const days = decemberDays(now, q);
     const today = decemberToday(now);
-    const [sel, setSel] = useState(() => today || 1);
+    const [sel, setSel] = useState(() => today || (now < day(1, 0) ? 1 : 31));
     const rail = useRef(null);
     const center = useRef('auto');
     const j = days[sel - 1];
@@ -287,11 +287,13 @@ function Une({ paused, j, now, q, today, days, podium, shards, general, onGenera
     // pas de porte : le week-end, ou après Noël
     if (!j.door) {
         const missed = days.filter((x) => x.state === 'rattraper');
-        let title = j.d === today ? 'Pas de porte aujourd’hui' : 'Pas de porte ce jour-là';
+        // après le 31, la dernière case parle du jour qu'il est
+        const apres = !today && j.d === 31;
+        let title = j.d === today || apres ? 'Pas de porte aujourd’hui' : 'Pas de porte ce jour-là';
         if (j.births.length) title = `${j.d === today ? 'Aujourd’hui' : 'Ce jour-là'}, on fête ${names(j.births)}`;
         return (
             <>
-                <Kicker><span>{date}</span><span>Relâche</span></Kicker>
+                <Kicker><span>{apres ? formatDay(now).replace(' 1 ', ' 1er ') : date}</span><span>Relâche</span></Kicker>
                 <h1 className="noel-titre">{title}</h1>
                 <p className="noel-pitch">
                     {j.d > 25

@@ -92,7 +92,7 @@ function DialNoel({ sorted, now }) {
     const q = loadQuest();
     const today = decemberToday(now);
     const days = decemberDays(now, q);
-    const j = days[Math.max(1, today) - 1];
+    const j = days[(today || 31) - 1];
     const p = j.door || null;
     const shards = shardCount(q);
     let chip;
